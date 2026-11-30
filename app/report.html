@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missions Report Card · Starverse Learning</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⭐</text></svg>">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{ --space:#0B1026; --navy:#2D3B78; --nebula:#6832F6; --orbit:#22D3EE; --star:#FFD93D; --lilac:#EEF0FF; --cloud:#F5F8FF; --ink:#1C2444; --sub:#56608F; }
+*{ box-sizing:border-box; }
+body{ margin:0; background:var(--lilac); color:var(--ink); font-family:"Nunito",system-ui,sans-serif; }
+main{ max-width:860px; margin:0 auto; padding:22px 18px 60px; }
+.bar{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:16px; }
+.btn{ font:inherit; font-weight:800; border:0; border-radius:999px; padding:11px 20px; cursor:pointer; background:var(--nebula); color:#fff; font-size:16px; }
+.btn.ghost{ background:#fff; color:var(--navy); border:2px solid #C9CEF5; }
+.btn.go{ background:#1FA35C; }
+.sheet{ background:#fff; border:2px solid #C9CEF5; border-radius:22px; padding:22px 24px; margin-bottom:18px; }
+h1{ font-family:"Baloo 2",sans-serif; font-size:34px; line-height:1.05; margin:0; color:var(--navy); }
+.brand{ font-weight:800; color:var(--sub); letter-spacing:.2em; text-transform:uppercase; font-size:12px; }
+.meta{ color:var(--sub); font-weight:700; margin-top:4px; }
+.stats{ display:flex; gap:12px; flex-wrap:wrap; margin-top:14px; }
+.stat{ background:var(--lilac); border-radius:14px; padding:8px 14px; font-weight:800; }
+.stat b{ font-family:"Baloo 2",sans-serif; font-size:24px; color:var(--nebula); margin-right:4px; }
+.code{ text-align:center; background:#FFF8D6; border:3px dashed #E0B400; border-radius:20px; padding:16px; margin-top:16px; }
+.code .c{ font-family:"Baloo 2",monospace; font-size:clamp(26px,6vw,40px); font-weight:800; letter-spacing:.08em; color:#2A2000; }
+.code p{ margin:6px 0 0; font-weight:700; color:#5C4A00; }
+.mis{ border-top:2px solid var(--lilac); padding:14px 0 4px; }
+.mis h2{ font-size:20px; margin:0; display:flex; gap:8px; align-items:center; }
+.mis .tag{ font-size:12px; font-weight:800; color:var(--sub); background:var(--lilac); border-radius:999px; padding:2px 10px; margin-left:auto; }
+.prog{ height:12px; background:var(--lilac); border-radius:999px; overflow:hidden; margin:8px 0 4px; }
+.prog i{ display:block; height:100%; background:linear-gradient(90deg,var(--orbit),var(--nebula)); }
+.small{ font-weight:700; color:var(--sub); font-size:14px; }
+table{ width:100%; border-collapse:collapse; margin-top:8px; font-size:15px; }
+th,td{ text-align:left; padding:6px 8px; border-bottom:1px solid #E3E6F7; }
+th{ font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--sub); }
+.proj{ background:#FBFAFF; border:2px solid #E3E6F7; border-radius:14px; padding:10px 12px; margin-top:10px; }
+.proj .pt{ font-weight:900; }
+.proj .pl{ white-space:pre-wrap; margin-top:4px; }
+.notyet{ color:var(--sub); font-weight:700; }
+.empty{ text-align:center; padding:30px; font-weight:800; color:var(--sub); }
+.overlay{ position:fixed; inset:0; background:rgba(11,16,38,.75); display:flex; align-items:center; justify-content:center; padding:18px; z-index:9; }
+.overlay .box{ background:#fff; border-radius:22px; padding:22px; max-width:420px; text-align:center; }
+@media print{ .noprint{ display:none !important; } body{ background:#fff; } .sheet{ border:0; padding:0; } }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script src="resume.js"></script>
+<script>
+const R = window.SV_RESUME, Q = new URLSearchParams(location.search), NEXT = Q.get("next") === "1", HOME = (() => { try { return localStorage.getItem("sv_mode") === "home"; } catch (e) { return false; } })();
+const $ = s => document.querySelector(s), esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const today = new Date().toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+const data = R.load();
+const grades = Q.get("kid") ? [Number(Q.get("kid").replace("g", ""))] : [2, 5].filter(g => { const k = R.kidFor(data, g); return k && k.used; });
+
+function skillRows(log) {
+  const by = {};
+  (log || []).forEach(x => { const s = x.skill || "Practice"; by[s] = by[s] || { n: 0, ok: 0 }; by[s].n++; if (x.ok) by[s].ok++; });
+  return Object.entries(by).map(([s, v]) => `<tr><td>${esc(s)}</td><td>${v.n}</td><td>${v.ok}</td><td>${v.n - v.ok ? v.n - v.ok : "—"}</td></tr>`).join("");
+}
+function projHTML(g, i, k) {
+  return `<div class="proj"><div class="pt">${esc(g.em || "⭐")} ${esc(g.title || "My project")}</div>${g.line ? `<div class="pl">${esc(g.line)}</div>` : ""}${g.script ? `<div class="pl"><b>🎙️ Script:</b> ${esc(g.script)}</div>` : ""}${(g.cites || []).length ? `<div class="pl"><b>📎 Works cited:</b>\n${esc(g.cites.join("\n"))}</div>` : ""}<button class="btn ghost noprint dl" data-k="${k}" data-i="${i}" style="margin-top:8px;font-size:14px;padding:7px 14px">⬇️ Download my project</button></div>`;
+}
+function card(grade) {
+  const kid = R.kidFor(data, grade) || { grade, quest: {}, coins: 0 }, ms = R.MISSIONS[grade] || [];
+  let done = 0, total = 0, finished = 0;
+  const started = [], notyet = [];
+  ms.forEach(m => {
+    const q = (kid.quest || {})[m.q] || {}, dn = R.doneOf(m, q), n = m.d.filter(id => dn[id]).length;
+    done += n; total += m.d.length; if (n === m.d.length) finished++;
+    if (n || (q.log || []).length || q.opened) started.push({ m, q, n }); else notyet.push(m);
+  });
+  const code = R.encode(kid);
+  const body = started.map(({ m, q, n }) => `<div class="mis"><h2>${m.em} ${esc(m.t)}<span class="tag">${m.sub}</span></h2>
+    <div class="prog"><i style="width:${Math.round(100 * n / m.d.length)}%"></i></div><div class="small">${n === m.d.length ? "✅ Mission complete" : `${n} of ${m.d.length} stations done`}</div>
+    ${(q.log || []).length ? `<table><tr><th>Skill practiced</th><th>Tries</th><th>Right</th><th>Needed another try</th></tr>${skillRows(q.log)}</table>` : ""}
+    ${(q.gallery || []).map((g, i) => projHTML(g, i, m.q)).join("")}</div>`).join("");
+  return `<section class="sheet"><div class="brand">Starverse Learning</div><h1>Missions Report Card</h1>
+    <div class="meta">Grade ${grade} Explorer · ${today}</div>
+    <div class="stats"><div class="stat"><b>${finished}</b> Missions finished</div><div class="stat"><b>${done}</b> of ${total} stations</div><div class="stat"><b>${kid.coins || 0}</b> coins</div></div>
+    ${body || `<div class="empty">No Missions started yet.</div>`}
+    ${notyet.length && started.length ? `<div class="mis"><div class="notyet">Not started yet: ${notyet.map(m => esc(m.t)).join(" · ")}</div></div>` : ""}
+    ${code && started.length ? `<div class="code"><div class="small">🔑 Your resume code</div><div class="c">${code}</div><p>Next time, tap <b>Missions → I have a resume code</b> and type this in to pick up where you left off. Your writing isn’t in the code — it’s saved on this report card.</p></div>` : ""}
+  </section>`;
+}
+function download(k, i) {
+  const kid = grades.map(g => R.kidFor(data, g)).find(x => x && x.quest && x.quest[k]);
+  const g = kid && kid.quest[k].gallery[i]; if (!g) return;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(g.title)}</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:30px auto;padding:0 18px;line-height:1.5;color:#1C2444}h1{color:#2D3B78}.p{white-space:pre-wrap}.f{margin-top:30px;color:#56608F;font-size:14px}</style></head><body><h1>${esc(g.em || "")} ${esc(g.title)}</h1>${g.line ? `<div class="p">${esc(g.line)}</div>` : ""}${g.script ? `<h2>Script</h2><div class="p">${esc(g.script)}</div>` : ""}${(g.cites || []).length ? `<h2>Works cited</h2><div class="p">${esc(g.cites.join("\n"))}</div>` : ""}<div class="f">Made in Starverse Learning · Grade ${kid.grade} · ${today}</div></body></html>`;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  a.download = (g.title || "my-project").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").slice(0, 60) + ".html";
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function nextPlayer() {
+  ["starverse_v1", "starvault_v1", "starworkshop_v1", "sv_class_t", "starverse_unlock"].forEach(k => { try { sessionStorage.removeItem(k); } catch (e) {} });
+  location.href = "../index.html";
+}
+function render() {
+  const back = Q.get("kid") ? `index.html?kid=${esc(Q.get("kid"))}` : "../index.html";
+  $("#main").innerHTML = `<div class="bar noprint">${NEXT ? "" : `<a class="btn ghost" href="${back}" style="text-decoration:none">‹ Back</a>`}<button class="btn" id="pr">🖨️ Print or save as PDF</button>${NEXT ? `<button class="btn go" id="np">✅ I wrote down my code. Next player!</button>` : ""}</div>
+    ${NEXT && !HOME ? `<div class="sheet noprint" style="background:#E5F4E4;border-color:#9BD3A0"><b>🏫 Missions cleared!</b> Write down your resume code (or print this page) before you tap the green button. Then the screen clears for the next player.</div>` : ""}
+    ${grades.length ? grades.map(card).join("") : `<section class="sheet"><div class="empty">No Missions played here yet.</div></section>`}`;
+  $("#pr").onclick = () => window.print();
+  const np = $("#np"); if (np) np.onclick = () => { const ov = document.createElement("div"); ov.className = "overlay"; ov.innerHTML = `<div class="box"><h2 style="margin-top:0">Did you write it down?</h2><p>Once you tap Yes, your code goes away and the screen clears for the next player.</p><button class="btn go" id="y">Yes, clear it</button> <button class="btn ghost" id="n">Not yet</button></div>`; document.body.append(ov); ov.querySelector("#y").onclick = nextPlayer; ov.querySelector("#n").onclick = () => ov.remove(); };
+  document.querySelectorAll(".dl").forEach(b => b.onclick = () => download(b.dataset.k, +b.dataset.i));
+}
+render();
+</script>
+</body>
+</html>

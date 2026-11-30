@@ -105,6 +105,7 @@ h2.sec{ font-family:"Baloo 2",sans-serif; font-size:30px; margin:0 0 10px; text-
 
   <div class="foot" id="foot"></div>
 </main>
+<script src="app/resume.js"></script>
 <script>
 (function(){
 "use strict";
@@ -169,17 +170,33 @@ function render(){
     const b = h('<button class="pill">🔐 Grown-ups</button>'); b.onclick = askPin; f.append(b);
   } else {
     const b = h('<button class="pill save">🏠 Playing at home? Turn on saving</button>'); b.onclick = setupStart; f.append(b);
-    if (ss.get("starvault_v1")) { const n = h('<button class="pill">✅ Done, next player</button>'); n.onclick = () => { ss.del("starvault_v1"); ss.del("sv_class_t"); render(); }; f.append(n); }
+    if (ss.get("starvault_v1") || ss.get("starworkshop_v1") || missionsPlayed()) { const n = h('<button class="pill">✅ Done, next player</button>'); n.onclick = doNext; f.append(n); }
   }
   f.append(h('<div class="fine">No sign-in and no accounts. We don’t collect anything about you or your child. <a href="parents.html">For Parents &amp; Teachers</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms of Use</a></div>'));
   f.append(h('<div class="fine">TEKS-aligned. Not affiliated with or endorsed by the Texas Education Agency.</div>'));
   f.append(h('<div class="fine">© 2026 <a href="https://www.novacoretechllc.com/" target="_blank" rel="noopener">NovaCore Technologies LLC</a>. Starverse Learning is a product of NovaCore Technologies LLC. Questions? <a href="mailto:admin@novacoretechllc.com">admin@novacoretechllc.com</a></div>'));
 }
 
+function missionsPlayed(){ try { const d = JSON.parse(ss.get("starverse_v1")) || {}; return (d.kids || []).some(k => k.used && Object.keys(k.quest || {}).length); } catch (e) { return false; } }
+/* Next player (Classroom mode): if Missions were played, show the report card + resume code first; it clears everything after. */
+function doNext(){
+  if (missionsPlayed()) { location.href = "app/report.html?next=1"; return; }
+  ["starvault_v1", "starworkshop_v1", "sv_class_t", "starverse_unlock"].forEach(ss.del); render();
+}
+function codeEntry(){
+  const ov = modal(`<h3>🔑 Resume code</h3><p>Type the code from your report card.</p><input id="rc" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" style="width:100%;font:800 22px 'Baloo 2',sans-serif;letter-spacing:.08em;text-align:center;padding:10px;border-radius:14px;border:2px solid #4252A0;background:#0B1026;color:#F5F8FF"><p id="rcm" style="min-height:22px;color:#FFD93D;font-weight:800"></p><div class="row"><button class="btn ghost no">Back</button><button class="btn go">Pick up where I left off</button></div>`);
+  const inp = $("#rc", ov); inp.focus();
+  $(".no", ov).onclick = () => ov.remove();
+  const go = () => { const r = window.SV_RESUME && SV_RESUME.decode(inp.value);
+    if (!r) { $("#rcm", ov).textContent = "Hmm, that code doesn’t match. Check each letter and number and try again."; return; }
+    SV_RESUME.restore(r); location.href = "app/index.html?kid=g" + r.grade; };
+  $(".go", ov).onclick = go; inp.onkeydown = e => { if (e.key === "Enter") go(); };
+}
 function gradeModal(title, list, onPick){
   const ov = modal(`<h3>${title}</h3><p>What grade are you in?</p><div class="gpick"></div><div class="row"><button class="btn ghost no">Back</button></div>`);
   list.forEach(g => { const b = h(`<button${g.soon ? ' class="soon" disabled' : ""}><span class="gn">${g.n}</span><span><b>Grade ${g.n}</b>${g.soon ? "<small>Coming soon</small>" : g.sub ? `<small>${g.sub}</small>` : ""}</span></button>`); if (!g.soon) b.onclick = () => { ov.remove(); onPick(g.n); }; $(".gpick", ov).append(b); });
   $(".no", ov).onclick = () => ov.remove();
+  return ov;
 }
 function pickVault(){
   const home = HOME();
@@ -187,7 +204,8 @@ function pickVault(){
     n => { location.href = "vault/index.html?kid=g" + n; });
 }
 function pickWorkshop(){ gradeModal("🎅 Santa’s Workshop", [2, 3, 4, 5].map(n => ({ n })), n => { location.href = "workshop/index.html?grade=" + n; }); }
-function pickMissions(){ gradeModal("🚀 Missions", [2, 3, 4, 5].map(n => n === 3 || n === 4 ? { n, soon: true } : { n, sub: "Reading and Math Missions" }), n => { location.href = "app/index.html?kid=g" + n; }); }
+function pickMissions(){ const ov = gradeModal("🚀 Missions", [2, 3, 4, 5].map(n => n === 3 || n === 4 ? { n, soon: true } : { n, sub: "Reading and Math Missions" }), n => { location.href = "app/index.html?kid=g" + n; });
+  const b = h('<button class="btn ghost" style="width:100%;margin-top:10px">🔑 I have a resume code</button>'); b.onclick = () => { ov.remove(); codeEntry(); }; $(".gpick", ov).after(b); }
 let mg = 2;
 function renderMissions(){
   const m = MISSIONS[mg], c = $("#mcols"); c.innerHTML = "";
@@ -313,6 +331,7 @@ function forgot(){
   function loop(){ setTimeout(() => { if (!document.hidden) one(); loop(); }, 3500 + Math.random() * 6000); }
   setTimeout(one, 1200); loop(); })();
 render();
+if (new URLSearchParams(location.search).get("next") === "1") { history.replaceState(null, "", location.pathname); if (!HOME()) doNext(); }
 if (new URLSearchParams(location.search).get("setup") === "1") { history.replaceState(null, "", location.pathname); HOME() ? askPin() : setupStart(); }
 })();
 </script>
