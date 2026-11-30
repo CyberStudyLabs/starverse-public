@@ -141,9 +141,9 @@ function drawLights(){const L=document.getElementById('lights'),W=Math.max(320,M
   L.innerHTML=s;}
 (function(){drawLights();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawLights,150);});const S=document.getElementById('snow');for(let i=0;i<34;i++){const f=document.createElement('i');const z=2+Math.random()*4;f.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${8+Math.random()*10}s;animation-delay:${-Math.random()*18}s`;S.append(f);}})();
 function elfSVG(size,skin,hair,wave){return`<svg viewBox="0 0 160 200" width="${size}" height="${Math.round(size*1.25)}" aria-hidden="true">
-<path d="M40 70 Q80 -10 132 30 L120 40 Q100 20 86 30 Z" fill="#1F7A4D"/><circle cx="134" cy="30" r="10" fill="#FFD93D"/>
+<path d="M36 80 C40 34 86 6 134 24 L128 40 C108 32 106 58 124 80 Z" fill="#1F7A4D" stroke="#14583a" stroke-width="3" stroke-linejoin="round"/><path d="M60 40 C80 22 104 16 124 22" stroke="#2a9a63" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="136" cy="28" r="11" fill="#FFD93D" stroke="#C99A00" stroke-width="3"/>
 <path d="M30 100 L14 84 L30 118Z" fill="${skin}"/><path d="M130 100 L146 84 L130 118Z" fill="${skin}"/>
-<circle cx="80" cy="104" r="46" fill="${skin}"/><path d="M34 72 Q80 50 126 72 L124 84 Q80 66 36 84Z" fill="#FFF6E5"/>
+<circle cx="80" cy="104" r="46" fill="${skin}"/><path d="M32 72 Q80 50 128 72 L126 88 Q80 68 34 88Z" fill="#FFF6E5" stroke="#B9A27E" stroke-width="3" stroke-linejoin="round"/><path d="M44 78 Q80 62 116 78" stroke="#E6D8BF" stroke-width="3" fill="none" stroke-dasharray="2 6" stroke-linecap="round"/>
 <path d="M40 90 Q50 76 66 82 Q60 88 50 94Z" fill="${hair}"/><path d="M120 90 Q110 76 94 82 Q100 88 110 94Z" fill="${hair}"/>
 <circle cx="64" cy="104" r="6" fill="#2b1a10"/><circle cx="96" cy="104" r="6" fill="#2b1a10"/><circle cx="66" cy="102" r="2" fill="#fff"/><circle cx="98" cy="102" r="2" fill="#fff"/>
 <circle cx="56" cy="120" r="7" fill="#E07A6B" opacity=".5"/><circle cx="104" cy="120" r="7" fill="#E07A6B" opacity=".5"/>
