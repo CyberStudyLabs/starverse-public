@@ -593,6 +593,93 @@ svg.nav{width:100%;height:auto;display:block;touch-action:manipulation;cursor:cr
 .rwopt.used{opacity:.35;pointer-events:none}
 .send.pulse:not(:disabled){animation:pulse 1.4s ease-in-out infinite}
 
+/* winter lodge */
+.wlodge .wl-sub{text-align:center;color:var(--muted);margin:-6px 0 12px}
+.wl-esc{background:linear-gradient(135deg,#22D3EE,#2D3B78);border-radius:22px;padding:18px 20px;color:#0B1026;margin-bottom:16px}
+.wl-k{font-weight:800;font-size:13px;letter-spacing:.06em}.wl-t{font-family:'Baloo 2';font-weight:800;font-size:28px;line-height:1.1;margin-top:2px}
+.wl-i{font-weight:600;margin:4px 0 10px}
+.wl-code{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.wl-code span{width:38px;height:46px;border-radius:10px;background:#0B102655;display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;font-size:24px}
+.wl-code span.on{background:#F5F8FF}
+.wl-h{font-weight:800;font-size:13px;letter-spacing:.06em;color:var(--muted);margin:18px 0 8px}
+.wl-games{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.wl-g{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--slate);border:3px solid var(--blue);border-radius:20px;padding:14px 8px;color:var(--text);font:inherit;cursor:pointer}
+.wl-g .ic{font-size:40px}.wl-g b{font-size:17px}.wl-g span:last-child{font-size:13px;color:var(--muted)}
+.wl-g:nth-child(2){border-color:var(--orange)}.wl-g:nth-child(3){border-color:var(--blue)}.wl-g:nth-child(1){border-color:var(--purple)}.wl-g:nth-child(4){border-color:var(--pink)}
+.wl-extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.wl-x{display:flex;align-items:center;gap:10px;background:var(--slate);border:2px solid var(--mist);border-radius:16px;padding:10px 12px;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.wl-x .ic{font-size:24px}.wl-x small{color:var(--muted)}.wl-x .tg{margin-left:auto;font-size:11px;font-weight:800;color:var(--blue)}
+.wl-flakes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;background:var(--slate);border:2px solid var(--mist);border-radius:18px;padding:12px}
+.wl-f{display:grid;place-items:center;height:56px;border-radius:12px;border:2px dashed var(--mist);color:var(--muted);font-weight:800}
+.wl-f.on{border:0}
+.flkpop{display:grid;place-items:center;animation:spinIn .8s ease-out}
+@keyframes spinIn{from{transform:rotate(-120deg) scale(.3);opacity:0}to{transform:none;opacity:1}}
+.gflakes{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+/* escape */
+.esc-door{position:relative;background:repeating-linear-gradient(180deg,#3a2a1f 0 38px,#2a1d14 38px 41px);border-radius:18px;height:230px;display:grid;place-items:center;margin-bottom:12px;border:3px solid var(--mist);overflow:hidden}
+.esc-panel{position:absolute;left:50%;top:26px;bottom:0;width:190px;transform:translateX(-50%);background:#7a4a2a;border:5px solid #2a1d14;border-bottom:0;border-radius:10px 10px 0 0;box-shadow:inset 0 0 0 14px #6a3f23}
+.esc-panel::after{content:'';position:absolute;right:16px;top:52%;width:16px;height:16px;border-radius:50%;background:var(--gold)}
+.esc-icicles{position:absolute;left:0;top:0;width:100%;height:22px;z-index:2}
+.esc-lock{position:relative;z-index:1}
+.esc-panel{transition:width .9s ease,left .9s ease}
+.esc-door.open .esc-panel{left:calc(50% - 95px);transform:none;width:26px;background:#5a341b}
+.esc-door.open{background:radial-gradient(circle at 50% 70%,#FFD93D66,transparent 60%),repeating-linear-gradient(180deg,#3a2a1f 0 38px,#2a1d14 38px 41px)}
+.esc-lock{display:flex;gap:6px;background:#0B1026;border:3px solid var(--gold);border-radius:14px;padding:10px;flex-wrap:wrap;justify-content:center}
+.esc-lock span{width:36px;height:46px;border-radius:8px;background:var(--mist);display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;font-size:24px;color:#0B1026}
+.esc-lock span.on{background:#F5F8FF;animation:pop .4s ease-out}.esc-lock span.cur{outline:3px solid var(--blue)}
+.esc-k{font-weight:800;font-size:13px;letter-spacing:.06em;color:var(--purple)}
+.esc-t{font-family:'Baloo 2';font-weight:800;font-size:22px;line-height:1.25;margin:6px 0 12px;color:var(--ink)}
+.esc-o{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.esc-b{background:#fff;border:3px solid #cfd6f5;border-radius:12px;padding:12px;font:inherit;font-weight:800;font-size:17px;color:var(--ink);cursor:pointer;text-align:center}
+.esc-b.used{opacity:.35;pointer-events:none}.esc-b.reveal{background:var(--blue);border-color:#2D3B78}
+/* logic grid */
+.lg-clues{color:var(--ink)}.lg-k,.lg-pk{font-weight:800;font-size:13px;letter-spacing:.06em;color:var(--purple)}
+.lg-c{padding:5px 8px;border-radius:10px;line-height:1.5;font-size:17px}.lg-c.act{background:#EDE7FF;outline:2px solid var(--purple)}
+.ptok.clue{background:var(--gold);border-radius:4px}
+.lg-gridwrap{overflow-x:auto;background:var(--slate);border:2px solid var(--mist);border-radius:18px;padding:10px;margin-top:12px}
+.lg-grid{border-collapse:separate;border-spacing:4px;margin:0 auto}
+.lg-h{height:96px;vertical-align:bottom;padding:0}.lg-h span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;font-weight:800;white-space:nowrap}
+.lg-h.a span{color:var(--blue)}.lg-h.b span{color:var(--gold)}
+.lg-r{text-align:right;padding-right:6px;font-weight:800;white-space:nowrap}
+.lg-sep{width:6px;border-left:2px dashed var(--muted)}
+.lg-cell{width:44px;height:40px;border-radius:9px;border:2px solid #0B1026;background:var(--mist);color:var(--muted);font-weight:800;font-size:18px;cursor:pointer}
+.lg-cell.dot{color:var(--gold);font-size:22px}.lg-cell.lock{background:#3a3170;color:var(--gold)}
+.lg-proof{background:var(--purple);border-radius:18px;padding:14px 16px;margin-top:12px;color:#fff;font-weight:700}.lg-proof .lg-pk{color:var(--gold)}
+/* sled race */
+.sl-k{font-weight:800;font-size:13px;letter-spacing:.06em;color:var(--muted);margin:6px 0}
+.sl-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.sl-r{display:flex;align-items:center;gap:10px;background:#F5F8FF;border:3px solid #cfd6f5;border-radius:14px;padding:8px 12px;font:inherit;color:var(--ink);cursor:pointer}
+.sl-r.on{border-color:var(--blue);box-shadow:0 0 0 3px #22D3EE55;transform:translateY(-3px)}
+.sl-sled{width:34px;height:14px;border-radius:5px;flex:none}.sl-n{font-weight:700;color:#5b6390}.sl-t{font-family:'Baloo 2';font-weight:800;font-size:22px;margin-left:auto}
+.sl-pod{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end;margin-top:14px;background:var(--slate);border:2px solid var(--mist);border-radius:18px;padding:12px}
+.sl-p{display:flex;flex-direction:column;gap:6px;cursor:pointer}.sl-slot{min-height:56px;border:2px dashed var(--muted);border-radius:14px;display:grid;place-items:stretch}
+.sl-slot .sl-r{cursor:default;padding:6px 8px}.sl-slot .sl-t{font-size:18px}
+.sl-blk{border-radius:12px 12px 0 0;display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;font-size:26px;color:#0B1026}
+.p1 .sl-blk{height:120px;background:var(--gold)}.p2 .sl-blk{height:90px;background:#B7BEE6}.p3 .sl-blk{height:66px;background:var(--orange)}
+.sl-score{margin:10px auto;width:max-content;background:#0B1026;border:3px solid var(--gold);border-radius:14px;padding:8px 22px;font-family:'Baloo 2';font-weight:800;font-size:40px;color:var(--gold)}
+/* snow fort */
+.ft-scene{background:var(--slate);border:2px solid var(--mist);border-radius:18px;padding:6px}
+.ft-svg{width:100%;height:auto;display:block}.ft-lab{font-family:Nunito;font-weight:800;font-size:16px;fill:#FFD93D}.ft-lab.h{fill:#22D3EE}
+.ft-ctl{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-top:10px}
+.ft-step{background:#F5F8FF;border-radius:16px;padding:10px 14px;color:var(--ink)}.ft-k{font-weight:800;font-size:13px;color:var(--purple);letter-spacing:.06em}
+.ft-row{display:flex;gap:8px;align-items:center;margin-top:6px}.ft-row .btn{background:var(--navy);color:#fff;border:0;min-width:48px;font-size:20px}.ft-val{min-width:90px;text-align:center;font-family:'Baloo 2';font-weight:800;font-size:26px;border:3px solid var(--purple);border-radius:12px;background:#fff}
+.ft-two{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ft-bin{background:var(--slate);border:3px solid var(--mist);border-radius:16px;padding:6px;color:var(--text);font:inherit;cursor:pointer}
+.ft-bin.on{border-color:var(--blue);box-shadow:0 0 0 3px #22D3EE55}.ft-bl{font-weight:800;margin-top:2px}
+/* avalanche */
+.av-slope{position:relative;background:linear-gradient(160deg,transparent 0 30%,#2D3768 30%);border-radius:18px;padding:40px 14px 18px}
+.av-balls{position:absolute;top:8px;right:20px;display:flex;gap:8px}.av-balls span{width:22px;height:22px;border-radius:50%;background:#F5F8FF;opacity:.85}
+.av-block{position:relative;margin-top:10px;border:4px solid var(--blue);font-size:17px;line-height:1.5;color:var(--ink);cursor:grab;touch-action:none;transition:transform .5s}
+.av-cap{position:absolute;left:-6px;top:-12px;width:calc(100% + 12px);height:26px}
+.av-block.slide{animation:slideBack .55s ease-out}.av-block.land{transform:scale(.97)}
+@keyframes slideBack{0%{transform:translateY(40px)}60%{transform:translateY(-10px)}100%{transform:none}}
+.av-ghost{position:fixed;z-index:30;pointer-events:none;opacity:.9;box-shadow:0 14px 30px #000a}
+.av-shel{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+@media (max-width:600px){.av-shel{grid-template-columns:repeat(2,1fr)}}
+.av-s{min-height:80px;border-radius:40px 40px 12px 12px;border:3px solid;background:var(--mist);color:var(--text);font:inherit;font-weight:800;font-size:15px;cursor:pointer;padding:8px}
+.av-s.got{background:#3a2e5c;box-shadow:0 0 0 4px #fff3}
+.av-proof{background:var(--purple);border-radius:18px;padding:14px 16px;margin-top:12px;color:#fff;font-weight:700}.av-proof .lg-pk{color:var(--gold)}
+.av-wall{display:flex;gap:6px;margin-top:12px}.av-wall span{flex:1;height:26px;border-radius:8px;background:var(--slate);border:2px solid var(--mist)}.av-wall span.on{background:#F5F8FF}
+
 .spark{position:fixed;pointer-events:none;z-index:40;font-size:22px;animation:fly .95s ease-out forwards}
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(200deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1}.door{display:none}}
@@ -662,10 +749,11 @@ const ROUNDS={2:4,5:5};
 function planFor(p){const rng=seeded(hashStr(p.day.date+'|plan|'+p.id)),pool=POOLS[p.grade],m=shuffle(pool.math,rng),r=shuffle(pool.read,rng),n=ROUNDS[p.grade],out=[];let mi=0,ri=0;
   for(let k=0;k<n;k++)out.push(k%2===0?m[mi++%m.length]:r[ri++%r.length]);
   if(isSciDay(p.day.date))out[2]=SCI[p.grade][Math.floor(rng()*SCI[p.grade].length)];
-  else if(isMapDay(p.day.date))out[2]='map';return out;}
+  else if(isMapDay(p.day.date))out[2]='map';
+  if(p.grade===5&&winterOn())out[3]=WGAMES[Math.floor(rng()*WGAMES.length)];return out;}
 const lvFor=(k,n)=>Math.round(k*4/(n-1));
 const allGames=p=>[...POOLS[p.grade].math,...POOLS[p.grade].read,...SCI[p.grade],'map'];
-const GAME={edit:{name:'Draft Doctor',icon:'🩺'},pour:{name:'Recipe Pour',icon:'🫐'},pizza:{name:'Pizza Chef',icon:'🍕'},map:{name:'Map Builder',icon:'🗺️'},weather:{name:'Weather Station',icon:'🌤️'},magnet:{name:'Magnet Junkyard',icon:'🧲'},circuit:{name:'Circuit Builder',icon:'💡'},laser:{name:'Laser Maze',icon:'🔦'},bowl:{name:'Push Bowling',icon:'🎳'},cycle:{name:'Grow & Watch',icon:'🐸'},hand:{name:'Letter Lab',icon:'✏️'},proof:{name:'Evidence Finder',icon:'🧾'},syllable:{name:'Syllable Slicer',icon:'✂️'},compound:{name:'Word Wheel',icon:'🎡'},fixer:{name:'Sentence Fixer',icon:'🔧'},silly:{name:'Silly Sentences',icon:'🤪'},context:{name:'Clue Detective',icon:'🔍'},shades:{name:'Shades of Meaning',icon:'🌡️'},figur:{name:'Figure It Out',icon:'🎭'},gator:{name:'Feeding Frenzy',icon:'🐊'},frog:{name:'Leap Frog',icon:'🐸'},spell:{name:'Spell It',icon:'✍️'},chase:{name:'Comet Chase',icon:'☄️'},potion:{name:'Potion Lab',icon:'🧪'},shield:{name:'Shield Up',icon:'🛡️'},coin:{name:'Coin Vault',icon:'🪙'},builder:{name:'Word Builder',icon:'🧩'},nav:{name:'Star Navigator',icon:'🚀'},forge:{name:'Safe Cracker',icon:'🔐'}};
+const GAME={logic:{name:'Logic Grid',icon:'🧩',sub:'Snowed-In'},sled:{name:'Sled Race',icon:'🛷',sub:'Results'},fort:{name:'Snow Fort',icon:'🏰',sub:'Builders'},aval:{name:'Avalanche',icon:'🏔️',sub:'Text Structure'},esc:{name:'Winter Escape',icon:'🔐'},edit:{name:'Draft Doctor',icon:'🩺'},pour:{name:'Recipe Pour',icon:'🫐'},pizza:{name:'Pizza Chef',icon:'🍕'},map:{name:'Map Builder',icon:'🗺️'},weather:{name:'Weather Station',icon:'🌤️'},magnet:{name:'Magnet Junkyard',icon:'🧲'},circuit:{name:'Circuit Builder',icon:'💡'},laser:{name:'Laser Maze',icon:'🔦'},bowl:{name:'Push Bowling',icon:'🎳'},cycle:{name:'Grow & Watch',icon:'🐸'},hand:{name:'Letter Lab',icon:'✏️'},proof:{name:'Evidence Finder',icon:'🧾'},syllable:{name:'Syllable Slicer',icon:'✂️'},compound:{name:'Word Wheel',icon:'🎡'},fixer:{name:'Sentence Fixer',icon:'🔧'},silly:{name:'Silly Sentences',icon:'🤪'},context:{name:'Clue Detective',icon:'🔍'},shades:{name:'Shades of Meaning',icon:'🌡️'},figur:{name:'Figure It Out',icon:'🎭'},gator:{name:'Feeding Frenzy',icon:'🐊'},frog:{name:'Leap Frog',icon:'🐸'},spell:{name:'Spell It',icon:'✍️'},chase:{name:'Comet Chase',icon:'☄️'},potion:{name:'Potion Lab',icon:'🧪'},shield:{name:'Shield Up',icon:'🛡️'},coin:{name:'Coin Vault',icon:'🪙'},builder:{name:'Word Builder',icon:'🧩'},nav:{name:'Star Navigator',icon:'🚀'},forge:{name:'Safe Cracker',icon:'🔐'}};
 const RIDDLES=[
  {q:'What has keys but can’t open a single lock?',a:'PIANO'},
  {q:'What has hands but can’t clap?',a:'CLOCK'},
@@ -793,8 +881,8 @@ function renderVault(fresh){
     allGames(P).forEach(t=>{const fb=h(`<button class="btn">${GAME[t].icon} ${GAME[t].name}</button>`);fb.onclick=()=>freePlay(t);fun.querySelector('.row').append(fb);});
     cta.append(fun);
   }
-  const q=h(`<div class="row quick"><button class="btn ghost wr">🚀 Warp Speed Reading${(()=>{const ws=warpState(P);return ws.reads.length<3&&!ws.reads.some(r=>r.date===today())?'<span class="new">READY</span>':'';})()}</button><button class="btn ghost mp">🗺️ Maps</button><button class="btn ghost sci">🔬 Science</button><button class="btn ghost lab">✏️ Letter Lab</button><button class="btn ghost st">📊 My Stats</button><button class="btn ghost rcd">🖨️ My Report Card</button><button class="btn ghost ds">🔭 Daily Discoveries${P.disc&&P.disc.date===today()&&P.disc.i>=5?'':'<span class="new">NEW</span>'}</button></div>`);
-  q.querySelector('.st').onclick=renderStats;q.querySelector('.rcd').onclick=renderReport;q.querySelector('.lab').onclick=renderLab;q.querySelector('.sci').onclick=renderScience;q.querySelector('.mp').onclick=renderMaps;q.querySelector('.wr').onclick=renderWarp;q.querySelector('.ds').onclick=renderDisc;w.append(q);
+  const q=h(`<div class="row quick">${P.grade===5&&workshopOn()?'<button class="btn ghost wks">🎅 Santa’s Workshop</button>':''}${P.grade===5&&winterOn()?'<button class="btn ghost wtr">❄️ Winter Lodge</button>':''}<button class="btn ghost wr">🚀 Warp Speed Reading${(()=>{const ws=warpState(P);return ws.reads.length<3&&!ws.reads.some(r=>r.date===today())?'<span class="new">READY</span>':'';})()}</button><button class="btn ghost mp">🗺️ Maps</button><button class="btn ghost sci">🔬 Science</button><button class="btn ghost lab">✏️ Letter Lab</button><button class="btn ghost st">📊 My Stats</button><button class="btn ghost rcd">🖨️ My Report Card</button><button class="btn ghost ds">🔭 Daily Discoveries${P.disc&&P.disc.date===today()&&P.disc.i>=5?'':'<span class="new">NEW</span>'}</button></div>`);
+  {const wb=q.querySelector('.wtr');if(wb)wb.onclick=renderWinter;const ws=q.querySelector('.wks');if(ws)ws.onclick=()=>{location.href='../workshop/index.html?from=vault&kid='+encodeURIComponent(P.id||'g5');};}q.querySelector('.st').onclick=renderStats;q.querySelector('.rcd').onclick=renderReport;q.querySelector('.lab').onclick=renderLab;q.querySelector('.sci').onclick=renderScience;q.querySelector('.mp').onclick=renderMaps;q.querySelector('.wr').onclick=renderWarp;q.querySelector('.ds').onclick=renderDisc;w.append(q);
   app.append(w);
   if(fresh&&P.grade===2)say('You uncovered another piece!');
 }
@@ -848,6 +936,7 @@ function renderGallery(){
   const w=h(`<div><div class="topbar"><button class="btn ghost sm back">‹ Vault</button><div class="who">Gallery</div><div style="width:70px"></div></div><div class="ggrid"></div></div>`);
   w.querySelector('.back').onclick=()=>renderVault();
   const g=w.querySelector('.ggrid');
+  if(P.winter&&P.winter.flakes){const fl=h(`<div class="paper"><div class="sh">❄️ Winter snowflakes (${P.winter.key})</div><div class="gflakes"></div></div>`);for(let k=0;k<P.winter.flakes;k++)fl.querySelector('.gflakes').append(h(`<div>${flakeSVG(k,48)}</div>`));w.insertBefore(fl,g);}
   if(!P.gallery.length)w.append(h(`<div class="empty">Nothing here yet. Crack today’s vault to add your first ${P.grade===2?'Star Critter':'planet'}!</div>`));
   [...P.gallery].reverse().forEach(c=>{const card=h(`<div class="gcard">${art(c,110)}<div class="n"></div><div class="d">${prettyDate(c.date)}</div></div>`);
     card.querySelector('.n').textContent=c.name;card.firstElementChild.style.margin='0 auto';g.append(card);});
@@ -907,7 +996,7 @@ const SKILL={
  syllable:['Syllable Slicer','Syllable division'],compound:['Word Smasher','Compound words'],fixer:['Sentence Fixer','Capitals and end punctuation'],
  nav:['Star Navigator','Coordinate grid'],potion:['Potion Master','Fraction/decimal equivalence'],shield:['Fraction Defender','Equivalent fractions, adding unlike denominators'],
  forge:['Word Smith','Prefixes, suffixes, roots'],silly:['Grammar Guru','Parts of speech'],context:['Clue Detective','Context clues'],
- shades:['Word Thermometer','Shades of meaning'],proof:['Evidence Finder','Context clues: proving it with evidence'],hand:['Handwriting Hero','Letter and number formation (tracing)'],circuit:['Circuit Whiz','Circuits, conductors and insulators'],laser:['Light Bender','Light: reflect, refract, absorb'],bowl:['Force Hero','Pushes and pulls'],cycle:['Life Cycle Pro','Life cycles'],weather:['Weather Watcher','Measuring and graphing weather'],map:['Map Master','Maps and geography'],pour:['Fraction Chef','Multiplying and dividing fractions'],edit:['Draft Doctor','Revising and editing'],pizza:['Pizza Pro','Halves, fourths, and eighths'],magnet:['Magnet Master','Magnetism and separating mixtures'],figur:['Figure-It-Out Pro','Figurative language']};
+ shades:['Word Thermometer','Shades of meaning'],proof:['Evidence Finder','Context clues: proving it with evidence'],hand:['Handwriting Hero','Letter and number formation (tracing)'],circuit:['Circuit Whiz','Circuits, conductors and insulators'],laser:['Light Bender','Light: reflect, refract, absorb'],bowl:['Force Hero','Pushes and pulls'],cycle:['Life Cycle Pro','Life cycles'],weather:['Weather Watcher','Measuring and graphing weather'],map:['Map Master','Maps and geography'],logic:['Logic Master','Inference with text evidence'],sled:['Race Judge','Comparing, ordering, and rounding decimals'],fort:['Fort Engineer','Volume of rectangular prisms'],aval:['Structure Spotter','Text structure'],esc:['Escape Artist','Mixed winter review'],pour:['Fraction Chef','Multiplying and dividing fractions'],edit:['Draft Doctor','Revising and editing'],pizza:['Pizza Pro','Halves, fourths, and eighths'],magnet:['Magnet Master','Magnetism and separating mixtures'],figur:['Figure-It-Out Pro','Figurative language']};
 function skillName(g,p,adult){if(g==='chase')return adult?(p.grade===2?'Add/subtract facts within 20':'Multiply/divide facts'):'Fact Flash';return SKILL[g]?SKILL[g][adult?1:0]:g;}
 const acc=s=>s&&s.n?Math.round(s.c/s.n*100):0;
 function statOf(type){P.stats=P.stats||{};return P.stats[type]||(P.stats[type]={n:0,c:0,h:0});}
@@ -915,7 +1004,7 @@ function statOf(type){P.stats=P.stats||{};return P.stats[type]||(P.stats[type]={
 function dayLog(){P.log=P.log||{};const d=today(),L=P.log[d]||(P.log[d]={g:{},t0:Date.now(),t1:Date.now()});L.t1=Date.now();return L;}
 function bump(type,f){const s=statOf(type);s[f]=(s[f]||0)+1;const L=dayLog(),g=L.g[type]||(L.g[type]={n:0,c:0,h:0,r:0});g[f]=(g[f]||0)+1;}
 const TEKS={2:{coin:'Math 2.5A, 2.5B',gator:'Math 2.2D',frog:'Math 2.2E, 2.2F, 2.7B',chase:'Math 2.4A',pizza:'Math 2.3A–D',builder:'RLA 2.2B',spell:'RLA 2.2C',syllable:'RLA 2.2B',compound:'RLA 2.2B',fixer:'RLA 2.11D',context:'RLA 2.3B',proof:'RLA 2.3B, 2.7C',bowl:'Science 2.7A, 2.7B',cycle:'Science 2.13D',weather:'Science 2.10B',map:'Social Studies 2.4A, 2.4B',hand:''},
-  5:{nav:'Math 5.8A–C',potion:'Review of 4.2G',shield:'Math 5.3H',chase:'Review of 3.4F',pour:'Math 5.3I, 5.3J, 5.3L',forge:'RLA 5.3C',silly:'RLA 5.11D',context:'RLA 5.3B',proof:'RLA 5.3B, 5.7C',shades:'RLA 5.3',figur:'RLA 5.10D, 5.10G',edit:'RLA 5.11C, 5.11D',circuit:'Science 5.6A, 5.8A, 5.8B',laser:'Science 5.8C',magnet:'Science 5.6A, 5.6B',map:'Social Studies 5.6C, 5.6D',hand:'RLA 5.2C'}};
+  5:{logic:'RLA 5.6F, 5.7C',sled:'Math 5.2B, 5.2C',fort:'Math 5.4G, 5.4H, 5.6A, 5.6B',aval:'RLA 5.9D, 5.10B',esc:'RLA 5.3B, 5.3C, 5.10D · Math 5.3E, 5.3K, 5.4F, 5.4H',nav:'Math 5.8A–C',potion:'Review of 4.2G',shield:'Math 5.3H',chase:'Review of 3.4F',pour:'Math 5.3I, 5.3J, 5.3L',forge:'RLA 5.3C',silly:'RLA 5.11D',context:'RLA 5.3B',proof:'RLA 5.3B, 5.7C',shades:'RLA 5.3',figur:'RLA 5.10D, 5.10G',edit:'RLA 5.11C, 5.11D',circuit:'Science 5.6A, 5.8A, 5.8B',laser:'Science 5.8C',magnet:'Science 5.6A, 5.6B',map:'Social Studies 5.6C, 5.6D',hand:'RLA 5.2C'}};
 const escH=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function reportData(range){const L=P.log||{},t=today(),wk=(()=>{const d=new Date();d.setDate(d.getDate()-6);return ymd(d);})();
   const days=Object.keys(L).filter(d=>range==='all'||(range==='week'?d>=wk&&d<=t:d===t)).sort();
@@ -1832,7 +1921,7 @@ const CTX2=[
  {s:'Sam *sprinted* to the finish line to win the race.',o:['ran very fast','walked slowly','hopped'],c:['finish','line','win','race'],e:'🏃'}];
 const bare=x=>x.toLowerCase().replace(/[^a-z’'-]/g,'');
 GAMES.context=function(stage,level,api){
-  const lv=level==null?rnd(0,4):level,g5=P.grade===5,items=deal('ctx'+P.grade,g5?CTX5:CTX2,3),prove=g5||lv>=3;let i=0;
+  const lv=level==null?rnd(0,4):level,g5=P.grade===5,items=deal('ctx'+P.grade+(WPLAY?'w':''),g5?ctxPool():CTX2,3),prove=g5||lv>=3;let i=0;
   function show(){const it=items[i],word=it.s.match(/\*([^*]+)\*/)[1];let locked=false;api.prog(i,items.length);api.clear();stage.innerHTML='';
     const w=h(`<div><div class="paper prompt">${it.e?`<div style="font-size:56px">${it.e}</div>`:''}<div class="ptitle">🔍 Use the clues! What does <b>${word}</b> mean?</div><div class="ctxs"></div>${g5?'':'<button class="speak" aria-label="Read aloud">🔊</button>'}</div><div class="opts"></div><div class="row prow" hidden><button class="btn gold pchk">Check my proof</button></div></div>`);
     const ctx=w.querySelector('.ctxs'),opts=w.querySelector('.opts'),title=w.querySelector('.ptitle');
@@ -1919,7 +2008,7 @@ const FIG_WRONG={simile:'A simile compares two things using “like” or “as.
  personification:'Personification gives human actions to something that isn’t human. Is a non-human thing acting like a person?',
  hyperbole:'Hyperbole is a giant exaggeration that can’t really be true. Is this one stretched way too far?'};
 GAMES.figur=function(stage,level,api){
-  const items=deal('fig',FIG,4);let i=0;
+  const items=deal(WPLAY?'figw':'fig',figPool(),4);let i=0;
   const show=()=>{const [s,ans]=items[i];let locked=false;api.prog(i,items.length);api.clear();stage.innerHTML='';
     const w=h(`<div><div class="paper prompt">🎭 What kind of figurative language is this?<div class="ctxs"></div></div><div class="opts"></div></div>`);
     w.querySelector('.ctxs').textContent=`“${s}”`;
@@ -2092,6 +2181,7 @@ const DISC={2:[
  ['The Supreme Court is part of the judicial branch.',true,'It is the highest court in the United States.'],
  ['Sedimentary rock forms in layers.',true,'Layers of sand, mud, and shells get pressed together over a very long time.'],
  ['Sound travels faster through water than through air.',true,'Sound moves about four times faster in water because the particles are closer together.'],
+ ['Sounds from above the water are hard to hear when you are underwater.',true,'Most of the sound bounces off the surface, and our ears are built to hear through air, so sounds from above come through muffled.'],
  ['Plants get their food from the soil.',false,'Plants make their own food using sunlight, water, and carbon dioxide from the air. Soil gives them water and minerals.'],
  ['One full spin of Earth takes about a year.',false,'One spin takes about 24 hours and makes one day. A year is one trip around the Sun.'],
  ['Salt dissolves faster in hot water than in cold water.',true,'Heat makes water particles move faster, so they mix with the salt more quickly.'],
@@ -3273,8 +3363,8 @@ GAMES.compound=function(stage,level,api){
 
 /* ---------- Safe Cracker (Word Forge, Gr 5) ---------- */
 GAMES.forge=function(stage,level,api){
-  const pool=level==null?FORGE:FORGE.filter(f=>level<=2?f.p.length===2:f.p.length===3);
-  const items=deal('fg'+pool.length,pool,3);let i=0;
+  const base=P.grade===5?forgePool():FORGE,filt=level==null?base:base.filter(f=>level<=2?f.p.length===2:f.p.length===3),pool=filt.length?filt:base;
+  const items=deal((WPLAY?'fgw':'fg')+pool.length,pool,3);let i=0;
   const hl=level==null||level<=2,COLS=['#FF5ACD','#FFD93D','#22D3EE'];
   const stem=s=>s.toLowerCase().replace(/[^a-z ]/g,'').split(' ').filter(x=>x.length>2).map(x=>x.slice(0,4));
   function chunkMap(f){const chunks=[...f.m.matchAll(/\*([^*]+)\*/g)].map(m=>m[1]),used=new Set();return chunks.map(c=>{let best=0,bs=-1;f.p.forEach((p,k)=>{if(used.has(k))return;const a=stem(c),b=stem(MEAN[p]+' '+p);const sc=a.filter(x=>b.some(y=>y===x||x.startsWith(y)||y.startsWith(x))).length;if(sc>bs){bs=sc;best=k;}});used.add(best);return[c,best];});}
@@ -3400,10 +3490,10 @@ GAMES.pour=function(stage,level,api){
     return{t,d:pick([2,3,4]),k:pick([2,3,4])};}
   function show(){api.prog(i,kinds.length);api.clear();stage.innerHTML='';const o=gen(kinds[i]);let busy=false,sel=null,finished=false;
     // build cups: unit = 1/U of a cup
-    let U,cups=[],ticket,sub;
-    if(o.t==='mul'){U=o.d;for(let k=0;k<o.N;k++)cups.push({cap:U,amt:o.a,big:true});ticket=`Blueberry muffins: <b>${o.N} batches</b>. Each batch needs ${frHTML(o.a,o.d)} cup of blueberries.`;sub='Pour the cups together to fill as many whole cups as you can.';}
-    else if(o.t==='div'){U=o.d;for(let k=0;k<o.W;k++)cups.push({cap:U,amt:U,big:true});cups.push({cap:1,amt:0,tin:true});ticket=`We have <b>${o.W} cup${o.W>1?'s':''}</b> of batter. Each muffin cup holds ${frHTML(1,o.d)} cup.`;sub='Pour the batter into the muffin cups until it’s all used up.';}
-    else{U=o.d*o.k;cups.push({cap:U,amt:o.k,big:true});for(let k=0;k<o.k;k++)cups.push({cap:U,amt:0,big:true,share:true});ticket=`${frHTML(1,o.d)} cup of frosting shared equally on <b>${o.k} cupcakes</b>.`;sub='Pour an equal share into each cupcake’s cup.';}
+    let U,cups=[],ticket,sub;const wint=WPLAY||(winterOn()&&P.grade===5&&Math.random()<.5);
+    if(o.t==='mul'){U=o.d;for(let k=0;k<o.N;k++)cups.push({cap:U,amt:o.a,big:true});ticket=wint?`Big-batch hot cocoa: <b>${o.N} batches</b>. Each batch needs ${frHTML(o.a,o.d)} cup of cocoa mix.`:`Blueberry muffins: <b>${o.N} batches</b>. Each batch needs ${frHTML(o.a,o.d)} cup of blueberries.`;sub='Pour the cups together to fill as many whole cups as you can.';}
+    else if(o.t==='div'){U=o.d;for(let k=0;k<o.W;k++)cups.push({cap:U,amt:U,big:true});cups.push({cap:1,amt:0,tin:true});ticket=wint?`We have <b>${o.W} cup${o.W>1?'s':''}</b> of trail mix. Each snack cup holds ${frHTML(1,o.d)} cup.`:`We have <b>${o.W} cup${o.W>1?'s':''}</b> of batter. Each muffin cup holds ${frHTML(1,o.d)} cup.`;sub='Pour the batter into the muffin cups until it’s all used up.';}
+    else{U=o.d*o.k;cups.push({cap:U,amt:o.k,big:true});for(let k=0;k<o.k;k++)cups.push({cap:U,amt:0,big:true,share:true});ticket=wint?`${frHTML(1,o.d)} cup of whipped cream shared equally on <b>${o.k} mugs of cocoa</b>.`:`${frHTML(1,o.d)} cup of frosting shared equally on <b>${o.k} cupcakes</b>.`;sub='Pour an equal share into each cupcake’s cup.';}
     const w=h(`<div><div class="paper xban"><div><div class="xb1 tk"></div><div class="xb2"></div></div><button class="speak">🔊</button></div>
       <div class="pourscene"><svg class="poursvg"></svg></div><div class="row"><button class="btn ghost sm undo">↶ Undo pour</button><button class="btn ghost sm rst">↺ Start over</button></div><div class="pcard"></div></div>`);
     w.querySelector('.tk').innerHTML=ticket;w.querySelector('.xb2').textContent=sub;
@@ -3632,6 +3722,349 @@ GAMES.edit=function(stage,level,api){
     const ov=h(`<div class="overlay"><div class="modal"><div style="font-size:60px">📖</div><h2>Draft fixed!</h2><p>“${D.t}” is ready for the class book.</p><div class="row"><button class="btn gold">Continue</button></div></div></div>`);ov.querySelector('button').onclick=()=>{ov.remove();api.finish();};document.body.append(ov);};
   setAns();stage.append(w);draw();
 };
+
+/* ===================== WINTER LODGE (seasonal: Dec–Feb, Gr 5) ===================== */
+/* Winter Lodge: hidden in December while Santa’s Workshop is open; Jan–Feb plan decided later. */
+function winterOn(){if(S.tester)return true;const m=+today().split('-')[1];return m<=2;}
+function workshopOn(){if(S.tester)return true;return +today().split('-')[1]===12;}
+function seasonKey(){const [y,m]=today().split('-').map(Number);return m===12?y+'-'+(y+1):(m<=2?(y-1)+'-'+y:y+'-'+(y+1));}
+let WPLAY=false;
+const WGAMES=['logic','sled','fort','aval'];
+function wState(){P.winter=P.winter||{};if(P.winter.key!==seasonKey())P.winter={key:seasonKey(),flakes:0,esc:{},seen:{}};P.winter.seen=P.winter.seen||{};return P.winter;}
+const FLAKE_COLS=['#22D3EE','#F5F8FF','#FF5ACD','#FFD93D','#7CFBB2','#FF8A3D','#A78BFA','#9FE6FB','#FFE98A','#FFA8E6','#C4D2F5','#B9FBD9'];
+function flakeSVG(i,size){const c=FLAKE_COLS[i%12],br=[.35,.5,.6,.45][i%4],tip=6+(i%3)*3;let s=`<svg viewBox="-50 -50 100 100" width="${size}" height="${size}" aria-hidden="true">`;
+  for(let a=0;a<6;a++){const r=a*Math.PI/3,cx=Math.cos(r),cy=Math.sin(r),bx=cx*40*br,by=cy*40*br,px=-cy,py=cx;
+    s+=`<line x1="0" y1="0" x2="${(cx*40).toFixed(1)}" y2="${(cy*40).toFixed(1)}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+    s+=`<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx+cx*tip+px*tip).toFixed(1)}" y2="${(by+cy*tip+py*tip).toFixed(1)}" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
+    s+=`<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx+cx*tip-px*tip).toFixed(1)}" y2="${(by+cy*tip-py*tip).toFixed(1)}" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;}
+  return s+`<circle r="${5+(i%2)*2}" fill="${c}"/></svg>`;}
+function earnFlake(){const w=wState();if(w.flakes>=12)return;w.flakes++;save();const n=w.flakes;
+  const ov=h(`<div class="overlay"><div class="modal"><div class="flkpop">${flakeSVG(n-1,120)}</div><h2>New snowflake!</h2><p>Snowflake ${n} of 12 for your winter collection.</p><div class="row"><button class="btn gold">Awesome!</button></div></div></div>`);
+  ov.querySelector('button').onclick=()=>ov.remove();document.body.append(ov);kidSay('New snowflake!');}
+/* two tries, then gently show the answer */
+function twoTries(api,text,fn){api.answer(text,()=>{fn();api.tick();});return{miss(msg){api.coach(msg);}};}
+
+/* ---------- Winter Lodge screen ---------- */
+function escWeek(){const [y,m,d]=today().split('-').map(Number);const sy=m===12?y:y-1;const start=Date.UTC(sy,11,1),now=Date.UTC(y,m-1,d);return Math.max(0,Math.floor((now-start)/(7*864e5)));}
+function escNow(){const wk=escWeek();return{wk,E:ESC[wk%ESC.length],key:'w'+wk};}
+function renderWinter(){WPLAY=false;app.innerHTML='';const ws=wState(),{E,key}=escNow(),pr=ws.esc[key]||{i:0,done:false};
+  const w=h(`<div class="wlodge"><div class="topbar"><button class="btn ghost sm back">‹ Vault</button><div class="who">❄️ Winter Lodge</div><div style="width:70px"></div></div>
+    <div class="wl-sub">Open December through February</div>
+    <div class="wl-esc"><div class="wl-k">THIS WEEK’S CHALLENGE</div><div class="wl-t"></div><div class="wl-i"></div><div class="wl-code"></div><div class="row" style="justify-content:flex-start"><button class="btn gold go"></button></div></div>
+    <div class="wl-h">WINTER GAMES</div><div class="wl-games"></div>
+    <div class="wl-h">WINTER ROUNDS IN YOUR GAMES</div><div class="wl-extras"></div>
+    <div class="wl-h">SNOWFLAKE COLLECTION · ${ws.flakes} of 12</div><div class="wl-flakes"></div></div>`);
+  w.querySelector('.back').onclick=()=>renderVault();
+  w.querySelector('.wl-t').textContent=E.title;w.querySelector('.wl-i').textContent=pr.done?'You escaped! A new escape opens next week.':E.intro;
+  w.querySelector('.wl-code').innerHTML=[...E.word].map((ch,k)=>`<span class="${k<pr.i||pr.done?'on':''}">${k<pr.i||pr.done?ch:''}</span>`).join('');
+  const go=w.querySelector('.go');go.textContent=pr.done?(S.tester?'🧪 Play it again':'Escaped! ✓'):pr.i?'Keep going ›':'Start the escape ›';go.disabled=pr.done&&!S.tester;
+  go.onclick=()=>{if(pr.done&&S.tester){ws.esc[key]={i:0,done:false};save();}renderGame('esc',null,renderWinter,renderWinter);};
+  const gg=w.querySelector('.wl-games');WGAMES.forEach(t=>{const b=h(`<button class="wl-g"><span class="ic">${GAME[t].icon}</span><b>${GAME[t].name}</b><span>${GAME[t].sub}</span></button>`);b.onclick=()=>renderGame(t,null,renderWinter,renderWinter);gg.append(b);});
+  const ex=w.querySelector('.wl-extras');[['pour','hot cocoa and trail mix'],['figur','frozen figures'],['forge','winter word parts'],['context','The Whiteout case file']].forEach(([t,sub])=>{
+    const b=h(`<button class="wl-x"><span class="ic">${GAME[t].icon}</span><span><b>${GAME[t].name}</b><br><small>${sub}</small></span><span class="tg">WINTER</span></button>`);
+    b.onclick=()=>{WPLAY=true;renderGame(t,null,()=>{WPLAY=false;renderWinter();},()=>{WPLAY=false;renderWinter();});};ex.append(b);});
+  const fl=w.querySelector('.wl-flakes');for(let k=0;k<12;k++)fl.append(h(`<div class="wl-f ${k<ws.flakes?'on':''}">${k<ws.flakes?flakeSVG(k,46):'?'}</div>`));
+  app.append(w);}
+
+/* ---------- Weekly escape ---------- */
+GAMES.esc=function(stage,level,api){
+  const ws=wState(),{E,key}=escNow();const pr=ws.esc[key]=ws.esc[key]||{i:0,done:false};save();
+  const N=E.qs.length;
+  function door(){return`<div class="esc-door"><svg class="esc-icicles" viewBox="0 0 400 20" preserveAspectRatio="none"><path d="M4 0 L14 0 L9 12Z" fill="#EEF0FF"/><path d="M26 0 L36 0 L31 16Z" fill="#EEF0FF"/><path d="M48 0 L58 0 L53 20Z" fill="#EEF0FF"/><path d="M70 0 L80 0 L75 12Z" fill="#EEF0FF"/><path d="M92 0 L102 0 L97 16Z" fill="#EEF0FF"/><path d="M114 0 L124 0 L119 20Z" fill="#EEF0FF"/><path d="M136 0 L146 0 L141 12Z" fill="#EEF0FF"/><path d="M158 0 L168 0 L163 16Z" fill="#EEF0FF"/><path d="M180 0 L190 0 L185 20Z" fill="#EEF0FF"/><path d="M202 0 L212 0 L207 12Z" fill="#EEF0FF"/><path d="M224 0 L234 0 L229 16Z" fill="#EEF0FF"/><path d="M246 0 L256 0 L251 20Z" fill="#EEF0FF"/><path d="M268 0 L278 0 L273 12Z" fill="#EEF0FF"/><path d="M290 0 L300 0 L295 16Z" fill="#EEF0FF"/><path d="M312 0 L322 0 L317 20Z" fill="#EEF0FF"/><path d="M334 0 L344 0 L339 12Z" fill="#EEF0FF"/><path d="M356 0 L366 0 L361 16Z" fill="#EEF0FF"/><path d="M378 0 L388 0 L383 20Z" fill="#EEF0FF"/></svg><div class="esc-panel"></div><div class="esc-lock">${[...E.word].map((ch,k)=>`<span class="${k<pr.i?'on':''} ${k===pr.i?'cur':''}">${k<pr.i?ch:''}</span>`).join('')}</div></div>`;}
+  function show(){if(pr.i>=N)return win();api.prog(pr.i,N);api.clear();stage.innerHTML='';const [q,opts,hint]=E.qs[pr.i];let locked=false;
+    const w=h(`<div>${pr.i===0?`<div class="paper xban"><div><div class="xb1"></div>${E.kind==='math'?'<div class="xb2">✏️ Get scratch paper and a pencil.</div>':''}</div></div>`:''}${door()}<div class="paper esc-q"><div class="esc-k">CLUE ${pr.i+1} OF ${N}</div><div class="esc-t"></div><div class="esc-o"></div></div></div>`);
+    const x1=w.querySelector('.xb1');if(x1)x1.textContent=E.intro;w.querySelector('.esc-t').textContent=q;
+    const ok=opts[0],btns=[];const T=twoTries(api,`The answer is “${ok}.” ${hint}`,()=>{locked=true;btns.forEach(b=>{if(b.dataset.v===ok)b.classList.add('reveal');else b.classList.add('used');});drop(1500);});
+    shuffle(opts.slice()).forEach(o=>{const b=h(`<button class="esc-b"></button>`);b.textContent=o;b.dataset.v=o;btns.push(b);
+      b.onclick=()=>{if(locked||b.classList.contains('used'))return;if(o===ok){locked=true;b.classList.add('reveal');api.coach(`Yes! A letter drops into the lock.`,'good');burstAt(b);drop(1300);}
+        else{b.classList.add('used');T.miss(hint);}};w.querySelector('.esc-o').append(b);});
+    stage.append(w);kidSay(q);}
+  function drop(ms){api.later(()=>{pr.i++;save();tick(1500,.06,.07);show();},ms);}
+  function win(){pr.done=true;save();api.prog(N,N);stage.innerHTML='';chime();
+    const w=h(`<div>${door().replace('esc-door','esc-door open')}<div class="paper" style="text-align:center"><h2 class="sh">The door swings open!</h2><p>The code was <b>${E.word}</b>. You escaped!</p><div class="row"><button class="btn gold">Back to the Lodge</button></div></div></div>`);
+    w.querySelector('.esc-lock').querySelectorAll('span').forEach((s,k)=>{s.className='on';s.textContent=E.word[k];});
+    w.querySelector('button').onclick=()=>api.finish();stage.append(w);burstAt(w.querySelector('.esc-lock'));earnFlake();}
+  show();
+};
+
+/* ---------- Snowed-In Logic Grid ---------- */
+GAMES.logic=function(stage,level,api){
+  const Z=deal('logic',LOGIC,1)[0];const K=Z.kids,B=[Z.acts,Z.items];
+  const cell={};K.forEach(k=>{cell[k]=[['','','',''],['','','','']];});const locked={};const proofsLeft=Z.proofs.slice();let mode='grid',pf=null,done=false;
+  const tries={};
+  api.prog(0,1);stage.innerHTML='';
+  const w=h(`<div><div class="paper xban"><div><div class="xb1"></div><div class="xb2">Tap a box once for ✕, twice for a dot ●. The clues don’t say everything, so you’ll have to infer.</div></div><button class="speak">🔊</button></div>
+    <div class="paper lg-clues"><div class="lg-k">CLUES</div><div class="lg-list"></div></div>
+    <div class="lg-gridwrap"><table class="lg-grid"></table></div><div class="lg-proof" hidden><div class="lg-pk">PROVE IT</div><div class="lg-pq"></div><div class="row"><button class="btn gold sm pchk">Check</button></div></div></div>`);
+  w.querySelector('.xb1').textContent=Z.intro;w.querySelector('.speak').onclick=()=>say(Z.intro+' '+Z.clues.join(' '));
+  const list=w.querySelector('.lg-list'),tbl=w.querySelector('.lg-grid'),pbox=w.querySelector('.lg-proof');
+  function drawClues(){list.innerHTML='';Z.clues.forEach((c,ci)=>{const row=h(`<div class="lg-c ${pf&&pf.clue===ci?'act':''}"><b>${ci+1}.</b> </div>`);
+      if(pf&&pf.clue===ci){c.split(' ').forEach((tok,k)=>{const b=h(`<button class="ptok ${pf.sel.has(k)?'on':''} ${pf.shown&&pf.words.includes(bare(tok))?'clue':''}"></button>`);b.textContent=tok;b.onclick=()=>{if(pf.shown)return;pf.sel.has(k)?pf.sel.delete(k):pf.sel.add(k);drawClues();};row.append(b);row.append(document.createTextNode(' '));});}
+      else row.append(document.createTextNode(c));list.append(row);});}
+  function drawGrid(){let s='<tr><th></th>'+B[0].map(a=>`<th class="lg-h a"><span>${a}</span></th>`).join('')+'<th class="lg-sep"></th>'+B[1].map(a=>`<th class="lg-h b"><span>${a}</span></th>`).join('')+'</tr>';
+    K.forEach(k=>{s+=`<tr><th class="lg-r">${k}</th>`;[0,1].forEach(bk=>{if(bk===1)s+='<td class="lg-sep"></td>';for(let j=0;j<4;j++){const v=cell[k][bk][j],lk=locked[k+bk]===j;s+=`<td><button class="lg-cell ${v==='o'?'dot':''} ${v==='x'?'ex':''} ${lk?'lock':''}" data-k="${k}" data-b="${bk}" data-j="${j}">${v==='o'?'●':v==='x'?'✕':''}</button></td>`;}});s+='</tr>';});
+    tbl.innerHTML=s;tbl.querySelectorAll('.lg-cell').forEach(b=>b.onclick=()=>tap(b.dataset.k,+b.dataset.b,+b.dataset.j));}
+  function place(k,bk,j){locked[k+bk]=j;for(let q=0;q<4;q++)cell[k][bk][q]=q===j?'o':'x';K.forEach(o=>{if(o!==k&&cell[o][bk][j]!=='o')cell[o][bk][j]='x';});}
+  function tap(k,bk,j){if(mode!=='grid'||done||locked[k+bk]!=null)return;const v=cell[k][bk][j];
+    if(v===''){cell[k][bk][j]='x';tick(900,.02,.03);drawGrid();return;}
+    if(v==='x'){const right=Z.sol[k][bk]===j;
+      if(right){place(k,bk,j);tick(1500,.05,.06);api.coach(`Yes! ${k}’s ${bk===0?'activity':'item'}: ${B[bk][j]}.`,'good');drawGrid();afterDot(k,bk);return;}
+      cell[k][bk][j]='';drawGrid();const tk=k+bk;tries[tk]=(tries[tk]||0)+1;
+      if(tries[tk]>=2){const r=Z.sol[k][bk];place(k,bk,r);api.coach(`Here it is: ${k}’s ${bk===0?'activity':'item'} is ${B[bk][r]}. Reread the clues to see which one proves it.`,'info');bump('logic','r');api.tick();drawGrid();afterDot(k,bk);}
+      else api.coach(`That doesn’t fit the clues for ${k}. Reread them. Which clue rules that out?`);return;}
+    cell[k][bk][j]='';drawGrid();}
+  function afterDot(k,bk){const p=proofsLeft.find(p=>p.kid===k&&p.blk===bk);if(p){proofsLeft.splice(proofsLeft.indexOf(p),1);startProof(p);return;}checkWin();}
+  function startProof(p){mode='proof';pf={...p,sel:new Set(),shown:false};pf.T=twoTries(api,`These words were the proof: ${p.words.join(', ')}. They show it without saying it.`,()=>{pf.shown=true;drawClues();api.later(endProof,1800);});
+    pbox.hidden=false;pbox.querySelector('.lg-pq').textContent=p.q;drawClues();try{list.parentElement.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}}
+  function endProof(){mode='grid';pf=null;pbox.hidden=true;drawClues();checkWin();}
+  pbox.querySelector('.pchk').onclick=()=>{if(!pf||pf.shown)return;const toks=Z.clues[pf.clue].split(' ');
+    if(!pf.sel.size){api.coach('Tap the words in the glowing clue first.','info');return;}
+    const picked=[...pf.sel].map(k=>bare(toks[k])),good=picked.every(x=>pf.words.includes(x))&&picked.length>=Math.min(2,pf.words.length);
+    if(good){api.coach('That’s your proof! Those words tell you without saying it.','good');pf.shown=true;drawClues();api.later(endProof,1400);}
+    else pf.T.miss(picked.some(x=>!pf.words.includes(x))?'Some of those words don’t help. Which words paint the picture of what they were doing?':'Find at least two words that prove it.');};
+  function checkWin(){if(K.every(k=>locked[k+0]!=null&&locked[k+1]!=null)&&!done){done=true;chime();burstAt(tbl);api.coach('Puzzle solved! Every kid matched with an activity and an item.','good');
+      api.later(()=>{earnFlake();api.finish();},1800);}}
+  stage.append(w);drawClues();drawGrid();kidSay(Z.intro);
+};
+
+/* ---------- Sled Race Results ---------- */
+const SLED_NAMES=['Ana','Ben','Cole','Dev','Eli','Fay','Gia','Hugo','Ivy','Jon','Kat','Leo','Mae','Nico','Oli','Pia'];
+const SLED_COLS=['#FF5ACD','#22D3EE','#FFD93D','#FF8A3D','#6832F6','#7CFBB2'];
+function sledSet(){const W=rnd(11,16),decs=shuffle(['.08','.8','.085','.008','.705','.75','.07','.7','.058','.58','.508','.805','.05','.5','.085','.71']);
+  const out=[],seen=new Set();for(const d of decs){const v=Number(W+d);if(seen.has(v))continue;seen.add(v);out.push(String(W)+d);if(out.length===6)break;}
+  const names=shuffle(SLED_NAMES).slice(0,6);return out.map((t,k)=>({n:names[k],t,v:Number(t),c:SLED_COLS[k]}));}
+const SLED_PACK=[['Ana','14.08'],['Ben','14.8'],['Cole','14.085'],['Dev','14.705'],['Eli','14.75'],['Fay','14.007']].map(([n,t],k)=>({n,t,v:Number(t),c:SLED_COLS[k]}));
+const andList=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+', and '+a[a.length-1];
+const rnd2=(v,p)=>Math.round(v*Math.pow(10,p)+1e-9)/Math.pow(10,p);
+GAMES.sled=function(stage,level,api){
+  const ws=wState(),lv=level==null?rnd(0,4):level;const kinds=['podium','round','podium'];let i=0;
+  const next=ms=>api.later(()=>{i++;i<kinds.length?show():(earnFlake(),api.finish());},ms||1900);
+  function chip(r){return`<span class="sl-sled" style="background:${r.c}"></span><span class="sl-n">${r.n}</span><span class="sl-t">${r.t} s</span>`;}
+  function show(){api.prog(i,kinds.length);api.clear();stage.innerHTML='';
+    let R;if(i===0&&!ws.seen.sled){R=SLED_PACK.map(x=>({...x}));ws.seen.sled=1;save();}else R=sledSet();
+    if(kinds[i]==='podium')podium(R);else rounding(R);}
+  function podium(R){const order=R.slice().sort((a,b)=>a.v-b.v),spot=[null,null,null];let sel=null;const miss=[0,0,0],T=[0,1,2].map(k=>({miss(msg){miss[k]++;if(miss[k]>=2){api.coach(`${order[k].n} gets ${['1st','2nd','3rd'][k]} with ${order[k].t} s. ${explain(k)}`,'info');bump('sled','r');api.tick();put(k,order[k]);}else api.coach(msg);}}));
+    const w=h(`<div><div class="paper xban"><div><div class="xb1">Least time wins! Put the top 3 racers on the podium.</div><div class="xb2">Tap a racer, then tap a podium spot. Times are in seconds, to the thousandth.</div></div></div>
+      <div class="sl-k">RESULTS BOARD</div><div class="sl-board"></div><div class="sl-pod"><div class="sl-p p2" data-k="1"><div class="sl-slot"></div><div class="sl-blk">2nd</div></div><div class="sl-p p1" data-k="0"><div class="sl-slot"></div><div class="sl-blk">1st</div></div><div class="sl-p p3" data-k="2"><div class="sl-slot"></div><div class="sl-blk">3rd</div></div></div>
+      <div class="muted" style="text-align:center;margin-top:8px">Tip: line up the decimal points and compare place by place: tenths, then hundredths, then thousandths.</div></div>`);
+    const board=w.querySelector('.sl-board');
+    function draw(){board.innerHTML='';R.forEach(r=>{if(spot.includes(r))return;const b=h(`<button class="sl-r ${sel===r?'on':''}">${chip(r)}</button>`);b.onclick=()=>{sel=sel===r?null:r;tick(1200,.02,.03);draw();};board.append(b);});
+      w.querySelectorAll('.sl-p').forEach(p=>{const k=+p.dataset.k;p.querySelector('.sl-slot').innerHTML=spot[k]?`<div class="sl-r placed">${chip(spot[k])}</div>`:'';});}
+    function put(k,r){spot[k]=r;sel=null;draw();if(spot.every(Boolean)){chime();burstAt(w.querySelector('.sl-pod'));api.coach(`Podium set: ${order.slice(0,3).map(x=>x.t).join(' < ')}.`,'good');next(2200);}}
+    function explain(k){const a=order[k],b=order[k+1];return b?`${a.t} is less than ${b.t}.`:'';}
+    w.querySelectorAll('.sl-p').forEach(p=>p.onclick=()=>{const k=+p.dataset.k;if(spot[k]||!sel)return;
+      if(sel===order[k]){tick(1500,.05,.06);put(k,sel);}else{const s=sel;sel=null;draw();
+        const msg=s.v<order[k].v?`${s.t} is so fast it belongs higher on the podium!`:`Someone was faster than ${s.t}. Compare the tenths place first, then hundredths, then thousandths.`;T[k].miss(msg);}});
+    draw();stage.append(w);kidSay('Least time wins! Put the top 3 racers on the podium.');}
+  function rounding(R){const p=lv>=3&&Math.random()<.5?2:1;let tgt,good;for(let g=0;g<40;g++){const t=pick(R);tgt=rnd2(t.v,p);good=R.filter(r=>rnd2(r.v,p)===tgt);if(good.length>=2&&good.length<=3)break;}
+    if(good.length<2){R=sledSet();return rounding(R);}
+    const place=p===1?'tenth':'hundredth',sel=new Set();let shown=false;
+    const T=twoTries(api,`${andList(good.map(r=>r.t))} all round to ${tgt.toFixed(p)}. Look at the digit just after the ${place}s place: 5 or more rounds up.`,()=>{shown=true;good.forEach(r=>sel.add(r));draw();next(2200);});
+    const w=h(`<div><div class="paper xban"><div><div class="xb1">The big scoreboard rounds to the nearest ${place}. It shows <b>${tgt.toFixed(p)}</b>.</div><div class="xb2">Tap EVERY racer whose time could be behind it. Then check.</div></div></div>
+      <div class="sl-score">${tgt.toFixed(p)} s</div><div class="sl-board"></div><div class="row"><button class="btn gold chk">Check</button></div></div>`);
+    const board=w.querySelector('.sl-board');
+    function draw(){board.innerHTML='';R.forEach(r=>{const b=h(`<button class="sl-r ${sel.has(r)?'on':''}">${chip(r)}</button>`);b.onclick=()=>{if(shown)return;sel.has(r)?sel.delete(r):sel.add(r);tick(1200,.02,.03);draw();};board.append(b);});}
+    w.querySelector('.chk').onclick=()=>{if(shown)return;if(!sel.size){api.coach('Tap at least one racer.','info');return;}
+      const extra=[...sel].filter(r=>!good.includes(r)),miss=good.filter(r=>!sel.has(r));
+      if(!extra.length&&!miss.length){shown=true;chime();api.coach(`Yes! ${andList(good.map(r=>r.t))} round to ${tgt.toFixed(p)}.`,'good');burstAt(w.querySelector('.sl-score'));next(2200);}
+      else T.miss(extra.length?`${extra[0].t} doesn’t round to ${tgt.toFixed(p)}. Look at the digit just after the ${place}s place.`:`You missed one! Check every time on the board.`);};
+    draw();stage.append(w);}
+  show();
+};
+
+/* ---------- Snow Fort Builders ---------- */
+function fortSVG(l,wd,ht,fill,showH){const u=Math.min(40,300/(l+wd+ht*1.3)),W=520,H=330,cx=W/2-(l-wd)*u*0.43,cy=H-24-(l+wd)*u*0.5;
+  const iso=(x,y,z)=>[cx+(x-y)*u*0.866,cy+(x+y)*u*0.5-z*u];const P=(x,y,z)=>iso(x,y,z).map(v=>v.toFixed(1)).join(',');
+  let s=`<svg class="ft-svg" viewBox="0 0 ${W} ${H}"><ellipse cx="${W/2}" cy="${H-30}" rx="${W*.42}" ry="28" fill="#EEF0FF" opacity=".12"/><polygon points="${P(0,0,0)} ${P(l,0,0)} ${P(l,wd,0)} ${P(0,wd,0)}" fill="#2D3768"/>`;
+  const cubes=[];for(let z=0;z<ht+3;z++)for(let x=0;x<l;x++)for(let y=0;y<wd;y++){const n=z*l*wd+x*wd+y;if(n<fill)cubes.push([x,y,z]);}
+  cubes.sort((a,b)=>(a[0]+a[1])-(b[0]+b[1])||a[2]-b[2]);
+  cubes.forEach(([x,y,z])=>{const over=z>=ht;const t=over?'#FFE3F6':'#FFFFFF',lf=over?'#FFC2EC':'#DCE6FF',rt=over?'#FFA8E6':'#C4D2F5';
+    s+=`<polygon points="${P(x,y,z+1)} ${P(x+1,y,z+1)} ${P(x+1,y+1,z+1)} ${P(x,y+1,z+1)}" fill="${t}" stroke="#9fb3d9" stroke-width="1.2"/><polygon points="${P(x,y+1,z)} ${P(x+1,y+1,z)} ${P(x+1,y+1,z+1)} ${P(x,y+1,z+1)}" fill="${lf}" stroke="#9fb3d9" stroke-width="1.2"/><polygon points="${P(x+1,y,z)} ${P(x+1,y+1,z)} ${P(x+1,y+1,z+1)} ${P(x+1,y,z+1)}" fill="${rt}" stroke="#9fb3d9" stroke-width="1.2"/>`;});
+  [[[0,0,0],[0,0,ht]],[[l,0,0],[l,0,ht]],[[l,wd,0],[l,wd,ht]],[[0,wd,0],[0,wd,ht]],[[0,0,ht],[l,0,ht]],[[l,0,ht],[l,wd,ht]],[[l,wd,ht],[0,wd,ht]],[[0,wd,ht],[0,0,ht]]].forEach(([a,b])=>{const [x1,y1]=iso(...a),[x2,y2]=iso(...b);s+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#22D3EE" stroke-width="2.5" stroke-dasharray="7 5"/>`;});
+  const [lx,ly]=iso(l/2,wd,0),[wx,wy]=iso(l,wd/2,0),[hx,hy]=iso(0,wd,ht/2);
+  s+=`<text x="${(lx-14).toFixed(0)}" y="${(ly+26).toFixed(0)}" text-anchor="end" class="ft-lab">${l} ft long</text><text x="${(wx+14).toFixed(0)}" y="${(wy+24).toFixed(0)}" class="ft-lab">${wd} ft wide</text><text x="${(hx-14).toFixed(0)}" y="${hy.toFixed(0)}" text-anchor="end" class="ft-lab h">${showH?ht+' ft tall':'? ft tall'}</text>`;
+  return s+'</svg>';}
+GAMES.fort=function(stage,level,api){
+  const ws=wState(),lv=level==null?rnd(0,4):level;const kinds=lv<=1?['height','count','height']:['height','count','two'];let i=0;
+  const next=ms=>api.later(()=>{i++;i<kinds.length?show():(earnFlake(),api.finish());},ms||1900);
+  function dims(){let l,w,hh;do{l=rnd(2,6);w=rnd(2,4);hh=rnd(2,4);}while(l*w*hh>60||l===w&&w===hh);return[l,w,hh];}
+  function show(){api.prog(i,kinds.length);api.clear();stage.innerHTML='';const t=kinds[i];
+    if(t==='height'){let [l,w,hh]=dims();if(i===0&&!ws.seen.fort){[l,w,hh]=[3,2,3];ws.seen.fort=1;save();}build('height',l,w,hh);}
+    else if(t==='count'){let [l,w,hh]=dims();if(!ws.seen.fortc){[l,w,hh]=[5,4,3];ws.seen.fortc=1;save();}build('count',l,w,hh);}
+    else two();}
+  function build(mode,l,wd,hh){const V=l*wd*hh;let val=mode==='height'?1:l*wd,busy=false,done=false;
+    const T=twoTries(api,mode==='height'?`One layer is ${l} × ${wd} = ${l*wd} blocks. ${V} ÷ ${l*wd} = ${hh}, so the bin needs to be ${hh} ft tall.`:`One layer is ${l} × ${wd} = ${l*wd} blocks. There are ${hh} layers, so ${l*wd} × ${hh} = ${V} blocks.`,()=>{val=mode==='height'?hh:V;paint();busy=true;fill(V,hh,()=>card(l,wd,hh,V));});
+    const head=mode==='height'?`Build a storage bin that holds exactly <b>${V} cubic feet</b> of snow. It is ${l} ft long and ${wd} ft wide. How tall should it be?`:`This bin is ${l} ft long, ${wd} ft wide, and ${hh} ft tall. How many 1-foot snow blocks will fill it?`;
+    const w=h(`<div><div class="paper xban"><div><div class="xb1">${head}</div><div class="xb2">✏️ Work it out first. Then set your number and pack the bin. Each block is 1 cubic foot.</div></div></div>
+      <div class="ft-scene"></div><div class="ft-ctl"><div class="ft-step"><div class="ft-k">${mode==='height'?'SET THE HEIGHT':'HOW MANY BLOCKS?'}</div><div class="ft-row">${mode==='count'?'<button class="btn ghost sm m10">−10</button>':''}<button class="btn ghost sm m1">−</button><div class="ft-val"></div><button class="btn ghost sm p1">+</button>${mode==='count'?'<button class="btn ghost sm p10">+10</button>':''}</div></div><button class="btn gold big pack">Pack the bin</button></div><div class="ft-card"></div></div>`);
+    const scene=w.querySelector('.ft-scene'),vEl=w.querySelector('.ft-val');
+    const paint=()=>{vEl.textContent=mode==='height'?val+' ft':val;};
+    const drawEmpty=()=>{scene.innerHTML=fortSVG(l,wd,mode==='height'?Math.max(val,1):hh,0,mode==='count');};
+    const step=d=>{if(busy||done)return;val=Math.max(1,Math.min(mode==='height'?6:99,val+d));paint();if(mode==='height')drawEmpty();tick(1000,.02,.03);};
+    w.querySelector('.m1').onclick=()=>step(-1);w.querySelector('.p1').onclick=()=>step(1);if(mode==='count'){w.querySelector('.m10').onclick=()=>step(-10);w.querySelector('.p10').onclick=()=>step(10);}
+    function fill(n,shownH,cb){const lay=l*wd;let f=0;(function go(){f=Math.min(n,f+lay);scene.innerHTML=fortSVG(l,wd,shownH,f,true);tick(700,.05,.05);if(f<n)setTimeout(go,380);else setTimeout(cb,300);})();}
+    w.querySelector('.pack').onclick=()=>{if(busy||done)return;busy=true;
+      if(mode==='height'){fill(V,val,()=>{busy=false;if(val===hh){done=true;chime();api.coach(`Packed! ${val} ft tall is a perfect fit. Now write it on the build card.`,'good');card(l,wd,hh,V);}
+        else T.miss(val<hh?`Overflow! The snow piled over the top. A ${val}-ft bin is too short for ${V} cubic feet.`:`The bin isn’t full. ${val} ft is taller than you need. How many blocks fit in one layer?`);});}
+      else{fill(val,hh,()=>{busy=false;if(val===V){done=true;chime();api.coach(`Packed! Your count fills it exactly. Now write it on the build card.`,'good');card(l,wd,hh,V);}
+        else T.miss(val>V?`Overflow! Some blocks are piled on top. Count one layer, then the layers.`:`There are empty spots. How many blocks are in one layer? How many layers?`);});}};
+    paint();drawEmpty();stage.append(w);kidSay(w.querySelector('.xb1').textContent);
+    function card(l,wd,hh,V){done=true;busy=true;const el=w.querySelector('.ft-card');const slots=[null,null,null,null];
+      const real=[l,wd,hh,V].map(String),dis=[...new Set([l+wd+hh,l*wd,V+l*wd,l*wd*2].map(String))].filter(x=>!real.includes(x)).slice(0,3),bank=shuffle(real.concat(dis));
+      const c=h(`<div class="paper rcard"><div class="rct">📝 Complete the build card</div><div class="req"><button class="rs" data-s="0"></button><span class="rop">×</span><button class="rs" data-s="1"></button><span class="rop">×</span><button class="rs" data-s="2"></button><span class="rop">=</span><button class="rs" data-s="3"></button><span class="rop" style="font-size:18px">cubic feet</span></div><div class="tiles rbank"></div><div class="row"><button class="btn gold rchk">Check</button></div></div>`);
+      const pt=()=>c.querySelectorAll('.rs').forEach((b,k)=>{b.textContent=slots[k]?slots[k].v:'?';b.classList.toggle('full',!!slots[k]);});
+      bank.forEach(v=>{const t=h(`<button class="tile sm">${v}</button>`);t.onclick=()=>{const k=slots.indexOf(null);if(k<0||t.classList.contains('used'))return;slots[k]={v,el:t};t.classList.add('used');pt();};c.querySelector('.rbank').append(t);});
+      c.querySelectorAll('.rs').forEach(b=>b.onclick=()=>{const k=+b.dataset.s;if(slots[k]){slots[k].el.classList.remove('used');slots[k]=null;pt();}});
+      let fin=false;const CT=twoTries(api,`Volume = length × width × height: ${l} × ${wd} × ${hh} = ${V} cubic feet.`,()=>{fin=true;[l,wd,hh,V].forEach((v,k)=>{if(slots[k])slots[k].el.classList.remove('used');slots[k]={v:String(v),el:{classList:{remove(){}}}};});pt();next(2200);});
+      c.querySelector('.rchk').onclick=()=>{if(fin)return;if(slots.some(v=>!v)){api.coach('Fill all four boxes first.','info');return;}
+        const f=slots.slice(0,3).map(x=>+x.v).sort((a,b)=>a-b).join(),want=[l,wd,hh].sort((a,b)=>a-b).join();
+        if(f===want&&+slots[3].v===V){fin=true;api.coach(`Build card done! ${slots.map(x=>x.v).slice(0,3).join(' × ')} = ${V} cubic feet.`,'good');burstAt(c);next(2000);}
+        else CT.miss(f!==want?'Use the bin’s three measurements: length, width, and height.':'Multiply the three measurements to find the volume.');};
+      pt();el.append(c);try{setTimeout(()=>c.scrollIntoView({behavior:'smooth',block:'center'}),60);}catch(e){}}
+  }
+  function two(){const V=pick([24,36,48,60]);const trip=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)for(let c=1;c<=6;c++)if(a*b*c===V&&a>=b&&b>=c&&c>=1&&a<=6)trip.push([a,b,c]);
+    const good=shuffle(trip).slice(0,2);if(good.length<2)return two();
+    const bad=[];let g=0;while(bad.length<2&&g++<200){const a=rnd(2,6),b=rnd(1,5),c=rnd(1,5);const v=a*b*c;if(v!==V&&Math.abs(v-V)<=V*0.5&&!bad.some(x=>x.join()===[a,b,c].join()))bad.push([a,b,c]);}
+    const bins=shuffle([...good.map(d=>({d,ok:true})),...bad.map(d=>({d,ok:false}))]);const sel=new Set();let fin=false;
+    const T=twoTries(api,`Multiply each bin’s length × width × height. ${good.map(d=>d.join(' × ')+' = '+V).join(' and ')}.`,()=>{fin=true;sel.clear();bins.forEach((b,k)=>{if(b.ok)sel.add(k);});draw(true);next(2200);});
+    const w=h(`<div><div class="paper xban"><div><div class="xb1">The fort needs snow bins that hold exactly <b>${V} cubic feet</b>. Which TWO bins work?</div><div class="xb2">✏️ Find each bin’s volume. Tap two bins, then check.</div></div></div><div class="ft-two"></div><div class="row"><button class="btn gold chk">Check</button></div></div>`);
+    const box=w.querySelector('.ft-two');
+    function draw(fillOk){box.innerHTML='';bins.forEach((b,k)=>{const [a,bb,c]=b.d;const el=h(`<button class="ft-bin ${sel.has(k)?'on':''}">${fortSVG(a,bb,c,fillOk&&b.ok?a*bb*c:0,true)}<div class="ft-bl">${a} ft × ${bb} ft × ${c} ft</div></button>`);
+      el.onclick=()=>{if(fin)return;sel.has(k)?sel.delete(k):sel.size<2&&sel.add(k);tick(1200,.02,.03);draw();};box.append(el);});}
+    w.querySelector('.chk').onclick=()=>{if(fin)return;if(sel.size<2){api.coach('Pick two bins.','info');return;}
+      const picks=[...sel].map(k=>bins[k]);if(picks.every(b=>b.ok)){fin=true;draw(true);chime();api.coach(`Yes! Both bins hold ${V} cubic feet.`,'good');next(2400);}
+      else{const b=picks.find(x=>!x.ok);T.miss(`Check the ${b.d.join(' × ')} bin. Multiply all three measurements.`);}};
+    draw();stage.append(w);}
+  show();
+};
+
+/* ---------- Text Structure Avalanche ---------- */
+const AV_S=['Description','Sequence','Cause and Effect','Problem and Solution','Compare and Contrast'];
+const AV_C={'Description':'#22D3EE','Sequence':'#7CFBB2','Cause and Effect':'#FF8A3D','Problem and Solution':'#FF5ACD','Compare and Contrast':'#FFD93D'};
+GAMES.aval=function(stage,level,api){
+  const items=deal('aval',AVAL,3);let i=0,wall=0;
+  function show(){api.prog(i,items.length);api.clear();stage.innerHTML='';const it=items[i];let state='sort',sel=new Set();
+    const w=h(`<div><div class="paper xban"><div><div class="xb1">Read the snow block. Which text structure is it? Drag it to the matching shelter, or tap the shelter.</div><div class="xb2">No timer. A wrong pick slides the block back up so you can reread.</div></div></div>
+      <div class="av-slope"><div class="av-balls">${items.slice(i+1).map(()=>'<span></span>').join('')}</div><div class="av-block paper"><svg class="av-cap" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 7 Q0 0 4 0 L96 0 Q100 0 100 7 Q96 9 92 7 Q86 10 80 7 Q74 10 68 7 Q62 10 56 7 Q50 10 44 7 Q38 10 32 7 Q26 10 20 7 Q14 10 8 7 Q4 9 0 7Z" fill="#fff" stroke="#cfd6f5" stroke-width=".4"/></svg><div class="av-p"></div></div></div>
+      <div class="av-shel"></div><div class="av-proof" hidden><div class="lg-pk">PROVE IT</div><div>Tap two signal words in the paragraph that show its structure. Then check.</div><div class="row"><button class="btn gold sm pchk">Check</button></div></div>
+      <div class="wl-h" style="margin:14px 0 6px">SNOW WALL: EACH RIGHT ANSWER ADDS A BLOCK</div><div class="av-wall">${[0,1,2].map(k=>`<span class="${k<wall?'on':''}"></span>`).join('')}</div></div>`);
+    const blk=w.querySelector('.av-block'),pEl=w.querySelector('.av-p'),shel=w.querySelector('.av-shel'),proof=w.querySelector('.av-proof');
+    const toks=it.p.split(' ');
+    function drawP(showSig){pEl.innerHTML='';if(state==='proof'||showSig){toks.forEach((tok,k)=>{const b=h(`<button class="ptok ${sel.has(k)?'on':''} ${showSig&&it.sig.includes(bare(tok))?'clue':''}"></button>`);b.textContent=tok;b.onclick=()=>{if(state!=='proof')return;sel.has(k)?sel.delete(k):sel.add(k);drawP();};pEl.append(b);pEl.append(document.createTextNode(' '));});}else pEl.textContent=it.p;}
+    const T=twoTries(api,`This one is ${it.s.toLowerCase()}. ${AV_TIP[it.s]}`,()=>landed(true));
+    AV_S.forEach(s=>{const b=h(`<button class="av-s" data-s="${s}" style="border-color:${AV_C[s]}">${s}</button>`);b.onclick=()=>choose(s);shel.append(b);});
+    function choose(s){if(state!=='sort')return;if(s===it.s){tick(1500,.05,.06);api.coach(`Yes! It’s ${it.s.toLowerCase()}.`,'good');landed(false);}
+      else{blk.classList.remove('slide');void blk.offsetWidth;blk.classList.add('slide');tick(260,.12,.07);T.miss(`That shelter is for ${s.toLowerCase()}. ${AV_TIP[s]} Does this paragraph do that?`);}}
+    function landed(revealed){state='landed';const sh=shel.querySelector(`[data-s="${it.s}"]`);sh.classList.add('got');blk.classList.add('land');
+      if(it.sig.length&&!revealed){api.later(()=>{state='proof';proof.hidden=false;PT=twoTries(api,`Signal words in this paragraph: ${it.sig.join(', ')}. They show how the ideas connect.`,()=>{state='done';drawP(true);finishBlock(1800);});drawP();},900);}
+      else{if(!it.sig.length&&!revealed)api.later(()=>api.coach('Description has no signal words. It just paints a picture.','info'),900);finishBlock(revealed?1800:2400);}}
+    let PT=null;
+    proof.querySelector('.pchk').onclick=()=>{if(state!=='proof')return;const picked=[...sel].map(k=>bare(toks[k]));
+      if(picked.length<2){api.coach('Tap two signal words.','info');return;}
+      if(picked.every(x=>it.sig.includes(x))){state='done';drawP(true);api.coach('Those signal words prove it!','good');finishBlock(1800);}
+      else PT.miss('Some of those are not signal words. Signal words show how the ideas connect: order, causes, problems, or likenesses.');};
+    function finishBlock(ms){wall++;api.later(()=>{i++;if(i<items.length)show();else{chime();earnFlake();api.finish();}},ms);}
+    // drag the block to a shelter
+    blk.addEventListener('pointerdown',e=>{if(state!=='sort'||e.target.closest('button'))return;const r=blk.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;const g=blk.cloneNode(true);g.classList.add('av-ghost');g.style.width=r.width+'px';document.body.append(g);
+      const mv=ev=>{g.style.left=(ev.clientX-ox)+'px';g.style.top=(ev.clientY-oy)+'px';};mv(e);
+      const up=ev=>{window.removeEventListener('pointermove',mv);g.remove();const el=document.elementFromPoint&&document.elementFromPoint(ev.clientX,ev.clientY);const s=el&&el.closest&&el.closest('.av-s');if(s)choose(s.dataset.s);};
+      window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up,{once:true});});
+    drawP();stage.append(w);}
+  show();
+};
+
+/* ===================== WINTER LODGE CONTENT (Gr 5) ===================== */
+const FIG_W=[['The wind howled outside the cabin all night.','personification'],['The frozen lake was a sheet of glass.','metaphor'],
+ ['I’ve shoveled this driveway a million times today.','hyperbole'],['The fresh snow was as soft as a pillow.','simile'],
+ ['The snowflakes danced past the window.','personification'],['My brother is a polar bear; he never wears a coat.','metaphor'],
+ ['It was so cold outside that my words froze in the air.','hyperbole'],['The icicles were daggers hanging from the roof.','metaphor'],
+ ['The snowman looked as round as a beach ball.','simile'],['The old furnace groaned and coughed all morning.','personification'],
+ ['Her cheeks were as red as cherries after sledding.','simile'],['We waited a hundred years for the snowplow to come.','hyperbole']];
+const CTX5_W=[
+ {s:'One wrong step near the edge of the *treacherous* path could send them sliding down the steep, icy slope.',o:['dangerous','crowded','long','beautiful'],c:['wrong','step','edge','sliding','steep','icy','slope'],y:['hazardous','narrow','famous','snowy']},
+ {s:'Their *visibility* shrank in the blowing snow until Mila could barely see Uncle Theo, even though he was only a few steps ahead.',o:['how far you can see','how cold it feels','how loud the wind is','how fast you can walk'],c:['barely','see','few','steps','ahead'],y:['view','warmth','hearing','speed']},
+ {s:'They inched forward *cautiously*, testing each patch of snow with their poles before trusting it with their weight.',o:['with great care','very quickly','with a laugh','very noisily'],c:['inched','testing','before','trusting'],y:['warily','hastily','gleefully','loudly']},
+ {s:'After twenty minutes, Mila felt completely *disoriented*; every tree looked the same, and she could not tell which way led home.',o:['confused about where she was','slightly worried','still freezing','excited to explore'],c:['every','tree','same','could','not','tell','which','way','home'],y:['lost','nervous','chilly','curious']},
+ {s:'Through the swirling snow glowed the lantern on the ranger station porch; the *beacon* blinked steadily, guiding them down the hill.',o:['a light that guides','a warm drink','a loud alarm','a kind of tree'],c:['glowed','lantern','blinked','guiding'],y:['signal','blanket','siren','branch']},
+ {s:'The blizzard left a *formidable* wall of snow at the end of the driveway, taller than Dad and packed as hard as stone.',o:['huge and hard to deal with','soft and fluffy','pretty to look at','melting fast'],c:['wall','taller','packed','hard','stone'],y:['daunting','delicate','dazzling','dripping']}];
+const FORGE_W=[{m:'to *heat* something *before* you use it',p:['pre','heat']},{m:'to *freeze* something *again*',p:['re','freeze']},
+ {m:'*not* *safe*',p:['un','safe']},{m:'a tool that *measures* *heat*',p:['thermo','meter']},{m:'*without* *hope*',p:['hope','less']},
+ {m:'*not* *able to be* *passed* through',p:['im','pass','able']},{m:'in a way that is *full of* *care*',p:['care','ful','ly']}];
+Object.assign(MEAN,{heat:'heat',freeze:'freeze',safe:'safe',thermo:'heat',meter:'measure',im:'not',pass:'pass'});
+const figPool=()=>WPLAY?FIG_W:(winterOn()?FIG.concat(FIG_W):FIG);
+const ctxPool=()=>WPLAY?CTX5_W:(winterOn()?CTX5.concat(CTX5_W):CTX5);
+const forgePool=()=>WPLAY?FORGE_W:(winterOn()?FORGE.concat(FORGE_W):FORGE);
+
+const LOGIC=[
+ {title:'Frost Valley Park',intro:'School is closed for snow! Four friends spent the day at Frost Valley Park. Each kid did a different activity and brought a different item.',
+  kids:['Ava','Ben','Cruz','Dani'],acts:['Sledding','Skating','Snow Fort','Snowshoeing'],items:['Thermos','Earmuffs','Apple Slices','Map'],
+  clues:['Dani’s ice skates stayed in her closet all day.','The kid in earmuffs never went near the snow fort. Instead, he glided in circles on the frozen pond until his toes went numb.','Ava sipped something hot that she had poured at home, straight out of the lid.','Cruz spent hours packing snow into blocks and stacking them into walls.','The kid with the map wasn’t on a trail. She needed it to find the steepest hill in the park.'],
+  sol:{Ava:[3,0],Ben:[1,1],Cruz:[2,2],Dani:[0,3]},
+  proofs:[{kid:'Ben',blk:0,clue:1,words:['glided','circles','frozen','pond'],q:'Clue 2 never says “skating.” Tap the words that told you.'},
+          {kid:'Dani',blk:0,clue:4,words:['steepest','hill'],q:'Clue 5 never says “sledding.” Tap the words that told you.'}]},
+ {title:'Snow Day on Maple Street',intro:'Four neighbors spent a snow day outside. Each kid did a different activity and used a different item.',
+  kids:['Eli','Fay','Gus','Hana'],acts:['Ice Fishing','Snowman','Snowball Fight','Cocoa Stand'],items:['Camera','Carrot','Mittens','Marshmallows'],
+  clues:['Fay pressed her item into the middle of a big round face so it would look like a nose.','Hana did not bring a camera.','Gus’s hands stayed warm and dry, even after he packed and threw dozens of icy balls at his brother.','Eli sat quietly beside a hole in the frozen lake all morning, waiting for a tug on his line.','Eli wanted proof for his grandpa, so he took a picture of every fish he caught.'],
+  sol:{Eli:[0,0],Fay:[1,1],Gus:[2,2],Hana:[3,3]},
+  proofs:[{kid:'Fay',blk:0,clue:0,words:['round','face','nose'],q:'Clue 1 never says “snowman.” Tap the words that told you.'},
+          {kid:'Gus',blk:1,clue:2,words:['hands','warm','dry'],q:'Clue 3 never says “mittens.” Tap the words that told you.'}]},
+ {title:'Winter Fun Day',intro:'Four classmates tried a different event at Winter Fun Day. Each one brought a different item.',
+  kids:['Iris','Jay','Kai','Lena'],acts:['Igloo Building','Ice Hockey','Ski Lesson','Snow Angels'],items:['Hand Warmers','Helmet','Goggles','Thermos'],
+  clues:['Jay wore his item to protect his head while he chased the puck across the ice.','The kid with the goggles had two long, skinny boards strapped to his boots and an instructor calling out tips.','Iris cut blocks of hard-packed snow for hours and set them in a dome. Her fingers would have frozen without something tucked inside her gloves.','Lena flapped her arms and legs while lying on her back in the snow.','The kid with the thermos never touched a ski.'],
+  sol:{Iris:[0,0],Jay:[1,1],Kai:[2,2],Lena:[3,3]},
+  proofs:[{kid:'Kai',blk:0,clue:1,words:['long','skinny','boards','instructor'],q:'Clue 2 never says “skiing.” Tap the words that told you.'},
+          {kid:'Iris',blk:1,clue:2,words:['fingers','frozen','inside','gloves'],q:'Clue 3 never says “hand warmers.” Tap the words that told you.'}]}];
+
+const AVAL=[
+ {p:'A snowflake is an ice crystal with six sides. Its arms may be feathery or flat, long or stubby. Some flakes are no bigger than a grain of salt, while others are wider than a coin. Under a microscope, many look like lace, with branches growing off branches.',s:'Description',sig:[]},
+ {p:'First, water vapor freezes onto a tiny speck of dust high in a cloud. Next, more vapor freezes onto that crystal, and arms begin to grow from its six corners. Then the crystal becomes heavy enough to fall. Finally, if the air stays cold, it reaches the ground as snow.',s:'Sequence',sig:['first','next','then','finally']},
+ {p:'When heavy new snow piles on top of a weak, icy layer, the snowpack becomes unstable. As a result, the weight of a single skier or a quick warm-up can cause the top layer to break loose. Because the slab is so heavy, it races downhill, gathering speed as it goes.',s:'Cause and Effect',sig:['when','as','result','because','cause']},
+ {p:'Towns near steep mountains face a serious danger: avalanches that can bury roads. To protect drivers, workers build tall fences on the slopes to hold snow in place. Some ski areas also set off small, controlled avalanches early in the morning so large, dangerous ones can’t build up.',s:'Problem and Solution',sig:['danger','protect','so']},
+ {p:'Sleet and freezing rain both start as snow that melts on the way down, but they end differently. Sleet refreezes into tiny ice pellets before it lands, so it bounces. Freezing rain stays liquid until it touches a cold surface, then coats it in a smooth layer of ice.',s:'Compare and Contrast',sig:['both','but','differently']},
+ {p:'Making a snow lantern takes patience. First, pack snowballs and set them in a ring on the ground. Next, build a smaller ring on top of the first one. Then keep stacking rings until only a small hole is left at the top. Finally, slip a battery candle inside and watch the snow glow.',s:'Sequence',sig:['first','next','then','finally']},
+ {p:'Road crews spread salt on icy streets before big storms. Salt lowers the temperature at which water freezes, so ice on the road melts even when it is below freezing outside. As a result, tires can grip the road instead of sliding.',s:'Cause and Effect',sig:['so','as','result']},
+ {p:'Arctic foxes and red foxes are cousins, but they are built for different worlds. Both wrap their bushy tails around themselves to stay warm. However, the arctic fox has short ears and thick white fur, while the red fox has tall ears and a thinner orange coat.',s:'Compare and Contrast',sig:['but','both','however','while','different']},
+ {p:'Birds have a hard time finding food when snow covers the ground. One way to help is to hang a feeder filled with seeds. Another solution is to set out a shallow dish of fresh water, since frozen ponds leave birds with nothing to drink.',s:'Problem and Solution',sig:['hard','help','solution','way']},
+ {p:'The ice hotel in the far north is made almost entirely of frozen river water. Its walls are thick, clear blocks that shine blue in the light. The beds are carved from ice and covered with soft reindeer furs, and even the drinking glasses are made of ice.',s:'Description',sig:[]}];
+const AV_TIP={'Description':'Description paints a picture of what something is or looks like. There are no steps, causes, or problems.',
+ 'Sequence':'Sequence tells steps or events in order. Look for words like first, next, then, and finally.',
+ 'Cause and Effect':'Cause and effect tells why something happens and what happens because of it. Look for because, so, and as a result.',
+ 'Problem and Solution':'Problem and solution names a problem, then tells ways to fix it.',
+ 'Compare and Contrast':'Compare and contrast shows how two things are alike and different. Look for both, but, however, and while.'};
+
+const ESC=[
+ {kind:'read',title:'Cabin Escape',word:'UNLOCKED',intro:'You’re snowed in at a mountain cabin, and the door has a word lock! Every right answer adds a letter.',qs:[
+  ['“The snowplow roared down the street like an angry lion.” This sentence uses…',['a simile','a metaphor','personification','hyperbole'],'Look for “like” or “as.” Is the plow being compared to something?'],
+  ['“Our class is snowed under with projects.” This means the class…',['has too much work','is stuck inside','loves snow days','finished early'],'“Snowed under” is an idiom. Picture being buried. Buried in what?'],
+  ['The prefix in nonstop means…',['not','again','before','after'],'Nonstop: if the bus is nonstop, does it stop?'],
+  ['When a car hydroplanes, it slides on a layer of… (Hint: hydr)',['water','ice','sand','oil'],'Think of other hydr words: hydrant, hydrate. What do they share?'],
+  ['The cabin was frigid; even with our coats on, we shivered. Frigid means…',['extremely cold','very dusty','quite small','too crowded'],'What made them shiver even with coats on?'],
+  ['“I had to brave the wind to shovel a path to the mailbox.” Brave means…',['to face something difficult','a courageous person','to show off','to run from'],'Here “brave” is something the writer does. What did they do with the wind?'],
+  ['Signal words like because, so, and as a result usually show which text structure?',['cause and effect','compare and contrast','sequence','description'],'“Because” answers the question “why?” Which structure explains why?'],
+  ['Leo set his wet boots by the door, hung his dripping mittens on the heater, and rubbed his red cheeks. The reader can infer that Leo…',['just came inside from the snow','lost his hat','is getting ready to leave','is feeling sick'],'Wet boots, dripping mittens, red cheeks. Where has he been?']]},
+ {kind:'math',title:'Lodge Escape',word:'ESCAPE',intro:'You’re snowed in at the ski lodge! Grab scratch paper and a pencil. Every right answer adds a letter to the door code.',qs:[
+  ['The ski club has $150. It buys 4 sleds that cost $34.75 each. How much money does the club have left?',['$11','$139','$115.25','$1.10'],'Two steps: what do 4 sleds cost? Then what is left from $150?'],
+  ['The shuttle carries 32 skiers per trip, and 1,344 skiers need a ride. It has already made 3 full trips. How many more full trips must it make?',['39','42','45','38'],'First find the total trips: 1,344 ÷ 32. Then take away the trips already made.'],
+  ['A snow fort has 2 matching walls. Each wall is 9 ft long, 2 ft wide, and 4 ft tall. What is the total volume of both walls?',['144 cubic feet','72 cubic feet','15 cubic feet','288 cubic feet'],'Find one wall with length × width × height. How many walls are there?'],
+  ['Each batch of cocoa uses ¾ cup of sugar. The cook makes 8 batches from a bag that holds 10 cups. How many cups are left in the bag?',['4 cups','6 cups','9¼ cups','7 cups'],'How much sugar do 8 batches use? Then subtract that from 10.'],
+  ['There were 5 skating lessons. Each started with 12 skaters, but 4 left each lesson early. Then 6 coaches joined the group photo. How many people were in the photo?',['46','62','40','34'],'5 × (12 − 4) + 6. Do the parentheses first.'],
+  ['Mia’s sled run took 12.6 seconds. Joe’s took 12.48 seconds. Who was faster, and by how much?',['Joe, by 0.12 s','Mia, by 0.12 s','Joe, by 1.2 s','Mia, by 0.36 s'],'Line up the decimals: 12.60 and 12.48. In a race, the least time wins.']]},
+ {kind:'read',title:'Igloo Escape',word:'SNOWBALL',intro:'The igloo door froze shut! Every right answer melts one letter of the code free.',qs:[
+  ['“The icy wind bit at our cheeks.” This sentence uses…',['personification','a simile','hyperbole','a metaphor'],'Can wind really bite? Is it doing something only a living thing can do?'],
+  ['“Once the plows come through, the drive will be a piece of cake.” This means the drive will be…',['easy','delicious','short','bumpy'],'This is an idiom. Is cake hard or easy to eat?'],
+  ['The suffix in frosty means…',['full of or having','without','again','one who'],'A frosty window has a lot of what on it?'],
+  ['A thermostat controls a home’s… (Hint: therm)',['heat','water','light','sound'],'Think of thermos and thermal. What do they keep or measure?'],
+  ['The snow was so dense that our shovels could barely push through it. Dense means…',['thick and tightly packed','light and fluffy','wet and slushy','thin and icy'],'Why could the shovels barely push through?'],
+  ['Mia stomped her boots, pulled off her wet hat, and held her hands over the fire. The reader can infer that Mia…',['was cold from being outside','was angry at someone','was getting ready to leave','had lost her gloves'],'Wet hat, hands over the fire. What does she need?'],
+  ['Words like first, next, then, and finally show which text structure?',['sequence','compare and contrast','cause and effect','description'],'Those words put things in order. Which structure tells steps in order?'],
+  ['“Why did the snowman call his dog Frost? Because Frost bites!” The joke works because…',['“bites” has two meanings','snowmen have dogs','dogs like snow','frost is cold'],'Frost can “bite” your fingers, and a dog can bite too. What makes that funny?']]},
+ {kind:'math',title:'Ski Lift Escape',word:'THAWED',intro:'The ski lift is frozen! Grab scratch paper and a pencil. Every right answer thaws one letter of the code.',qs:[
+  ['Cocoa costs $1.35 a cup. Kai buys 4 cups and pays with a $10 bill. How much change does he get?',['$4.60','$5.40','$8.65','$46.00'],'Two steps: what do 4 cups cost? Then how much is left from $10?'],
+  ['A ski lift carries 24 riders per trip. How many trips will it take to carry 1,152 riders?',['48','47','408','58'],'Divide 1,152 by 24. Estimate first: about 1,200 ÷ 25.'],
+  ['A snow bin is 6 ft long, 3 ft wide, and 2 ft tall. Each sled load carries 3 cubic feet. How many sled loads will fill the bin?',['12','36','11','108'],'Find the bin’s volume first. Then how many 3s fit in it?'],
+  ['Each batch of trail mix uses ⅔ cup of raisins. How many cups of raisins do 6 batches need?',['4','2⅔','6⅔','1/9'],'6 groups of ⅔: how many thirds is that? How many wholes?'],
+  ['4 teams each had 9 skaters, then 2 skaters left each team. Then 5 judges joined the photo. How many people were in the photo?',['33','39','41','28'],'4 × (9 − 2) + 5. Parentheses first.'],
+  ['Lia’s sled run took 9.7 seconds. Max’s took 9.68 seconds. Who was faster, and by how much?',['Max, by 0.02 s','Lia, by 0.02 s','Max, by 0.2 s','Lia, by 0.61 s'],'Line up the decimals: 9.70 and 9.68. The least time wins.']]}];
 
 (function(){const k=SITE_Q.get('kid');if(k&&S.profiles[k]){P=S.profiles[k];renderVault();}else if(SITE_Q.get('grownups')){gate();}else{renderHome();}})();
 </script>
