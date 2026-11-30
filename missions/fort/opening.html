@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Backyard Fort — The Grand Opening</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#EAF7E8; --bg2:#FFF6E0; --card:#FFFFFF; --ink:#23301C; --sub:#5B6B4E; --accent:#2E7D32;
+  --neb:#6832F6; --mint:#2FB673; --ok:#1D7A4C; --no:#B3281F; --star:#FFD93D; --soft:#EEF6E9;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ color-scheme:dark; --bg:#14241A; --bg2:#2A2416; --card:#FCFFFA; } }
+:root[data-theme="dark"]{ color-scheme:dark; --bg:#14241A; --bg2:#2A2416; --card:#FCFFFA; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+*{ box-sizing:border-box; }
+body{ margin:0; min-height:100%; background:linear-gradient(180deg,var(--bg),var(--bg2)); color:var(--ink); font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:920px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:var(--accent); line-height:1.05; }
+.sub{ font-weight:800; color:var(--sub); margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.steps{ display:flex; gap:6px; margin:8px 0 12px; }
+.dot{ width:18px; height:18px; border-radius:50%; background:#D3E3CC; } .dot.now{ background:var(--star); outline:3px solid var(--accent); } .dot.done{ background:var(--mint); }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.bubble{ position:relative; flex:1; background:var(--card); border-radius:20px; padding:14px 16px; font-weight:800; font-size:19px; line-height:1.45; box-shadow:0 4px 14px rgba(40,70,30,.14); }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--card); transform:rotate(45deg); }
+.speak{ border:none; background:var(--soft); color:#2E5E22; border-radius:999px; padding:6px 12px; font-family:inherit; font-weight:800; font-size:14px; cursor:pointer; margin-top:8px; }
+.panel{ background:var(--card); border-radius:22px; padding:16px; box-shadow:0 4px 14px rgba(40,70,30,.12); }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:17px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--soft); color:#2E5E22; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.fb{ font-weight:800; font-size:17px; min-height:24px; margin-top:10px; text-align:center; } .fb.ok{ color:var(--ok); } .fb.no{ color:var(--no); }
+.center{ text-align:center; }
+.q{ font-weight:800; font-size:20px; text-align:center; margin-top:14px; }
+.bench{ background:#FCFFFA; border:3px solid #D3E3CC; border-radius:18px; padding:12px; overflow-x:auto; }
+.bench svg{ display:block; min-width:600px; width:100%; height:auto; touch-action:none; }
+.work{ display:grid; grid-template-columns:1fr auto; gap:18px; align-items:start; } @media (max-width:760px){ .work{ grid-template-columns:1fr; } }
+.floor{ display:inline-grid; gap:0; background:#8D6E4F; padding:8px; border-radius:10px; touch-action:none; user-select:none; }
+.cell{ width:56px; height:56px; border:2px dashed #D7C2A6; background:#BFA07E; cursor:pointer; }
+.cell.on{ background:#E57373; border:2px solid #fff; }
+.cell.next{ box-shadow:inset 0 0 0 3px #FFD93D; }
+.rowlab{ width:56px; display:flex; align-items:center; justify-content:center; font-family:'Baloo 2'; font-weight:800; font-size:24px; color:#FFD93D; }
+.bars svg{ display:block; max-width:100%; height:auto; }
+.eq{ display:inline-block; font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:26px; background:#FCFFFA; border:3px solid #D3E3CC; border-radius:16px; padding:6px 16px; margin-top:12px; }
+.eq .g{ color:var(--ok); }
+.numpad{ display:inline-grid; grid-template-columns:repeat(3,64px); gap:8px; }
+.key{ height:56px; border:none; border-radius:16px; background:var(--soft); font-family:'Baloo 2'; font-size:28px; font-weight:800; cursor:pointer; color:var(--ink); box-shadow:0 3px 0 rgba(40,70,30,.2); }
+.key:focus-visible{ outline:4px solid var(--neb); }
+.screen{ font-family:'Baloo 2'; font-size:42px; font-weight:800; width:180px; height:66px; border-radius:16px; background:#FCFFFA; border:3px solid #D3E3CC; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; color:var(--accent); letter-spacing:3px; }
+.choice{ border:3px solid #D3E3CC; background:#FCFFFA; border-radius:16px; padding:10px 18px; font-family:'Baloo 2','Nunito',sans-serif; font-size:20px; font-weight:800; color:var(--ink); cursor:pointer; }
+.choice:focus-visible{ outline:4px solid var(--neb); outline-offset:2px; }
+.choice.right{ border-color:var(--ok); background:#DDF6E8; } .choice.wrong{ border-color:var(--no); background:#FDE4E1; }
+.scene{ border-radius:20px; overflow:hidden; background:linear-gradient(180deg,#9AD7FF 0%,#DFF3FF 62%,#7CC56F 62%,#5FAE52 100%); position:relative; }
+.poster{ margin-top:14px; background:linear-gradient(160deg,#2E7D32,#FFB300); border-radius:18px; padding:16px; color:#fff; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+.poster h3{ margin:0; font-family:'Baloo 2'; font-size:28px; }
+.help-card{ position:fixed; inset:0; background:rgba(20,40,15,.5); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--card); border-radius:22px; padding:18px; max-width:560px; width:100%; }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>🎊 The Grand Opening</h1><div class="sub">Fort Awesome · your castle fort 🏰</div></div>
+    <button class="btn ghost help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="70" height="84" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M14 82 Q12 56 35 54 Q58 56 56 82 Z" fill="#F2A541"/><path d="M22 60 h26 v22 h-26z" fill="#4A6FA5"/><rect x="29" y="46" width="12" height="10" fill="#E0AC7E"/>
+      <circle cx="35" cy="36" r="16" fill="#E0AC7E"/><path d="M17 30 Q18 10 35 10 Q52 10 53 30 L53 26 Q35 20 17 26 Z" fill="#FFD93D" stroke="#D4A400" stroke-width="1.5"/><rect x="14" y="27" width="42" height="5" rx="2.5" fill="#FFD93D" stroke="#D4A400" stroke-width="1.2"/>
+      <circle cx="29" cy="38" r="2.4" fill="#23301C"/><circle cx="41" cy="38" r="2.4" fill="#23301C"/><path d="M29 44 Q35 49 41 44" stroke="#7A3E2A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--accent)">Builder's tips</div>
+    <p style="font-weight:800;font-size:18px;line-height:1.55;margin:8px 0">📏 Line it up at 0, then read the other end. 12 inches = 1 foot.<br>🟥 Area = how many square tiles cover it. Tap the rows to count fast.<br>✂️ On the number line, jump back to take away.<br>📊 Read the bar first, then do the math.</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it!</button></div>
+  </div></div>
+</main>
+
+<script>try{var __h=location.hash.slice(1);window.FORTDATA=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.FORTDATA={};}</script><script>
+(function(){
+  var css = document.createElement("style"); css.textContent = ".okbanner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,30,40,.3);z-index:30}.okbanner .card{background:#127A4A;color:#fff;border-radius:24px;padding:22px 36px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25);animation:okpop .25s ease-out;min-width:260px;font-family:Nunito,system-ui,sans-serif}.okbanner .t{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:40px;line-height:1}.okbanner .s{font-weight:800;font-size:19px;max-width:520px;line-height:1.4;margin:8px auto 0;opacity:.95}.okbanner .b2{height:8px;background:rgba(255,255,255,.3);border-radius:99px;margin-top:12px;overflow:hidden}.okbanner .b2 i{display:block;height:100%;width:0;background:#7CFBB2;animation:okfill linear forwards}@keyframes okpop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}@keyframes okfill{to{width:100%}}@media (prefers-reduced-motion: reduce){.okbanner .card{animation:none}.okbanner .b2 i{animation:none;width:100%}}.talk > svg{flex:none;background:#FFFFFF;border:2px solid #D7DCF5;border-radius:18px;padding:3px}"; (document.head || document.documentElement).appendChild(css);
+  window.pause = function(ms, cb, big){ var sy = document.getElementById("say"); var said = (sy && sy.textContent || "").trim(); var msg = said && !/…$/.test(said) ? said : (big ? "Next step coming up…" : "Nice work — moving on…"); var t = Math.max(ms, Math.min(6000, 1400 + msg.length * 38)); var el = document.createElement("div"); el.className = "okbanner"; el.innerHTML = '<div class="card"><div class="t">' + (big ? "✓ Step complete!" : "✓ Correct!") + '</div><div class="s">' + msg + '</div><div class="b2"><i style="animation-duration:' + (t - 150) + 'ms"></i></div></div>'; document.body.appendChild(el); setTimeout(function(){ el.remove(); window.__lastBanner = Date.now(); cb(); }, t); };
+})();
+</script>
+<script>
+(function(){
+  var D = window.FORTDATA || {};
+  var FORTS = { tree: ["Treehouse", "🌳"], castle: ["Castle fort", "🏰"], rocket: ["Rocket fort", "🚀"], cabin: ["Log cabin", "🛖"] };
+  var FLAGS = ["#E53935", "#1E88E5", "#8E24AA", "#FB8C00", "#43A047"];
+  var f = FORTS[D.fort] || FORTS.castle;
+  window.fortTheme = { kind: f[0], em: f[1], flag: FLAGS[D.flag != null ? D.flag : 2], door: "#1E88E5", name: "Fort Awesome" };
+  window.fortPost = function(m){ try { m.__fort = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var miss = 0, seen = new WeakMap();
+  function check(el){
+    if (!el || !el.classList || !el.classList.contains("fb")) return;
+    var st = el.classList.contains("ok") ? "ok" : el.classList.contains("no") ? "no" : "", txt = (el.textContent || "").trim(), sig = st + "|" + txt;
+    if (!st || !txt || seen.get(el) === sig) return; seen.set(el, sig);
+    if (st === "no") miss++; else { window.fortPost({ type: "log", job: window.__job || "", ok: miss === 0 }); miss = 0; }
+  }
+  function start(){
+    if (D.fort) document.querySelectorAll(".sub").forEach(function(e){ e.textContent = e.textContent.replace("your castle fort 🏰", "your " + window.fortTheme.kind.toLowerCase() + " " + window.fortTheme.em); });
+    new MutationObserver(function(ms){ ms.forEach(function(m){
+      if (m.type === "attributes") check(m.target);
+      else if (m.type === "characterData") check(m.target.parentElement);
+      m.addedNodes && m.addedNodes.forEach(function(n){ if (n.nodeType === 1) { check(n); n.querySelectorAll && n.querySelectorAll(".fb").forEach(check); } else check(n.parentElement); });
+    }); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"], characterData: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.fortPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {} };
+  $("speak").onclick = () => read(say);
+  const HELP = "Line it up at 0, then read the other end. 12 inches is 1 foot. Area is how many square tiles cover it. Tap the rows to count fast. On the number line, jump back to take away. Read the bar first, then do the math.";
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+
+  /* carried in from earlier sections (castle + purple flag + blue door + Fort Awesome here) */
+  const FORT = window.fortTheme;
+
+  function numpad(box, ans, hints, onRight, yay, unit){
+    let v = "", miss = 0;
+    const draw = () => {
+      box.innerHTML = `<div class="center"><div class="screen" aria-live="polite">${v || "&nbsp;"}${unit && v ? `<span style="font-size:22px;margin-left:6px">${unit}</span>` : ""}</div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="key" data-d="${d}">${d}</button>`).join("")}<button class="key" data-d="del" aria-label="erase">⌫</button><button class="key" data-d="0">0</button><button class="key" data-d="ok" style="background:#6832F6;color:#fff" aria-label="check">✓</button></div></div><div class="fb" id="fbA"></div>`;
+      box.querySelectorAll(".key").forEach(k => k.onclick = () => {
+        const d = k.dataset.d;
+        if (d === "del") { v = v.slice(0, -1); return draw(); }
+        if (d === "ok") { if (!v) return; if (+v === ans) { draw(); $("fbA").className = "fb ok"; $("fbA").textContent = "✓ " + ans + (unit ? " " + unit : "") + "!"; talk(yay); box.querySelectorAll(".key").forEach(x => x.disabled = true); return onRight(); } miss++; const w = +v; v = ""; draw(); $("fbA").className = "fb no"; $("fbA").textContent = "Not quite — try again."; talk(typeof hints === "function" ? hints(w, miss) : hints[Math.min(miss, hints.length) - 1]); return; }
+        if (v.length < 2) { v += d; draw(); }
+      });
+    };
+    draw();
+  }
+  function choose(box, opts, right, hint, onRight, yay){
+    box.innerHTML = `<div class="row">${opts.map(o => `<button class="choice" data-o="${o}">${o}</button>`).join("")}</div><div class="fb" id="fbP"></div>`;
+    box.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+      if (b.dataset.o === right) { b.classList.add("right"); $("fbP").className = "fb ok"; $("fbP").textContent = "✓ " + right; talk(yay); onRight(); }
+      else { b.classList.add("wrong"); $("fbP").className = "fb no"; $("fbP").textContent = "Try again."; talk(hint); }
+    });
+  }
+
+  const JOBS = ["sign", "mat", "ribbon", "snacks", "open"];
+  let j = 0;
+  const steps = () => { window.__job = JOBS[j]; $("steps").innerHTML = JOBS.map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = (ms = 2600) => { if (ms < 900 || (window.__lastBanner && Date.now() - window.__lastBanner < 500)) { j++; return setTimeout(render, ms < 900 ? ms : 0); } pause(ms, () => { j++; render(); }, true); };
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "sign") {
+      const PX = 40, X0 = 30, LEN = 12; let pos = 2, stage = 1;
+      talk(`Today's the Grand Opening of ${FORT.name}! First, the sign. How long is it? You can move the sign — drag it to the 0 on the ruler.`);
+      const ruler = () => {
+        let s = `<svg viewBox="0 0 ${X0 * 2 + 14 * PX} 150" role="img" aria-label="ruler with the sign starting at ${pos} inches">`;
+        s += `<g id="board" style="cursor:grab" tabindex="0" role="slider" aria-label="sign — arrow keys slide it"><rect x="${X0 + pos * PX}" y="10" width="${LEN * PX}" height="46" rx="6" fill="#C98D55" stroke="#9A6537" stroke-width="3"/><text x="${X0 + pos * PX + LEN * PX / 2}" y="42" text-anchor="middle" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="24" fill="#FFF8E1">⭐ ${FORT.name.toUpperCase()} ⭐</text></g>`;
+        s += `<rect x="${X0 - 14}" y="62" width="${14 * PX + 28}" height="60" rx="6" fill="#FFE27A" stroke="#C9A400" stroke-width="2"/>`;
+        for (let i = 0; i <= 56; i++) { const x = X0 + i * PX / 4, big = i % 4 === 0, mid = i % 2 === 0; s += `<line x1="${x}" y1="62" x2="${x}" y2="${62 + (big ? 26 : mid ? 16 : 10)}" stroke="#5A4500" stroke-width="${big ? 2.5 : 1.3}"/>`; if (big) s += `<text x="${x}" y="108" text-anchor="middle" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="18" fill="#3A2A00">${i / 4}</text>`; }
+        return s + `<text x="${X0 + 14 * PX}" y="140" text-anchor="end" font-family="Nunito" font-weight="800" font-size="12" fill="#5B6B4E">inches</text></svg>`;
+      };
+      const draw = () => {
+        S.innerHTML = `<div class="bench">${ruler()}</div>
+          <div class="center" style="font-weight:800;margin-top:6px;color:${pos === 0 ? "var(--ok)" : "var(--sub)"}">${pos === 0 ? "Lined up at 0 ✓" : "✋ You can move the sign! Drag it so its left end sits on the 0."}</div>
+          <div id="qq"></div>`;
+        if (stage === 1) {
+          $("qq").innerHTML = `<div class="q">How long is the sign?</div><div id="ans"></div>`;
+          numpad($("ans"), LEN, (w, miss) => pos !== 0 && w === pos + LEN ? `Careful! The sign starts at the ${pos}, not the 0. Slide it to 0 first.` : (miss < 2 ? "Line the left end up with 0, then read the right end." : "Slide it to 0 — the right end lands on the 12."), () => {
+            stage = 2; talk("12 inches! Here's a builder fact: 12 inches is the same as 1 foot. So is the sign longer than a foot, shorter, or exactly 1 foot?");
+            $("qq").innerHTML = `<div class="center"><div class="eq">12 inches = 1 foot</div></div><div class="q">The sign is…</div><div id="c"></div>`;
+            choose($("c"), ["Longer than 1 foot", "Shorter than 1 foot", "Exactly 1 foot"], "Exactly 1 foot", "12 inches is the same as 1 foot. The sign is 12 inches.", () => next(), "Exactly 1 foot long! Up goes the sign.");
+          }, "12 inches!", "in");
+        }
+        const svg = S.querySelector(".bench svg"), board = svg.querySelector("#board");
+        board.addEventListener("pointerdown", (e) => {
+          if (stage !== 1) return;
+          e.preventDefault(); const r = svg.getBoundingClientRect(), sc = svg.viewBox.baseVal.width / r.width, sx = e.clientX, p0 = pos;
+          const mv = (ev) => { pos = Math.max(0, Math.min(2, Math.round(p0 + (ev.clientX - sx) * sc / PX))); svg.querySelector("#board rect").setAttribute("x", X0 + pos * PX); svg.querySelector("#board text").setAttribute("x", X0 + pos * PX + LEN * PX / 2); };
+          const up = () => { document.removeEventListener("pointermove", mv); document.removeEventListener("pointerup", up); if (pos === 0) talk("Lined up! Now read the number at the other end."); draw(); };
+          document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up);
+        });
+        board.addEventListener("keydown", (e) => { if (stage !== 1) return; const d = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0; if (!d) return; e.preventDefault(); pos = Math.max(0, Math.min(2, pos + d)); draw(); });
+      };
+      draw(); return;
+    }
+
+    if (job === "mat") {
+      const R = 2, C = 3, on = Array(R * C).fill(false); let full = false, r = 0;
+      talk("Every fort needs a welcome mat! Sweep across the doorway to cover it with square tiles — no gaps.");
+      S.innerHTML = `<div class="work"><div class="center"><div class="floor" id="fl" style="grid-template-columns:repeat(${C},auto) auto">${Array.from({ length: R }, (_, rr) => Array.from({ length: C }, (_, c) => `<div class="cell" data-i="${rr * C + c}" tabindex="0" role="button" aria-label="mat spot"></div>`).join("") + `<div class="rowlab" data-r="${rr}"></div>`).join("")}</div><div id="tip" style="font-weight:800;color:var(--sub);margin-top:6px">✋ Press and sweep to lay tiles</div></div><div class="center" id="side"></div></div>`;
+      const fl = $("fl"); let mode = null;
+      const mark = () => fl.querySelectorAll(".cell").forEach(c => c.classList.toggle("next", full && r < R && Math.floor(+c.dataset.i / C) === r));
+      const set = (c) => { if (!c || full) return; const i = +c.dataset.i, want = mode === "add"; if (on[i] === want) return; on[i] = want; c.classList.toggle("on", want); if (on.every(Boolean)) { full = true; mode = null; $("tip").textContent = "👆 Tap each row to count by 3s"; talk("Covered! Now tap each row to count by 3s."); mark(); } };
+      fl.addEventListener("pointerdown", (e) => {
+        const c = e.target.closest(".cell"); if (!c) return; e.preventDefault();
+        if (full) { const row = Math.floor(+c.dataset.i / C); if (row !== r) return; fl.querySelector(`.rowlab[data-r="${r}"]`).textContent = (r + 1) * C; r++; mark();
+          if (r === R) { $("tip").textContent = ""; talk("3, 6! What's the area of the welcome mat?"); $("side").innerHTML = `<div class="eq" style="margin-top:0">3 + 3 = <span class="g">?</span><div style="font-size:18px;color:var(--sub)">2 rows of 3</div></div><div class="q">What is the AREA of the mat?</div><div id="ans"></div>`; numpad($("ans"), 6, ["Look at the last number you counted.", "3, 6. The area is 6 square tiles."], () => { $("side").querySelector(".eq").innerHTML = `3 + 3 = <span class="g">6</span><div style="font-size:18px;color:var(--ok)">Area = 6 square tiles</div>`; next(); }, "The mat's area is 6 square tiles. Welcome, everyone!"); }
+          return; }
+        mode = on[+c.dataset.i] ? "remove" : "add"; set(c);
+        const mv = (ev) => { if (!mode) return; const el = document.elementFromPoint(ev.clientX, ev.clientY), cc = el && el.closest(".cell"); if (cc && fl.contains(cc)) set(cc); };
+        const up = () => { mode = null; document.removeEventListener("pointermove", mv); document.removeEventListener("pointerup", up); };
+        document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up);
+      });
+      return;
+    }
+
+    if (job === "ribbon") {
+      const hops = []; let cur = 24;
+      talk("Time for the ribbon! The ribbon is 24 inches long. Sky needs to snip 9 inches off to tie on the flagpole. How long will the ribbon be after? Jump back 9 on the number line.");
+      const nl = () => {
+        const W = 620, a = 10, b = 26, x = (v) => 20 + (v - a) * (W - 40) / (b - a);
+        let s = `<svg viewBox="0 0 ${W} 150" style="min-width:560px"><line x1="20" y1="80" x2="${W - 20}" y2="80" stroke="#23301C" stroke-width="3"/>`;
+        for (let v = a; v <= b; v++) { const big = v % 5 === 0; s += `<line x1="${x(v)}" y1="${big ? 70 : 74}" x2="${x(v)}" y2="${big ? 90 : 86}" stroke="#23301C" stroke-width="${big ? 2.5 : 1.3}"/><text x="${x(v)}" y="112" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="${big ? 17 : 13}" fill="${big ? "#23301C" : "#7C8B70"}">${v}</text>`; }
+        s += `<circle cx="${x(24)}" cy="80" r="8" fill="#E53935"/><text x="${x(24)}" y="140" text-anchor="middle" font-weight="800" font-size="13" fill="#C62828">start</text>`;
+        let c = 24; hops.forEach(h => { const n = c - h; s += `<path d="M${x(c)} 76 Q ${(x(c) + x(n)) / 2} 30 ${x(n)} 76" stroke="#6832F6" stroke-width="3" fill="none"/><text x="${(x(c) + x(n)) / 2}" y="32" text-anchor="middle" font-weight="800" font-size="14" fill="#6832F6">−${h}</text>`; c = n; });
+        if (hops.length) s += `<circle cx="${x(c)}" cy="80" r="8" fill="#6832F6"/>`;
+        return s + `</svg>`;
+      };
+      const jumped = () => hops.reduce((a, b) => a + b, 0);
+      const draw = (msg, cls) => {
+        const done = jumped() === 9;
+        S.innerHTML = `<div class="center" style="font-size:30px;letter-spacing:-2px">🎀━━━━━━━━━━━━━━━━━━━━━━━━🎀</div>
+          <div class="bench">${nl()}</div>
+          <div class="center" style="font-weight:800;margin-top:6px">Jumped back so far: ${jumped()} of 9</div>
+          ${done ? "" : `<div class="row"><span style="font-weight:800">Jump back:</span><button class="btn ghost" data-h="5" ${jumped() > 9 ? "disabled" : ""}>−5</button><button class="btn ghost" data-h="1" ${jumped() > 9 ? "disabled" : ""}>−1</button><button class="btn ${jumped() > 9 ? "go" : "ghost"}" id="undo">↩ Undo</button></div>`}
+          <div class="center"><div class="eq">24 − 9 = <span class="g">?</span></div></div>
+          ${done ? `<div class="q">How long is the ribbon now?</div><div id="ans"></div>` : ""}
+          <div class="fb ${cls || ""}" id="fb">${msg || ""}</div>`;
+        S.querySelectorAll("[data-h]").forEach(b => b.onclick = () => { const h = +b.dataset.h; hops.push(h); cur -= h; if (jumped() > 9) { talk(`Whoa — that's ${jumped()} jumped back. We only cut 9! Undo and try a smaller jump.`); return draw(`That's more than 9 — tap ↩ Undo.`, "no"); } if (jumped() === 9) talk("You jumped back 9! Where did you land?"); draw(); });
+        const u = $("undo"); if (u) u.onclick = () => { if (hops.length) { cur += hops.pop(); draw(); } };
+        if (done) numpad($("ans"), 15, ["Look where your last jump landed.", "24 back 9 lands on 15."], () => { S.querySelector(".eq").innerHTML = `24 − 9 = <span class="g">15</span>`; next(); }, "15 inches of ribbon — just right for the ribbon cutting!", "in");
+      };
+      draw(); return;
+    }
+
+    if (job === "snacks") {
+      const D = [{ k: "Popcorn", n: 6, c: "#FFB300" }, { k: "Fruit cups", n: 8, c: "#E53935" }, { k: "Pretzels", n: 3, c: "#8D6E63" }];
+      const MAX = 9, CW = 120, RH = 30, L = 50, T = 14;
+      let svg = `<svg width="${L + D.length * CW + 20}" height="${T + MAX * RH + 50}" viewBox="0 0 ${L + D.length * CW + 20} ${T + MAX * RH + 50}" role="img" aria-label="bar graph of snacks eaten">`;
+      for (let v = 0; v <= MAX; v++) { const y = T + (MAX - v) * RH; svg += `<line x1="${L}" y1="${y}" x2="${L + D.length * CW}" y2="${y}" stroke="${v ? "#E3EEDD" : "#23301C"}" stroke-width="${v ? 1.5 : 3}"/><text x="${L - 10}" y="${y + 6}" text-anchor="end" font-family="Baloo 2" font-weight="800" font-size="16" fill="#23301C">${v}</text>`; }
+      svg += `<line x1="${L}" y1="${T}" x2="${L}" y2="${T + MAX * RH}" stroke="#23301C" stroke-width="3"/>`;
+      D.forEach((d, i) => { svg += `<rect x="${L + i * CW + 20}" y="${T + (MAX - d.n) * RH}" width="${CW - 40}" height="${d.n * RH}" fill="${d.c}" rx="4"/><text x="${L + i * CW + CW / 2}" y="${T + MAX * RH + 26}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="15" fill="#23301C">${d.k}</text>`; });
+      svg += `</svg>`;
+      talk("The party's going! Sky made a bar graph of the snacks everyone ate. Read it carefully.");
+      S.innerHTML = `<div class="work"><div class="center bars"><div style="font-weight:800;margin-bottom:6px">📊 Snacks Eaten</div>${svg}</div><div id="qs" style="min-width:280px"></div></div>`;
+      const Q = [
+        { ask: "Read the graph: how many Fruit cups were eaten?", ans: 8, hints: ["Find the top of the Fruit cups bar and look across.", "The Fruit cups bar stops at 8."], yay: "8 Fruit cups." },
+        { ask: "How many Pretzels were eaten?", ans: 3, hints: ["Find the top of the Pretzels bar and look across.", "The Pretzels bar stops at 3."], yay: "3 Pretzels." },
+        { ask: "How many MORE Fruit cups than Pretzels were eaten?", eq: "8 − 3 = <span class='g'>?</span>", done: "8 − 3 = <span class='g'>5</span>", ans: 5, hints: ["Fruit cups 8, Pretzels 3. Take away.", "8 − 3 = 5."], yay: "5 more Fruit cups!" },
+        { ask: "How many Popcorn bags were eaten?", ans: 6, hints: ["Find the top of the Popcorn bar.", "The Popcorn bar stops at 6."], yay: "6 Popcorn." },
+        { ask: "How many snacks were eaten in all?", eq: "6 + 8 + 3 = <span class='g'>?</span>", done: "6 + 8 + 3 = <span class='g'>17</span>", ans: 17, hints: ["Add all three: Popcorn + Fruit cups + Pretzels.", "6 + 8 is 14, plus 3 is 17."], yay: "17 snacks! That's one happy party." },
+      ];
+      let i = 0;
+      const one = () => {
+        if (i >= Q.length) return next();
+        const q = Q[i]; talk(q.ask);
+        $("qs").innerHTML = `${q.eq ? `<div class="center"><div class="eq" id="qe">${q.eq}</div></div>` : ""}<div class="q">${q.ask}</div><div id="ans"></div>`;
+        numpad($("ans"), q.ans, q.hints, () => { if (q.done) $("qe").innerHTML = q.done; i++; pause(2000, one); }, q.yay);
+      };
+      one(); return;
+    }
+
+    // the opening!
+    talk(`✂️ SNIP! ${FORT.name} is officially OPEN! You measured the boards, tiled the floors, ran the votes, and built the whole thing. Welcome in, everybody!`);
+    const fort = `<svg width="300" height="230" viewBox="0 0 300 230" aria-label="${FORT.name}">
+        <rect x="40" y="70" width="220" height="150" fill="#C98D55" stroke="#9A6537" stroke-width="4"/>
+        ${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${40 + i * 38}" y="50" width="24" height="24" fill="#C98D55" stroke="#9A6537" stroke-width="4"/>`).join("")}
+        <line x1="150" y1="50" x2="150" y2="0" stroke="#5B4A3A" stroke-width="4"/><path d="M152 2 L196 14 L152 28 Z" fill="${FORT.flag}"/>
+        <rect x="120" y="140" width="60" height="80" rx="30" fill="${FORT.door}" stroke="#0D47A1" stroke-width="3"/><circle cx="168" cy="182" r="4" fill="#FFD93D"/>
+        <rect x="52" y="88" width="196" height="36" rx="6" fill="#8D5A2B"/><text x="150" y="112" text-anchor="middle" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="16" fill="#FFF8E1" textLength="176" lengthAdjust="spacingAndGlyphs">⭐ ${FORT.name.toUpperCase()} ⭐</text>
+        <rect x="110" y="214" width="80" height="14" fill="#E57373"/>
+      </svg>`;
+    S.innerHTML = `<div class="scene"><div style="display:flex;justify-content:center;align-items:flex-end;gap:10px;padding:16px 10px 0;flex-wrap:wrap">
+        <div style="font-size:34px;padding-bottom:14px">🧒🏻👦🏾👧🏽</div>${fort}<div style="font-size:34px;padding-bottom:14px">🧒🏿👧🏼👦🏻</div></div>
+        <div class="center" style="font-size:30px;padding:6px 0 12px">🎉 🎀 ✂️ 🎀 🎉</div></div>
+      <div class="poster"><div style="font-size:64px">${FORT.em}</div>
+        <div><h3>${FORT.name} — Grand Opening!</h3>
+          <div style="font-weight:800;line-height:1.6">A ${FORT.kind.toLowerCase()} with a blue door · a 12-inch sign · 6-tile welcome mat<br>Built by: you (with a little help from Sky)</div>
+          <span style="display:inline-block;margin-top:8px;background:#7CFBB2;color:#0B3D27;border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px">✓ Saved to your Gallery</span>
+        </div></div><div class="row"><button class="btn go" onclick="fortPost({type:'back'})">🏠 Back to the fort</button></div>`;
+    fortPost({ type: "gallery", item: { kind: "fort", title: `${FORT.name} — Grand Opening`, line: `A ${FORT.kind.toLowerCase()} with a blue door · a 12-inch sign · 6-tile welcome mat`, em: FORT.em } });
+    fortPost({ type: "done" });
+  }
+
+  talk("The big day is here!");
+  setTimeout(render, 1500);
+})();
+</script>
+</body>
+</html>

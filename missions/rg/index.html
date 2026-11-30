@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Rooftop Garden Crew — Grade 2</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: light;
+  --leaf:#2F8F4E; --leaf-d:#1F6B39; --sun:#F4C430; --clay:#C0583C;
+  --wood:#A9743E; --wood-d:#7A4F24; --glass:#DFF3FF;
+  --paper:#FFFDF5; --ink:#1F2A1F; --sub:#55634F; --line:#D6E4C8;
+  --hint:#FFF4D2; --hint-b:#E9CD7A; --good:#E4F6EC; --good-b:#9AD3B5;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{ box-sizing:inherit; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+body{ margin:0; min-height:100%; font-family:"Nunito",ui-rounded,"Segoe UI",system-ui,sans-serif; font-size:19px; line-height:1.5; font-weight:700; color:var(--ink);
+  background:linear-gradient(180deg,#BFE6FF 0%,#DDF1FF 30%,#EAF6E3 70%,#E2F0D6 100%) fixed; }
+main{ max-width:960px; margin:0 auto; padding:12px 12px 48px; }
+button{ font:inherit; color:inherit; }
+:focus-visible{ outline:3px solid #1B6FD1; outline-offset:2px; }
+h2,h3,p{ margin:0; }
+[hidden]{ display:none !important; }
+
+/* header, trail, guide */
+.top{ display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--leaf); color:#fff; border-radius:18px; padding:10px 16px; border-bottom:5px solid var(--sun); }
+.top h1{ font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:clamp(24px,5vw,34px); line-height:1.05; margin:0; }
+.top .where{ font-size:16px; font-weight:800; color:#DDF3E7; }
+.trail{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 2px 4px; min-height:38px; }
+.dots{ display:flex; gap:6px; }
+.dots i{ width:14px; height:14px; border-radius:50%; background:#EFE4C8; border:2px solid #C9B58A; }
+.dots i.done{ background:#2FA36B; border-color:#1F7A4E; } .dots i.now{ background:var(--sun); border-color:var(--clay); }
+.guide{ display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:end; margin:6px 0 10px; }
+.guide svg{ width:70px; height:84px; background:#F2F7EC; border:3px solid #B8CBA4; border-radius:16px; display:block; }
+.bubble{ background:#fff; border:3px solid var(--line); border-left:7px solid var(--sun); border-radius:18px; padding:10px 14px; font-size:21px; font-weight:800; line-height:1.35; }
+.readme{ border:none; background:#FFF1C9; color:#5E4708; border-radius:999px; padding:4px 12px; font-size:15px; font-weight:800; cursor:pointer; margin-top:6px; }
+
+/* buttons */
+.btn{ border:none; background:var(--leaf); color:#fff; border-radius:999px; padding:12px 24px; min-height:48px; font-size:19px; font-weight:800; cursor:pointer; box-shadow:0 4px 0 var(--leaf-d); }
+.btn:active{ transform:translateY(2px); box-shadow:0 2px 0 var(--leaf-d); }
+.btn[disabled]{ opacity:.45; cursor:default; }
+.btn.quiet{ background:#FFF1C9; color:#5E4708; box-shadow:0 4px 0 #E6CF8C; }
+.btn.small{ padding:6px 14px; min-height:38px; font-size:16px; }
+.row{ display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px; }
+
+.stage{ background:#fff; border:3px solid var(--line); border-radius:22px; padding:14px; }
+.card{ background:var(--paper); border:3px solid var(--line); border-radius:16px; padding:12px 14px; }
+.card h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:24px; line-height:1.15; margin-bottom:4px; }
+.center{ text-align:center; }
+.big{ font-size:60px; line-height:1.1; }
+.ask{ font-size:21px; font-weight:800; line-height:1.35; margin:2px 2px 8px; }
+.how{ color:var(--sub); font-size:16px; margin:10px 2px 0; }
+.coach{ background:var(--hint); border:3px solid var(--hint-b); border-radius:14px; padding:10px 14px; margin-top:12px; font-size:19px; }
+.coach::before{ content:"🧭 "; }
+.win{ display:flex; gap:10px; align-items:center; background:var(--good); border:3px solid var(--good-b); border-radius:14px; padding:10px 14px; margin-top:12px; font-size:20px; font-weight:800; }
+.win::before{ content:"✓"; flex:none; width:30px; height:30px; border-radius:50%; background:#2FA36B; color:#fff; display:grid; place-items:center; font-size:18px; }
+
+/* pages she reads */
+.page{ background:#FFFEF9; border:3px solid var(--line); border-radius:16px; padding:14px 16px; }
+.page h2{ font-family:"Baloo 2","Nunito",sans-serif; font-size:28px; line-height:1.15; color:var(--clay); margin:4px 0 6px; }
+.page h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:23px; color:var(--leaf-d); margin:10px 0 2px; }
+.page p{ font-size:20px; line-height:1.65; font-weight:600; margin:0 0 8px; }
+.page b{ font-weight:900; }
+.readbtn{ border:3px solid #E8C44C; background:#FFF0B8; color:#5E4708; border-radius:999px; padding:5px 14px; font-size:16px; font-weight:800; cursor:pointer; }
+.tiny{ background:#FFFBEA; border:3px solid #EBD27A; border-radius:14px; padding:10px 14px; font-size:20px; font-weight:700; line-height:1.55; margin-bottom:12px; }
+.pic{ background:#F6EFDC; border-radius:12px; text-align:center; font-size:44px; line-height:1.3; padding:4px; }
+.peek{ margin-top:12px; text-align:center; } .peek .page{ text-align:left; margin-top:10px; }
+
+/* pieces and places */
+.piece{ display:inline-block; background:#fff; border:3px solid #D9C79E; border-radius:14px; padding:9px 13px; font-size:18px; font-weight:800; line-height:1.3; text-align:left; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; box-shadow:0 3px 0 #E6D8B5; max-width:100%; }
+.piece.sel{ border-color:var(--leaf); background:#E7F5EC; transform:translateY(-2px); box-shadow:0 5px 0 #BFDCCB; }
+.piece.lifting{ opacity:.3; }
+.piece.ghost{ position:fixed; z-index:50; pointer-events:none; transform:rotate(-2deg) scale(1.03); box-shadow:0 10px 24px rgba(60,40,10,.28); margin:0; }
+.fixed{ display:inline-block; background:#F1FAF4; border:3px solid #BFDCCB; border-radius:14px; padding:9px 13px; font-size:18px; font-weight:800; line-height:1.3; }
+[data-slot]{ transition:background .15s, border-color .15s; }
+[data-slot].over{ background:#FFF1BF !important; border-color:var(--sun) !important; }
+.pile{ display:flex; flex-wrap:wrap; gap:10px; padding:12px; margin-top:12px; background:#FBF6E9; border:3px dashed #D9C79E; border-radius:16px; }
+.pile:empty{ display:none; }
+.held{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+.empty{ color:#A9997A; font-size:15px; font-weight:700; }
+
+/* the spectrum */
+.spectrum{ position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:26px; }
+.spectrum .track{ position:absolute; left:10%; right:10%; top:13px; height:10px; border-radius:6px; background:linear-gradient(90deg,#7DB4E0,#2FA36B 50%,#E8B93C); }
+.stop{ position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; gap:2px; border:3px dashed transparent; border-radius:16px; padding:0 4px 8px; min-height:150px; }
+.stop .dot{ width:36px; height:36px; border-radius:50%; background:#fff; border:6px solid; z-index:1; }
+.stop.gen .dot{ border-color:#7DB4E0; } .stop.right .dot{ border-color:#2FA36B; } .stop.spec .dot{ border-color:#E8B93C; }
+.stop b{ font-size:18px; } .stop small{ font-size:14px; color:var(--sub); margin-bottom:6px; }
+.stop .held{ flex-direction:column; align-items:center; width:100%; min-height:52px; border:3px dashed #D9C79E; border-radius:12px; padding:5px; }
+.offtray{ margin-top:10px; border:3px dashed #D9C79E; border-radius:14px; padding:8px 10px; background:#FAF6EC; }
+.offtray small{ color:var(--sub); font-size:14px; } .offtray .held{ justify-content:flex-start; margin-top:6px; min-height:46px; }
+
+/* the display she builds */
+.display{ background:#FFFDF6; border:10px solid var(--wood); border-radius:20px; box-shadow:0 0 0 3px var(--wood-d); padding:14px; margin-top:6px; }
+.dtitle{ font-family:"Baloo 2","Nunito",sans-serif; font-size:22px; color:var(--leaf-d); margin:0 0 6px; }
+.signhang{ display:flex; justify-content:center; margin-bottom:12px; }
+.sign{ background:var(--leaf); color:#fff; border:4px solid var(--leaf-d); border-radius:14px; padding:6px 20px; font-family:"Baloo 2","Nunito",sans-serif; font-size:clamp(20px,4vw,27px); font-weight:800; line-height:1.2; text-align:center; }
+.sign.blank{ background:#EAF3EC; color:#8AA596; border-style:dashed; }
+.tablewrap{ display:flex; flex-direction:column; align-items:center; }
+.tabletop{ width:min(600px,100%); min-height:70px; background:#C98A4B; border:4px solid var(--wood-d); border-radius:12px; padding:8px; display:flex; align-items:center; justify-content:center; text-align:center; }
+.legs{ display:grid; grid-template-columns:repeat(3,1fr); gap:5%; width:min(540px,92%); }
+.leg{ min-height:128px; background:#B57A3E; border:4px solid var(--wood-d); border-top:none; border-radius:0 0 10px 10px; padding:8px 6px; display:flex; align-items:flex-start; justify-content:center; text-align:center; }
+.tabletop .empty, .leg .empty{ color:#FCEBD3; font-size:15px; }
+.tablewrap.wobble{ animation:wob .45s ease-in-out 2; transform-origin:50% 100%; }
+@keyframes wob{ 25%{ transform:rotate(-2.5deg); } 75%{ transform:rotate(2.5deg); } }
+.shelf{ margin-top:16px; border-bottom:10px solid var(--wood); border-radius:0 0 6px 6px; padding:6px 6px 8px; display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; min-height:64px; }
+.shelfname{ font-size:15px; color:var(--sub); width:100%; }
+.tcard{ background:#fff; border:3px solid #E6D8B5; border-radius:12px; padding:7px 10px; font-size:16px; font-weight:800; line-height:1.3; text-align:center; }
+
+/* parts a visitor can be pointed to */
+.part{ cursor:pointer; }
+.part:hover{ box-shadow:0 0 0 4px rgba(242,179,61,.55); }
+.part.answer{ box-shadow:0 0 0 5px #2FA36B !important; }
+.part.nope{ animation:nope .35s; }
+@keyframes nope{ 25%{ transform:translateX(-5px); } 75%{ transform:translateX(5px); } }
+
+/* visitors */
+.visit{ margin-bottom:10px; }
+.vline{ display:flex; gap:6px; justify-content:center; font-size:26px; margin-bottom:6px; }
+.vline span{ opacity:.45; } .vline .now{ opacity:1; transform:scale(1.25); } .vline .happy{ opacity:1; }
+.vcard{ display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:center; }
+.vface{ font-size:54px; line-height:1; } .vface.joy{ animation:joy .5s ease-out; }
+@keyframes joy{ 40%{ transform:translateY(-10px) scale(1.1); } }
+.vsay{ background:#EAF4FF; border:3px solid #A9CDEE; border-radius:18px; border-bottom-left-radius:4px; padding:10px 14px; font-size:21px; font-weight:800; line-height:1.35; }
+.vsay.yes{ background:var(--good); border-color:var(--good-b); }
+.swap{ font-size:22px; line-height:2; margin-top:8px; }
+.blank{ display:inline-block; min-width:150px; min-height:46px; vertical-align:middle; border:3px dashed #C9B58A; border-radius:12px; padding:2px 6px; text-align:center; }
+
+/* panel pieces (the text features display) */
+.holder{ display:block; border:3px dashed #D9C79E; border-radius:12px; padding:5px 8px; min-height:50px; margin:8px 0 4px; }
+.holder.t{ min-height:58px; }
+.ptitle{ font-family:"Baloo 2","Nunito",sans-serif; font-size:clamp(24px,5vw,30px); line-height:1.15; color:var(--clay); display:block; margin:2px 0 4px; }
+.phead{ font-family:"Baloo 2","Nunito",sans-serif; font-size:23px; line-height:1.2; color:var(--leaf-d); display:inline-block; border-bottom:3px solid var(--sun); margin:10px 0 2px; }
+.ptext{ font-size:19px; font-weight:600; line-height:1.6; margin:0 0 6px; }
+.sec{ display:grid; grid-template-columns:1fr minmax(170px,240px); gap:12px; align-items:start; }
+.fig{ margin:0; background:#F6EFDC; border-radius:12px; padding:6px; }
+.capslot{ min-height:46px; border:3px dashed #D9C79E; border-radius:10px; padding:4px; margin-top:6px; }
+.pcap{ display:block; font-size:15px; font-style:italic; font-weight:800; color:#5B4B33; line-height:1.35; padding:2px 4px; text-align:left; background:none; border:none; }
+.word{ border:none; background:none; padding:0 2px; margin:0; font:inherit; font-weight:600; cursor:pointer; border-radius:6px; border-bottom:3px dotted #C9B58A; }
+.word.on, .pbold{ font-weight:900; text-transform:uppercase; border-bottom-color:transparent; }
+.diag{ display:grid; grid-template-columns:minmax(200px,300px) 1fr; gap:12px; align-items:center; background:#F6EFDC; border-radius:14px; padding:8px; margin-top:10px; }
+.eleph{ position:relative; } .eleph svg{ display:block; width:100%; height:auto; }
+.pin{ position:absolute; transform:translate(-50%,-50%); display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; border-radius:999px; border:3px dashed var(--clay); background:rgba(255,255,255,.88); font-size:14px; font-weight:900; padding:2px 8px; cursor:pointer; color:var(--clay); }
+.pin.set{ border-style:solid; background:#fff; color:var(--ink); }
+.lablist{ font-size:16px; line-height:1.4; } .lablist div{ margin:4px 0; }
+.plab{ display:block; text-align:left; background:none; border:none; padding:2px 4px; font-size:16px; line-height:1.4; border-radius:8px; }
+
+/* trains and dominoes */
+.train{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px; }
+.car{ border:3px solid var(--leaf); border-radius:14px 14px 8px 8px; background:#F3FAF5; padding:6px; min-height:104px; display:flex; flex-direction:column; gap:4px; align-items:center; text-align:center; }
+.sig{ font-size:15px; font-weight:900; color:#fff; background:var(--leaf); border-radius:999px; padding:1px 12px; }
+.chain{ display:flex; flex-wrap:wrap; align-items:stretch; gap:6px; margin-top:8px; }
+.tile{ flex:1 1 150px; border:3px solid var(--clay); border-radius:12px; background:#FDF4EC; padding:6px; min-height:86px; display:flex; align-items:center; justify-content:center; text-align:center; }
+.so{ align-self:center; font-size:16px; font-weight:900; color:#fff; background:var(--clay); border-radius:999px; padding:1px 12px; border:none; }
+.tile.fall{ background:#FCE2C6; } .tile.stuck{ animation:nope .35s 2; }
+.aside{ margin-top:10px; border:3px dashed #D9C79E; border-radius:14px; padding:8px 10px; background:#FAF6EC; }
+.aside small{ color:var(--sub); font-size:14px; } .aside .held{ justify-content:flex-start; margin-top:6px; min-height:44px; }
+.scene{ position:relative; height:130px; border-radius:14px; overflow:hidden; background:linear-gradient(#DFF3FF 0 64%,#CFE7B4 64%); }
+.scene .cap{ position:absolute; left:0; right:0; bottom:4px; text-align:center; font-size:16px; font-weight:800; }
+.flowers{ position:absolute; left:3%; top:38px; font-size:30px; letter-spacing:-6px; }
+.hive{ position:absolute; right:5%; top:22px; width:56px; }
+.hive i{ display:block; height:16px; margin:0 auto 2px; border-radius:10px; background:#E0A12B; border:2px solid #B07A14; }
+.hive i:nth-child(1){ width:60%; } .hive i:nth-child(2){ width:85%; } .hive i:nth-child(3){ width:100%; }
+.bee{ position:absolute; left:76%; top:30px; font-size:30px; transition:left 1.1s ease-in-out, top 1.1s ease-in-out; }
+.bee.dance{ animation:dance 1.3s ease-in-out; }
+@keyframes dance{ 0%,100%{ transform:translate(0,0) rotate(0); } 15%{ transform:translate(-9px,-6px) rotate(-20deg); } 35%{ transform:translate(0,4px) rotate(20deg); } 55%{ transform:translate(9px,-6px) rotate(-20deg); } 75%{ transform:translate(0,4px) rotate(20deg); } }
+.mate{ position:absolute; left:80%; top:48px; font-size:19px; opacity:0; transition:left 1.3s ease-in-out, top 1.3s ease-in-out, opacity .25s; }
+.el{ position:absolute; top:42px; font-size:46px; line-height:1; }
+.el.near{ left:5%; transform:scaleX(-1); } .el.far{ right:5%; }
+.el.near.stomp{ animation:stomp .5s ease-in 2; }
+@keyframes stomp{ 0%,100%{ transform:scaleX(-1) translateY(0); } 40%{ transform:scaleX(-1) translateY(-14px); } }
+.el.far.feel{ animation:feel .8s ease-out; }
+@keyframes feel{ 30%{ transform:rotate(-8deg); } 60%{ transform:rotate(0); } }
+.scene.shake{ animation:quake .12s linear 6; }
+@keyframes quake{ 50%{ transform:translateY(2px); } }
+.ripple{ position:absolute; top:88px; left:16%; font-size:20px; opacity:0; transition:left 1.5s linear, opacity .2s; }
+.heard{ position:absolute; right:13%; top:12px; font-size:24px; opacity:0; transition:opacity .3s; }
+
+/* the feature tour */
+.glow{ outline:4px solid var(--sun); outline-offset:3px; border-radius:8px; background:#FFF6D8; animation:pulse 1.2s ease-in-out infinite; cursor:pointer; }
+@keyframes pulse{ 50%{ outline-color:#F7D98F; } }
+
+/* stickers, the hall, the fact files */
+.stickers{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:8px; }
+.stk{ font-size:38px; width:64px; height:64px; background:#fff; border:3px solid var(--line); border-radius:16px; cursor:pointer; }
+.stk.on{ border-color:var(--sun); background:#FFF6D8; transform:scale(1.08); }
+.hall{ background:linear-gradient(180deg,#FFF3D6,#F4E2B8); border:3px solid #C9A86A; border-radius:18px; padding:14px; }
+.hall.open{ background:linear-gradient(180deg,#FFE8A3,#F4E2B8); }
+.hallsign{ text-align:center; font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:24px; color:var(--leaf-d); margin-bottom:12px; }
+.cases{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.case{ position:relative; border:5px solid var(--wood); border-radius:14px; background:linear-gradient(180deg,var(--glass),#F5FBFF); padding:20px 6px 8px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.case .in{ font-size:60px; line-height:1.1; min-height:70px; }
+.case.soon{ background:#EFEAE0; } .case.soon .in{ font-size:36px; opacity:.6; padding-top:12px; }
+.case.next{ box-shadow:0 0 0 5px rgba(242,179,61,.7); animation:beckon 1.6s ease-in-out infinite; }
+@keyframes beckon{ 50%{ box-shadow:0 0 0 10px rgba(242,179,61,.3); } }
+.case b{ font-size:16px; text-align:center; line-height:1.2; } .case small{ font-size:14px; color:var(--sub); }
+.badge{ position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:var(--leaf); color:#fff; font-size:14px; font-weight:800; border-radius:999px; padding:2px 12px; white-space:nowrap; }
+.case .stuck-on{ position:absolute; top:-10px; right:-8px; font-size:30px; transform:rotate(12deg); }
+.crowd{ text-align:center; font-size:34px; letter-spacing:6px; margin-top:12px; }
+.files{ margin-top:14px; background:#FFFDF5; border:3px solid #8BB174; border-radius:16px; padding:12px; }
+.files h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:22px; color:var(--leaf-d); margin-bottom:8px; }
+.filegrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
+.file{ position:relative; background:#fff; border:3px solid var(--line); border-left:8px solid #8BB174; border-radius:12px; padding:10px 12px; font-size:16px; line-height:1.45; }
+.file b{ display:block; font-size:18px; color:var(--leaf-d); } .file .stuck-on{ position:absolute; top:-12px; right:-6px; font-size:32px; transform:rotate(12deg); }
+.movein{ font-size:90px; line-height:1; animation:movein .9s ease-out; }
+@keyframes movein{ 0%{ transform:translateX(-120px) scale(.4); opacity:0; } 70%{ transform:translateX(8px) scale(1.08); opacity:1; } }
+
+.overlay{ position:fixed; inset:0; background:rgba(30,25,15,.55); display:grid; place-items:center; padding:16px; z-index:60; }
+.overlay .card{ max-width:560px; background:#fff; }
+
+@media (max-width:640px){
+  .sec, .diag{ grid-template-columns:1fr; } .train{ grid-template-columns:repeat(2,1fr); } .cases{ grid-template-columns:1fr; }
+  .guide svg{ width:56px; height:68px; } .bubble{ font-size:19px; }
+}
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{ animation:none !important; transition:none !important; } }
+button.case{ font:inherit; color:inherit; }
+button.ptitle, button.pcap, button.plab, button.pbold{ background:none; border:none; }
+button.ptitle{ padding:0; text-align:left; }
+button.phead{ background:none; border:none; border-bottom:3px solid var(--sun); padding:0; }
+button.pbold{ padding:0 2px; font-size:inherit; border-radius:6px; }
+.piece.mini{ padding:2px 8px; font-size:14px; border-radius:999px; box-shadow:none; }
+.pin .piece.mini{ border:none; background:none; padding:0 2px; }
+
+/* ===== the rooftop: what she builds goes into the Garden Book ===== */
+.display{ background:#FFFDF5; border:3px solid #8BB174; border-left:14px solid #5E9B62; border-radius:14px; box-shadow:none; padding:14px; margin-top:6px; }
+.rails{ position:relative; height:46px; border-bottom:5px dashed #9A9A8E; margin:0 0 10px; }
+.loco{ position:absolute; left:4%; bottom:-8px; font-size:36px; line-height:1; transform:translateX(-50%) scaleX(-1); transition:left .7s ease-in-out; }
+.loco.gone{ left:108%; }
+.train{ grid-template-columns:repeat(var(--n,4),1fr); }
+.cslots{ display:flex; gap:6px; width:100%; flex:1; }
+.cslot{ flex:1; min-height:78px; border:3px dashed #B8CBA4; border-radius:10px; padding:4px; display:flex; align-items:center; justify-content:center; text-align:center; background:#fff; }
+.cslot.go{ border-style:solid; border-color:#2FA36B; background:#E8F7EE; } .cslot.stuck{ animation:nope .35s 2; border-color:#D9534F; border-style:solid; }
+.rubysays{ display:flex; gap:10px; align-items:center; background:#FFF1EE; border:3px solid #F2A49B; border-radius:16px; padding:8px 12px; margin-top:10px; }
+.rubysays svg{ width:44px; height:53px; flex:none; }
+.clinic{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.patient{ background:#FFFDF5; border:3px solid var(--line); border-radius:16px; padding:10px; display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; }
+.ppic{ font-size:58px; line-height:1.1; transition:transform .7s, filter .7s; transform-origin:50% 100%; }
+.patient.sick .ppic{ transform:rotate(-30deg) scale(.9); filter:grayscale(.9) sepia(.5) opacity(.75); }
+.patient.worse .ppic{ transform:rotate(-75deg) scale(.85); filter:grayscale(1) opacity(.6); }
+.patient.well{ border-color:#9AD3B5; background:#F1FAF4; } .patient.worse{ border-color:#E7B3A7; background:#FDF1EE; }
+.clues{ list-style:none; margin:0; padding:0; font-size:17px; text-align:left; align-self:stretch; } .clues li{ margin:3px 0; }
+.fixslot{ align-self:stretch; min-height:54px; border:3px dashed #B8CBA4; border-radius:12px; padding:4px; display:flex; align-items:center; justify-content:center; }
+.idcards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; }
+.idcard{ background:#fff; border:4px solid #C9B58A; border-radius:16px; padding:10px; text-align:center; display:block; width:100%; }
+.idcard svg{ width:66px; height:79px; background:#F2F7EC; border-radius:14px; }
+.idcard h4{ font-family:"Baloo 2","Nunito",sans-serif; font-size:22px; margin:2px 0 4px; }
+.bline{ font-size:16px; line-height:1.35; text-align:left; margin:4px 0; font-weight:700; }
+.bcols{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.bslot{ min-height:52px; border:3px dashed #B8CBA4; border-radius:12px; padding:5px; display:flex; flex-wrap:wrap; gap:5px; align-items:center; justify-content:center; margin-top:4px; }
+.bcols b{ font-size:16px; }
+.roofmap{ position:relative; overflow:hidden; background:#B9B9AE; border:4px solid #8E8E86; border-radius:16px; padding:10px; }
+.windsign{ display:block; width:100%; background:#FFF6D8; border:3px solid var(--sun); border-radius:12px; padding:6px 10px; text-align:center; font-size:17px; font-weight:800; margin-bottom:8px; }
+.spots{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.spot{ background:#D8D8CE; border:3px dashed #8E8E86; border-radius:14px; padding:8px 6px; min-height:132px; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; font-size:15px; line-height:1.25; width:100%; }
+.spot .ico{ font-size:28px; line-height:1; } .spot small{ font-size:13px; color:#4A4A44; }
+.spot.sun{ background:#FFF1B8; } .spot.shade{ background:#AEB7C0; } .spot.pipe{ background:#CFE6F5; } .spot.dry{ background:#EBDDBE; } .spot.trellis{ background:#DCE9D0; }
+.tall{ font-size:60px; line-height:1; transition:transform .6s; transform-origin:50% 100%; } .tall.down{ transform:rotate(82deg); }
+.gust{ position:absolute; left:-30%; top:38%; font-size:38px; letter-spacing:30px; white-space:nowrap; opacity:0; pointer-events:none; }
+.roofmap.windy .gust{ animation:gust 1.3s linear; }
+@keyframes gust{ 0%{ left:-40%; opacity:.9; } 100%{ left:110%; opacity:.9; } }
+.potcard{ display:flex; align-items:center; gap:6px; text-align:left; } .potpic{ font-size:30px; line-height:1; transition:transform .5s, filter .5s; } .potlab{ font-size:14px; line-height:1.2; font-weight:700; }
+.potcard.sad .potpic{ filter:grayscale(.9); transform:rotate(-30deg); }
+span.potcard{ background:#fff; border:3px solid #E6D8B5; border-radius:12px; padding:5px 8px; }
+.hunt{ display:grid; grid-template-columns:1.5fr 1fr; gap:12px; align-items:start; }
+.sent{ border:none; background:none; padding:1px 2px; margin:0; font:inherit; font-weight:600; text-align:left; cursor:pointer; border-radius:6px; border-bottom:3px dotted #C9B58A; display:inline; }
+.got{ background:#FFF1B8; border-radius:6px; } .sent.got{ border-bottom-color:transparent; } .why{ background:#D9F2E3; border-radius:6px; }
+.notebook{ background:#FFFDF5; border:3px solid #C9B58A; border-radius:14px; padding:10px; position:sticky; top:8px; }
+.notebook h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:21px; }
+.cluechip{ display:block; background:#fff; border:3px solid #E6D8B5; border-radius:10px; padding:5px 8px; margin:5px 0; font-size:16px; }
+.doorbox{ text-align:center; margin-top:8px; } .door{ font-size:64px; line-height:1; }
+.doorslot{ min-height:54px; border:3px dashed #B8CBA4; border-radius:12px; padding:4px; display:flex; align-items:center; justify-content:center; margin:4px 0; }
+.partyscene{ font-size:38px; text-align:center; letter-spacing:4px; animation:movein .9s ease-out; }
+.helpplant{ display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:start; margin-top:8px; }
+.bigplant{ text-align:center; } .bigplant .ppic{ font-size:84px; } .bigplant.sick .ppic{ transform:rotate(-30deg) scale(.9); filter:grayscale(.9) sepia(.5) opacity(.75); }
+/* the garden on the roof, and the Garden Book */
+.roof{ position:relative; background:linear-gradient(180deg,#BFE6FF 0 38%,#9C9C94 38%,#B5B5AC 100%); border-radius:18px; padding:26px 12px 14px; border:3px solid #8E8E86; }
+.roof.party{ background:linear-gradient(180deg,#FFE8A3 0%,#BFE6FF 38%,#9C9C94 38%,#B5B5AC 100%); }
+.roof .railing{ position:absolute; left:12px; right:12px; top:34%; height:10px; border-top:4px solid #5E5E58; border-bottom:4px solid #5E5E58; background:repeating-linear-gradient(90deg,#5E5E58 0 3px,transparent 3px 22px); }
+.roof .tank{ position:absolute; right:16px; top:8px; background:#D9DDE1; border:3px solid #9AA0A6; border-radius:14px 14px 4px 4px; padding:6px 10px; font-size:12px; text-align:center; color:#5E5E58; }
+.pots{ position:relative; display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:44px; }
+.pot{ position:relative; background:transparent; border:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; font:inherit; color:inherit; padding:16px 2px 4px; border-radius:16px; }
+.pot .grows{ font-size:54px; line-height:1; min-height:60px; display:flex; align-items:flex-end; }
+.pot.seed .grows{ font-size:34px; color:#6B4A2B; }
+.pot.next{ background:rgba(255,248,220,.8); box-shadow:0 0 0 4px rgba(244,196,48,.65); animation:beckon 1.6s ease-in-out infinite; }
+.potshape{ display:block; width:72px; height:42px; background:#C0583C; clip-path:polygon(0 0,100% 0,85% 100%,15% 100%); border-top:8px solid #A3462D; }
+.plabel{ font-size:13px; color:#33402D; background:rgba(255,255,255,.88); border-radius:8px; padding:3px 6px; margin-top:6px; text-align:center; line-height:1.25; } .plabel b{ display:block; font-size:14px; }
+.confetti{ text-align:center; font-size:36px; letter-spacing:8px; margin-top:8px; }
+.gbook{ margin-top:14px; background:#FFFDF5; border:3px solid #8BB174; border-radius:16px; padding:12px; }
+.gbook h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:22px; color:var(--leaf-d); }
+.gsec{ margin-top:10px; } .gsec h4{ margin:0 0 6px; font-size:18px; color:var(--clay); }
+.gblank{ border:3px dashed var(--line); border-radius:12px; padding:8px 10px; color:#9AA88E; font-size:16px; }
+.gpages{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
+.gpage{ position:relative; background:#fff; border:3px solid var(--line); border-left:8px solid #8BB174; border-radius:12px; padding:10px 12px; font-size:16px; line-height:1.45; }
+.gpage b{ display:block; font-size:18px; color:var(--leaf-d); } .gpage .stuck-on{ position:absolute; top:-12px; right:-6px; font-size:32px; transform:rotate(12deg); }
+.growing{ font-size:90px; line-height:1; animation:sprout 1s ease-out; }
+@keyframes sprout{ 0%{ transform:scale(.2) translateY(40px); opacity:0; } 70%{ transform:scale(1.12); opacity:1; } }
+textarea{ width:100%; font:inherit; font-size:21px; border:3px solid #B8CBA4; border-radius:12px; padding:10px; background:#fff; color:var(--ink); }
+@media (max-width:640px){ .train{ grid-template-columns:1fr; } .train .car{ grid-column:auto !important; } .clinic, .hunt, .helpplant, .bcols{ grid-template-columns:1fr; } .spots{ grid-template-columns:repeat(2,1fr); } .pots{ grid-template-columns:repeat(3,1fr); } }
+.patient[data-slot], .bigplant[data-slot]{ border-radius:16px; } .bigplant{ border:3px dashed #B8CBA4; padding:10px; } .bigplant .fixslot, .patient .fixslot{ pointer-events:auto; }
+.choices{ display:grid; gap:8px; margin:8px 0 10px; } .choice{ text-align:left; background:#fff; border:3px solid var(--line); border-radius:14px; padding:10px 14px; font-size:19px; font-weight:800; cursor:pointer; }
+.choice.on{ border-color:var(--leaf); background:#E7F5EC; }
+
+/* the guide's bubble glows when the instruction changes */
+.bubble{ background:#FFFBEA; }
+.bubble.fresh{ animation:fresh 1.1s ease-out 2; }
+@keyframes fresh{ 0%{ box-shadow:0 0 0 0 rgba(242,179,61,.95); transform:scale(1); } 25%{ transform:scale(1.015); } 100%{ box-shadow:0 0 0 14px rgba(242,179,61,0); transform:scale(1); } }
+mark.tgt{ background:#FFE08A; color:#7A3B00; border-radius:6px; padding:0 4px; font-weight:900; }
+/* the answer banner */
+.winpop{ position:fixed; inset:0; z-index:70; background:rgba(25,40,30,.5); display:flex; align-items:center; justify-content:center; padding:16px; }
+.wincard{ background:#fff; border:5px solid #2FA36B; border-radius:22px; padding:18px 20px 16px; max-width:520px; width:100%; text-align:center; box-shadow:0 14px 40px rgba(0,0,0,.25); animation:winin .35s ease-out; }
+.winstar{ font-size:46px; line-height:1; } .wintext{ font-size:22px; font-weight:800; line-height:1.4; margin:8px 0 14px; color:var(--ink); }
+@keyframes winin{ from{ transform:scale(.85); opacity:0; } to{ transform:scale(1); opacity:1; } }
+/* the end tour */
+.tour{ display:grid; gap:14px; margin-top:14px; } .tour > section{ background:#fff; border:3px solid var(--line); border-radius:16px; padding:10px; }
+.tour > section > h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:22px; margin-bottom:6px; color:var(--leaf-d); }
+.tour .part, .tour button{ pointer-events:none; }
+/* the "why" and its Next live only on the pop-up banner, never on the page */
+#stage .win, #stage .win + .row{ display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div><h1>The Rooftop Garden Crew</h1><div class="where" id="where">The garden on the roof</div></div>
+    <button class="btn quiet small" id="helpBtn">❓ Help</button>
+  </header>
+  <div class="trail" id="trail"></div>
+  <div class="guide">
+    <svg viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M10 84 Q10 55 35 52 Q60 55 60 84 Z" fill="#7A9A6A"/>
+      <path d="M22 60 L48 60 L50 84 L20 84 Z" fill="#2F8F4E"/><rect x="31" y="66" width="8" height="6" rx="1" fill="#F4C430"/>
+      <path d="M24 60 L28 53 M46 60 L42 53" stroke="#2F8F4E" stroke-width="2.5"/>
+      <rect x="30" y="44" width="10" height="10" rx="3" fill="#5C3A24"/>
+      <ellipse cx="35" cy="33" rx="13" ry="14.5" fill="#5C3A24"/>
+      <path d="M22.5 27 Q23 18 35 18 Q47 18 47.5 27 Q42 23 35 23 Q28 23 22.5 27 Z" fill="#B9B9B9"/>
+      <path d="M23 37 Q24 49 35 50 Q46 49 47 37 Q43 44 35 44 Q27 44 23 37 Z" fill="#CFCFCF"/>
+      <circle cx="30" cy="32" r="1.9" fill="#111"/><circle cx="40" cy="32" r="1.9" fill="#111"/>
+      <path d="M26.5 28.5 Q30 27 33 28.5" stroke="#9A9A9A" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M37 28.5 Q40 27 43.5 28.5" stroke="#9A9A9A" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M30.5 40.5 Q35 43.5 39.5 40.5" stroke="#5C2A1A" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="readme" id="readme">🔊 Read to me</button></div>
+  </div>
+  <section class="stage" id="stage"></section>
+  <div class="peek" id="peek"></div>
+  <div class="overlay" id="help" hidden><div class="card">
+    <h3>Garden notes</h3>
+    <p>🚂 A story has a <b>problem</b>, <b>tries</b>, and a <b>fix</b>.</p>
+    <p>📷 <b>Outside</b> words tell how someone looks. 💛 <b>Inside</b> words tell what they are like.</p>
+    <p>🗺️ The <b>setting</b> is where and when a story happens.</p>
+    <p>🔍 A clue, plus what you know, helps you figure things out.</p>
+    <p>💡 Ruby’s rule: find out what the plant needs, then fix THAT.</p>
+    <p>✋ To move a piece, drag it. Or tap it, then tap where it goes.</p>
+    <div class="row"><button class="btn quiet" id="helpRead">🔊 Read to me</button><button class="btn" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+<script>try{var __h=location.hash.slice(1);window.RG=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.RG={};}</script><script>
+(function(){
+  window.rgPost = function(m){ try { m.__rg = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var cur = null, miss = 0, seen = new WeakSet();
+  window.__setJob = function(v){ if (v === cur) return; if (cur) window.rgPost({ type: "log", job: cur, ok: miss === 0 }); cur = v; miss = 0; };
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+      if (n.nodeType !== 1) return; var list = n.classList && n.classList.contains("coach") ? [n] : (n.querySelectorAll ? Array.prototype.slice.call(n.querySelectorAll(".coach")) : []);
+      list.forEach(function(c){ if (!seen.has(c)) { seen.add(c); miss++; } });
+    }); }); }).observe(document.documentElement, { subtree: true, childList: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.rgPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+"use strict";
+const $ = (id) => document.getElementById(id);
+const S = $("stage");
+const sleep = (ms) => new Promise(r => setTimeout(r, window.__fast ? 20 : ms));
+let SAID = "";
+const speak = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g, " ")); u.rate = 0.78; speechSynthesis.speak(u); } catch (e) {} };
+const glow = () => { const b = $("say").closest(".bubble"); b.classList.remove("fresh"); void b.offsetWidth; b.classList.add("fresh"); };
+const ames = (t) => { if (t !== SAID) glow(); SAID = t; $("say").textContent = t; };
+$("readme").onclick = () => speak(SAID);
+
+/* what she has finished; the app hands this back in and hears about changes */
+const SAVED = window.RG || {};
+const ST = { done: SAVED.done || {}, stick: SAVED.stick || {}, tip: SAVED.tip || "", intro: !!(SAVED.intro || SAVED.introDone) };
+const post = (m) => { if (window.rgPost) window.rgPost(m); };
+const toTop = () => { window.scrollTo(0, 0); try { if (window.parent !== window) parent.postMessage({ type: "scrollY", y: 0 }, "*"); } catch (e) {} };
+const save = () => post({ type: "state", state: { done: ST.done, stick: ST.stick, tip: ST.tip, intro: ST.intro, introDone: ST.intro } });
+
+/* ---------- placing things: drag a piece, or tap it and then tap a place ---------- */
+const DND = { cb: null, sel: null, drag: null };
+const setBoard = (cb) => { DND.cb = cb; DND.sel = null; };
+function tapAt(target){
+  if (!DND.cb) return;
+  const p = target.closest("[data-piece]");
+  if (p) {
+    const id = p.dataset.piece;
+    if (DND.sel && DND.sel !== id && DND.cb.placed(id)) { const s = p.closest("[data-slot]"); const was = DND.sel; DND.sel = null; if (s) DND.cb.place(was, s.dataset.slot); return; }
+    if (DND.cb.placed(id)) { DND.sel = null; DND.cb.take(id); return; }
+    DND.sel = DND.sel === id ? null : id; DND.cb.redraw(); return;
+  }
+  const s = target.closest("[data-slot]");
+  if (s && DND.sel) { const was = DND.sel; DND.sel = null; DND.cb.place(was, s.dataset.slot); }
+}
+const clearOver = () => document.querySelectorAll(".over").forEach(x => x.classList.remove("over"));
+document.addEventListener("pointerdown", (e) => {
+  if (!DND.cb) return;
+  const p = e.target.closest("[data-piece]");
+  if (p) DND.drag = { id: p.dataset.piece, el: p, x0: e.clientX, y0: e.clientY, moved: false, ghost: null };
+});
+document.addEventListener("pointermove", (e) => {
+  const d = DND.drag; if (!d) return;
+  if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) {
+    d.moved = true; const r = d.el.getBoundingClientRect();
+    const g = d.el.cloneNode(true); g.removeAttribute("data-piece"); g.classList.add("ghost"); g.style.width = r.width + "px";
+    document.body.appendChild(g); d.ghost = g; d.dx = d.x0 - r.left; d.dy = d.y0 - r.top; d.el.classList.add("lifting");
+  }
+  if (d.moved) {
+    d.ghost.style.left = (e.clientX - d.dx) + "px"; d.ghost.style.top = (e.clientY - d.dy) + "px";
+    clearOver(); const t = document.elementFromPoint(e.clientX, e.clientY); const s = t && t.closest("[data-slot]"); if (s) s.classList.add("over");
+  }
+});
+const endDrag = (e, cancelled) => {
+  const d = DND.drag; DND.drag = null;
+  if (d && d.moved) {
+    d.ghost.remove(); d.el.classList.remove("lifting"); clearOver();
+    if (cancelled || !DND.cb) return;
+    const t = document.elementFromPoint(e.clientX, e.clientY); const s = t && t.closest("[data-slot]");
+    if (s) { DND.sel = null; DND.cb.place(d.id, s.dataset.slot); }
+    return;
+  }
+  if (!cancelled) tapAt(e.target);
+};
+document.addEventListener("pointerup", (e) => endDrag(e, false));
+document.addEventListener("pointercancel", (e) => endDrag(e, true));
+document.addEventListener("click", (e) => { if (e.detail === 0) tapAt(e.target); });   /* keyboard */
+
+/* a correct answer pops up a banner with the why, and a Next button */
+function popWin(w){
+  if (w.dataset.popped || !document.body.contains(w)) return; const nb = $("next"); if (!nb) return; w.dataset.popped = 1;
+  const ov = document.createElement("div"); ov.className = "winpop";
+  ov.innerHTML = `<div class="wincard" role="dialog" aria-live="polite"><div class="winstar">⭐</div><div class="wintext">${w.innerHTML}</div><button class="btn" id="winok">${nb.textContent} ➜</button></div>`;
+  document.body.appendChild(ov);
+  /* the banner replaces the message and Next button underneath it */
+  w.style.display = "none"; const row = nb.closest(".row"); if (row) row.style.visibility = "hidden";
+  if (window.parent !== window) { const y = Math.max(0, w.getBoundingClientRect().top + window.scrollY - 300); ov.style.position = "absolute"; ov.style.minHeight = document.documentElement.scrollHeight + "px"; ov.querySelector(".wincard").style.marginTop = y + "px"; try { parent.postMessage({ type: "scrollY", y: y }, "*"); } catch (e) {} }
+  const ok = ov.querySelector("#winok"); ok.onclick = () => { ov.remove(); if (document.body.contains(nb)) nb.click(); }; ok.focus({ preventScroll: true });
+}
+new MutationObserver(() => { const w = document.querySelector("#stage .win:not([data-popped])"); if (w) setTimeout(() => popWin(w), window.__fast ? 0 : 650); }).observe(S, { childList: true, subtree: true });
+/* in a visitor's question, [[word]] marks where to point */
+const tgt = (q) => q.replace(/\[\[(.+?)\]\]/g, '<mark class="tgt">$1</mark>');
+const untgt = (q) => q.replace(/\[\[|\]\]/g, "");
+
+function board(multi){
+  const many = new Set(multi || []), where = {};
+  return { where,
+    at: (s) => Object.keys(where).filter(p => where[p] === s),
+    placed: (p) => where[p] !== undefined,
+    place(p, s){ if (!many.has(s)) Object.keys(where).forEach(q => { if (where[q] === s && q !== p) delete where[q]; }); delete where[p]; where[p] = s; },
+    take(p){ delete where[p]; } };
+}
+const pieceBtn = (id, text, cls) => `<button class="piece${DND.sel === id ? " sel" : ""}${cls ? " " + cls : ""}" data-piece="${id}">${text}</button>`;
+const partBtn = (id, cls, inner) => `<button class="part ${cls}" data-part="${id}">${inner}</button>`;
+const nextRow = (label) => `<div class="row"><button class="btn" id="next">${label || "Next"}</button></div>`;
+const coachBox = (m) => m ? `<div class="coach">${m}</div>` : "";
+const HOW = `<p class="how">Drag each piece to where it belongs. Or tap a piece, then tap a place.</p>`;
+
+const pageHTML = (pg) => `<article class="page"><button class="readbtn" data-read>🔊 Read it to me</button><h2>${pg.title}</h2>${pg.body}</article>`;
+const wireRead = (root, pg) => root.querySelectorAll("[data-read]").forEach(b => b.onclick = () => speak(pg.title + ". " + pg.body));
+function setPeek(pg){
+  const w = $("peek"); if (!pg) { w.innerHTML = ""; return; }
+  w.innerHTML = `<button class="btn quiet small" id="peekBtn">📖 See the story again</button><div id="peekBox" hidden></div>`;
+  $("peekBtn").onclick = () => { const box = $("peekBox"); box.hidden = !box.hidden; if (!box.hidden) { box.innerHTML = pageHTML(pg); wireRead(box, pg); } $("peekBtn").textContent = box.hidden ? "📖 See the story again" : "📖 Hide the story"; };
+}
+/* ---------- small screens ---------- */
+const tell = (line, html, label) => (next) => { ames(line); S.innerHTML = html + nextRow(label); $("next").onclick = next; };
+const readPage = (line, pg) => (next) => { ames(line); setPeek(null); S.innerHTML = pageHTML(pg) + nextRow("I read it"); wireRead(S, pg); $("next").onclick = () => { setPeek(pg); next(); }; };
+
+/* ---------- visitors: she answers by pointing to her display ---------- */
+const visitors = (displayFn, list, opt) => (next) => {
+  let i = 0, solved = false, msg = "", hit = null; setPeek(null);
+  function draw(){
+    const v = list[i];
+    const body = v.swap
+      ? `<div class="card swap">${v.swap.before}<span class="blank" data-slot="blank">${solved ? `<span class="fixed">${v.swap.chips.find(c => c.ok).x}</span>` : ""}</span>${v.swap.after}</div>` + (solved ? "" : `<div class="pile">${v.swap.chips.map(c => pieceBtn("chip-" + c.x, c.x)).join("")}</div>`)
+      : displayFn();
+    S.innerHTML = `<div class="visit"><div class="vline">${list.map((x, n) => `<span class="${n < i || (n === i && solved) ? "happy" : n === i ? "now" : ""}">${n < i || (n === i && solved) ? "😊" : x.face}</span>`).join("")}</div>
+      <div class="vcard"><div class="vface${solved ? " joy" : ""}">${v.face}</div><div class="vsay${solved ? " yes" : ""}"><span>${solved ? v.yes : tgt(v.q)}</span> <button class="readme" id="vread">🔊</button></div></div></div>` +
+      body + coachBox(msg) +
+      (solved ? `<div class="win">${v.why}</div>` + nextRow(i < list.length - 1 ? "Next neighbor" : "Wave goodbye") : `<p class="how">${v.swap ? "Drag the word that fits into the sentence." : opt.ask}</p>`);
+    $("vread").onclick = () => speak(solved ? v.yes : untgt(v.q));
+    if (solved) {
+      if (hit) S.querySelectorAll(`[data-part="${hit}"]`).forEach(e => e.classList.add("answer"));
+      $("next").onclick = () => { i++; solved = false; msg = ""; hit = null; if (i >= list.length) return next(); enter(); };
+      return;
+    }
+    if (!v.swap) S.querySelectorAll("[data-part]").forEach(el => el.onclick = () => {
+      const p = el.dataset.part;
+      if (v.ok.includes(p)) { solved = true; hit = p; msg = ""; ames(v.why); draw(); }
+      else { msg = (v.no && v.no[p]) || v.hint; ames(msg); draw(); S.querySelectorAll(`[data-part="${p}"]`).forEach(e => e.classList.add("nope")); }
+    });
+  }
+  function enter(){
+    const v = list[i]; toTop();
+    ames(v.swap ? "Help me answer this one. Which word fits in the sentence?" : i === 0 ? opt.first : "Here comes another neighbor.");
+    if (v.swap) setBoard({ placed: () => false, take: () => {}, redraw: draw, place: (p) => { const c = v.swap.chips.find(k => "chip-" + k.x === p); if (c.ok) { solved = true; msg = ""; setBoard(null); ames(v.why); } else { msg = c.co; ames(msg); } draw(); } });
+    else setBoard(null);
+    draw();
+  }
+  enter();
+};
+
+
+
+const RUBY = `<svg viewBox="0 0 70 84" aria-label="Ruby"><path d="M14 84 Q13 58 35 54 Q57 58 56 84 Z" fill="#D7263D"/><path d="M35 56 L35 84" stroke="#A81B2E" stroke-width="2"/><circle cx="35" cy="64" r="2" fill="#F4C430"/><circle cx="35" cy="72" r="2" fill="#F4C430"/><circle cx="35" cy="80" r="2" fill="#F4C430"/><path d="M19 58 Q16 36 35 31 Q54 36 51 58 Q47 50 35 50 Q23 50 19 58 Z" fill="#D7263D"/><rect x="31" y="46" width="8" height="8" rx="3" fill="#8D5A3B"/><ellipse cx="35" cy="38" rx="11" ry="12" fill="#8D5A3B"/><g fill="#1B1412"><circle cx="25" cy="30" r="5"/><circle cx="30" cy="25" r="5.5"/><circle cx="37" cy="24" r="5.5"/><circle cx="44" cy="27" r="5"/><circle cx="46" cy="33" r="4"/><circle cx="24" cy="35" r="4"/></g><circle cx="31" cy="38" r="1.6" fill="#111"/><circle cx="39" cy="38" r="1.6" fill="#111"/><path d="M31 43 Q35 46 39 43" stroke="#5C2A1A" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="28" cy="42" r="1.6" fill="#E08A7A" opacity=".7"/><circle cx="42" cy="42" r="1.6" fill="#E08A7A" opacity=".7"/></svg>`;
+/* the grown-ups share one face shape; only skin, hair, clothes, and what they carry change */
+const grownup = (o) => `<svg viewBox="0 0 70 84" aria-label="${o.name}"><path d="M10 84 Q10 55 35 52 Q60 55 60 84 Z" fill="${o.top}"/>${o.over || ""}<rect x="30" y="44" width="10" height="10" rx="3" fill="${o.skin}"/><ellipse cx="35" cy="33" rx="13" ry="14.5" fill="${o.skin}"/>${o.hair}<circle cx="30" cy="32" r="1.9" fill="#111"/><circle cx="40" cy="32" r="1.9" fill="#111"/><path d="M26.5 28.5 Q30 27 33 28.5" stroke="${o.brow}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M37 28.5 Q40 27 43.5 28.5" stroke="${o.brow}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M30.5 40.5 Q35 43.5 39.5 40.5" stroke="#5C2A1A" stroke-width="1.8" fill="none" stroke-linecap="round"/>${o.extra || ""}</svg>`;
+const FACE = {
+  ames: grownup({ name: "Mr. Ames", top: "#7A9A6A", skin: "#5C3A24", brow: "#9A9A9A", over: `<path d="M22 60 L48 60 L50 84 L20 84 Z" fill="#2F8F4E"/><rect x="31" y="66" width="8" height="6" rx="1" fill="#F4C430"/><path d="M24 60 L28 53 M46 60 L42 53" stroke="#2F8F4E" stroke-width="2.5"/>`, hair: `<path d="M22.5 27 Q23 18 35 18 Q47 18 47.5 27 Q42 23 35 23 Q28 23 22.5 27 Z" fill="#B9B9B9"/><path d="M23 37 Q24 49 35 50 Q46 49 47 37 Q43 44 35 44 Q27 44 23 37 Z" fill="#CFCFCF"/>` }),
+  manuel: grownup({ name: "Manuel", top: "#4F7CAC", skin: "#C68B5E", brow: "#2B1D14", over: `<circle cx="15" cy="72" r="3" fill="#F4C430"/><circle cx="20" cy="80" r="2.4" fill="#fff"/><circle cx="55" cy="70" r="3" fill="#D7263D"/><circle cx="50" cy="79" r="2.4" fill="#7CCB8E"/>`, hair: `<path d="M21.5 30 Q21 16 35 16 Q49 16 48.5 30 Q45 22 35 22 Q25 22 21.5 30 Z" fill="#2B1D14"/>` }),
+  patel: grownup({ name: "Mrs. Patel", top: "#7B5EA7", skin: "#B67B52", brow: "#2A2018", over: `<rect x="11" y="62" width="16" height="20" rx="2" fill="#C9A86A"/><rect x="13.5" y="66" width="11" height="14" fill="#fff"/><path d="M15 70 h8 M15 74 h8" stroke="#9AA0A6" stroke-width="1.2"/>`, hair: `<circle cx="35" cy="14" r="6.5" fill="#2A2018"/><path d="M21.5 31 Q21 16 35 16 Q49 16 48.5 31 Q46 22 38 21 Q30 21 24 25 Q22 27 21.5 31 Z" fill="#2A2018"/><path d="M27 19 Q31 17.5 34 18" stroke="#B9B9B9" stroke-width="2" fill="none" stroke-linecap="round"/>`, extra: `<path d="M49 22 L52 36" stroke="#F4C430" stroke-width="2.6" stroke-linecap="round"/><path d="M49 22 L49.4 24" stroke="#E08A7A" stroke-width="2.8" stroke-linecap="round"/>` })
+};
+const rubySays = (t) => `<div class="rubysays">${RUBY}<div><b>Ruby says:</b> ${t}</div></div>`;
+
+const P = (t) => `<p>${t}</p>`;
+const PAGES = {
+  leo: { title: "Leo’s Bean", body: ["Leo planted a bean in his window box. Days went by, and nothing came up.", "Leo dug it up to look. The seed was hard and dry. The dirt was dry, too.", "Leo planted the seed again and gave it water every day. Five days later, a tiny green sprout popped up."].map(P).join("") },
+  p1: { title: "Ruby’s Rooftop Sunflower, Part 1", body: ["Ruby lived on the fourth floor. Her apartment had no yard — just a window box with one dead plant in it.", "Then Mr. Ames from 4B showed her the roof. Buckets and pots sat in rows up there, full of tomatoes and beans.", "“Pick a corner,” he said. “Any corner.”", "Ruby planted a sunflower seed by the big silver water tank. She watered it every single morning.", "The sunflower came up green. Then it went floppy. Its leaves hung down like wet paper.", "Ruby gave it more water. It got floppier.", "One morning she came up early. The sun was out — but her corner was still dark. The water tank was blocking it.", "Ruby dragged the pot to the sunny corner by the railing. Three days later, the sunflower stood up straight."].map(P).join("") },
+  p2: { title: "Ruby’s Rooftop Sunflower, Part 2", body: ["Ruby was small for seven. She had short black curls and a red raincoat she wore even when it was not raining.", "At the building meeting, Ruby did not say one word. She sat on the floor by her mother’s chair and counted the ceiling tiles.", "But on Saturday, when the wind knocked over Mrs. Patel’s tomato cages, Ruby was up on the roof before anybody else. She set every cage back up. Her hands got scratched, and she did not stop.", "Mr. Ames watched from the doorway. “You didn’t ask anybody for help,” he said.", "“They were falling,” Ruby said, like that explained it.", "That night she wrote it in her notebook: tomato cages, 6, all fixed."].map(P).join("") },
+  crew: { title: "The Crew", body: ["MANUEL is tall, with paint on his sleeves. He built every shelf up here. He measures twice before he cuts one board, and he never rushes.", "MRS. PATEL carries a clipboard with a pencil behind her ear. She wrote the watering schedule. She cannot stand it when something gets forgotten.", "MR. AMES has a gray beard and dirt under his nails. He labels every single pot: the plant’s name, and what it needs.", "RUBY is small, with curly hair. She checks on plants that are not even hers."].map(P).join("") },
+  p3: { title: "Ruby’s Rooftop Sunflower, Part 3", body: ["In August the sunflower was taller than Ruby.", "Then the wind came across the rooftops, flat and hard, with nothing to stop it.", "The wind pushed so fast and hard that the pots skidded across the roof, all the way to the edge. A bucket went over and clanged in the alley.", "Ruby ran up with a broom handle and a roll of tape. She tied the sunflower’s stem to the handle and pushed the handle deep into the dirt.", "The wind blew all night. In the morning, the sunflower was still standing — leaning, but standing."].map(P).join("") }
+};
+
+/* ---------- station 1: the Story Train ---------- */
+const TRAINS = {
+  leo: { title: "Leo’s bean", cars: [{ label: "Problem", slots: ["c0"] }, { label: "Try", slots: ["c1"] }, { label: "Fix", slots: ["c2"] }], want: ["l1", "l2", "l3"],
+    cards: { l1: ["Nothing comes up", "Nothing coming up is the thing that went WRONG."], l2: ["Leo digs it up to look", "Did digging it up make the bean grow? It was something Leo tried."], l3: ["Leo waters it every day, and a sprout pops up", "The water is what made the bean grow. That is how it got fixed."] },
+    stickers: { l4: "Leo has a window box" }, pile: ["l3", "l4", "l1", "l2"],
+    cheer: "Toot toot! Problem, try, fix.", win: "Nothing came up, so Leo dug it up to look, and then water fixed it. The window box stayed on the sticker sheet." },
+  ruby: { title: "Ruby’s sunflower", cars: [{ label: "Beginning", slots: ["c0"] }, { label: "Problem", slots: ["c1"] }, { label: "Try", slots: ["c2"] }, { label: "Fix", slots: ["c3", "c4"] }], want: ["r1", "r2", "r3", "r4", "r5"],
+    cards: { r1: ["Ruby plants the seed by the water tank", "Nothing is wrong yet when Ruby plants the seed. That is how the story STARTS."], r2: ["The sunflower goes floppy", "Going floppy is the thing that went WRONG."], r3: ["Ruby gives it more water", "Did more water fix it? It got floppier! So it was just a try."], r4: ["Ruby finds the tank is blocking the sun", "Finding the shadow is how Ruby learned what was really wrong. It is the first step of the fix."], r5: ["Ruby moves the pot to the sunny corner", "Moving the pot is what made the sunflower stand up. It is the last step of the fix."] },
+    stickers: { r6: "Ruby lives on the fourth floor", r7: "The pots are full of tomatoes and beans" }, pile: ["r3", "r6", "r5", "r1", "r7", "r2", "r4"],
+    cheer: "Toot toot! The whole story is on the train.", win: "It went floppy. More water was a try that did not work. Then Ruby found the real reason, and fixed THAT." }
+};
+const trainBuild = (line, key, above) => (next) => {
+  ames(line);
+  const cfg = TRAINS[key], slots = cfg.cars.flatMap(c => c.slots), B = board(["st"]); let msg = "", won = false, busy = false;
+  const text = (id) => cfg.cards[id] ? cfg.cards[id][0] : cfg.stickers[id];
+  const pc = (id) => (won || busy) ? `<span class="tcard">${text(id)}</span>` : pieceBtn(id, text(id));
+  const cb = { place: (p, s) => { B.place(p, s); if (msg) ames(line); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed, redraw: () => draw() };
+  function draw(){
+    const pile = cfg.pile.filter(id => !B.placed(id)), full = slots.every(s => B.at(s).length);
+    S.innerHTML = (above || "") + `<div class="display"><h3 class="dtitle">${cfg.title}</h3>
+      <div class="rails"><span class="loco${won ? " gone" : ""}" id="loco">🚂</span></div>
+      <div class="train" style="--n:${slots.length}">${cfg.cars.map(c => `<div class="car" style="grid-column:span ${c.slots.length}"><span class="sig">${c.label}</span><div class="cslots">${c.slots.map(s => `<div class="cslot" id="cs-${s}" data-slot="${s}">${B.at(s).map(pc).join("") || `<span class="empty">what happened?</span>`}</div>`).join("")}</div></div>`).join("")}</div></div>
+      <div class="aside" data-slot="st"><b>Sticker sheet</b> <small>true, but nothing happens in it</small><div class="held">${B.at("st").map(pc).join("")}</div></div>
+      <div class="pile">${pile.map(pc).join("")}</div>` + coachBox(msg) +
+      (won ? `<div class="win">${cfg.win}</div>` + nextRow() : busy ? "" : full ? `<div class="row"><button class="btn" id="play">🚂 Run the train</button></div>` : HOW);
+    if (won) { $("next").onclick = next; return; }
+    const b = $("play"); if (b) b.onclick = play;
+  }
+  async function play(){
+    const got = slots.map(s => B.at(s)[0]); busy = true; msg = ""; setBoard(null); draw();
+    const loco = $("loco"); let stop = -1;
+    for (let n = 0; n < slots.length; n++) {
+      loco.style.left = ((n + 0.5) / slots.length * 100) + "%"; await sleep(750);
+      const el = $("cs-" + slots[n]);
+      if (got[n] !== cfg.want[n]) { stop = n; el.classList.add("stuck"); await sleep(800); break; }
+      el.classList.add("go");
+    }
+    busy = false;
+    if (stop < 0) { won = true; ames(cfg.cheer); return draw(); }
+    const id = got[stop];
+    msg = cfg.stickers[id] ? `“${text(id)}” is true, but nothing HAPPENS in it. It belongs on the sticker sheet.` : cfg.cards[id][1];
+    got.forEach((c, k) => { if (c !== cfg.want[k]) B.take(c); }); B.at("st").forEach(c => { if (cfg.cards[c]) B.take(c); });
+    ames("The train stopped! " + msg); setBoard(cb); draw();
+  }
+  setBoard(cb); draw();
+};
+const trainDisplay = () => { const cfg = TRAINS.ruby; let n = 0;
+  return `<div class="display"><h3 class="dtitle">${cfg.title}</h3><div class="train" style="--n:5">${cfg.cars.map(c => `<div class="car" style="grid-column:span ${c.slots.length}"><span class="sig">${c.label}</span><div class="cslots">${c.slots.map(() => { const id = cfg.want[n++]; return `<div class="cslot go">${partBtn(id, "tcard", cfg.cards[id][0])}</div>`; }).join("")}</div></div>`).join("")}</div></div>`; };
+
+/* ---------- station 2: find out what each plant needs, then fix that ---------- */
+const SICK = [
+  { id: "pepper", pic: "🌶️", name: "The pepper plant", clues: ["Its leaves are pale and yellow.", "It sits in the dark corner by the water tank."], fix: "sun", tag: "needed more sun" },
+  { id: "cactus", pic: "🌵", name: "The little cactus", clues: ["It is soft and mushy.", "The more Mrs. Patel watered it, the mushier it got."], fix: "dry", tag: "needed less water" },
+  { id: "fern", pic: "🌿", name: "The fern", clues: ["Its edges are brown and crispy.", "It sits on the sunny railing all day."], fix: "shade", tag: "needed shade" },
+  { id: "bean", pic: "🫘", name: "The bean vine", clues: ["It grew long, then flopped onto the ground.", "There is nothing in its pot to hold on to."], fix: "climb", tag: "needed something to climb" }];
+const FIXES = { water: "💧 Give it more water", shade: "⛱️ Move it into the shade", climb: "🪜 Give it something to climb", sun: "☀️ Move it into the sun", dry: "🏜️ Water it less" };
+const clinicBuild = (next) => {
+  const line = "Look closer at each plant first. Then drag the fix it needs onto it."; ames(line);
+  const looked = new Set(), B = board([]); let msg = "", won = false, busy = false, result = null;
+  const pc = (id) => (won || busy) ? `<span class="tcard">${FIXES[id]}</span>` : pieceBtn(id, FIXES[id]);
+  const cb = { place: (p, s) => { B.place(p, s); if (msg) ames(line); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed, redraw: () => draw() };
+  function draw(){
+    const pile = Object.keys(FIXES).filter(f => !B.placed(f)), full = SICK.every(p => B.at("fix-" + p.id).length);
+    S.innerHTML = `<div class="clinic">${SICK.map(p => { const st = result ? (result[p.id] ? "well" : "worse") : "sick";
+      return `<div class="patient ${st}"${looked.has(p.id) ? ` data-slot="fix-${p.id}"` : ""}><div class="ppic">${p.pic}</div><b>${p.name}${result ? (result[p.id] ? " ✨" : " 😟") : ""}</b>` +
+        (looked.has(p.id) ? `<ul class="clues">${p.clues.map(c => `<li>🔎 ${c}</li>`).join("")}</ul><div class="fixslot">${B.at("fix-" + p.id).map(pc).join("") || `<span class="empty">drag a fix here</span>`}</div>` : `<button class="btn quiet small" data-look="${p.id}">🔎 Look closer</button>`) + `</div>`; }).join("")}</div>
+      <div class="pile">${pile.map(pc).join("")}</div>` + coachBox(msg) +
+      (won ? `<div class="win">Every plant got what it needed. You found out first, then you fixed THAT.</div>` + nextRow() : busy ? "" : full ? `<div class="row"><button class="btn" id="play">⏳ Wait one week</button></div>` : looked.size < SICK.length ? `<p class="how">Tap 🔎 Look closer on every plant.</p>` : HOW);
+    S.querySelectorAll("[data-look]").forEach(b => b.onclick = () => { looked.add(b.dataset.look); draw(); });
+    if (won) { $("next").onclick = next; return; }
+    const b = $("play"); if (b) b.onclick = play;
+  }
+  async function play(){
+    busy = true; msg = ""; setBoard(null); draw(); await sleep(500);
+    result = {}; SICK.forEach(p => result[p.id] = B.where[p.fix] === "fix-" + p.id); draw(); await sleep(1900);
+    busy = false; const bad = SICK.find(p => !result[p.id]);
+    if (!bad) { won = true; ames("A week later, every plant is standing tall!"); return draw(); }
+    const used = B.at("fix-" + bad.id)[0];
+    msg = used === "water" ? `${bad.name} got worse. More water was Ruby’s first mistake, too! Read its clues again.` : `${bad.name} got worse. Read its clues again. What is it missing, or getting too much of?`;
+    SICK.forEach(p => { if (!result[p.id]) B.take(B.at("fix-" + p.id)[0]); }); result = null;
+    ames(msg); setBoard(cb); draw();
+  }
+  setBoard(cb); draw();
+};
+const clinicDisplay = () => `<div class="clinic">${SICK.map(p => `<button class="part patient well" data-part="${p.id}"><div class="ppic">${p.pic}</div><b>${p.name}</b><span class="tcard">${FIXES[p.fix]}</span></button>`).join("")}</div>`;
+
+/* ---------- station 3: crew cards, outside and inside ---------- */
+const RUBYCHIPS = { curls: ["short black curls", "out"], coat: ["a red raincoat", "out"], help: ["helpful", "in"], quit: ["does not give up", "in"], beard: ["a gray beard", "no"], fast: ["gives up fast", "no"] };
+const rubyCard = (next) => {
+  const line = "Make Ruby’s crew card. Outside words tell how she looks. Inside words tell what she is like."; ames(line);
+  const B = board(["out", "in", "no"]); let msg = "", won = false;
+  const pc = (id) => won ? `<span class="tcard">${RUBYCHIPS[id][0]}</span>` : pieceBtn(id, RUBYCHIPS[id][0]);
+  function draw(){
+    const pile = ["help", "beard", "curls", "quit", "fast", "coat"].filter(id => !B.placed(id));
+    S.innerHTML = `<div class="idcard" style="max-width:560px;margin:0 auto">${RUBY}<h4>Ruby</h4><div class="bcols">
+        <div><b>📷 Outside</b><br><small>you could take a picture of it</small><div class="bslot" data-slot="out">${B.at("out").map(pc).join("")}</div></div>
+        <div><b>💛 Inside</b><br><small>you find out from what she DOES</small><div class="bslot" data-slot="in">${B.at("in").map(pc).join("")}</div></div></div></div>
+      <div class="aside" data-slot="no"><b>Not Ruby</b> <small>this does not fit her</small><div class="held">${B.at("no").map(pc).join("")}</div></div>
+      <div class="pile">${pile.map(pc).join("")}</div>` + coachBox(msg) +
+      (won ? `<div class="win">You can see her curls and her raincoat. But helpful? You know that from what she DID with the tomato cages.</div>` + nextRow() : pile.length ? HOW : `<div class="row"><button class="btn" id="check">Check Ruby’s card</button></div>`);
+    if (won) { $("next").onclick = next; return; }
+    const c = $("check"); if (c) c.onclick = () => {
+      const bad = Object.keys(RUBYCHIPS).find(id => B.where[id] !== RUBYCHIPS[id][1]);
+      if (bad) { const [x, want] = RUBYCHIPS[bad];
+        msg = want === "no" ? `Is “${x}” really Ruby? Think about the story.` : want === "out" ? `Could you take a picture of “${x}”? Then it is an outside word.` : B.where[bad] === "no" ? `“${x}” does fit Ruby. Think about what she did on the roof that Saturday.` : `Can you take a picture of “${x}”? You find that out by watching what Ruby does.`;
+        B.take(bad); ames(msg); return draw(); }
+      won = true; msg = ""; setBoard(null); ames("That is Ruby, outside and inside."); draw();
+    };
+  }
+  setBoard({ place: (p, s) => { B.place(p, s); if (msg) ames(line); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed, redraw: draw });
+  draw();
+};
+const CREW = [
+  { id: "manuel", name: "Manuel", looks: "tall, with paint on his sleeves", does: "He built every shelf. He measures twice, and he never rushes.", inside: "careful", hint: "Manuel measures twice and never rushes. What does that show about him?" },
+  { id: "patel", name: "Mrs. Patel", looks: "a clipboard, and a pencil behind her ear", does: "She wrote the watering schedule. She cannot stand it when something gets forgotten.", inside: "never forgets", hint: "Mrs. Patel cannot stand it when something gets forgotten. What does that show about her?" },
+  { id: "ames", name: "Mr. Ames", looks: "a gray beard, and dirt under his nails", does: "He labels every single pot with what the plant needs.", inside: "pays attention to every plant", hint: "Mr. Ames labels every single pot with what it needs. What does that show about him?" }];
+const INSIDE = { careful: "careful", "never forgets": "never forgets", "pays attention to every plant": "pays attention to every plant", lazy: "lazy" };
+const crewCard = (c, slot) => `<div class="idcard">${FACE[c.id]}<h4>${c.name}</h4><div class="bline">📷 ${c.looks}</div><div class="bline">🔨 ${c.does}</div>${slot}</div>`;
+const crewCards = (next) => {
+  const line = "Now the rest of the crew. Read what each person DOES, then add the inside word that fits."; ames(line);
+  const B = board([]); let msg = "", won = false;
+  const pc = (id) => won ? `<span class="tcard">💛 ${id}</span>` : pieceBtn(id, id);
+  function draw(){
+    const pile = ["never forgets", "lazy", "careful", "pays attention to every plant"].filter(id => !B.placed(id)), full = CREW.every(c => B.at("in-" + c.id).length);
+    S.innerHTML = `<div class="idcards">${CREW.map(c => crewCard(c, `<div class="bslot" data-slot="in-${c.id}">${B.at("in-" + c.id).map(pc).join("") || `<span class="empty">💛 inside word</span>`}</div>`)).join("")}</div>
+      <div class="pile">${won ? "" : pile.map(pc).join("")}</div>` + coachBox(msg) +
+      (won ? `<div class="win">What people DO shows what they are like inside. Nobody on this crew is lazy!</div>` + nextRow() : full ? `<div class="row"><button class="btn" id="check">Check the crew cards</button></div>` : HOW);
+    if (won) { $("next").onclick = next; return; }
+    const c = $("check"); if (c) c.onclick = () => {
+      const bad = CREW.find(k => B.where[k.inside] !== "in-" + k.id);
+      if (bad) { msg = bad.hint; CREW.forEach(k => { const got = B.at("in-" + k.id)[0]; if (got !== k.inside) B.take(got); }); ames(msg); return draw(); }
+      won = true; msg = ""; setBoard(null); ames("Now everyone knows who is who on this crew."); draw();
+    };
+  }
+  setBoard({ place: (p, s) => { B.place(p, s); if (msg) ames(line); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed, redraw: draw });
+  draw();
+};
+const crewDisplay = () => `<div class="idcards">${CREW.map(c => `<button class="part idcard" data-part="${c.id}">${FACE[c.id]}<h4>${c.name}</h4><div class="bline">🔨 ${c.does}</div><div class="bline">💛 ${c.inside}</div></button>`).join("")}
+  <button class="part idcard" data-part="ruby">${RUBY}<h4>Ruby</h4><div class="bline">🔨 She checks on plants that are not even hers.</div><div class="bline">💛 helpful, and does not give up</div></button></div>`;
+
+/* ---------- station 4: the setting. where things go on this roof, and the wind ---------- */
+const SPOTS = [["pipe", "💧", "Under the drippy pipe", ""], ["trellis", "🪜", "By the trellis", "a wooden frame that plants climb"], ["dry", "🏜️", "The dry corner", ""], ["shade", "⛱️", "The shady spot by the tank", ""], ["sun", "☀️", "The sunny railing", ""]];
+const POTS = { fern: ["🌿", "Fern", "needs shade", "shade"], cactus: ["🌵", "Cactus", "needs to stay dry", "dry"], pepper: ["🌶️", "Pepper", "needs lots of sun", "sun"], bean: ["🫘", "Bean vine", "needs something to climb", "trellis"] };
+const WINDSIGN = "No walls up here. Nothing stops the wind!";
+const roofBuild = (next) => {
+  const line = "Mr. Ames labels every pot. Read each label, then put the plant in the right spot on the roof."; ames(line);
+  const B = board([]); let msg = "", won = false, busy = false, wind = "", sad = [];
+  const pot = (id) => { const p = POTS[id], inner = `<span class="potpic">${p[0]}</span><span class="potlab"><b>${p[1]}</b><br>${p[2]}</span>`;
+    return (won || busy) ? `<span class="potcard${sad.includes(id) ? " sad" : ""}">${inner}</span>` : pieceBtn(id, inner, "potcard"); };
+  const broom = () => (won || busy) ? `<span class="tcard">🧹 broom handle and tape</span>` : pieceBtn("broom", "🧹 broom handle and tape");
+  const cb = { place: (p, s) => { if ((p === "broom") !== (s === "stake")) { msg = p === "broom" ? "The broom handle is for holding up something TALL." : "Only the broom handle and tape go there."; ames(msg); return draw(); } B.place(p, s); if (msg) ames(line); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed, redraw: () => draw() };
+  const spot = ([id, ico, name, note]) => `<div class="spot ${id}" data-slot="${id}"><span class="ico">${ico}</span><b>${name}</b>${note ? `<small>${note}</small>` : ""}${B.at(id).map(pot).join("") || `<span class="empty">a plant can go here</span>`}</div>`;
+  function draw(){
+    const pile = ["cactus", "bean", "fern", "pepper"].filter(id => !B.placed(id)), full = pile.length === 0;
+    S.innerHTML = `<div class="roofmap${wind === "blow" ? " windy" : ""}"><div class="gust">💨 💨 💨</div><div class="windsign">🌬️ ${WINDSIGN}</div>
+      <div class="spots">${SPOTS.slice(0, 4).map(spot).join("")}<div class="spot"><span class="tall${wind === "down" ? " down" : ""}">🌻</span><b>Ruby’s tall sunflower</b><div class="bslot" data-slot="stake" style="min-height:44px;width:100%">${B.at("stake").map(broom).join("") || `<span class="empty">tie it to something?</span>`}</div></div>${spot(SPOTS[4])}</div></div>
+      <div class="pile">${pile.map(pot).join("")}${B.placed("broom") ? "" : broom()}</div>` + coachBox(msg) +
+      (won ? `<div class="win">Every plant is in the right spot, and the sunflower is tied down. On this roof, WHERE you put things matters!</div>` + nextRow() : busy ? "" : full ? `<div class="row"><button class="btn" id="play">🌬️ Let the night wind blow</button></div>` : HOW);
+    if (won) { $("next").onclick = next; return; }
+    const b = $("play"); if (b) b.onclick = play;
+  }
+  async function play(){
+    busy = true; msg = ""; sad = []; setBoard(null); wind = "blow"; draw(); await sleep(1400);
+    if (!B.placed("broom")) { wind = "down"; draw(); await sleep(1200); busy = false; wind = "";
+      msg = "The wind knocked the sunflower flat! Nothing stops the wind up here. What did Ruby tie her sunflower to?"; ames(msg); setBoard(cb); return draw(); }
+    wind = ""; sad = Object.keys(POTS).filter(id => B.where[id] !== POTS[id][3]); draw(); await sleep(sad.length ? 1500 : 300); busy = false;
+    if (!sad.length) { won = true; ames("The wind blew all night, and everything is still standing!"); return draw(); }
+    const id = sad[0], p = POTS[id];
+    msg = id === "cactus" && B.where[id] === "pipe" ? "The cactus is under the drippy pipe, getting wet all day! Its label says it needs to stay dry." : `The ${p[1].toLowerCase()} looks unhappy there. Its label says it ${p[2]}. Which spot on the roof has that?`;
+    sad.forEach(x => B.take(x)); sad = []; ames(msg); setBoard(cb); draw();
+  }
+  setBoard(cb); draw();
+};
+const roofDisplay = () => `<div class="roofmap">${partBtn("nowalls", "windsign", "🌬️ " + WINDSIGN)}<div class="spots">${SPOTS.slice(0, 4).map(([id, ico, name]) => { const k = Object.keys(POTS).find(x => POTS[x][3] === id);
+    return `<button class="part spot ${id}" data-part="${id}"><span class="ico">${ico}</span><b>${name}</b>${k ? `<span class="potcard"><span class="potpic">${POTS[k][0]}</span><span class="potlab"><b>${POTS[k][1]}</b></span></span>` : `<span class="empty">no plant here</span>`}</button>`; }).join("")}
+  <button class="part spot" data-part="stake"><span class="tall">🌻</span><b>Ruby’s tall sunflower</b><span class="tcard">🧹 tied to a broom handle</span></button>
+  <button class="part spot sun" data-part="sun"><span class="ico">☀️</span><b>The sunny railing</b><span class="potcard"><span class="potpic">🌶️</span><span class="potlab"><b>Pepper</b></span></span></button></div></div>`;
+
+/* ---------- station 5: clues ---------- */
+const STORY4 = [
+  [{ t: "On Friday, Mr. Ames stopped Ruby on the stairs." }, { t: "“Don’t come up to the roof today,” he said. “Not until four.”", clue: ["four", "🤫 “Not until four”"] }],
+  [{ t: "That was strange." }, { t: "Ruby always went up at three.", no: "That tells what Ruby usually does. Does it tell what is happening on the roof today?" }],
+  [{ t: "In the hallway, two folding chairs leaned against the wall.", clue: ["chairs", "🪑 folding chairs"] }, { t: "They had not been there yesterday." }],
+  [{ t: "Mrs. Patel came down the stairs with a paper party hat sticking out of her pocket.", clue: ["hat", "🥳 a party hat"] }, { t: "She was smiling at nothing.", clue: ["smile", "😊 Mrs. Patel is smiling"] }],
+  [{ t: "The hallway smelled like vanilla cake.", clue: ["cake", "🍰 the smell of cake"] }, { t: "By the recycling bin, a roll of yellow streamers stuck out from under a flat box.", clue: ["streamers", "🎀 yellow streamers"] }],
+  [{ t: "Above her, Ruby could hear feet moving around on the roof. A lot of feet.", clue: ["feet", "👣 lots of feet"] }],
+  [{ t: "The garden had made it through its whole first season. Every corner was full.", why: true, no: "Hold on to that one! It does not tell WHAT is happening up there. It will matter in a minute." }],
+  [{ t: "Ruby sat down on the steps to wait.", no: "That is what Ruby does next. It is not a clue about the roof." }]];
+const SIGNS = { repair: ["🔧 Fixing the roof", "Would you need a party hat and cake to fix a roof? Look at ALL your clues together."], party: ["🎉 A surprise party"], water: ["💧 Watering day", "Would you need streamers and chairs to water plants? Look at ALL your clues together."] };
+const clueHunt = (next) => {
+  const NEED = 4, got = []; let phase = "hunt", msg = "", line = "Something is going on up on the roof. Tap the sentences that are clues!"; ames(line);
+  const flat = STORY4.flat();
+  function draw(){
+    const story = STORY4.map(p => `<p>${p.map(s => { const n = flat.indexOf(s);
+      const live = phase === "hunt" ? (s.clue || s.no) : phase === "why";
+      const cls = (s.clue && got.includes(s.clue[0]) ? " got" : "") + (phase === "done" && s.why ? " why" : "");
+      return live ? `<button class="sent${cls}" data-n="${n}">${s.t}</button>` : `<span class="${cls.trim()}">${s.t}</span>`; }).join(" ")}</p>`).join("");
+    const side = `<div class="notebook"><h3>🔍 My clues</h3>${got.length ? got.map(id => `<span class="cluechip">${flat.find(s => s.clue && s.clue[0] === id).clue[1]}</span>`).join("") : `<span class="empty">no clues yet</span>`}
+      ${phase === "hunt" ? `<p class="how">${got.length < NEED ? `Find ${NEED - got.length} more.` : ""}</p>` : ""}
+      ${phase === "sign" ? `<div class="doorbox"><div class="door">🚪</div><b>What is happening up there?</b><div class="doorslot" data-slot="door"><span class="empty">hang a sign on the roof door</span></div><div class="pile" style="justify-content:center">${Object.keys(SIGNS).map(k => pieceBtn(k, SIGNS[k][0])).join("")}</div></div>` : ""}
+      ${phase === "why" || phase === "done" ? `<div class="partyscene">🎉🎈🍰🌻</div><p class="center"><b>Surprise!</b></p>` : ""}</div>`;
+    S.innerHTML = `<div class="hunt"><article class="page"><button class="readbtn" id="read4">🔊 Read it to me</button><h2>Ruby’s Rooftop Sunflower, Part 4</h2>${story}</article>${side}</div>` + coachBox(msg) +
+      (phase === "done" ? `<div class="win">The garden made it through its whole first season. That is what the crew is celebrating!</div>` + nextRow() : "");
+    $("read4").onclick = () => speak(flat.map(s => s.t).join(" "));
+    if (phase === "done") { $("next").onclick = next; return; }
+    S.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { const s = flat[+b.dataset.n];
+      if (phase === "why") { if (s.why) { phase = "done"; msg = ""; ames("That is the reason. A whole season, and every corner is full!"); } else { msg = "That is a clue about WHAT is happening. Which sentence tells the REASON for the party?"; ames(msg); } return draw(); }
+      if (s.clue) { if (!got.includes(s.clue[0])) got.push(s.clue[0]); msg = "";
+        if (got.length >= NEED) { phase = "sign"; line = "You have enough clues! Put them together. What is happening on the roof?"; ames(line);
+          setBoard({ placed: () => false, take: () => {}, redraw: draw, place: (p) => { if (p === "party") { phase = "why"; msg = ""; setBoard(null); ames("Surprise! It is a party. Now tap the sentence that tells WHY the crew is celebrating."); } else { msg = SIGNS[p][1]; ames(msg); } draw(); } }); }
+        else ames(`Good clue! ${NEED - got.length} more to find.`);
+      } else { msg = s.no; ames(msg); }
+      draw(); });
+  }
+  draw();
+};
+const HELPS = [
+  { face: "👩🏻", pic: "🍅", say: "My tomato plant has pale, yellow leaves. It sits in a dark corner.", need: "sun", line: "Yellow, pale leaves → needs more sun", yes: "More sun! I will move it to the window today." },
+  { face: "👨🏿", pic: "🌿", say: "My mint has crispy, brown edges. It sits in bright sun all day long.", need: "shade", line: "Crispy, brown edges → needs less sun", yes: "Less sun! Into the shade it goes." },
+  { face: "👧🏼", pic: "🪴", say: "My aloe plant is soft and mushy. I water it every single day.", need: "dry", line: "Soft and mushy → needs less water", yes: "Less water! I was giving it way too much." },
+  { face: "👴🏽", pic: "🌱", say: "My pea vine grew long, and then it flopped over. It has nothing to hold on to.", need: "climb", line: "Flopping over → needs something to climb", yes: "Something to climb! I will give it a stick." }];
+const STAMPS = { water: "💧 more water", shade: "⛱️ less sun", climb: "🪜 something to climb", sun: "☀️ more sun", dry: "🏜️ less water" };
+const plantHelp = (next) => {
+  let i = 0, solved = false, msg = ""; const lines = []; setPeek(null);
+  function draw(){
+    const h = HELPS[i];
+    S.innerHTML = `<div class="visit"><div class="vline">${HELPS.map((x, n) => `<span class="${n < i || (n === i && solved) ? "happy" : n === i ? "now" : ""}">${n < i || (n === i && solved) ? "😊" : x.face}</span>`).join("")}</div>
+      <div class="vcard"><div class="vface${solved ? " joy" : ""}">${h.face}</div><div class="vsay${solved ? " yes" : ""}"><span>${solved ? h.yes : h.say}</span> <button class="readme" id="vread">🔊</button></div></div></div>
+      <div class="helpplant"><div class="bigplant ${solved ? "well" : "sick"}" data-slot="plant"><div class="ppic">${h.pic}</div><div class="fixslot">${solved ? `<span class="tcard">${STAMPS[h.need]}</span>` : `<span class="empty">what does it need?</span>`}</div></div>
+      <div class="notebook"><h3>📗 Plant Clue Guide</h3>${lines.length ? lines.map(l => `<span class="cluechip">${l}</span>`).join("") : `<span class="empty">Each plant you help adds a line.</span>`}</div></div>
+      ${solved ? "" : `<div class="pile">${Object.keys(STAMPS).map(k => pieceBtn(k, STAMPS[k])).join("")}</div>`}` + coachBox(msg) +
+      (solved ? nextRow(i < HELPS.length - 1 ? "Next neighbor" : "Wave goodbye") : `<p class="how">Drag what the plant needs onto it.</p>`);
+    $("vread").onclick = () => speak(solved ? h.yes : h.say);
+    if (solved) $("next").onclick = () => { i++; solved = false; msg = ""; if (i >= HELPS.length) return next(); enter(); };
+  }
+  function enter(){
+    toTop(); ames(i === 0 ? "Neighbors are bringing their own sick plants! Use the clues to find what each one needs." : "Here comes another neighbor.");
+    setBoard({ placed: () => false, take: () => {}, redraw: draw, place: (p) => { const h = HELPS[i];
+      if (p === h.need) { solved = true; msg = ""; lines.push(h.line); setBoard(null); ames("That is it! And that clue is in your Plant Clue Guide now."); }
+      else { msg = p === "water" ? "More water? Check the clues first, like Ruby learned. What do they tell you?" : "Listen to the clues again. What is the plant missing, or getting too much of?"; ames(msg); }
+      draw(); } });
+    draw();
+  }
+  enter();
+};
+const TIPS = ["Before you fix a plant, look at its clues.", "Before you fix a plant, read the label on its pot.", "Before you fix a plant, find out what it needs."];
+const writeTip = (next) => {
+  ames("One last thing for the Garden Book: a tip for new crew members. Tap a tip you like, or write your own."); let t = ST.tip || "", msg = "";
+  const draw = () => {
+    S.innerHTML = `<div class="card"><h3>✍️ My tip for new crew members</h3><p>Tap one, or write your own:</p><div class="choices">${TIPS.map((x, n) => `<button class="choice${t === x ? " on" : ""}" data-t="${n}">${x}</button>`).join("")}</div><textarea id="tx" rows="2" placeholder="Before you fix a plant, …">${t.replace(/</g, "&lt;")}</textarea></div>` + coachBox(msg) + `<div class="row"><button class="btn" id="next">Add my tip</button></div>`;
+    S.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { t = TIPS[+b.dataset.t]; msg = ""; speak(t); draw(); });
+    $("tx").oninput = () => { t = $("tx").value; S.querySelectorAll(".choice").forEach(c => c.classList.toggle("on", c.textContent === t)); };
+    $("next").onclick = () => { t = $("tx").value.trim(); if (t.split(/\s+/).filter(Boolean).length < 4) { msg = "Tap one of the tips, or write a little more. What should they do first?"; ames(msg); return draw(); } ST.tip = t; save(); next(); };
+  };
+  draw();
+};
+
+/* ---------- the Garden Book, and the end of a station ---------- */
+const STICKERS = ["🐞", "🦋", "🐝", "🌈", "☀️", "🌼"];
+const STATIONS = [
+  { id: "s1", title: "Ruby’s Story", label: "Station 1 · Problem, try, fix", plant: "🌻", pname: "sunflower", sec: "fixes", page: "🌻 Ruby’s Sunflower",
+    lines: () => ["🌱 Beginning: Ruby plants the seed by the water tank.", "😟 Problem: the sunflower goes floppy.", "🔧 Try: more water. It gets floppier!", "✅ Fix: she finds the tank’s shadow, then moves the pot into the sun.", "💡 Ruby’s rule: find out what the plant needs, then fix THAT."] },
+  { id: "s2", title: "Fix the Plants", label: "Station 2 · Find out, then fix", plant: "🌶️", pname: "pepper plant", sec: "fixes", page: "🛠️ Four Plant Fixes",
+    lines: () => SICK.map(p => `${p.pic} ${p.name.replace("The ", "").replace(/^./, c => c.toUpperCase())}: ${p.tag}.`) },
+  { id: "s3", title: "Meet the Crew", label: "Station 3 · Outside and inside", plant: "🌵", pname: "cactus", sec: "crew", page: "👥 The Crew",
+    lines: () => ["🔨 Manuel is careful. Ask him about building.", "📋 Mrs. Patel never forgets. Ask her about watering.", "🏷️ Mr. Ames pays attention to every plant. Ask him what a plant needs.", "🧒🏽 Ruby is helpful, and she does not give up."] },
+  { id: "s4", title: "Fix the Corners", label: "Station 4 · Where and when", plant: "🌿", pname: "fern", sec: "where", page: "🗺️ Where Plants Belong",
+    lines: () => ["☀️ Sunny railing: the pepper", "⛱️ Shady spot by the tank: the fern", "🏜️ Dry corner: the cactus", "🪜 By the trellis: the bean vine", "🌬️ Nothing stops the wind up here. Tie tall plants down!"] },
+  { id: "s5", title: "Clue Detective", label: "Station 5 · Figure it out", plant: "🫘", pname: "bean vine", sec: "clues", page: "🔍 Plant Clue Guide",
+    lines: () => HELPS.map(h => h.line).concat(ST.tip ? ["✍️ My tip: " + ST.tip.replace(/</g, "&lt;")] : []) }
+];
+const SECTIONS = [["fixes", "🛠️ The Fixes"], ["crew", "👥 The Crew"], ["where", "🗺️ Where Plants Belong"], ["clues", "🔍 Plant Clue Guide"]];
+const pageCard = (st, sticker) => `<div class="gpage"><span class="stuck-on">${sticker || ""}</span><b>${st.page}</b>${st.lines().map(l => `<div>${l}</div>`).join("")}</div>`;
+const bookHTML = (title) => `<div class="gbook"><h3>${title || "📗 My Garden Book"}</h3>${SECTIONS.map(([k, name]) => { const pages = STATIONS.filter(s => s.sec === k && ST.done[s.id]);
+  return `<div class="gsec"><h4>${name}</h4>${pages.length ? `<div class="gpages">${pages.map(s => pageCard(s, ST.stick[s.id])).join("")}</div>` : `<div class="gblank">This page is still blank.</div>`}</div>`; }).join("")}</div>`;
+const finish = (st) => (next) => {
+  ames("Here is your page for the Garden Book! Pick a sticker for it."); let pick = null;
+  const draw = () => {
+    S.innerHTML = `<div style="max-width:520px;margin:6px auto 0">${pageCard(st, pick)}</div><div class="stickers">${STICKERS.map(x => `<button class="stk${pick === x ? " on" : ""}" data-k="${x}">${x}</button>`).join("")}</div>
+      <div class="row"><button class="btn" id="open" ${pick ? "" : "disabled"}>📗 Add my page</button></div>`;
+    S.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { pick = b.dataset.k; draw(); });
+    $("open").onclick = () => {
+      ST.done[st.id] = 1; ST.stick[st.id] = pick; save(); post({ type: "station", id: st.id });
+      ames(`Your page is in the Garden Book. And look, your ${st.pname} is growing!`);
+      S.innerHTML = `<div class="center" style="padding:14px"><div class="growing">${st.plant}</div><div style="display:flex;justify-content:center"><span class="potshape"></span></div></div>` + nextRow("Back to the roof"); $("next").onclick = next;
+    };
+  };
+  draw();
+};
+
+/* ---------- what happens in each station ---------- */
+const N = (face, q, ok, yes, why, more) => Object.assign({ face, q, ok, yes, why, hint: "That part tells something else. Which part answers the question?" }, more || {});
+STATIONS[0].steps = [
+  tell("Every plant story has parts. Something goes wrong, someone tries things, and then something works.",
+    `<div class="card"><h3>The Story Train</h3><div class="train" style="--n:4;margin:8px 0">${[["Beginning", "how it starts"], ["Problem", "what goes wrong"], ["Try", "something they do that may not work"], ["Fix", "what finally works"]].map(c => `<div class="car" style="min-height:0"><span class="sig">${c[0]}</span><small>${c[1]}</small></div>`).join("")}</div><p>Some sentences are true, but nothing happens in them. Those go on the sticker sheet, not the train.</p></div>`, "Got it"),
+  trainBuild("Let’s practice with a tiny story about Leo, Ruby’s little brother. Put what happened on the train.", "leo", `<div class="tiny">🫘 <b>Leo’s Bean.</b> Leo planted a bean in his window box. Days went by, and nothing came up. Leo dug it up to look. The seed was hard and dry. Leo planted it again and gave it water every day. Five days later, a tiny green sprout popped up.</div>`),
+  readPage("Now Ruby’s own story. Read it, and watch for the problem, the try, and the fix.", PAGES.p1),
+  trainBuild("Build Ruby’s Story Train. Put each thing that happened in the right car.", "ruby"),
+  visitors(trainDisplay, [
+    N("👩🏽", "Mrs. Patel asks: What went wrong with Ruby’s sunflower?", ["r2"], "It went floppy. Poor sunflower!", "The problem is the thing that goes wrong.", { hint: "Which car tells what went WRONG?" }),
+    N("👨🏽", "Manuel asks: What did Ruby try that did NOT work?", ["r3"], "More water! And it only got floppier.", "A try is something you do that may not fix the problem.", { hint: "Which car tells something Ruby did that did not help?", no: { r4: "Finding the shadow helped! What did Ruby do that made things WORSE?", r5: "That one worked! What did Ruby do that did NOT work?" } }),
+    N("👦🏾", "Leo asks: What did Ruby do that finally fixed it?", ["r5"], "She moved it into the sun, and it stood up straight!", "The fix is what finally works.", { hint: "Which car tells what made the sunflower stand up straight?", no: { r4: "Finding the shadow told Ruby what was wrong. What did she DO about it?" } }),
+    { face: "👵🏻", q: "A new neighbor asks: My plant is droopy. Should I just give it lots of water?", swap: { before: "First, find out what the plant ", after: ". Then fix THAT.", chips: [{ x: "weighs", co: "Does knowing how heavy it is help the plant? Think about what Ruby learned." }, { x: "needs", ok: true }, { x: "is called", co: "Its name will not make it better. Think about what Ruby learned." }] }, yes: "Find out what it needs, then fix THAT. Thank you!", why: "That is Ruby’s big rule." }
+  ], { ask: "Tap the car on your train that answers the neighbor.", first: "Here come the neighbors! Your Story Train has the answers." }),
+];
+STATIONS[1].steps = [
+  tell("Ruby’s rule works on every plant up here. Four plants need help, so find out what each one needs first.",
+    `<div class="card"><h3>Find out. Then fix THAT.</h3><p>Every sick plant gives you clues: how it looks, and where it sits.</p></div>` + rubySays("Do not just grab the watering can. That is what I did!"), "Let’s look"),
+  clinicBuild,
+  visitors(clinicDisplay, [
+    N("👦🏾", "Leo asks: Which plant was getting too much water?", ["cactus"], "The cactus! It likes to stay dry.", "It got mushier the more it was watered. That was the clue.", { hint: "Look at the fixes. Which plant needed LESS water?" }),
+    N("👩🏽", "Mrs. Patel asks: Which plant needed more sun, just like Ruby’s sunflower?", ["pepper"], "The pepper! It was stuck in the dark, too.", "Pale, yellow leaves in a dark corner mean it needs sun.", { hint: "Look at the fixes. Which plant was moved into the sun?" }),
+    N("👨🏽", "Manuel asks: I have some wood left over. Which plant needs me to build it something to climb?", ["bean"], "The bean vine! I will build it a trellis.", "It flopped over because it had nothing to hold on to.", { hint: "Look at the fixes. Which plant needs something to climb?" })
+  ], { ask: "Tap the plant that answers the neighbor.", first: "Here come the neighbors! Your fixed plants have the answers." }),
+];
+STATIONS[2].steps = [
+  tell("Some words tell how a person looks on the outside. Other words tell what they are like on the inside.",
+    `<div class="bcols"><div class="card"><h3>📷 Outside</h3><p>You could take a picture of it.</p><p><b>tall · curly hair · a red raincoat</b></p></div><div class="card"><h3>💛 Inside</h3><p>You find out by watching what they DO.</p><p><b>kind · brave · helpful</b></p></div></div>`, "Got it"),
+  readPage("Read part two of Ruby’s story. Watch what Ruby DOES.", PAGES.p2),
+  rubyCard,
+  readPage("Now meet the whole crew. Notice what each person does.", PAGES.crew),
+  crewCards,
+  visitors(crewDisplay, [
+    N("👩🏻", "Did my droopy plant get watered this week? Who should I ask?", ["patel"], "Mrs. Patel! She wrote the watering schedule.", "She never forgets, so she is the one who knows.", { hint: "Read the crew cards. Who wrote the watering schedule?" }),
+    N("👨🏿", "What does this spiky little plant need? Who would know?", ["ames"], "Mr. Ames! He labels every pot with what it needs.", "He pays attention to every plant.", { hint: "Read the crew cards. Who labels every pot with what it needs?" }),
+    N("👧🏼", "The pot shelf is wobbly. Who can fix it the right way?", ["manuel"], "Manuel! He is careful, and he never rushes.", "He built every shelf up here.", { hint: "Read the crew cards. Who built every shelf?" }),
+    N("👴🏽", "Somebody set my tomato cages back up after the wind. Who does things like that?", ["ruby"], "Ruby! She checks on plants that are not even hers.", "Helping without being asked shows what Ruby is like inside.", { hint: "Read the crew cards. Who checks on plants that are not even hers?" })
+  ], { ask: "Tap the crew card that answers the neighbor.", first: "Here come the neighbors! They need to know who to ask." }),
+];
+STATIONS[3].steps = [
+  tell("The setting is WHERE and WHEN a story happens. Up here on the roof, the setting changes everything.",
+    `<div class="bcols"><div class="card"><h3>🏢 On a roof</h3><p>No walls. No trees. Nothing stops the wind.</p></div><div class="card"><h3>🏡 In a backyard</h3><p>A tall fence blocks the wind.</p></div></div><p class="how">The same windy night would go very differently in each place.</p>`, "Got it"),
+  readPage("Read part three. Pay attention to WHERE it happens, and what the place does to the story.", PAGES.p3),
+  roofBuild,
+  visitors(roofDisplay, [
+    N("👨🏼", "My backyard has a tall fence. Why did YOUR pots skid in the wind, and mine did not?", ["nowalls"], "Oh! My fence blocks the wind. A different place changes the story.", "The setting made the problem. Nothing stops the wind on a roof.", { hint: "What is different about a roof? Look at the sign at the top." }),
+    N("👩🏽", "Mrs. Patel asks: I have a plant that hates bright sun. Where should it go?", ["shade"], "The shady spot by the tank. Perfect!", "The water tank blocks the sun there.", { hint: "Which spot on the roof is out of the sun?" }),
+    N("👨🏽", "Manuel asks: Where should the cactus NOT go?", ["pipe"], "Not under the drippy pipe! It would get mushy again.", "A cactus needs to stay dry, and that spot is always wet.", { hint: "A cactus needs to stay dry. Which spot is wet all day?" }),
+    { face: "🧒🏻", q: "The story says the pots “skidded.” What does that mean?", swap: { before: "The wind pushed the pots, and they ", after: " across the roof.", chips: [{ x: "grew", co: "Can a pot grow across a roof? Try another word in the sentence." }, { x: "slid", ok: true }, { x: "sang", co: "Pots do not sing! Try another word in the sentence." }] }, yes: "Oh, skidded means slid. The wind pushed them along the ground!", why: "The wind pushed the pots across the roof, so skidded means slid." }
+  ], { ask: "Tap the part of the roof that answers the neighbor.", first: "Here come the neighbors! Your roof map has the answers." }),
+];
+STATIONS[4].steps = [
+  tell("Good detectives use clues. A clue, plus what you already know, helps you figure out what nobody said.",
+    `<div class="card"><h3>Clue + what I know = I figure it out</h3><p>🔎 Clue: Mom’s umbrella is dripping.</p><p>🧠 I know: umbrellas get wet in the rain.</p><p>💡 So: it is raining outside!</p></div>`, "Got it"),
+  clueHunt,
+  plantHelp,
+  writeTip,
+];
+STATIONS.forEach(st => st.steps.push(finish(st)));
+
+/* ---------- getting around ---------- */
+function trail(label, n, total){
+  $("where").textContent = label || "The garden on the roof";
+  $("trail").innerHTML = (label ? `<button class="btn quiet small" id="toRoof">← The roof</button>` : "") + (total ? `<div class="dots">${Array.from({ length: total }, (_, i) => `<i class="${i < n ? "done" : i === n ? "now" : ""}"></i>`).join("")}</div>` : "");
+  const b = $("toRoof"); if (b) b.onclick = roof;
+}
+function run(st){
+  let i = 0; setPeek(null);
+  const go = () => { if (i >= st.steps.length) return roof(); setBoard(null); trail(st.label, i, st.steps.length); toTop(); if (window.__setJob) window.__setJob(st.id + ":" + i); st.steps[i](() => { i++; go(); }); };
+  go();
+}
+const roofHTML = (party) => { const nx = STATIONS.findIndex(s => !ST.done[s.id]);
+  return `<div class="roof${party ? " party" : ""}"><div class="tank">💧<br>tank</div><div class="railing"></div><div class="pots">${STATIONS.map((s, i) => { const k = ST.done[s.id] ? "grown" : i === nx ? "next" : "seed";
+    return `<button class="pot ${k}" data-st="${s.id}">${k === "next" ? `<span class="badge">▶ Next up</span>` : ""}<span class="grows">${k === "grown" ? s.plant : k === "next" ? "🌱" : "·"}</span><span class="potshape"></span><span class="plabel"><b>${i + 1}. ${s.title}</b>${k === "grown" ? "✓ done" : k === "next" ? "tap to start" : "not yet"}</span></button>`; }).join("")}</div>${party ? `<div class="confetti">🎉 🎈 🎊 🎈 🎉</div>` : ""}</div>`; };
+function roof(){
+  setPeek(null); setBoard(null); trail("", 0, 0); toTop();
+  const n = STATIONS.filter(s => ST.done[s.id]).length, nx = STATIONS.find(s => !ST.done[s.id]);
+  ames(n === 0 ? "Let’s start with Ruby’s Story. Tap the little sprout!" : nx ? `Great job! Next up: ${nx.title}.` : "Every plant is growing! Come see your whole garden.");
+  S.innerHTML = roofHTML(false) + (nx ? "" : `<div class="row"><button class="btn" id="grand">🎉 See my whole garden</button></div>`) + bookHTML();
+  S.querySelectorAll("[data-st]").forEach(b => b.onclick = () => run(STATIONS.find(s => s.id === b.dataset.st)));
+  const g = $("grand"); if (g) g.onclick = () => {
+    post({ type: "final", book: { pages: STATIONS.map(s => ({ title: s.page })) } }); trail("Party on the roof", 0, 0);
+    ames("Look at your garden! Every plant is happy, and every corner is full. The party is for you, too!");
+    S.innerHTML = roofHTML(true) + bookHTML("📗 My Garden Book, all finished") + `<p class="center" style="margin-top:12px;color:#1F7A4E">Your garden and your Garden Book are saved in your Gallery.</p>` + nextRow("Back to the roof"); $("next").onclick = roof;
+  };
+}
+function intro(){
+  trail("Welcome to the roof", 0, 0); $("trail").innerHTML = "";
+  const screens = [
+    tell("Hi! I’m Mr. Ames from apartment 4B. I take care of the garden on top of our building.", `<div class="card center"><div class="big">🏢🌻</div><h3>A garden on the roof</h3><p>Our building has no yard. So the neighbors grow plants up on the roof.</p></div>`, "Hi, Mr. Ames"),
+    tell("Some plants up here are happy. But some are droopy, crispy, or mushy, and nobody knows why.", `<div class="card center"><div class="idcard" style="max-width:260px;margin:0 auto 8px;border:none">${RUBY}<h4>Meet Ruby</h4></div><p>Ruby is seven. She wears a red raincoat, even when it is not raining.</p></div>` + rubySays("I messed up my own plant first. Now I help! I will show you what I learned."), "Hi, Ruby"),
+    tell("Here is your job. Help the crew figure out what each plant needs, and fill the Garden Book as you go.", `<div class="card"><h3>Your job</h3><p>🔎 Figure out what each plant needs.</p><p>📗 Add a page to the Garden Book after every station.</p><p>🪴 Watch your own garden grow, one plant at a time.</p></div>`, "Up to the roof")];
+  let i = 0; const go = () => { if (i >= screens.length) { ST.intro = true; save(); return roof(); } screens[i](() => { i++; go(); }); }; go();
+}
+const HELPTEXT = "A story has a problem, tries, and a fix. Outside words tell how someone looks. Inside words tell what they are like, and you find out from what they do. The setting is where and when a story happens. A clue plus what you know helps you figure things out. Ruby’s rule: find out what the plant needs, then fix that.";
+$("helpBtn").onclick = () => { $("help").hidden = false; };
+$("helpClose").onclick = () => { $("help").hidden = true; };
+$("helpRead").onclick = () => speak(HELPTEXT);
+setTimeout(() => ST.intro ? roof() : intro(), 50);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Party Planner — The Birthday Cake</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F2F0FF; --bg2:#E3F4FF; --card:#FFFFFF; --ink:#24204A; --sub:#5E5A85; --accent:#6832F6;
+  --neb:#6832F6; --mint:#2FB673; --ok:#1D7A4C; --no:#B3281F; --star:#FFD93D; --soft:#EEE9FF;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ color-scheme:dark; --bg:#1A1638; --bg2:#14223A; --card:#FBFAFF; } }
+:root[data-theme="dark"]{ color-scheme:dark; --bg:#1A1638; --bg2:#14223A; --card:#FBFAFF; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+*{ box-sizing:border-box; }
+body{ margin:0; min-height:100%; background:linear-gradient(180deg,var(--bg),var(--bg2)); color:var(--ink); font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:920px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:var(--accent); line-height:1.05; }
+.sub{ font-weight:800; color:var(--sub); margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.steps{ display:flex; gap:6px; margin:8px 0 12px; }
+.dot{ width:18px; height:18px; border-radius:50%; background:#DCD6F5; } .dot.now{ background:var(--star); outline:3px solid var(--accent); } .dot.done{ background:var(--mint); }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.bubble{ position:relative; flex:1; background:var(--card); border-radius:20px; padding:14px 16px; font-weight:800; font-size:19px; line-height:1.45; box-shadow:0 4px 14px rgba(60,40,140,.14); }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--card); transform:rotate(45deg); }
+.speak{ border:none; background:var(--soft); color:#4A2BB0; border-radius:999px; padding:6px 12px; font-family:inherit; font-weight:800; font-size:14px; cursor:pointer; margin-top:8px; }
+.panel{ background:var(--card); border-radius:22px; padding:16px; box-shadow:0 4px 14px rgba(60,40,140,.12); }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:17px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--soft); color:#4A2BB0; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.cutbtn{ width:54px; height:54px; border-radius:14px; border:3px solid #DCD6F5; background:#FBFAFF; cursor:pointer; padding:0; }
+.cutbtn:focus-visible{ outline:4px solid var(--neb); }
+.fb{ font-weight:800; font-size:17px; min-height:24px; margin-top:10px; text-align:center; } .fb.ok{ color:var(--ok); } .fb.no{ color:var(--no); }
+.center{ text-align:center; }
+.q{ font-weight:800; font-size:20px; text-align:center; margin-top:14px; }
+.cakebox{ display:flex; gap:20px; align-items:center; justify-content:center; flex-wrap:wrap; }
+.cake svg{ display:block; touch-action:none; cursor:crosshair; }
+.guests{ font-size:34px; letter-spacing:2px; }
+.choice{ border:3px solid #DCD6F5; background:#FBFAFF; border-radius:16px; padding:10px 18px; font-family:'Baloo 2','Nunito',sans-serif; font-size:24px; font-weight:800; color:var(--ink); cursor:pointer; }
+.choice:focus-visible{ outline:4px solid var(--neb); outline-offset:2px; }
+.choice.right{ border-color:var(--ok); background:#DDF6E8; } .choice.wrong{ border-color:var(--no); background:#FDE4E1; }
+.cards{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+.ccard{ border:3px solid #DCD6F5; background:#FBFAFF; border-radius:16px; padding:6px; cursor:pointer; text-align:center; font-family:inherit; font-weight:800; color:var(--ink); }
+.ccard.sel{ outline:4px solid var(--neb); transform:translateY(-4px); } .ccard.wrong{ border-color:var(--no); background:#FDE4E1; }
+.ccard:focus-visible{ outline:4px solid var(--neb); }
+.bins{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+.bin{ border-radius:16px; padding:10px; min-height:150px; border:3px dashed #B9AEEA; cursor:pointer; }
+.bin h3{ margin:0 0 6px; font-size:18px; font-weight:800; text-align:center; }
+.bin.yes{ background:#F1FBF5; } .bin.no{ background:#FFF3F1; }
+.bin .inside{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+.bin:focus-visible{ outline:4px solid var(--neb); }
+.plates{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:12px; min-height:90px; background:#FBFAFF; border:3px solid #DCD6F5; border-radius:18px; padding:10px; }
+.eq{ display:inline-block; font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:28px; background:#FBFAFF; border:3px solid #DCD6F5; border-radius:16px; padding:6px 16px; margin-top:12px; }
+.eq .g{ color:var(--ok); }
+.numpad{ display:inline-grid; grid-template-columns:repeat(3,64px); gap:8px; }
+.key{ height:56px; border:none; border-radius:16px; background:var(--soft); font-family:'Baloo 2'; font-size:28px; font-weight:800; cursor:pointer; color:var(--ink); box-shadow:0 3px 0 rgba(60,40,140,.2); }
+.key:focus-visible{ outline:4px solid var(--neb); }
+.screen{ font-family:'Baloo 2'; font-size:42px; font-weight:800; width:200px; height:66px; border-radius:16px; background:#FBFAFF; border:3px solid #DCD6F5; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; color:var(--accent); letter-spacing:4px; }
+.help-card{ position:fixed; inset:0; background:rgba(30,20,70,.5); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--card); border-radius:22px; padding:18px; max-width:540px; width:100%; }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>🎂 The Birthday Cake</h1><div class="sub">The Party Planner · Space party</div></div>
+    <button class="btn ghost help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="70" height="84" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M14 82 Q12 56 35 54 Q58 56 56 82 Z" fill="#7CC8FF"/><rect x="29" y="46" width="12" height="10" fill="#8D5A3B"/>
+      <circle cx="35" cy="36" r="16" fill="#8D5A3B"/><path d="M19 30 Q20 14 35 14 Q50 14 51 30 Q46 22 35 23 Q24 22 19 30 Z" fill="#2B1B12"/>
+      <path d="M26 6 L35 -6 L44 6 Z" transform="translate(0,10)" fill="#FFD93D" stroke="#E0A800" stroke-width="1.5"/><circle cx="35" cy="3" r="2.5" fill="#FF5ACD"/>
+      <circle cx="29" cy="37" r="2.4" fill="#24204A"/><circle cx="41" cy="37" r="2.4" fill="#24204A"/><path d="M29 43 Q35 48 41 43" stroke="#5A2E1E" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--accent)">Fair pieces</div>
+    <p style="font-weight:800;font-size:18px;line-height:1.55;margin:8px 0">✂️ Swipe across the cake to cut it. Every cut goes through the middle.<br>🍰 <b>Halves</b> = 2 equal pieces. <b>Fourths</b> = 4 equal pieces. <b>Eighths</b> = 8 equal pieces.<br>⚖️ The pieces only count if they're all the <b>same size</b>.<br>🔍 More pieces means <b>smaller</b> pieces. An eighth is smaller than a fourth!</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it!</button></div>
+  </div></div>
+</main>
+
+<script>try{var __h=location.hash.slice(1);window.PARTY=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.PARTY={};}</script><script>
+(function(){
+  var css = document.createElement("style"); css.textContent = ".okbanner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,30,40,.3);z-index:30}.okbanner .card{background:#127A4A;color:#fff;border-radius:24px;padding:22px 36px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25);animation:okpop .25s ease-out;min-width:260px;font-family:Nunito,system-ui,sans-serif}.okbanner .t{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:40px;line-height:1}.okbanner .s{font-weight:800;font-size:19px;max-width:520px;line-height:1.4;margin:8px auto 0;opacity:.95}.okbanner .b2{height:8px;background:rgba(255,255,255,.3);border-radius:99px;margin-top:12px;overflow:hidden}.okbanner .b2 i{display:block;height:100%;width:0;background:#7CFBB2;animation:okfill linear forwards}@keyframes okpop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}@keyframes okfill{to{width:100%}}@media (prefers-reduced-motion: reduce){.okbanner .card{animation:none}.okbanner .b2 i{animation:none;width:100%}}.talk > svg{flex:none;background:#FFFFFF;border:2px solid #D7DCF5;border-radius:18px;padding:3px}"; (document.head || document.documentElement).appendChild(css);
+  window.pause = function(ms, cb, big){ var sy = document.getElementById("say"); var said = (sy && sy.textContent || "").trim(); var msg = said && !/…$/.test(said) ? said : (big ? "Next step coming up…" : "Nice work — moving on…"); var t = Math.max(ms, Math.min(6000, 1400 + msg.length * 38)); var el = document.createElement("div"); el.className = "okbanner"; el.innerHTML = '<div class="card"><div class="t">' + (big ? "✓ Step complete!" : "✓ Correct!") + '</div><div class="s">' + msg + '</div><div class="b2"><i style="animation-duration:' + (t - 150) + 'ms"></i></div></div>'; document.body.appendChild(el); setTimeout(function(){ el.remove(); window.__lastBanner = Date.now(); cb(); }, t); };
+})();
+</script>
+<script>
+(function(){
+  var P = window.PARTY || {};
+  var THEMES = {
+    space:   { name: "Space",    em: "🚀", color: "#6832F6", frost: "#B58CFF", frost2: "#D9C6FF", favor: ["glow stick", "glow sticks", "🟣"] },
+    ocean:   { name: "Ocean",    em: "🐙", color: "#1E88C9", frost: "#7CC8FF", frost2: "#BFE4FF", favor: ["shell", "shells", "🐚"] },
+    dino:    { name: "Dinosaur", em: "🦖", color: "#2E9E5B", frost: "#8EE6B8", frost2: "#C8F4DB", favor: ["fossil rock", "fossil rocks", "🪨"] },
+    rainbow: { name: "Rainbow",  em: "🌈", color: "#E0457B", frost: "#FF8FB8", frost2: "#FFD0E1", favor: ["heart bead", "heart beads", "💖"] },
+    sports:  { name: "Sports",   em: "⚽", color: "#E07A00", frost: "#FFB86B", frost2: "#FFDDB3", favor: ["bouncy ball", "bouncy balls", "🏀"] },
+  };
+  window.partyTheme = THEMES[P.theme] || THEMES.space;
+  window.partyPost = function(m){ try { m.__party = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var miss = 0, seen = new WeakMap();
+  function check(el){
+    if (!el || !el.classList || !el.classList.contains("fb")) return;
+    var st = el.classList.contains("ok") ? "ok" : el.classList.contains("no") ? "no" : "", txt = (el.textContent || "").trim(), sig = st + "|" + txt;
+    if (!st || !txt || seen.get(el) === sig) return; seen.set(el, sig);
+    if (st === "no") miss++; else { window.partyPost({ type: "log", job: window.__job || "", ok: miss === 0 }); miss = 0; }
+  }
+  function start(){
+    if (P.theme) { document.documentElement.style.setProperty("--accent", window.partyTheme.color); document.querySelectorAll(".sub").forEach(function(e){ e.textContent = e.textContent.replace("Space party", window.partyTheme.name + " party"); }); }
+    new MutationObserver(function(ms){ ms.forEach(function(m){
+      if (m.type === "attributes") check(m.target);
+      else if (m.type === "characterData") check(m.target.parentElement);
+      m.addedNodes && m.addedNodes.forEach(function(n){ if (n.nodeType === 1) { check(n); n.querySelectorAll && n.querySelectorAll(".fb").forEach(check); } else check(n.parentElement); });
+    }); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"], characterData: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.partyPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {} };
+  $("speak").onclick = () => read(say);
+  const HELP = "Swipe across the cake to cut it. Every cut goes through the middle. Halves are 2 equal pieces. Fourths are 4 equal pieces. Eighths are 8 equal pieces. The pieces only count if they're all the same size. More pieces means smaller pieces. An eighth is smaller than a fourth!";
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+
+  /* party theme (from Goodie Bags in the real build) */
+  const FROST = window.partyTheme.frost, FROST2 = window.partyTheme.frost2, CAKE = "#F6D9A8", TOPPER = window.partyTheme.em;
+
+  /* ---------- round cake you can cut ---------- */
+  const R = 110, CX = 130, CY = 130;
+  function cakeSVG(cuts, size = 260, opts = {}){
+    // cuts: list of angles in degrees (0..179). Each cut is a line through the center.
+    const rays = [...new Set(cuts.flatMap(a => [a % 360, (a + 180) % 360]))].sort((a, b) => a - b);
+    let s = `<svg width="${size}" height="${size}" viewBox="0 0 260 260" role="img" aria-label="round cake with ${cuts.length} cut${cuts.length === 1 ? "" : "s"}">`;
+    s += `<circle cx="${CX}" cy="${CY + 8}" r="${R + 4}" fill="#E9DCC6"/>`;
+    if (!rays.length) s += `<circle cx="${CX}" cy="${CY}" r="${R}" fill="${FROST}"/>`;
+    else rays.forEach((a, i) => {
+      const b = rays[(i + 1) % rays.length] + (i === rays.length - 1 ? 360 : 0);
+      const p = (d) => [CX + R * Math.cos((d - 90) * Math.PI / 180), CY + R * Math.sin((d - 90) * Math.PI / 180)];
+      const [x1, y1] = p(a), [x2, y2] = p(b), large = (b - a) > 180 ? 1 : 0;
+      const hi = opts.highlight === i;
+      s += `<path d="M${CX} ${CY} L${x1} ${y1} A${R} ${R} 0 ${large} 1 ${x2} ${y2} Z" fill="${hi ? "#FFD93D" : i % 2 ? FROST2 : FROST}" stroke="#fff" stroke-width="3"/>`;
+    });
+    for (let k = 0; k < 12; k++) { const a = k * 30 * Math.PI / 180; s += `<circle cx="${CX + (R - 12) * Math.cos(a)}" cy="${CY + (R - 12) * Math.sin(a)}" r="4" fill="#fff" opacity=".85"/>`; }
+    s += `<text x="${CX}" y="${CY + 12}" text-anchor="middle" font-size="34">${TOPPER}</text>`;
+    return s + `</svg>`;
+  }
+  const evenCut = (cuts) => { if (!cuts.length) return false; const n = cuts.length, s = [...cuts].sort((a, b) => a - b); const step = 180 / n; return s.every((a, i) => Math.abs(((a - s[0]) - i * step)) < 1); };
+  function cutter(box, onChange){
+    let cuts = [];
+    const draw = () => {
+      box.innerHTML = `<div class="cake">${cakeSVG(cuts)}</div>
+        <div class="row" style="margin-top:8px"><span style="font-weight:800">Or tap a cut:</span>
+          ${[0, 45, 90, 135].map(a => `<button class="cutbtn" data-a="${a}" aria-label="cut at ${a} degrees"><svg width="40" height="40" viewBox="0 0 40 40"><line x1="${20 + 15 * Math.sin(a * Math.PI / 180)}" y1="${20 - 15 * Math.cos(a * Math.PI / 180)}" x2="${20 - 15 * Math.sin(a * Math.PI / 180)}" y2="${20 + 15 * Math.cos(a * Math.PI / 180)}" stroke="#24204A" stroke-width="4" stroke-linecap="round"/></svg></button>`).join("")}
+          <button class="btn ghost" id="undo">↩ Undo cut</button></div>`;
+      const svg = box.querySelector("svg");
+      let start = null;
+      svg.addEventListener("pointerdown", (e) => { const r = svg.getBoundingClientRect(); start = [(e.clientX - r.left) / r.width * 260, (e.clientY - r.top) / r.height * 260]; e.preventDefault(); });
+      const up = (e) => {
+        if (!start) return; const r = svg.getBoundingClientRect(); const end = [(e.clientX - r.left) / r.width * 260, (e.clientY - r.top) / r.height * 260];
+        const dx = end[0] - start[0], dy = end[1] - start[1]; start = null;
+        if (Math.hypot(dx, dy) < 40) return;
+        let ang = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 180;   // 0 = vertical
+        ang = (Math.round(ang / 45) * 45) % 180;
+        add(ang);
+      };
+      document.addEventListener("pointerup", up, { once: true });
+      svg.addEventListener("pointerdown", () => document.addEventListener("pointerup", up, { once: true }));
+      box.querySelectorAll(".cutbtn").forEach(b => b.onclick = () => add(+b.dataset.a));
+      $("undo").onclick = () => { cuts.pop(); draw(); onChange(cuts); };
+    };
+    const add = (a) => { if (cuts.includes(a)) return; if (cuts.length >= 4) return; cuts.push(a); draw(); onChange(cuts); };
+    draw();
+    return { get: () => cuts };
+  }
+  const pieces = (n) => n * 2;
+  const NAME = { 2: "halves", 4: "fourths", 8: "eighths" }, ONE = { 2: "half", 4: "fourth", 8: "eighth" };
+
+  function numpad(box, ans, hints, onRight, yay){
+    let v = "", miss = 0;
+    const draw = () => {
+      box.innerHTML = `<div class="center"><div class="screen" aria-live="polite">${v || "&nbsp;"}</div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="key" data-d="${d}">${d}</button>`).join("")}<button class="key" data-d="del" aria-label="erase">⌫</button><button class="key" data-d="0">0</button><button class="key" data-d="ok" style="background:#6832F6;color:#fff" aria-label="check">✓</button></div></div><div class="fb" id="fbA"></div>`;
+      box.querySelectorAll(".key").forEach(k => k.onclick = () => {
+        const d = k.dataset.d;
+        if (d === "del") { v = v.slice(0, -1); return draw(); }
+        if (d === "ok") { if (!v) return; if (+v === ans) { draw(); $("fbA").className = "fb ok"; $("fbA").textContent = "✓ " + ans + "!"; talk(yay); box.querySelectorAll(".key").forEach(x => x.disabled = true); return onRight(); } miss++; v = ""; draw(); $("fbA").className = "fb no"; $("fbA").textContent = "Not quite — try again."; talk(hints[Math.min(miss, hints.length) - 1]); return; }
+        if (v.length < 2) { v += d; draw(); }
+      });
+    };
+    draw();
+  }
+  function pick(box, opts, right, hint, onRight, yay){
+    box.innerHTML = `<div class="row">${opts.map(o => `<button class="choice" data-o="${o}">${o}</button>`).join("")}</div><div class="fb" id="fbP"></div>`;
+    box.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+      if (b.dataset.o === right) { b.classList.add("right"); $("fbP").className = "fb ok"; $("fbP").textContent = "✓ " + right; talk(yay); onRight(); }
+      else { b.classList.add("wrong"); $("fbP").className = "fb no"; $("fbP").textContent = "Try again."; talk(hint); }
+    });
+  }
+
+  /* ---------- jobs ---------- */
+  const JOBS = ["cut2", "cut4", "cut8", "bigger", "fair", "count", "end"];
+  let j = 0;
+  const steps = () => { window.__job = JOBS[j]; $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = (ms = 2600) => { if (ms < 900 || (window.__lastBanner && Date.now() - window.__lastBanner < 500)) { j++; return setTimeout(render, ms < 900 ? ms : 0); } pause(ms, () => { j++; render(); }, true); };
+
+  function cutJob(guests, intro){
+    const S = $("stage"); const want = guests;
+    talk(intro);
+    S.innerHTML = `<div class="cakebox"><div><div class="guests center">${"🧒".repeat(Math.min(guests, 8))}</div><div class="center" style="font-weight:800;color:var(--sub)">${guests} guests — everyone gets a fair piece</div></div><div id="cutbox"></div></div>
+      <div class="row"><button class="btn go" id="serve">🍰 Serve it!</button></div><div class="fb" id="fb"></div><div id="after"></div>`;
+    const c = cutter($("cutbox"), () => { $("fb").textContent = ""; });
+    let miss = 0;
+    $("serve").onclick = () => {
+      const cuts = c.get(), n = pieces(cuts.length);
+      if (!cuts.length) { $("fb").className = "fb no"; $("fb").textContent = "The cake isn't cut yet! Swipe across it."; return; }
+      if (!evenCut(cuts)) { miss++; $("fb").className = "fb no"; $("fb").textContent = `That's ${n} pieces — but they're not all the same size. Not fair!`; talk("Look at the pieces. Some are bigger than others! Undo a cut and try again — the pieces have to match."); return; }
+      if (n !== want) { miss++; $("fb").className = "fb no"; $("fb").textContent = `That makes ${n} equal pieces, but we have ${guests} guests.`; talk(n < want ? "Not enough pieces! Every guest needs one. Add another cut." : "Too many pieces! Undo a cut."); return; }
+      $("fb").className = "fb ok"; $("fb").textContent = `✓ ${n} equal pieces!`;
+      $("serve").disabled = true; S.querySelectorAll(".cutbtn, #undo").forEach(b => b.disabled = true);
+      talk(`${n} equal pieces — fair! Now, what do we call each piece?`);
+      $("after").innerHTML = `<div class="q">Each piece is one…</div><div id="pk"></div>`;
+      pick($("pk"), ["half", "fourth", "eighth"], ONE[want], `We cut it into ${want} equal pieces. Two pieces are halves, four are fourths, eight are eighths.`, () => next(), `One ${ONE[want]}! ${want} ${NAME[want]} make the whole cake.`);
+    };
+  }
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+    if (job === "cut2") return cutJob(2, `It's cake time! First the twins want to share a small cake. Swipe across the cake to cut it — or tap a cut button. Each twin needs a fair piece.`);
+    if (job === "cut4") return cutJob(4, `Four friends are sharing the next cake. Cut it so everyone gets the same size piece. Careful — the pieces have to match!`);
+    if (job === "cut8") return cutJob(8, `The big cake! Eight guests. Cut it into 8 pieces that are all the same size.`);
+
+    if (job === "bigger") {
+      talk("Max and Zoe both want the BIGGER slice. Max picks one fourth. Zoe picks one eighth. Who gets more cake?");
+      const slice = (n) => { const step = 360 / n, a = -step / 2, b = step / 2, p = (d) => [CX + R * Math.cos((d - 90) * Math.PI / 180), CY + R * Math.sin((d - 90) * Math.PI / 180)]; const [x1, y1] = p(a), [x2, y2] = p(b); return `<svg width="190" height="190" viewBox="0 0 260 260" aria-label="one ${ONE[n]} of a cake"><circle cx="${CX}" cy="${CY}" r="${R}" fill="#F3EEFF" stroke="#DCD6F5" stroke-width="3" stroke-dasharray="6 6"/><path d="M${CX} ${CY} L${x1} ${y1} A${R} ${R} 0 0 1 ${x2} ${y2} Z" fill="${FROST}" stroke="#fff" stroke-width="3"/></svg>`; };
+      S.innerHTML = `<div class="cakebox"><div class="center">${slice(4)}<div style="font-weight:800">Max · one fourth</div><div style="color:var(--sub);font-weight:700">cake cut in 4</div></div><div class="center">${slice(8)}<div style="font-weight:800">Zoe · one eighth</div><div style="color:var(--sub);font-weight:700">cake cut in 8</div></div></div>
+        <div class="q">Who gets the bigger slice?</div><div id="p1"></div><div id="p2"></div>`;
+      pick($("p1"), ["Max — one fourth", "Zoe — one eighth"], "Max — one fourth", "Look at the slices. Which one takes up more of the cake?", () => {
+        $("p2").innerHTML = `<div class="q">Why is an eighth smaller?</div><div id="pk2"></div>`;
+        pick($("pk2"), ["More pieces makes each piece smaller", "8 is a bigger number"], "More pieces makes each piece smaller", "8 IS bigger than 4 — but think about the cake. Cutting it into MORE pieces makes each one…?", () => next(), "Yes! The more pieces you cut, the smaller each piece gets. That's why one eighth is smaller than one fourth.");
+      }, "Max wins! One fourth is bigger than one eighth.");
+      return;
+    }
+
+    if (job === "fair") {
+      // rectangle cakes: some cut in equal parts, some not
+      const rect = (kind) => {
+        const W = 140, H = 90; let s = `<svg width="${W}" height="${H}" viewBox="0 0 140 90" aria-hidden="true"><rect x="2" y="2" width="136" height="86" rx="8" fill="${FROST}"/>`;
+        const L = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="4"/>`;
+        if (kind === "h-ok") s += L(70, 2, 70, 88);
+        if (kind === "h-bad") s += L(45, 2, 45, 88);
+        if (kind === "f-ok") s += L(70, 2, 70, 88) + L(2, 45, 138, 45);
+        if (kind === "h-ok2") s += L(2, 45, 138, 45);
+        if (kind === "f-bad") s += L(30, 2, 30, 88) + L(70, 2, 70, 88) + L(100, 2, 100, 88);
+        if (kind === "e-ok") s += L(35, 2, 35, 88) + L(70, 2, 70, 88) + L(105, 2, 105, 88) + L(2, 45, 138, 45);
+        if (kind === "e-bad") s += L(70, 2, 70, 88) + L(2, 45, 138, 45) + L(2, 25, 70, 25) + L(35, 45, 35, 88) + L(105, 2, 105, 45);
+        return s + `</svg>`;
+      };
+      const C = [
+        { id: "a", k: "h-ok", label: "halves?", fair: true }, { id: "b", k: "f-bad", label: "fourths?", fair: false },
+        { id: "c", k: "f-ok", label: "fourths?", fair: true }, { id: "d", k: "h-bad", label: "halves?", fair: false },
+        { id: "e", k: "e-ok", label: "eighths?", fair: true }, { id: "f", k: "h-ok2", label: "halves?", fair: true }, { id: "g", k: "e-bad", label: "eighths?", fair: false },
+      ];
+      const where = {}; let sel = null;
+      talk("The bakery sent cakes already cut. Are they cut FAIRLY? Tap a cake, then tap Fair or Not fair. Fair means every piece is the same size.");
+      const draw = (bad = []) => {
+        const card = (c) => `<button class="ccard${sel === c.id ? " sel" : ""}${bad.includes(c.id) ? " wrong" : ""}" data-id="${c.id}">${rect(c.k)}<div>${c.label}</div></button>`;
+        S.innerHTML = `<div class="cards">${C.filter(c => !where[c.id]).map(card).join("") || '<span style="font-weight:800;color:var(--sub)">All sorted!</span>'}</div>
+          <div class="bins">
+            <div class="bin yes" data-b="yes" tabindex="0" role="button" aria-label="Fair"><h3>✅ Fair — equal pieces</h3><div class="inside">${C.filter(c => where[c.id] === "yes").map(card).join("")}</div></div>
+            <div class="bin no" data-b="no" tabindex="0" role="button" aria-label="Not fair"><h3>🚫 Not fair</h3><div class="inside">${C.filter(c => where[c.id] === "no").map(card).join("")}</div></div>
+          </div>
+          <div class="row"><button class="btn go" id="chk" ${C.every(c => where[c.id]) ? "" : "disabled"}>Check</button></div><div class="fb" id="fb"></div>`;
+        S.querySelectorAll(".ccard").forEach(b => b.onclick = (e) => { e.stopPropagation(); const bin = b.closest(".bin"); if (sel && sel !== b.dataset.id && bin) { where[sel] = bin.dataset.b; sel = null; return draw(); } sel = sel === b.dataset.id ? null : b.dataset.id; draw(); });
+        S.querySelectorAll(".bin").forEach(b => { const put = () => { if (!sel) return; where[sel] = b.dataset.b; sel = null; draw(); }; b.onclick = put; b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); put(); } }; });
+        const chk = $("chk"); if (chk) chk.onclick = () => {
+          const wrong = C.filter(c => (where[c.id] === "yes") !== c.fair).map(c => c.id);
+          if (!wrong.length) { $("fb").className = "fb ok"; $("fb").textContent = "✓ Every cake sorted!"; talk("Great eye! You can spot a fair cut — every piece the same size — and an unfair one with a skinny piece."); return next(2800); }
+          wrong.forEach(id => delete where[id]); draw(wrong);
+          $("fb").className = "fb no"; $("fb").textContent = "A few went back — look again.";
+          talk("Check every piece. Are they ALL the same size? One skinny piece means it's not fair.");
+        };
+      };
+      draw(); return;
+    }
+
+    if (job === "count") {
+      let served = 0; const TOTAL = 8;
+      talk("Two cakes, each cut into fourths. The guests ate 5 pieces! Tap the pieces to put them on plates — count them as you go.");
+      const quarter = (q, eaten) => { const a = q * 90, b = a + 90, p = (d) => [CX + R * Math.cos((d - 90) * Math.PI / 180), CY + R * Math.sin((d - 90) * Math.PI / 180)]; const [x1, y1] = p(a), [x2, y2] = p(b); return `<path d="M${CX} ${CY} L${x1} ${y1} A${R} ${R} 0 0 1 ${x2} ${y2} Z" fill="${eaten ? "#F3EEFF" : q % 2 ? FROST2 : FROST}" stroke="#fff" stroke-width="3" ${eaten ? 'stroke-dasharray="6 6"' : ""}/>`; };
+      const draw = () => {
+        const done = served === 5;
+        S.innerHTML = `<div class="cakebox">${[0, 1].map(c => `<div class="center"><svg width="190" height="190" viewBox="0 0 260 260" aria-label="cake ${c + 1}">${[0, 1, 2, 3].map(q => { const idx = c * 4 + q, eaten = idx < served; return `<g data-idx="${idx}" style="cursor:${eaten || done ? "default" : "pointer"}" role="button" tabindex="0" aria-label="piece">${quarter(q, eaten)}</g>`; }).join("")}</svg><div style="font-weight:800">Cake ${c + 1}</div></div>`).join("")}</div>
+          ${done ? "" : `<div class="row" style="margin-top:4px"><button class="btn go" id="serveOne">🍽️ Serve a piece</button></div>`}
+          <div style="font-weight:800;text-align:center">🍽️ Plates</div>
+          <div class="plates">${Array.from({ length: served }, (_, i) => `<div class="center" style="font-weight:800"><div style="font-size:30px">🍰</div>${i + 1} fourth${i ? "s" : ""}</div>`).join("") || '<span style="font-weight:800;color:var(--sub);align-self:center">Tap 5 pieces</span>'}</div>
+          ${done ? `<div class="q">How many fourths make ONE whole cake?</div><div id="ans"></div><div id="ans2"></div>` : ""}<div class="fb" id="fb"></div>`;
+        if (!done) {
+          // any tap on either cake (or the button) serves the next piece, so pieces come off in order
+          const t = () => { if (served >= 5) return; served++; if (served === 5) talk("5 fourths eaten! Cake 1 is all gone, and one piece of Cake 2. How many fourths make one whole cake?"); draw(); };
+          S.querySelectorAll(".cakebox svg").forEach(svg => { svg.style.cursor = "pointer"; svg.addEventListener("click", t); });
+          S.querySelectorAll("g[data-idx]").forEach(g => g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } }));
+          $("serveOne").onclick = t;
+        }
+        else numpad($("ans"), 4, ["Look at Cake 1 — it was cut into how many pieces?", "One whole cake cut into fourths has 4 pieces. 4 fourths make a whole."], () => {
+          $("ans").innerHTML = `<div class="center"><div class="eq">4 fourths = <span class="g">1 whole cake</span></div></div>`;
+          $("ans2").innerHTML = `<div class="q">5 fourths is 1 whole cake and how many more fourths?</div><div id="ans3"></div>`;
+          numpad($("ans3"), 1, ["4 fourths make the whole. How many are left over from 5?", "5 fourths is 4 fourths (1 whole) and 1 more fourth."], () => { $("ans3").innerHTML = `<div class="center"><div class="eq">5 fourths = 1 whole + <span class="g">1</span> fourth</div></div>`; next(); }, "One whole cake and one more fourth. That's how you count past a whole!");
+        }, "4 fourths make one whole cake!");
+      };
+      draw(); return;
+    }
+
+    talk("Every guest got a fair slice! Next — the Banner Shop, where we cut paper shapes for decorations.");
+    S.innerHTML = `<div class="center" style="padding:20px"><div style="font-size:60px">🎂✨</div><div style="font-family:'Baloo 2';font-weight:800;font-size:32px;color:var(--accent)">Birthday Cake done!</div></div><div class="row"><button class="btn go" onclick="partyPost({type:'back'})">🏠 Back to the party plans</button></div>`; partyPost({ type: "done" });
+  }
+
+  talk("Who's ready for cake?");
+  setTimeout(render, 1500);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Museum Wing — Gift Shop & Budget</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F6F0E4; --bg2:#F5F8FF; --card:#FFFFFF; --ink:#1E2340; --sub:#5A5F7A; --accent:#9A6B12;
+  --neb:#6832F6; --mint:#2FB673; --ok:#127A4A; --no:#B3281F; --star:#FFD93D; --soft:#F1E8D4; --lilac:#EEF0FF;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ color-scheme:dark; --bg:#1B1A24; --bg2:#141C33; --card:#FFFDF8; } }
+:root[data-theme="dark"]{ color-scheme:dark; --bg:#1B1A24; --bg2:#141C33; --card:#FFFDF8; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+*{ box-sizing:border-box; }
+body{ margin:0; min-height:100%; background:linear-gradient(180deg,var(--bg),var(--bg2)); color:var(--ink); font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:960px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:var(--accent); line-height:1.05; }
+.sub{ font-weight:800; color:var(--sub); margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.board{ background:#fff; border:2px solid #E5D8BC; border-radius:16px; padding:10px 12px; margin:8px 0 10px; }
+.board .lst{ display:flex; gap:6px; flex-wrap:wrap; }
+.board .st{ display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; color:var(--sub); background:var(--soft); }
+.board .st.done{ color:var(--ok); } .board .st.now{ background:var(--accent); color:#fff; }
+.board .what{ margin-top:8px; font-weight:700; font-size:15px; } .board .what b{ color:var(--accent); }
+.steps{ display:flex; gap:6px; margin:4px 0 12px; }
+.dot{ width:16px; height:16px; border-radius:50%; background:#E5D8BC; } .dot.now{ background:var(--star); outline:3px solid var(--accent); } .dot.done{ background:var(--mint); }
+.talk > svg{ flex:0 0 auto; background:#FBF3DF; border:2px solid #E9CF8E; border-radius:18px; padding:4px 3px 0; box-sizing:content-box; }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.bubble{ position:relative; flex:1; background:var(--card); border-radius:18px; padding:12px 16px; font-weight:700; font-size:18px; line-height:1.45; box-shadow:0 4px 14px rgba(40,30,10,.12); }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--card); transform:rotate(45deg); }
+.speak{ border:none; background:var(--soft); color:#7A520A; border-radius:999px; padding:5px 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; margin-top:6px; }
+.panel{ background:var(--card); border-radius:22px; padding:16px; box-shadow:0 4px 14px rgba(40,30,10,.10); }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--soft); color:#7A520A; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.fb{ font-weight:800; font-size:16px; min-height:22px; margin-top:8px; text-align:center; } .fb.ok{ color:var(--ok); } .fb.no{ color:var(--no); }
+.center{ text-align:center; }
+.q{ font-weight:800; font-size:19px; text-align:center; margin-top:12px; }
+.instr{ font-weight:800; font-size:18px; text-align:center; color:#6B4A0C; background:#FBF3DF; border:2px solid #E9CF8E; border-radius:14px; padding:10px 14px; margin:14px auto 0; max-width:680px; }
+.probline{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:30px; text-align:center; margin:14px 0 12px; display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; }
+.order{ display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap; background:#fff; border:3px solid #E5D8BC; border-radius:18px; padding:12px 16px; }
+.order .em{ font-size:40px; } .order .big{ font-family:'Baloo 2'; font-weight:800; font-size:24px; }
+.stage2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px; } @media (max-width:760px){ .stage2{ grid-template-columns:1fr; } }
+.box{ background:#fff; border:3px solid #E5D8BC; border-radius:18px; padding:12px; } .box h3{ margin:0 0 6px; font-size:17px; }
+.cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
+.rcard{ border:3px solid #E5D8BC; background:#fff; border-radius:16px; padding:14px; text-align:left; cursor:pointer; font-family:inherit; color:var(--ink); }
+.rcard.on{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.2); } .rcard .em{ font-size:38px; } .rcard b{ display:block; font-size:18px; margin-top:4px; }
+.rcard:focus-visible{ outline:4px solid var(--neb); }
+.tchip{ border:3px solid #E5D8BC; background:#fff; border-radius:999px; padding:8px 14px; font-family:inherit; font-weight:800; cursor:pointer; color:var(--ink); }
+.tchip.on{ border-color:var(--neb); background:#EEE7FF; }
+.choice{ border:3px solid #E5D8BC; background:#fff; border-radius:14px; padding:9px 16px; font-family:'Baloo 2','Nunito',sans-serif; font-size:19px; font-weight:800; color:var(--ink); cursor:pointer; }
+.choice.right{ border-color:#2FB673; background:#DDF6E8; } .choice.wrong{ border-color:var(--no); background:#FDE4E1; }
+.choice:focus-visible{ outline:4px solid var(--neb); outline-offset:2px; }
+/* stacked fractions */
+.fr{ display:inline-flex; flex-direction:column; align-items:center; line-height:1; vertical-align:middle; font-family:'Baloo 2'; font-weight:800; }
+.fr .n{ padding:0 3px 2px; border-bottom:3px solid currentColor; } .fr .d{ padding:2px 3px 0; }
+/* fraction bars */
+.bars{ display:flex; flex-direction:column; gap:8px; align-items:center; }
+.bar{ display:flex; width:min(560px,100%); height:54px; border:3px solid #14302A; border-radius:8px; overflow:hidden; background:#fff; }
+.bar .pc{ flex:1; border-right:2px solid #14302A; display:flex; align-items:center; justify-content:center; font-family:'Baloo 2'; font-weight:800; font-size:16px; color:#6B4A0C; cursor:default; }
+.bar .pc:last-child{ border-right:none; } .bar .pc.on{ background:#8FE3CF; } .bar .pc.counted{ background:#FFD93D; } .bar .pc.sub{ background:#C9B8FF; }
+.bar.tap .pc{ cursor:pointer; }
+.barlab{ font-weight:800; color:var(--sub); font-size:14px; width:min(560px,100%); text-align:left; }
+.cutter{ display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:8px; }
+.cutter button{ min-width:46px; height:44px; border:none; border-radius:12px; background:var(--lilac); font-family:'Baloo 2'; font-weight:800; font-size:20px; cursor:pointer; color:var(--ink); }
+.cutter button.on{ background:var(--neb); color:#fff; }
+/* number pad */
+.screen{ font-family:'Baloo 2'; font-size:34px; font-weight:800; min-width:150px; height:58px; border-radius:14px; background:var(--lilac); border:3px solid #D7DCF5; display:inline-flex; align-items:center; justify-content:center; color:var(--neb); padding:0 12px; }
+.numpad{ display:inline-grid; grid-template-columns:repeat(5,50px); gap:6px; margin-top:8px; }
+.key{ height:46px; border:none; border-radius:12px; background:var(--lilac); font-family:'Baloo 2'; font-size:22px; font-weight:800; cursor:pointer; color:var(--ink); }
+.key.wide{ grid-column:span 2; } .key.go{ background:var(--neb); color:#fff; } .key:focus-visible{ outline:3px solid var(--neb); }
+/* equation builder */
+.eqrow{ display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+.eslot{ min-width:70px; height:76px; border:3px dashed #E9CF8E; border-radius:14px; background:#FFFBF1; display:flex; align-items:center; justify-content:center; font-size:28px; cursor:pointer; color:var(--ink); font-family:'Baloo 2'; font-weight:800; }
+.eslot.fill{ border-style:solid; border-color:var(--accent); background:#fff; } .eslot:focus-visible{ outline:3px solid var(--neb); }
+.eqsign{ font-family:'Baloo 2'; font-weight:800; font-size:32px; }
+.tilebank{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
+.etile{ min-width:62px; height:70px; border:none; border-radius:12px; background:#FFF4D6; font-family:'Baloo 2'; font-weight:800; font-size:26px; cursor:pointer; color:var(--ink); display:inline-flex; align-items:center; justify-content:center; padding:0 10px; }
+.etile.op{ background:#EDE7FF; color:var(--neb); } .etile.sel{ outline:4px solid var(--neb); transform:translateY(-3px); } .etile:disabled{ opacity:.3; }
+.check{ border:3px solid #E5D8BC; background:#fff; border-radius:16px; padding:12px; margin-top:10px; }
+.check.ok{ border-color:#2FB673; background:#F1FBF5; } .check.fix{ border-color:#FF8A3D; background:#FFF4EA; }
+.help-card{ position:fixed; inset:0; background:rgba(10,30,25,.55); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--card); border-radius:22px; padding:18px; max-width:600px; width:100%; }
+.okbanner{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(10,40,30,.25); z-index:30; }
+.okbanner .card{ background:#127A4A; color:#fff; border-radius:24px; padding:22px 36px; text-align:center; box-shadow:0 12px 40px rgba(0,0,0,.25); animation:pop .25s ease-out; min-width:260px; }
+.okbanner .card .t{ font-family:'Baloo 2'; font-weight:800; font-size:40px; line-height:1; }
+.okbanner .card .s{ font-weight:800; font-size:16px; margin-top:4px; opacity:.9; }
+.okbanner .bar2{ height:8px; background:rgba(255,255,255,.3); border-radius:99px; margin-top:12px; overflow:hidden; }
+.okbanner .bar2 i{ display:block; height:100%; width:0; background:#7CFBB2; animation:fill linear forwards; }
+@keyframes pop{ from{ transform:scale(.8); opacity:0; } to{ transform:scale(1); opacity:1; } }
+@keyframes fill{ to{ width:100%; } }
+.scratch{ display:flex; gap:10px; align-items:center; background:#FFF7DB; border:2px solid #FFD93D; border-radius:14px; padding:10px 14px; font-weight:800; margin-top:12px; color:#6B5000; }
+.nameinput{ font-family:'Baloo 2'; font-weight:800; font-size:26px; padding:10px 16px; border:3px solid #CFE7E0; border-radius:14px; width:min(360px,100%); text-align:center; color:#14302A; background:#FFFFFF; color-scheme:light; caret-color:#6832F6; }
+.nameinput::placeholder{ color:#7A8C86; }
+.nameinput:focus{ outline:none; border-color:var(--neb); }
+@media (prefers-reduced-motion: reduce){ .okbanner .card{ animation:none; } .okbanner .bar2 i{ animation:none; width:100%; } }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>🛍️ Gift Shop & <span style="color:#6832F6">Budget</span></h1><div class="sub" id="subt">Museum Wing · gift shop</div></div>
+    <button class="btn ghost help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="66" height="80" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M11 82 Q11 55 35 52 Q59 55 59 82 Z" fill="#2D3B78"/>
+      <path d="M29 53 L35 66 L41 53 Z" fill="#FFFFFF"/><path d="M33.5 56 L35 70 L36.5 56 Z" fill="#9A6B12"/>
+      <rect x="30" y="44" width="10" height="10" rx="3" fill="#EAC59E"/>
+      <ellipse cx="35" cy="34" rx="14" ry="15.5" fill="#EAC59E"/>
+      <path d="M20 31 Q20 15 36 15 Q51 16 50 31 Q46 22 36 23 Q27 22 20 31Z" fill="#141414"/>
+      <rect x="23.5" y="31" width="10" height="7.5" rx="2.5" fill="none" stroke="#1E2340" stroke-width="1.8"/><rect x="36.5" y="31" width="10" height="7.5" rx="2.5" fill="none" stroke="#1E2340" stroke-width="1.8"/><line x1="33.5" y1="34" x2="36.5" y2="34" stroke="#1E2340" stroke-width="1.8"/>
+      <circle cx="28.5" cy="35" r="1.9" fill="#1E1E1E"/><circle cx="41.5" cy="35" r="1.9" fill="#1E1E1E"/>
+      <path d="M30 42.5 Q35 46 40 42.5" stroke="#8A4A36" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--accent)">Field briefing</div>
+    <p style="font-weight:700;font-size:17px;line-height:1.55;margin:8px 0">💵 <b>Cash</b>: real money — only what you have.<br>💳 <b>Debit card</b>: money comes out of your bank account right away.<br>💳 <b>Credit card</b>: you borrow and pay it back later — paying late costs extra (<b>interest</b>).<br>📝 <b>Check</b>: a written note telling your bank to pay. 📱 <b>Electronic</b>: phone, app, or online.<br>📒 A <b>ledger</b> records money in (+) and money out (−).<br>⚖️ A budget is <b>balanced</b> when income covers expenses. Short? <b>Spend less, earn more,</b> or both.</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+<script>try{var __h=location.hash.slice(1);window.MUSEUM=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.MUSEUM={};}</script><script>
+(function(){
+  window.museumPost = function(m){ try { m.__museum = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var cur = null, miss = 0, seen = new WeakMap();
+  Object.defineProperty(window, "__job", { configurable: true, get: function(){ return cur; }, set: function(v){
+    if (v === cur) return;
+    if (cur) window.museumPost({ type: "log", job: cur, ok: miss === 0 });
+    cur = v; miss = 0;
+  } });
+  function check(el){
+    if (!el || !el.classList || !el.classList.contains("fb")) return;
+    var txt = (el.textContent || "").trim(), sig = el.className + "|" + txt;
+    if (!txt || seen.get(el) === sig) return; seen.set(el, sig);
+    if (el.classList.contains("no")) miss++;
+  }
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){
+      if (m.type === "attributes") check(m.target);
+      else if (m.type === "characterData") check(m.target.parentElement);
+      m.addedNodes && m.addedNodes.forEach(function(n){ if (n.nodeType === 1) { check(n); n.querySelectorAll && n.querySelectorAll(".fb").forEach(check); } else check(n.parentElement); });
+    }); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"], characterData: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.museumPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const HELP = "Cash: real money, only what you have. Debit card: the money comes out of your bank account right away. Credit card: you borrow from the bank and pay it back later — if you pay late, it costs extra, called interest. Check: a written note telling your bank to pay. Electronic payment: paying with a phone, app, or online. A ledger is a record of money in and money out. A budget is balanced when the money coming in is enough to cover the money going out.";
+  const $ = (id) => document.getElementById(id);
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} };
+  $("speak").onclick = () => read(say);
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+  const BOARD = [["📐", "The floor plan"], ["🔷", "The shape hall"], ["📦", "The display cases"], ["💵", "Payday"], ["🛍️", "Gift shop & budget"], ["🎟️", "Opening night"]];
+  const showBoard = (cur, why) => { $("board").innerHTML = `<div style="font-weight:800;font-size:13px;color:var(--sub);margin-bottom:6px">🏛️ BUILDING THE NEW WING</div><div class="lst">${BOARD.map((b, i) => `<span class="st ${i < cur ? "done" : i === cur ? "now" : ""}">${i < cur ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div><div class="what">Today: <b>${BOARD[cur][1]}</b> — ${why}</div>`; };
+  /* exhibit themes: same math, different wing */
+  const THEMES = {
+    egypt:    { name: "Ancient Egypt", em: "🏺", room: "Tomb Gallery", star: "golden mask", starEm: "👑", names: ["Secrets of the Nile", "The Pharaoh's Treasures", "Sands of Time"] },
+    space:    { name: "Space", em: "🚀", room: "Rocket Hall", star: "moon rock", starEm: "🌑", names: ["Journey to the Stars", "Beyond the Moon", "Mission: Galaxy"] },
+    ocean:    { name: "Ocean", em: "🐙", room: "Deep Sea Room", star: "giant pearl", starEm: "🦪", names: ["Into the Deep", "Secrets of the Sea", "The Coral Kingdom"] },
+    dinos:    { name: "Dinosaurs", em: "🦖", room: "Fossil Hall", star: "T. rex tooth", starEm: "🦷", names: ["Age of Giants", "Dino Discovery", "The Fossil Files"] },
+  };
+  const fr = (n, d, cls = "") => d === 1 ? `<span class="${cls}">${n}</span>` : `<span class="fr ${cls}"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+  const frTxt = (n, d) => d === 1 ? `${n}` : `${n}/${d}`;
+  const frSay = (n, d) => { const W = { 2: "half", 3: "third", 4: "fourth", 5: "fifth", 6: "sixth", 8: "eighth", 10: "tenth", 12: "twelfth", 16: "sixteenth", 24: "twenty-fourth" }; return `${n === 1 ? "one" : n} ${W[d] || d + "th"}${n === 1 ? "" : "s"}`; };
+  function pad(box, { max = 4, onEnter, label = "" }){
+    let v = "";
+    const draw = () => {
+      box.innerHTML = `<div class="center"><div class="screen" aria-live="polite">${v || "&nbsp;"}${label && v ? `<span style="font-size:18px;margin-left:6px">${label}</span>` : ""}</div></div>
+        <div class="center"><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button class="key" data-d="${d}">${d}</button>`).join("")}<button class="key" data-d="del" aria-label="erase">⌫</button><button class="key wide go" data-d="ok">✓ Check</button></div></div><div class="fb no pf"></div>`;
+      box.querySelectorAll(".key").forEach(k => k.onclick = () => {
+        const d = k.dataset.d;
+        if (d === "del") { v = v.slice(0, -1); return draw(); }
+        if (d === "ok") { if (!v) return; const r = onEnter(+v); if (typeof r === "string") { v = ""; draw(); box.querySelector(".pf").textContent = r; talk(r); } return; }
+        if (v.length < max) { v = (v + d).replace(/^0+(\d)/, "$1"); draw(); }
+      });
+    };
+    draw();
+  }
+  function choose(box, opts, right, hint, onRight, yay){
+    box.innerHTML = `<div class="row">${opts.map((o, i) => `<button class="choice" data-i="${i}">${o.html || o}</button>`).join("")}</div><div class="fb fbP"></div>`;
+    const fb = box.querySelector(".fbP"), key = (o) => o.key || o;
+    box.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+      const o = opts[+b.dataset.i];
+      if (key(o) === right) { b.classList.add("right"); fb.className = "fb fbP ok"; fb.textContent = "✓"; box.querySelectorAll(".choice").forEach(x => x.disabled = true); talk(yay); onRight(); }
+      else { b.classList.add("wrong"); fb.className = "fb fbP no"; fb.textContent = typeof hint === "function" ? hint(key(o)) : hint; talk(fb.textContent); }
+    });
+  }
+  /* fraction bars: wholes cut into pieces */
+  function barsHTML(wholes, cut, { on = 0, counted = 0, tap = false, labels = true, sub = 0 } = {}){
+    let k = 0, out = "";
+    for (let w = 0; w < wholes; w++) {
+      out += `${labels ? `<div class="barlab">${wholes > 1 ? `whole ${w + 1}` : "1 whole"}</div>` : ""}<div class="bar${tap ? " tap" : ""}">`;
+      for (let p = 0; p < cut; p++, k++) out += `<div class="pc${k < counted ? " counted" : k < on ? " on" : ""}" data-k="${k}">${k < counted ? k + 1 : ""}</div>`;
+      out += `</div>`;
+    }
+    return `<div class="bars">${out}</div>`;
+  }
+  /* build-the-equation: tap a tile, then tap a slot */
+  function eqBuild(box, { slots, tiles, check, hint, onRight }){
+    // slots: array of "slot" | text between ; tiles: [{k, html}]
+    const fill = {}; let sel = null, miss = 0;
+    const draw = (msg) => {
+      box.innerHTML = `<div class="eqrow">${slots.map((s, i) => s === "slot" ? `<button class="eslot${fill[i] ? " fill" : ""}" data-i="${i}" aria-label="empty spot">${fill[i] ? tiles.find(t => t.k === fill[i]).html : ""}</button>` : `<span class="eqsign">${s}</span>`).join("")}</div>
+        <div class="tilebank">${tiles.map(t => `<button class="etile${t.op ? " op" : ""}${sel === t.k ? " sel" : ""}" data-k="${t.k}" ${Object.values(fill).includes(t.k) ? "disabled" : ""}>${t.html}</button>`).join("")}</div>
+        <div class="row"><button class="btn ghost" id="eqc">Clear</button><button class="btn go" id="eqk" ${slots.every((s, i) => s !== "slot" || fill[i]) ? "" : "disabled"}>✓ Check my equation</button></div><div class="fb no">${msg || ""}</div>`;
+      box.querySelectorAll(".etile").forEach(b => b.onclick = () => { sel = sel === b.dataset.k ? null : b.dataset.k; draw(); });
+      box.querySelectorAll(".eslot").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (sel) { fill[i] = sel; sel = null; } else delete fill[i]; draw(); });
+      box.querySelector("#eqc").onclick = () => { for (const k in fill) delete fill[k]; draw(); };
+      box.querySelector("#eqk").onclick = () => {
+        const seq = slots.map((s, i) => s === "slot" ? fill[i] : null).filter(Boolean);
+        if (check(seq)) return onRight(seq);
+        miss++; const m = hint(seq, miss); talk(m); draw(m);
+      };
+    };
+    draw();
+  }
+  /* big "correct" banner during every pause; blocks taps so double-clicks can't skip ahead */
+  function pause(ms, cb, big){
+    const said = ($("say") && $("say").textContent || "").trim();
+    const msg = said && !/…$/.test(said) ? said : (big ? "Next step coming up…" : "Nice work — moving on…");
+    const t = Math.max(ms, Math.min(6000, 1400 + msg.length * 38));
+    const el = document.createElement("div"); el.className = "okbanner";
+    el.innerHTML = `<div class="card"><div class="t">${big ? "✓ Step complete!" : "✓ Correct!"}</div><div class="s" style="font-size:19px;max-width:520px;line-height:1.4;margin:8px auto 0">${msg}</div><div class="bar2"><i style="animation-duration:${t - 150}ms"></i></div></div>`;
+    document.body.appendChild(el);
+    setTimeout(() => { el.remove(); window.__lastBanner = Date.now(); cb(); }, t);
+  }
+
+  const SCRATCH = `<div class="scratch"><span style="font-size:26px">📝</span>Grab a pencil and scratch paper — you'll want them for the math.</div>`;
+  const BAD = ["poop", "butt", "stupid", "dumb", "hate", "kill", "fart", "damn", "hell", "crap"];
+  function nameBox(box, { label, ideas, onDone }){
+    box.innerHTML = `<div class="q" style="margin-top:0">${label}</div><div class="center" style="margin-top:8px"><input class="nameinput" id="nm" maxlength="20" placeholder="Type a name" autocomplete="off" aria-label="${label}"></div>
+      <div class="center" style="font-weight:700;color:var(--sub);margin-top:8px">Need an idea? Tap one:</div><div class="row" style="margin-top:4px">${ideas.map(n => `<button class="tchip" data-n="${n}">${n}</button>`).join("")}</div>
+      <div class="row"><button class="btn go" id="nok" disabled>✔ That's the name</button></div><div class="fb no" id="nf"></div>`;
+    const inp = box.querySelector("#nm"), okb = box.querySelector("#nok");
+    const clean = () => { inp.value = inp.value.replace(/[^A-Za-z '&-]/g, "").replace(/\s{2,}/g, " ").slice(0, 20); okb.disabled = inp.value.trim().length < 2; };
+    inp.oninput = () => { clean(); box.querySelector("#nf").textContent = ""; };
+    box.querySelectorAll(".tchip").forEach(b => b.onclick = () => { inp.value = b.dataset.n; clean(); });
+    okb.onclick = () => {
+      const SMALL = ["of", "the", "and", "a", "an", "in", "on", "to", "at", "for"];
+      const v = inp.value.trim().split(" ").map((w, i) => i && SMALL.includes(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+      if (BAD.some(w => v.toLowerCase().includes(w))) { box.querySelector("#nf").textContent = "Let's pick a different name."; return; }
+      onDone(v);
+    };
+    inp.focus();
+  }
+  showBoard(4, "Run the gift shop and keep the money records — then balance the budget for opening night.");
+  const TKEY = (window.MUSEUM && window.MUSEUM.theme) || "egypt", TH = THEMES[TKEY], EXH = (window.MUSEUM && window.MUSEUM.name) || TH.names[0];
+  $("subt").textContent = `Museum Wing · ${EXH} ${TH.em}`;
+  const money = (n) => (n < 0 ? "−$" : "$") + Math.abs(n).toLocaleString("en-US");
+  const GOODS = { egypt: ["pyramid posters", "scarab bookmarks", "pharaoh mugs"], space: ["galaxy posters", "rocket bookmarks", "astronaut mugs"], ocean: ["whale posters", "seashell bookmarks", "octopus mugs"], dinos: ["T. rex posters", "fossil bookmarks", "dino mugs"] }[TKEY];
+  const METHODS = {
+    cash: ["💵 Cash", "Real bills and coins.", "No card or bank needed — and you can only spend what you have.", "It can be lost or stolen, and there's no record of what you spent."],
+    debit: ["💳 Debit card", "The money comes out of YOUR bank account right away.", "You're spending your own money, and the bank keeps a record.", "If there isn't enough money in your account, it won't work (or the bank charges a fee)."],
+    credit: ["💳 Credit card", "You BORROW money from the bank and pay it back later.", "You can buy something now, even before you have the money.", "If you don't pay it back on time, it costs EXTRA — that's called interest."],
+    check: ["📝 Check", "A written note that tells your bank to pay someone.", "Good for mailing a payment, and it leaves a paper record.", "It's slow — it can take days for the money to move."],
+    elec: ["📱 Electronic payment", "Paying with a phone, an app, or online.", "Fast and easy — no card or cash needed.", "You need a device and an account, and it's easy to spend without noticing."],
+  };
+
+  const JOBS = ["why", "methods", "customers", "proscons", "ledger", "budget", "fix", "ollie", "team", "end"];
+  let j = 0, PLAN = null;
+  const steps = () => { window.__job = JOBS[j]; $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = (ms = 2600) => { if (ms < 900 || (window.__lastBanner && Date.now() - window.__lastBanner < 500)) { j++; return setTimeout(render, ms < 900 ? ms : 0); } pause(ms, () => { j++; render(); }, true); };
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "why") {
+      talk(`The "${EXH}" gift shop is open! Every poster and mug we sell helps pay for the museum. Today you'll run the register, keep track of the money, and plan the budget for the big opening-night party.`);
+      S.innerHTML = `<div class="stage2" style="margin-top:0"><div class="box"><h3>🛍️ Today: the gift shop & budget</h3><div style="font-weight:700;line-height:1.8">💳 Learn the ways people pay<br>📒 Keep the money record<br>🎉 Plan the opening-night budget<br>⚖️ Fix it if it doesn't balance</div></div>
+        <div class="box"><h3>${TH.em} On the shelves</h3><div style="font-weight:700;line-height:1.8">🖼️ ${GOODS[0]}<br>🔖 ${GOODS[1]}<br>☕ ${GOODS[2]}</div></div></div>${SCRATCH}
+        <div class="row"><button class="btn go" id="go">💳 How do people pay?</button></div>`;
+      $("go").onclick = () => next(300); return;
+    }
+
+    if (job === "methods") {
+      const seen = new Set(); let pick = null;
+      talk("Customers can pay in five different ways. Each one has a good side and a downside. Tap each one.");
+      const draw = () => {
+        S.innerHTML = `<div class="row" style="margin-top:0">${Object.entries(METHODS).map(([k, [t]]) => `<button class="btn ${pick === k ? "go" : "ghost"}" data-k="${k}">${t}</button>`).join("")}</div>
+          ${pick ? `<div class="box" style="margin-top:12px"><h3>${METHODS[pick][0]}</h3><div style="font-weight:800;font-size:18px">${METHODS[pick][1]}</div><div style="font-weight:700;font-size:17px;margin-top:8px;line-height:1.6">👍 <b>Advantage:</b> ${METHODS[pick][2]}<br>👎 <b>Disadvantage:</b> ${METHODS[pick][3]}</div></div>` : ""}
+          <div class="center" style="font-weight:700;color:var(--sub);margin-top:8px">${seen.size} of 5 explored</div>
+          ${seen.size === 5 ? `<div class="row"><button class="btn go" id="go">Got it — open the register</button></div>` : ""}`;
+        S.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { pick = b.dataset.k; seen.add(pick); talk(`${METHODS[pick][1]} Advantage: ${METHODS[pick][2]} Disadvantage: ${METHODS[pick][3]}`); draw(); });
+        const g = $("go"); if (g) g.onclick = () => next(300);
+      };
+      draw(); return;
+    }
+
+    if (job === "customers") {
+      const C = [
+        [`Mrs. Lee wants a $40 ${TH.name} book today, but she doesn't get paid until next week.`, "credit", "She can buy it now and pay the bank back later — as long as she pays on time, so she doesn't owe interest."],
+        ["Sam wants to spend only money he already has in his bank account.", "debit", "A debit card takes money straight from his own account — he can't spend more than he has."],
+        [`A school is ordering 30 ${GOODS[0]} and will mail the payment to the museum.`, "check", "A check can be mailed, and it leaves a paper record of the payment."],
+        ["A visitor taps her phone on the card reader to pay.", "elec", "Paying with a phone is an electronic payment — fast, no card or cash needed."],
+      ];
+      let k = 0;
+      const go = () => {
+        if (k >= C.length) return next(2400);
+        const [story, right, why] = C[k];
+        talk(`Customer ${k + 1}: ${story} Which payment method fits?`);
+        S.innerHTML = `<div class="order"><span class="big" style="font-size:20px">🧾 ${story}</span></div><div class="center" style="font-weight:700;color:var(--sub);margin-top:6px">Customer ${k + 1} of ${C.length}</div><div class="q">Which payment method fits best?</div><div id="c"></div>`;
+        choose($("c"), Object.entries(METHODS).map(([key, [t]]) => ({ key, html: t })), right, (o) => `${METHODS[o][0].slice(3)}: ${METHODS[o][1]} Does that fit this customer?`, () => { k++; pause(1700, go); }, `Yes — ${METHODS[right][0].slice(3).toLowerCase()}! ${why}`);
+      };
+      go(); return;
+    }
+
+    if (job === "proscons") {
+      const Q = [
+        ["One DISADVANTAGE of paying with a credit card is that", ["you have to pay with cash", "it costs extra if you don't pay the bank back on time", "the money comes out of your account right away"], "it costs extra if you don't pay the bank back on time", "That extra cost is called interest."],
+        ["One ADVANTAGE of a debit card over cash is that", ["the bank keeps a record of what you spent", "you can spend money you don't have", "it's free money from the bank"], "the bank keeps a record of what you spent", "Cash leaves no record, but the bank tracks every debit purchase."],
+      ];
+      let k = 0;
+      const go = () => {
+        if (k >= Q.length) return next(2400);
+        const [stem, opts, right, why] = Q[k];
+        talk("Finish the sentence — this is how tests ask about payment methods.");
+        S.innerHTML = `<div class="order"><span class="big" style="font-size:21px">"${stem} ______."</span></div><div id="c" style="margin-top:8px"></div>`;
+        choose($("c"), opts, right, (o) => o.includes("free") ? "Banks don't give free money — debit spends YOUR money." : o.includes("don't have") ? "That's a credit card — borrowing. Debit spends money you already have." : "Think about what makes a credit card different from the others.", () => { k++; pause(1600, go); }, `Yes! ${stem} ${right}. ${why}`);
+      };
+      go(); return;
+    }
+
+    if (job === "ledger") {
+      const T = [["Start of the day: money in the register", null, 200], [`Sold 3 ${GOODS[0]} ($8 each)`, 24], [`Bought a new box of ${GOODS[1]}`, -35], [`Sold 5 ${GOODS[2]} ($9 each)`, 45], ["Bought tape and shopping bags", -20]];
+      let i = 1, bal = 200; const done = [200];
+      const go = () => {
+        const row = (t, n) => `<tr><td style="padding:8px 10px;border:2px solid #E5D8BC;text-align:left">${t[0]}</td><td style="padding:8px 10px;border:2px solid #E5D8BC;color:#127A4A">${t[1] > 0 ? "+" + money(t[1]) : ""}</td><td style="padding:8px 10px;border:2px solid #E5D8BC;color:#B3281F">${t[1] < 0 ? money(t[1]) : ""}</td><td style="padding:8px 10px;border:2px solid #E5D8BC;background:${n < done.length ? "#F1FBF5" : n === i ? "#FFF7DB" : "#fff"}">${n < done.length ? money(done[n]) : n === i ? "?" : ""}</td></tr>`;
+        talk(i === 1 ? "A ledger is a record of every dollar that comes in and goes out. Keep it updated: after each line, write the new balance — how much is in the register now." : i < T.length ? "Next line. Money IN gets added; money OUT gets subtracted." : "");
+        S.innerHTML = `<div class="order"><span class="big" style="font-size:20px">📒 Gift shop ledger</span></div>
+          <div style="overflow-x:auto;margin-top:10px"><table style="border-collapse:collapse;margin:0 auto;font-weight:800;font-size:16px;background:#fff"><tr style="background:#F1E8D4"><th style="padding:8px 10px;border:2px solid #E5D8BC">What happened</th><th style="padding:8px 10px;border:2px solid #E5D8BC">Money in</th><th style="padding:8px 10px;border:2px solid #E5D8BC">Money out</th><th style="padding:8px 10px;border:2px solid #E5D8BC">Balance</th></tr>${T.map(row).join("")}</table></div>
+          ${i < T.length ? `<div class="probline">${money(bal)} ${T[i][1] > 0 ? "+" : "−"} $${Math.abs(T[i][1])} = $?</div><div id="p"></div>` : ""}`;
+        if (i >= T.length) { talk(`Yes! The ledger balances: the register ended the day with ${money(bal)}.`); window.museumPost && window.museumPost({ type: "ledger", end: bal }); return next(2800); }
+        pad($("p"), { onEnter: (v) => {
+          const want = bal + T[i][1];
+          if (v === want) { bal = want; done.push(bal); talk(`Yes! ${money(bal - T[i][1])} ${T[i][1] > 0 ? "+" : "−"} $${Math.abs(T[i][1])} = ${money(bal)}.`); i++; return pause(1600, go); }
+          return v === bal - T[i][1] ? (T[i][1] > 0 ? "Money came IN — the balance should go up." : "Money went OUT — the balance should go down.") : `Start with the last balance, ${money(bal)}, then ${T[i][1] > 0 ? "add" : "subtract"} $${Math.abs(T[i][1])}.`;
+        } });
+      };
+      go(); return;
+    }
+
+    if (job === "budget") {
+      const IN = [["🎟️ Ticket sales", 600], ["🛍️ Gift shop sales", 250], ["🎁 Donation from a museum friend", 150]], OUT = [["🍕 Party food", 350], ["🎻 Live music", 300], ["🎈 Decorations", 200], ["🖼️ Exhibit posters", 250]];
+      let stage = 0;
+      const tbl = (rows, total, col) => `<table style="border-collapse:collapse;width:100%;font-weight:800;font-size:16px;background:#fff">${rows.map(([t, v]) => `<tr><td style="padding:6px 10px;border:2px solid #E5D8BC">${t}</td><td style="padding:6px 10px;border:2px solid #E5D8BC;text-align:right;color:${col}">${money(v)}</td></tr>`).join("")}<tr style="background:#F1E8D4"><td style="padding:6px 10px;border:2px solid #E5D8BC">Total</td><td style="padding:6px 10px;border:2px solid #E5D8BC;text-align:right">${total}</td></tr></table>`;
+      const go = () => {
+        const tin = stage > 0 ? money(1000) : "?", tout = stage > 1 ? money(1100) : "?";
+        S.innerHTML = `<div class="order"><span class="big" style="font-size:20px">🎉 Opening-night party budget for "${EXH}"</span></div>
+          <div class="stage2"><div class="box"><h3 style="color:#127A4A">💰 Income (money coming in)</h3>${tbl(IN, tin, "#127A4A")}</div><div class="box"><h3 style="color:#B3281F">🧾 Expenses (money going out)</h3>${tbl(OUT, tout, "#B3281F")}</div></div><div id="q"></div>`;
+        if (stage === 0) {
+          talk("A budget plans the money: what's coming in, and what's going out. First, add up all the income.");
+          $("q").innerHTML = `<div class="probline">$600 + $250 + $150 = $?</div><div id="p"></div>`;
+          pad($("p"), { onEnter: (v) => { if (v === 1000) { stage = 1; talk("Yes! $600 + $250 + $150 = $1,000 coming in."); return pause(2000, go); } return "Add all three income amounts."; } });
+        } else if (stage === 1) {
+          talk("Now add up all the expenses.");
+          $("q").innerHTML = `<div class="probline">$350 + $300 + $200 + $250 = $?</div><div id="p"></div>`;
+          pad($("p"), { onEnter: (v) => { if (v === 1100) { stage = 2; talk("Yes! $350 + $300 + $200 + $250 = $1,100 going out."); return pause(2000, go); } return "Add all four expenses."; } });
+        } else if (stage === 2) {
+          talk("A budget is BALANCED when the money coming in is enough to pay for everything going out. Is this budget balanced?");
+          $("q").innerHTML = `<div class="q">Income $1,000 · Expenses $1,100. Is the budget balanced?</div><div id="c"></div>`;
+          choose($("q").querySelector("#c"), ["Yes — it's balanced", "No — expenses are more than income"], "No — expenses are more than income", "Compare: is $1,000 coming in enough to pay $1,100 going out?", () => { stage = 3; pause(2400, go); }, "Right — we'd spend $1,100 but only have $1,000. That's not balanced.");
+        } else {
+          talk("How much short are we? How much more money do we need — or how much less do we need to spend?");
+          $("q").innerHTML = `<div class="probline">$1,100 − $1,000 = $? short</div><div id="p"></div>`;
+          pad($("p"), { onEnter: (v) => { if (v === 100) { talk("Yes! $1,100 − $1,000 = $100. We're $100 short. It's up to you to fix it."); return next(2800); } return "Expenses minus income: 1,100 − 1,000."; } });
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "fix") {
+      // [emoji, text, value, kind, the math he does to find the value]
+      const A = [["✂️", "Simpler decorations: spend $120 instead of $200", 80, "cut", "$200 − $120"], ["✂️", "Print fewer posters: spend $200 instead of $250", 50, "cut", "$250 − $200"], ["✂️", "Cookies instead of pizza: spend $250 instead of $350", 100, "cut", "$350 − $250"], ["➕", "Sell 20 more tickets at $5 each", 100, "earn", "20 × $5"], ["➕", "Hold a raffle at the party (raises $60)", 60, "earn", null]];
+      const pick = new Set(), worth = {}; let asking = null, totalStep = false;
+      talk("When expenses are more than income, you have two choices: SPEND LESS, or EARN MORE — or a mix of both. Tap a change to figure out how much it's worth. You need to make up at least $100.");
+      const draw = (msg) => {
+        S.innerHTML = `<div class="order" style="flex-direction:column;gap:4px"><span class="big" style="font-size:20px">⚖️ We're $100 short. How will you fix it?</span><span style="font-weight:800;color:var(--sub)">✂️ = spend less · ➕ = earn more</span></div>
+          <div style="display:grid;gap:8px;margin-top:12px">${A.map(([e, t], i) => `<button class="rcard${pick.has(i) ? " on" : ""}" data-i="${i}" style="display:flex;justify-content:space-between;align-items:center" ${asking !== null || totalStep ? "disabled" : ""}><span style="font-weight:800;font-size:17px">${e} ${t}</span><span style="font-weight:800;color:#127A4A">${pick.has(i) ? "+" + money(worth[i]) : ""}</span></button>`).join("")}</div>
+          <div id="ask"></div>
+          ${asking === null && !totalStep ? `<div class="row"><button class="btn go" id="ok" ${pick.size ? "" : "disabled"}>⚖️ Add up my changes</button></div>` : ""}<div class="fb no">${msg || ""}</div>`;
+        S.querySelectorAll(".rcard").forEach(b => b.onclick = () => {
+          const i = +b.dataset.i;
+          if (pick.has(i)) { pick.delete(i); return draw(); }
+          if (!A[i][4]) { worth[i] = A[i][2]; pick.add(i); talk(`The raffle raises $60.`); return draw(); }
+          asking = i; draw();
+          talk(A[i][3] === "cut" ? "How much money does this change SAVE?" : "How much money does this change BRING IN?");
+          $("ask").innerHTML = `<div class="probline">${A[i][4]} = $?</div><div id="ap"></div><div class="row" style="margin-top:4px"><button class="btn ghost" id="nv">Never mind</button></div>`;
+          $("nv").onclick = () => { asking = null; draw(); };
+          pad($("ap"), { onEnter: (v) => { if (v === A[i][2]) { worth[i] = v; pick.add(i); asking = null; talk(`Yes! ${A[i][4]} = ${money(v)}. That ${A[i][3] === "cut" ? "saves" : "brings in"} ${money(v)}.`); draw(); return; } return A[i][3] === "cut" ? `The difference between what it costs now and what it would cost: ${A[i][4]}.` : `20 tickets, $5 each: 20 × 5.`; } });
+        });
+        const ok = $("ok"); if (ok) ok.onclick = () => {
+          totalStep = true; draw();
+          const vals = [...pick].map(i => worth[i]), total = vals.reduce((x, y) => x + y, 0);
+          talk("Add up everything your changes are worth.");
+          $("ask").innerHTML = `<div class="probline">${vals.map(v => "$" + v).join(" + ")} = $?</div><div id="tp"></div>`;
+          pad($("tp"), { onEnter: (v) => {
+            if (v !== total) return `Add up all your changes: ${vals.join(" + ")}.`;
+            if (total < 100) { totalStep = false; draw(`That makes up ${money(total)} — we still need ${money(100 - total)} more. Pick another change.`); talk(`That makes up ${money(total)} — we still need ${money(100 - total)} more. Pick another change.`); return; }
+            PLAN = [...pick].map(i => A[i]);
+            const cuts = PLAN.filter(a => a[3] === "cut").length, earns = PLAN.length - cuts;
+            talk(`Yes! ${vals.map(v => "$" + v).join(" + ")} = ${money(total)}. Balanced${total > 100 ? ` — with ${money(total - 100)} extra` : ""}! You ${cuts && earns ? "spent less AND earned more" : cuts ? "spent less" : "earned more"} to cover the gap.`);
+            window.museumPost && window.museumPost({ type: "budget", fix: PLAN.map(a => a[1]) });
+            next(3200);
+          } });
+        };
+      };
+      draw(); return;
+    }
+
+    if (job === "ollie") {
+      let stage = 0;
+      const go = () => {
+        if (stage === 0) {
+          talk("Ollie took over the register for an hour and updated the ledger. The balance looks way too high.");
+          S.innerHTML = `<div class="check"><div style="font-weight:800">🧑🏼 Ollie's ledger:</div><div style="font-weight:700;font-size:18px;margin-top:6px;line-height:1.7">Balance: $214<br>Paid the window washer: −$30<br>New balance: <b>$244</b></div></div><div class="q">What did Ollie do wrong?</div><div id="c"></div>`;
+          choose($("c"), ["He ADDED money that went out — he should have subtracted", "He used the wrong starting balance", "Nothing — it's right"], "He ADDED money that went out — he should have subtracted", (o) => o.startsWith("Nothing") ? "Paying the window washer is money going OUT. Should the balance go up or down?" : "The starting balance is right. Look at what he did with the $30.", () => { stage = 1; pause(2600, go); }, "Right — paying someone is money OUT. The balance should go down.");
+        } else {
+          talk("Fix Ollie's balance.");
+          S.innerHTML = `<div class="probline">$214 − $30 = $?</div><div id="p"></div>`;
+          pad($("p"), { onEnter: (v) => { if (v === 184) { talk("Yes! $214 − $30 = $184 — not $244. The ledger is fixed."); return next(2600); } return v === 244 ? "That's Ollie's mistake." : "Money out: subtract 30 from 214."; } });
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "team") {
+      const C = [
+        { who: "👩🏽‍🦱 Fatima", line: "A debit card takes money out of your bank account right away.", ok: true, why: "True — debit spends your own money, right away." },
+        { who: "👦🏽 Diego", line: "With a credit card, you never have to pay the money back.", ok: false, why: "False — a credit card is BORROWING. You have to pay it back, and paying late costs extra (interest)." },
+        { who: "👧🏻 Ruby", line: "You can balance a budget by spending less OR by earning more.", ok: true, odd: true, why: "True — either one works, or a mix of both, like you did for opening night." },
+      ];
+      let n = 0;
+      talk("Last job: the team wrote money tips for the gift shop wall. True, or false?");
+      const go = () => {
+        if (n >= C.length) { talk("Every tip checked. The gift shop is running and the budget's balanced!"); return next(2600); }
+        const c = C[n];
+        S.innerHTML = `<div class="check"><div style="font-weight:800">${c.who}'s tip <span style="color:var(--sub);font-size:14px">(${n + 1} of ${C.length})</span></div><div style="font-weight:800;font-size:21px;margin:10px 0">"${c.line}"</div><div id="c1"></div></div>`;
+        choose($("c1"), ["✓ True", "✗ False"], c.ok ? "✓ True" : "✗ False", c.odd ? "Think about how you fixed the opening-night budget. Did you have more than one way?" : c.ok ? "When does the money leave your account with a debit card?" : "Is a credit card your money, or the bank's money?", () => { n++; pause(2600, go); }, c.why);
+      };
+      go(); return;
+    }
+
+    window.museumPost && window.museumPost({ type: "done" });
+    talk("The gift shop is running and opening night is paid for! Last stop: OPENING NIGHT.");
+    S.innerHTML = `<div class="box" style="max-width:600px;margin:0 auto"><h3>🛍️ "${EXH}" — money report</h3><div style="font-weight:800;line-height:1.9">📒 Register at closing: <span style="color:#127A4A">$214</span><br>🎉 Opening-night budget: <span style="color:#127A4A">balanced</span><br>${PLAN.map(a => `${a[0]} ${a[1]}`).join("<br>")}</div></div>`;
+  }
+  talk("Unlocking the gift shop…");
+  setTimeout(render, 1100);
+})();
+</script>
+</body>
+</html>

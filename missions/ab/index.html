@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My All About Book — Grade 2</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: light;
+  --leaf:#5B4BC4; --leaf-d:#40339A; --sun:#F2C14E; --clay:#D9603B;
+  --wood:#A9743E; --wood-d:#7A4F24; --glass:#DFF3FF;
+  --paper:#FFFCF5; --ink:#2A2330; --sub:#655C6B; --line:#E5D9C3;
+  --hint:#FFF4D2; --hint-b:#E9CD7A; --good:#E4F6EC; --good-b:#9AD3B5;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{ box-sizing:inherit; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+body{ margin:0; min-height:100%; font-family:"Nunito",ui-rounded,"Segoe UI",system-ui,sans-serif; font-size:19px; line-height:1.5; font-weight:700; color:var(--ink);
+  background:linear-gradient(180deg,#EFEBFF 0%,#F7F1E6 55%,#F1E6D3 100%) fixed; }
+main{ max-width:960px; margin:0 auto; padding:12px 12px 48px; }
+button{ font:inherit; color:inherit; }
+:focus-visible{ outline:3px solid #1B6FD1; outline-offset:2px; }
+h2,h3,p{ margin:0; }
+[hidden]{ display:none !important; }
+
+/* header, trail, guide */
+.top{ display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--leaf); color:#fff; border-radius:18px; padding:10px 16px; border-bottom:5px solid var(--sun); }
+.top h1{ font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:clamp(24px,5vw,34px); line-height:1.05; margin:0; }
+.top .where{ font-size:16px; font-weight:800; color:#DDF3E7; }
+.trail{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 2px 4px; min-height:38px; }
+.dots{ display:flex; gap:6px; }
+.dots i{ width:14px; height:14px; border-radius:50%; background:#EFE4C8; border:2px solid #C9B58A; }
+.dots i.done{ background:#2FA36B; border-color:#1F7A4E; } .dots i.now{ background:var(--sun); border-color:var(--clay); }
+.guide{ display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:end; margin:6px 0 10px; }
+.guide svg{ width:70px; height:84px; background:#F4EEF7; border:3px solid #CDBFD8; border-radius:16px; display:block; }
+.bubble{ background:#fff; border:3px solid var(--line); border-left:7px solid var(--sun); border-radius:18px; padding:10px 14px; font-size:21px; font-weight:800; line-height:1.35; }
+.readme{ border:none; background:#FFF1C9; color:#5E4708; border-radius:999px; padding:4px 12px; font-size:15px; font-weight:800; cursor:pointer; margin-top:6px; }
+
+/* buttons */
+.btn{ border:none; background:var(--leaf); color:#fff; border-radius:999px; padding:12px 24px; min-height:48px; font-size:19px; font-weight:800; cursor:pointer; box-shadow:0 4px 0 var(--leaf-d); }
+.btn:active{ transform:translateY(2px); box-shadow:0 2px 0 var(--leaf-d); }
+.btn[disabled]{ opacity:.45; cursor:default; }
+.btn.quiet{ background:#FFF1C9; color:#5E4708; box-shadow:0 4px 0 #E6CF8C; }
+.btn.small{ padding:6px 14px; min-height:38px; font-size:16px; }
+.row{ display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px; }
+
+.stage{ background:#fff; border:3px solid var(--line); border-radius:22px; padding:14px; }
+.card{ background:var(--paper); border:3px solid var(--line); border-radius:16px; padding:12px 14px; }
+.card h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:24px; line-height:1.15; margin-bottom:4px; }
+.center{ text-align:center; }
+.big{ font-size:60px; line-height:1.1; }
+.ask{ font-size:21px; font-weight:800; line-height:1.35; margin:2px 2px 8px; }
+.how{ color:var(--sub); font-size:16px; margin:10px 2px 0; }
+.coach{ background:var(--hint); border:3px solid var(--hint-b); border-radius:14px; padding:10px 14px; margin-top:12px; font-size:19px; }
+.coach::before{ content:"🧭 "; }
+.win{ display:flex; gap:10px; align-items:center; background:var(--good); border:3px solid var(--good-b); border-radius:14px; padding:10px 14px; margin-top:12px; font-size:20px; font-weight:800; }
+.win::before{ content:"✓"; flex:none; width:30px; height:30px; border-radius:50%; background:#2FA36B; color:#fff; display:grid; place-items:center; font-size:18px; }
+
+/* pages she reads */
+.page{ background:#FFFEF9; border:3px solid var(--line); border-radius:16px; padding:14px 16px; }
+.page h2{ font-family:"Baloo 2","Nunito",sans-serif; font-size:28px; line-height:1.15; color:var(--clay); margin:4px 0 6px; }
+.page h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:23px; color:var(--leaf-d); margin:10px 0 2px; }
+.page p{ font-size:20px; line-height:1.65; font-weight:600; margin:0 0 8px; }
+.page b{ font-weight:900; }
+.readbtn{ border:3px solid #E8C44C; background:#FFF0B8; color:#5E4708; border-radius:999px; padding:5px 14px; font-size:16px; font-weight:800; cursor:pointer; }
+.tiny{ background:#FFFBEA; border:3px solid #EBD27A; border-radius:14px; padding:10px 14px; font-size:20px; font-weight:700; line-height:1.55; margin-bottom:12px; }
+.pic{ background:#F6EFDC; border-radius:12px; text-align:center; font-size:44px; line-height:1.3; padding:4px; }
+.peek{ margin-top:12px; text-align:center; } .peek .page{ text-align:left; margin-top:10px; }
+
+/* pieces and places */
+.piece{ display:inline-block; background:#fff; border:3px solid #D9C79E; border-radius:14px; padding:9px 13px; font-size:18px; font-weight:800; line-height:1.3; text-align:left; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; box-shadow:0 3px 0 #E6D8B5; max-width:100%; }
+.piece.sel{ border-color:var(--leaf); background:#E7F5EC; transform:translateY(-2px); box-shadow:0 5px 0 #BFDCCB; }
+.piece.lifting{ opacity:.3; }
+.piece.ghost{ position:fixed; z-index:50; pointer-events:none; transform:rotate(-2deg) scale(1.03); box-shadow:0 10px 24px rgba(60,40,10,.28); margin:0; }
+.fixed{ display:inline-block; background:#F1FAF4; border:3px solid #BFDCCB; border-radius:14px; padding:9px 13px; font-size:18px; font-weight:800; line-height:1.3; }
+[data-slot]{ transition:background .15s, border-color .15s; }
+[data-slot].over{ background:#FFF1BF !important; border-color:var(--sun) !important; }
+.pile{ display:flex; flex-wrap:wrap; gap:10px; padding:12px; margin-top:12px; background:#FBF6E9; border:3px dashed #D9C79E; border-radius:16px; }
+.pile:empty{ display:none; }
+.held{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+.empty{ color:#A9997A; font-size:15px; font-weight:700; }
+
+/* the spectrum */
+.spectrum{ position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:26px; }
+.spectrum .track{ position:absolute; left:10%; right:10%; top:13px; height:10px; border-radius:6px; background:linear-gradient(90deg,#7DB4E0,#2FA36B 50%,#E8B93C); }
+.stop{ position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; gap:2px; border:3px dashed transparent; border-radius:16px; padding:0 4px 8px; min-height:150px; }
+.stop .dot{ width:36px; height:36px; border-radius:50%; background:#fff; border:6px solid; z-index:1; }
+.stop.gen .dot{ border-color:#7DB4E0; } .stop.right .dot{ border-color:#2FA36B; } .stop.spec .dot{ border-color:#E8B93C; }
+.stop b{ font-size:18px; } .stop small{ font-size:14px; color:var(--sub); margin-bottom:6px; }
+.stop .held{ flex-direction:column; align-items:center; width:100%; min-height:52px; border:3px dashed #D9C79E; border-radius:12px; padding:5px; }
+.offtray{ margin-top:10px; border:3px dashed #D9C79E; border-radius:14px; padding:8px 10px; background:#FAF6EC; }
+.offtray small{ color:var(--sub); font-size:14px; } .offtray .held{ justify-content:flex-start; margin-top:6px; min-height:46px; }
+
+/* the display she builds */
+.display{ background:#FFFDF6; border:10px solid var(--wood); border-radius:20px; box-shadow:0 0 0 3px var(--wood-d); padding:14px; margin-top:6px; }
+.dtitle{ font-family:"Baloo 2","Nunito",sans-serif; font-size:22px; color:var(--leaf-d); margin:0 0 6px; }
+.signhang{ display:flex; justify-content:center; margin-bottom:12px; }
+.sign{ background:var(--leaf); color:#fff; border:4px solid var(--leaf-d); border-radius:14px; padding:6px 20px; font-family:"Baloo 2","Nunito",sans-serif; font-size:clamp(20px,4vw,27px); font-weight:800; line-height:1.2; text-align:center; }
+.sign.blank{ background:#EAF3EC; color:#8AA596; border-style:dashed; }
+.tablewrap{ display:flex; flex-direction:column; align-items:center; }
+.tabletop{ width:min(600px,100%); min-height:70px; background:#C98A4B; border:4px solid var(--wood-d); border-radius:12px; padding:8px; display:flex; align-items:center; justify-content:center; text-align:center; }
+.legs{ display:grid; grid-template-columns:repeat(3,1fr); gap:5%; width:min(540px,92%); }
+.leg{ min-height:128px; background:#B57A3E; border:4px solid var(--wood-d); border-top:none; border-radius:0 0 10px 10px; padding:8px 6px; display:flex; align-items:flex-start; justify-content:center; text-align:center; }
+.tabletop .empty, .leg .empty{ color:#FCEBD3; font-size:15px; }
+.tablewrap.wobble{ animation:wob .45s ease-in-out 2; transform-origin:50% 100%; }
+@keyframes wob{ 25%{ transform:rotate(-2.5deg); } 75%{ transform:rotate(2.5deg); } }
+.shelf{ margin-top:16px; border-bottom:10px solid var(--wood); border-radius:0 0 6px 6px; padding:6px 6px 8px; display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; min-height:64px; }
+.shelfname{ font-size:15px; color:var(--sub); width:100%; }
+.tcard{ background:#fff; border:3px solid #E6D8B5; border-radius:12px; padding:7px 10px; font-size:16px; font-weight:800; line-height:1.3; text-align:center; }
+
+/* parts a visitor can be pointed to */
+.part{ cursor:pointer; }
+.part:hover{ box-shadow:0 0 0 4px rgba(242,179,61,.55); }
+.part.answer{ box-shadow:0 0 0 5px #2FA36B !important; }
+.part.nope{ animation:nope .35s; }
+@keyframes nope{ 25%{ transform:translateX(-5px); } 75%{ transform:translateX(5px); } }
+
+/* visitors */
+.visit{ margin-bottom:10px; }
+.vline{ display:flex; gap:6px; justify-content:center; font-size:26px; margin-bottom:6px; }
+.vline span{ opacity:.45; } .vline .now{ opacity:1; transform:scale(1.25); } .vline .happy{ opacity:1; }
+.vcard{ display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:center; }
+.vface{ font-size:54px; line-height:1; } .vface.joy{ animation:joy .5s ease-out; }
+@keyframes joy{ 40%{ transform:translateY(-10px) scale(1.1); } }
+.vsay{ background:#EAF4FF; border:3px solid #A9CDEE; border-radius:18px; border-bottom-left-radius:4px; padding:10px 14px; font-size:21px; font-weight:800; line-height:1.35; }
+.vsay.yes{ background:var(--good); border-color:var(--good-b); }
+.swap{ font-size:22px; line-height:2; margin-top:8px; }
+.blank{ display:inline-block; min-width:150px; min-height:46px; vertical-align:middle; border:3px dashed #C9B58A; border-radius:12px; padding:2px 6px; text-align:center; }
+
+/* panel pieces (the text features display) */
+.holder{ display:block; border:3px dashed #D9C79E; border-radius:12px; padding:5px 8px; min-height:50px; margin:8px 0 4px; }
+.holder.t{ min-height:58px; }
+.ptitle{ font-family:"Baloo 2","Nunito",sans-serif; font-size:clamp(24px,5vw,30px); line-height:1.15; color:var(--clay); display:block; margin:2px 0 4px; }
+.phead{ font-family:"Baloo 2","Nunito",sans-serif; font-size:23px; line-height:1.2; color:var(--leaf-d); display:inline-block; border-bottom:3px solid var(--sun); margin:10px 0 2px; }
+.ptext{ font-size:19px; font-weight:600; line-height:1.6; margin:0 0 6px; }
+.sec{ display:grid; grid-template-columns:1fr minmax(170px,240px); gap:12px; align-items:start; }
+.fig{ margin:0; background:#F6EFDC; border-radius:12px; padding:6px; }
+.capslot{ min-height:46px; border:3px dashed #D9C79E; border-radius:10px; padding:4px; margin-top:6px; }
+.pcap{ display:block; font-size:15px; font-style:italic; font-weight:800; color:#5B4B33; line-height:1.35; padding:2px 4px; text-align:left; background:none; border:none; }
+.word{ border:none; background:none; padding:0 2px; margin:0; font:inherit; font-weight:600; cursor:pointer; border-radius:6px; border-bottom:3px dotted #C9B58A; }
+.word.on, .pbold{ font-weight:900; text-transform:uppercase; border-bottom-color:transparent; }
+.diag{ display:grid; grid-template-columns:minmax(200px,300px) 1fr; gap:12px; align-items:center; background:#F6EFDC; border-radius:14px; padding:8px; margin-top:10px; }
+.eleph{ position:relative; } .eleph svg{ display:block; width:100%; height:auto; }
+.pin{ position:absolute; transform:translate(-50%,-50%); display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; border-radius:999px; border:3px dashed var(--clay); background:rgba(255,255,255,.88); font-size:14px; font-weight:900; padding:2px 8px; cursor:pointer; color:var(--clay); }
+.pin.set{ border-style:solid; background:#fff; color:var(--ink); }
+.lablist{ font-size:16px; line-height:1.4; } .lablist div{ margin:4px 0; }
+.plab{ display:block; text-align:left; background:none; border:none; padding:2px 4px; font-size:16px; line-height:1.4; border-radius:8px; }
+
+/* trains and dominoes */
+.train{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px; }
+.car{ border:3px solid var(--leaf); border-radius:14px 14px 8px 8px; background:#F3FAF5; padding:6px; min-height:104px; display:flex; flex-direction:column; gap:4px; align-items:center; text-align:center; }
+.sig{ font-size:15px; font-weight:900; color:#fff; background:var(--leaf); border-radius:999px; padding:1px 12px; }
+.chain{ display:flex; flex-wrap:wrap; align-items:stretch; gap:6px; margin-top:8px; }
+.tile{ flex:1 1 150px; border:3px solid var(--clay); border-radius:12px; background:#FDF4EC; padding:6px; min-height:86px; display:flex; align-items:center; justify-content:center; text-align:center; }
+.so{ align-self:center; font-size:16px; font-weight:900; color:#fff; background:var(--clay); border-radius:999px; padding:1px 12px; border:none; }
+.tile.fall{ background:#FCE2C6; } .tile.stuck{ animation:nope .35s 2; }
+.aside{ margin-top:10px; border:3px dashed #D9C79E; border-radius:14px; padding:8px 10px; background:#FAF6EC; }
+.aside small{ color:var(--sub); font-size:14px; } .aside .held{ justify-content:flex-start; margin-top:6px; min-height:44px; }
+.scene{ position:relative; height:130px; border-radius:14px; overflow:hidden; background:linear-gradient(#DFF3FF 0 64%,#CFE7B4 64%); }
+.scene .cap{ position:absolute; left:0; right:0; bottom:4px; text-align:center; font-size:16px; font-weight:800; }
+.flowers{ position:absolute; left:3%; top:38px; font-size:30px; letter-spacing:-6px; }
+.hive{ position:absolute; right:5%; top:22px; width:56px; }
+.hive i{ display:block; height:16px; margin:0 auto 2px; border-radius:10px; background:#E0A12B; border:2px solid #B07A14; }
+.hive i:nth-child(1){ width:60%; } .hive i:nth-child(2){ width:85%; } .hive i:nth-child(3){ width:100%; }
+.bee{ position:absolute; left:76%; top:30px; font-size:30px; transition:left 1.1s ease-in-out, top 1.1s ease-in-out; }
+.bee.dance{ animation:dance 1.3s ease-in-out; }
+@keyframes dance{ 0%,100%{ transform:translate(0,0) rotate(0); } 15%{ transform:translate(-9px,-6px) rotate(-20deg); } 35%{ transform:translate(0,4px) rotate(20deg); } 55%{ transform:translate(9px,-6px) rotate(-20deg); } 75%{ transform:translate(0,4px) rotate(20deg); } }
+.mate{ position:absolute; left:80%; top:48px; font-size:19px; opacity:0; transition:left 1.3s ease-in-out, top 1.3s ease-in-out, opacity .25s; }
+.el{ position:absolute; top:42px; font-size:46px; line-height:1; }
+.el.near{ left:5%; transform:scaleX(-1); } .el.far{ right:5%; }
+.el.near.stomp{ animation:stomp .5s ease-in 2; }
+@keyframes stomp{ 0%,100%{ transform:scaleX(-1) translateY(0); } 40%{ transform:scaleX(-1) translateY(-14px); } }
+.el.far.feel{ animation:feel .8s ease-out; }
+@keyframes feel{ 30%{ transform:rotate(-8deg); } 60%{ transform:rotate(0); } }
+.scene.shake{ animation:quake .12s linear 6; }
+@keyframes quake{ 50%{ transform:translateY(2px); } }
+.ripple{ position:absolute; top:88px; left:16%; font-size:20px; opacity:0; transition:left 1.5s linear, opacity .2s; }
+.heard{ position:absolute; right:13%; top:12px; font-size:24px; opacity:0; transition:opacity .3s; }
+
+/* the feature tour */
+.glow{ outline:4px solid var(--sun); outline-offset:3px; border-radius:8px; background:#FFF6D8; animation:pulse 1.2s ease-in-out infinite; cursor:pointer; }
+@keyframes pulse{ 50%{ outline-color:#F7D98F; } }
+
+/* stickers, the hall, the fact files */
+.stickers{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:8px; }
+.stk{ font-size:38px; width:64px; height:64px; background:#fff; border:3px solid var(--line); border-radius:16px; cursor:pointer; }
+.stk.on{ border-color:var(--sun); background:#FFF6D8; transform:scale(1.08); }
+.hall{ background:linear-gradient(180deg,#FFF3D6,#F4E2B8); border:3px solid #C9A86A; border-radius:18px; padding:14px; }
+.hall.open{ background:linear-gradient(180deg,#FFE8A3,#F4E2B8); }
+.hallsign{ text-align:center; font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:24px; color:var(--leaf-d); margin-bottom:12px; }
+.cases{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.case{ position:relative; border:5px solid var(--wood); border-radius:14px; background:linear-gradient(180deg,var(--glass),#F5FBFF); padding:20px 6px 8px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.case .in{ font-size:60px; line-height:1.1; min-height:70px; }
+.case.soon{ background:#EFEAE0; } .case.soon .in{ font-size:36px; opacity:.6; padding-top:12px; }
+.case.next{ box-shadow:0 0 0 5px rgba(242,179,61,.7); animation:beckon 1.6s ease-in-out infinite; }
+@keyframes beckon{ 50%{ box-shadow:0 0 0 10px rgba(242,179,61,.3); } }
+.case b{ font-size:16px; text-align:center; line-height:1.2; } .case small{ font-size:14px; color:var(--sub); }
+.badge{ position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:var(--leaf); color:#fff; font-size:14px; font-weight:800; border-radius:999px; padding:2px 12px; white-space:nowrap; }
+.case .stuck-on{ position:absolute; top:-10px; right:-8px; font-size:30px; transform:rotate(12deg); }
+.crowd{ text-align:center; font-size:34px; letter-spacing:6px; margin-top:12px; }
+.files{ margin-top:14px; background:#FFFDF5; border:3px solid #8BB174; border-radius:16px; padding:12px; }
+.files h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:22px; color:var(--leaf-d); margin-bottom:8px; }
+.filegrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
+.file{ position:relative; background:#fff; border:3px solid var(--line); border-left:8px solid #8BB174; border-radius:12px; padding:10px 12px; font-size:16px; line-height:1.45; }
+.file b{ display:block; font-size:18px; color:var(--leaf-d); } .file .stuck-on{ position:absolute; top:-12px; right:-6px; font-size:32px; transform:rotate(12deg); }
+.movein{ font-size:90px; line-height:1; animation:movein .9s ease-out; }
+@keyframes movein{ 0%{ transform:translateX(-120px) scale(.4); opacity:0; } 70%{ transform:translateX(8px) scale(1.08); opacity:1; } }
+
+.overlay{ position:fixed; inset:0; background:rgba(30,25,15,.55); display:grid; place-items:center; padding:16px; z-index:60; }
+.overlay .card{ max-width:560px; background:#fff; }
+
+@media (max-width:640px){
+  .sec, .diag{ grid-template-columns:1fr; } .train{ grid-template-columns:repeat(2,1fr); } .cases{ grid-template-columns:1fr; }
+  .guide svg{ width:56px; height:68px; } .bubble{ font-size:19px; }
+}
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{ animation:none !important; transition:none !important; } }
+button.case{ font:inherit; color:inherit; }
+button.ptitle, button.pcap, button.plab, button.pbold{ background:none; border:none; }
+button.ptitle{ padding:0; text-align:left; }
+button.phead{ background:none; border:none; border-bottom:3px solid var(--sun); padding:0; }
+button.pbold{ padding:0 2px; font-size:inherit; border-radius:6px; }
+.piece.mini{ padding:2px 8px; font-size:14px; border-radius:999px; box-shadow:none; }
+.pin .piece.mini{ border:none; background:none; padding:0 2px; }
+
+/* ===== the Story Corner ===== */
+.display{ background:#FFFDF7; border:4px solid #C9B58A; border-radius:16px; box-shadow:none; padding:14px; margin-top:6px; }
+/* poems: lines, stanzas, and a beat you can see */
+.poem{ display:grid; gap:12px; }
+.stanza{ border:3px solid var(--leaf); border-radius:14px; padding:8px 10px 10px; background:#F3FBFB; }
+.sthandle{ display:inline-block; background:var(--leaf); color:#fff; border:none; border-radius:999px; padding:1px 12px; font-size:14px; font-weight:900; margin-bottom:4px; }
+.pline{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; font-size:21px; font-weight:800; line-height:1.5; min-height:48px; border-radius:10px; padding:2px 6px; }
+.pline.hole{ border:3px dashed #A9CFCF; background:#fff; } .pline.now{ background:#FFF6D8; }
+.syl{ display:inline-block; border-radius:6px; padding:0; transition:transform .12s, background .12s, color .12s; }
+.syl.hit{ transform:scale(1.16); color:#A8421F; background:#FFDFA6; }
+.beats{ display:inline-flex; gap:4px; margin-left:auto; } .beats i{ width:14px; height:14px; border-radius:50%; background:#E3EEEE; border:2px solid #A9CFCF; transition:transform .12s; }
+.beats i.on{ background:var(--clay); border-color:#A8421F; transform:scale(1.3); } .beats i.over{ background:#D9534F; border-color:#9E2F2B; }
+.rhyme-ok{ background:#C9EDD6; } .rhyme-no{ background:#F9CFC8; }
+button.ptxt, button.pend{ background:none; border:none; padding:0 2px; font-size:21px; font-weight:800; text-align:left; border-radius:6px; }
+/* the picture she builds */
+.picwrap{ display:grid; grid-template-columns:minmax(230px,1fr) 1fr; gap:12px; align-items:start; }
+.picture svg{ display:block; width:100%; height:auto; border:8px solid #8A5A2B; border-radius:8px; background:#fff; }
+.pslots{ display:grid; gap:6px; } .pslot{ display:flex; align-items:center; gap:8px; min-height:52px; border:3px dashed #CDBFD8; border-radius:12px; padding:4px 8px; background:#fff; }
+.pslot > b{ font-size:15px; min-width:96px; }
+.wordtap{ border:none; background:none; padding:0 1px; font:inherit; font-weight:800; cursor:pointer; border-radius:6px; }
+.wordtap.rep{ background:#FFDFA6; color:#A8421F; }
+/* shelves, signs, books */
+.shelves{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.shelfbox{ background:#F7EBD7; border:4px solid var(--wood); border-radius:12px; padding:8px; }
+.shsign{ display:block; width:100%; background:var(--leaf); color:#fff; border:none; border-radius:10px; padding:4px 8px; text-align:center; font-family:"Baloo 2","Nunito",sans-serif; font-size:21px; font-weight:800; }
+.clueslot{ min-height:92px; border:3px dashed #C9A86A; border-radius:10px; padding:5px; display:flex; flex-direction:column; gap:5px; margin:6px 0; background:#fff; }
+.cluechip2{ display:block; background:#fff; border:3px solid #E6D8B5; border-radius:10px; padding:4px 8px; font-size:15px; font-weight:800; text-align:left; width:100%; }
+.bookslot{ min-height:96px; border-bottom:10px solid var(--wood); padding:4px; display:flex; flex-wrap:wrap; gap:6px; align-items:flex-end; }
+.book{ display:flex; gap:8px; align-items:flex-start; text-align:left; } .book .cov{ font-size:32px; line-height:1; } .book small{ display:block; font-size:14.5px; font-weight:700; line-height:1.35; color:var(--sub); }
+.bookmini{ display:inline-flex; align-items:center; gap:4px; background:#fff; border:3px solid #E6D8B5; border-radius:10px; padding:3px 8px; font-size:15px; font-weight:800; }
+.book.back{ animation:nope .35s 2; }
+/* the bookmark, the recordings */
+.bm{ background:#FFF6D8; border:4px solid var(--sun); border-radius:12px 12px 44px 44px; padding:10px 10px 22px; text-align:center; max-width:360px; margin:0 auto; }
+.bm h4{ margin:0 0 4px; font-family:"Baloo 2","Nunito",sans-serif; font-size:20px; }
+.bmslot{ min-height:66px; border:3px dashed #E0B94A; border-radius:10px; padding:5px; display:flex; align-items:center; justify-content:center; background:#fff; }
+.twocol{ display:grid; grid-template-columns:1.3fr 1fr; gap:12px; align-items:start; }
+.recs{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.rec{ display:block; width:100%; background:#fff; border:3px solid var(--line); border-radius:14px; padding:10px; font-size:18px; font-weight:600; line-height:1.5; text-align:left; }
+.rec b.pn{ background:#FFDFA6; border-radius:5px; padding:0 3px; font-weight:900; }
+.who{ min-height:50px; border:3px dashed #CDBFD8; border-radius:12px; margin-top:8px; padding:4px; display:flex; align-items:center; justify-content:center; font-weight:800; }
+.who.set{ border-style:solid; background:#F4EEF7; }
+/* the play */
+.script .sname{ font-weight:900; } .script .sdir{ font-style:italic; color:#6B5B7A; } .script p{ font-size:19px; margin:0 0 6px; }
+button.sline{ display:block; width:100%; text-align:left; background:none; border:none; padding:1px 4px; font:inherit; font-weight:600; font-size:19px; line-height:1.5; border-radius:8px; }
+.theater{ border:10px solid #7A2E3A; border-radius:16px 16px 8px 8px; background:#3A2A40; padding:8px; }
+.backdrop{ position:relative; height:170px; border-radius:8px; overflow:hidden; display:flex; align-items:flex-end; justify-content:space-around; padding-bottom:6px; background:#5A4A62; }
+.backdrop.grass{ background:linear-gradient(#FBE6A2 0 58%,#A9CE6B 58%); } .backdrop.snow{ background:linear-gradient(#CFE2F6 0 58%,#fff 58%); } .backdrop.castle{ background:linear-gradient(#2B2A4A 0 62%,#6B6B78 62%); }
+.pupslot{ min-width:86px; min-height:86px; border:3px dashed rgba(255,255,255,.7); border-radius:14px; display:flex; align-items:center; justify-content:center; }
+.pup{ font-size:56px; line-height:1; } .pup.talk{ animation:joy .5s ease-out; }
+.bdslot{ position:absolute; left:6px; top:6px; right:6px; min-height:44px; border:3px dashed rgba(255,255,255,.7); border-radius:10px; display:flex; align-items:center; justify-content:center; color:#fff; }
+.said{ position:absolute; left:8px; right:8px; top:8px; background:#fff; border:3px solid #A9CDEE; border-radius:14px; padding:6px 10px; font-size:17px; font-weight:800; line-height:1.3; text-align:center; }
+.said.act{ background:#F4EEF7; border-color:#CDBFD8; font-style:italic; } .said.huh{ border-color:#D9534F; background:#FDECEA; }
+.linebins{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; } .linebin{ border:3px dashed #CDBFD8; border-radius:12px; padding:6px; min-height:110px; background:#fff; display:flex; flex-direction:column; gap:5px; } .linebin > b{ font-size:16px; }
+/* the welcome sign: a map, a list, a tablet */
+.poster{ background:#FFFDF7; border:6px solid var(--leaf); border-radius:16px; padding:12px; }
+.poster h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:26px; color:var(--leaf-d); text-align:center; }
+.maptiles{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.mtile{ display:flex; flex-direction:column; align-items:center; gap:3px; width:100%; background:#F3FBFB; border:3px solid #A9CFCF; border-radius:12px; padding:6px; text-align:center; min-height:132px; font-size:16px; font-weight:800; }
+.mtile .mpic{ font-size:40px; line-height:1.1; } .mslot{ align-self:stretch; min-height:44px; border:3px dashed #A9CFCF; border-radius:10px; display:flex; align-items:center; justify-content:center; background:#fff; padding:2px; }
+.pinchip{ display:inline-grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--clay); color:#fff; font-weight:900; font-size:17px; }
+.piece.pinpiece{ border-radius:999px; padding:4px 10px; }
+.prog{ display:block; width:100%; text-align:left; background:#fff; border:3px solid var(--line); border-radius:10px; padding:5px 10px; margin:5px 0; font-size:17px; font-weight:800; }
+.tablet{ border:10px solid #2A2330; border-radius:18px; background:#fff; padding:8px; max-width:330px; margin:10px auto 0; }
+.tablet h4{ margin:0 0 6px; text-align:center; font-size:16px; }
+.tbtn{ display:block; width:100%; text-align:left; background:#F4EEF7; border:3px solid #CDBFD8; border-radius:10px; padding:5px 10px; margin:4px 0; font-size:16px; font-weight:800; }
+.tmenu{ margin-left:18px; width:calc(100% - 18px); background:#fff; }
+/* the corner itself, and the program */
+.corner{ background:linear-gradient(#F8EAD8 0 72%,#C98A4B 72%); border:3px solid #C9B58A; border-radius:18px; padding:14px 14px 22px; }
+.corner.open{ background:linear-gradient(#FFE8A3 0 72%,#C98A4B 72%); }
+.cornersign{ text-align:center; font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:24px; color:var(--leaf-d); margin-bottom:12px; }
+.nooks{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+.nook{ position:relative; background:rgba(255,255,255,.8); border:3px dashed #C9B58A; border-radius:14px; padding:16px 6px 8px; text-align:center; cursor:pointer; font:inherit; color:inherit; display:flex; flex-direction:column; align-items:center; gap:2px; }
+.nook .it{ font-size:46px; line-height:1.1; min-height:54px; } .nook b{ font-size:15px; line-height:1.2; } .nook small{ font-size:13px; color:var(--sub); }
+.nook.full{ border-style:solid; background:#fff; } .nook.soon .it{ opacity:.3; filter:grayscale(1); }
+.nook.next{ box-shadow:0 0 0 5px rgba(242,193,78,.75); animation:beckon 1.6s ease-in-out infinite; }
+.nook .stuck-on{ position:absolute; top:-10px; right:-8px; font-size:28px; transform:rotate(12deg); }
+.files{ border-color:#8FC3C7; } .files h3{ color:var(--leaf-d); } .file{ border-left-color:#8FC3C7; } .file b{ color:var(--leaf-d); }
+textarea{ width:100%; font:inherit; font-size:21px; border:3px solid #CDBFD8; border-radius:12px; padding:10px; background:#fff; color:var(--ink); }
+@media (max-width:640px){ .picwrap, .twocol, .recs, .shelves, .linebins{ grid-template-columns:1fr; } .nooks{ grid-template-columns:repeat(2,1fr); } }
+.syl.rep{ background:#FFDFA6; color:#A8421F; }
+button.pupbtn{ background:none; border:none; padding:0; }
+button.bdslot{ background:rgba(255,255,255,.88); color:var(--ink); font-weight:800; border-style:solid; border-color:#fff; font-size:16px; }
+.sent{ border:none; background:none; padding:1px 2px; margin:0; font:inherit; font-weight:600; text-align:left; cursor:pointer; border-radius:6px; border-bottom:3px dotted #C9B58A; display:inline; }
+.got{ background:#FFF1B8; border-radius:6px; }
+.bcols{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+
+/* the guide's bubble glows when the instruction changes */
+.bubble{ background:#FFFBEA; }
+.bubble.fresh{ animation:fresh 1.1s ease-out 2; }
+@keyframes fresh{ 0%{ box-shadow:0 0 0 0 rgba(242,179,61,.95); transform:scale(1); } 25%{ transform:scale(1.015); } 100%{ box-shadow:0 0 0 14px rgba(242,179,61,0); transform:scale(1); } }
+mark.tgt{ background:#FFE08A; color:#7A3B00; border-radius:6px; padding:0 4px; font-weight:900; }
+/* the answer banner */
+.winpop{ position:fixed; inset:0; z-index:70; background:rgba(25,40,30,.5); display:flex; align-items:center; justify-content:center; padding:16px; }
+.wincard{ background:#fff; border:5px solid #2FA36B; border-radius:22px; padding:18px 20px 16px; max-width:520px; width:100%; text-align:center; box-shadow:0 14px 40px rgba(0,0,0,.25); animation:winin .35s ease-out; }
+.winstar{ font-size:46px; line-height:1; } .wintext{ font-size:22px; font-weight:800; line-height:1.4; margin:8px 0 14px; color:var(--ink); }
+@keyframes winin{ from{ transform:scale(.85); opacity:0; } to{ transform:scale(1); opacity:1; } }
+/* the end tour */
+.tour{ display:grid; gap:14px; margin-top:14px; } .tour > section{ background:#fff; border:3px solid var(--line); border-radius:16px; padding:10px; }
+.tour > section > h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:22px; margin-bottom:6px; color:var(--leaf-d); }
+.tour .part, .tour button{ pointer-events:none; }
+.choices{ display:grid; gap:8px; margin:8px 0 10px; } .choice{ text-align:left; background:#fff; border:3px solid var(--line); border-radius:14px; padding:10px 14px; font-size:19px; font-weight:800; cursor:pointer; }
+.choice.on{ border-color:var(--leaf); background:#E6F4F4; }
+.pline.given{ background:#FFF6D8; } .pline.target{ box-shadow:0 0 0 4px rgba(242,193,78,.6); } .pline.later{ opacity:.5; min-height:38px; }
+.yboot{ width:34px; height:26px; vertical-align:middle; }
+.remindbar{ background:#FFF6D8; border:3px solid var(--sun); border-radius:14px; padding:8px 12px; margin-bottom:10px; font-size:16px; font-weight:700; line-height:1.5; } .remindbar span{ color:#C9A86A; margin:0 4px; }
+.exrow{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px; } .excard{ background:#FFF6D8; border:3px solid var(--sun); border-radius:12px; padding:6px 10px; font-size:15px; line-height:1.4; } .excard b{ display:block; font-size:15.5px; }
+.tour .picwrap{ grid-template-columns:1fr 1fr; }
+@media (max-width:640px){ .exrow, .tour .picwrap{ grid-template-columns:1fr; } }
+/* the "why" and its Next live only on the pop-up banner, never on the page */
+#stage .win, #stage .win + .row{ display:none !important; }
+
+/* ===== My All About Book ===== */
+.guidewho{ display:flex; flex-direction:column; align-items:center; gap:3px; } .whoname{ font-size:12.5px; font-weight:900; color:var(--leaf-d); line-height:1.1; text-align:center; max-width:80px; }
+
+.reunion{ display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:6px 0; } .reunion svg{ width:64px; height:77px; background:#F4EEF7; border:3px solid #CDBFD8; border-radius:14px; }
+.topics{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; } .topic{ background:#fff; border:4px solid var(--line); border-radius:18px; padding:16px 8px; cursor:pointer; font:inherit; color:inherit; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.topic:hover{ border-color:var(--sun); } .tem{ font-size:64px; line-height:1.1; } .topic b{ font-size:21px; }
+.srcgrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; } .srcgrid > div{ position:relative; } .srcgrid .readbtn{ position:absolute; right:8px; top:8px; padding:2px 10px; }
+.source{ background:#fff; border:3px solid var(--line); border-radius:14px; padding:10px 12px; font-size:17.5px; font-weight:600; line-height:1.5; height:100%; }
+.source b{ display:block; font-family:"Baloo 2","Nunito",sans-serif; font-size:21px; color:var(--leaf-d); margin-bottom:4px; padding-right:44px; } .source .pl{ display:block; }
+.piece.srcpiece{ max-width:300px; } .srcpiece b{ display:block; } .srcpiece small{ display:block; font-size:14.5px; font-weight:600; color:var(--sub); }
+.bookshelf{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.bshelf{ background:#F7EBD7; border:4px solid var(--wood); border-bottom-width:12px; border-radius:10px; padding:8px; min-height:96px; display:flex; flex-direction:column; gap:6px; }
+.bslabel{ font-weight:900; font-size:17px; } .srcmini{ background:#fff; border:3px solid #E6D8B5; border-radius:10px; padding:5px 8px; font-weight:800; font-size:16px; }
+.chapters{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; } .chpage{ background:#fff; border:3px solid var(--line); border-radius:6px 14px 14px 6px; border-left:10px solid var(--leaf); padding:8px 10px; font-size:17px; font-weight:600; line-height:1.5; }
+.chnum{ font-size:13px; font-weight:900; color:var(--sub); text-transform:uppercase; letter-spacing:1px; } .hdslot{ min-height:50px; border:3px dashed #CDBFD8; border-radius:10px; padding:4px; display:flex; align-items:center; justify-content:center; margin:4px 0 6px; }
+.hdtext{ font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:19px; color:var(--leaf-d); border-bottom:3px solid var(--sun); }
+.photobox{ max-width:460px; margin:0 auto; } .photo{ background:#EDE8F7; border:3px solid #2A2330; border-radius:6px; text-align:center; font-size:64px; padding:18px 4px; line-height:1.1; } .photo.small{ font-size:36px; padding:8px; margin-top:8px; }
+.fpslot{ min-height:56px; border:3px dashed #B9B2A2; border-radius:10px; padding:5px; display:flex; align-items:center; justify-content:center; background:#fff; margin-top:6px; }
+.capline{ display:block; font-style:italic; font-size:16px; font-weight:700; text-align:left; }
+.desks{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; } .desk{ border:3px solid #2A2330; border-radius:10px; padding:8px; min-height:200px; background:#fff; display:flex; flex-direction:column; gap:6px; }
+.desk > b{ font-size:19px; } .desk > small{ font-size:14px; color:var(--sub); font-weight:700; } .desk.facts{ background:#F1F8F2; } .desk.ops{ background:#FFF6E0; }
+.stamp{ display:inline-block; font-size:13px; font-weight:900; letter-spacing:1px; color:#1F7A4E; border:3px solid #1F7A4E; border-radius:6px; padding:0 6px; transform:rotate(-6deg); margin-left:6px; } .stamp.no{ color:#B83227; border-color:#B83227; }
+.chk{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; } .chk .tool{ font-size:24px; }
+.rails{ position:relative; overflow:hidden; height:46px; border-bottom:5px dashed #9A9A8E; margin:0 0 10px; } .loco{ position:absolute; left:4%; bottom:-8px; font-size:36px; line-height:1; transform:translateX(-50%) scaleX(-1); transition:left .7s ease-in-out; } .loco.gone{ left:108%; }
+.train{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; } .cslot{ flex:1; width:100%; min-height:86px; border:3px dashed #B8CBA4; border-radius:10px; padding:4px; display:flex; align-items:center; justify-content:center; text-align:center; background:#fff; }
+.cslot.go{ border-style:solid; border-color:#2FA36B; background:#E8F7EE; } .cslot.stuck{ animation:nope .35s 2; border-color:#D9534F; border-style:solid; }
+.rubysays{ display:flex; gap:10px; align-items:center; background:#FFF1EE; border:3px solid #F2A49B; border-radius:16px; padding:8px 12px; } .rubysays svg{ width:44px; height:53px; flex:none; }
+.idcard{ background:#fff; border:4px solid #C9B58A; border-radius:16px; padding:10px; text-align:center; } .idcard h4{ font-family:"Baloo 2","Nunito",sans-serif; font-size:24px; margin:2px 0 6px; }
+.bslot{ min-height:52px; border:3px dashed #CDBFD8; border-radius:12px; padding:5px; display:flex; flex-wrap:wrap; gap:5px; align-items:center; justify-content:center; margin-top:4px; }
+.editpage{ background:#fff; border:3px solid var(--line); border-radius:6px 16px 16px 6px; border-left:12px solid var(--leaf); padding:12px 16px; } .editpage p{ font-size:22px; line-height:1.9; font-weight:600; margin:0; }
+.mistake{ font:inherit; font-weight:800; background:#FFF0F0; border:3px solid #D9534F; border-radius:999px; padding:0 8px; cursor:pointer; color:#B83227; } .mistake sup{ font-size:12px; } .mistake.open{ background:#FFDFA6; border-color:var(--sun); color:var(--ink); }
+.fixed-ok{ background:#D9F2E3; border-radius:6px; padding:0 3px; font-weight:800; color:#1F7A4E; }
+.fixbox{ background:#FFFBEA; border:3px solid var(--sun); border-radius:14px; padding:10px 14px; margin-top:10px; text-align:center; } .fixbox b{ font-size:19px; } .fixc{ min-width:84px; text-align:center; font-size:24px; }
+.nameinput{ width:100%; font:inherit; font-size:24px; font-weight:800; border:3px solid #CDBFD8; border-radius:12px; padding:8px 12px; margin-top:6px; }
+.bookdesk{ background:linear-gradient(#E9E2F5 0 78%,#B98A5A 78%); border:3px solid #C9B58A; border-radius:18px; padding:14px 14px 24px; }
+.deskbook{ display:grid; grid-template-columns:minmax(170px,230px) 1fr; gap:14px; align-items:start; }
+.dbcover{ background:var(--leaf); color:#fff; border-radius:6px 16px 16px 6px; border-left:12px solid var(--leaf-d); padding:18px 12px; text-align:center; font-size:56px; line-height:1.1; box-shadow:4px 6px 0 rgba(0,0,0,.18); }
+.dbcover b{ display:block; font-family:"Baloo 2","Nunito",sans-serif; font-size:24px; margin-top:6px; } .dbcover small{ display:block; font-size:15px; opacity:.9; }
+.dbpages{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; } .dbpages .nook{ padding-bottom:10px; }
+.whoface svg{ width:34px; height:41px; background:#F4EEF7; border-radius:8px; margin-top:4px; }
+.book{ display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
+.bpage{ background:#FFFEFA; border:3px solid var(--line); border-radius:4px 14px 14px 4px; border-left:8px solid #CDBFD8; padding:12px; min-height:180px; font-size:16.5px; font-weight:600; line-height:1.5; }
+.bpage h4{ margin:0 0 6px; font-family:"Baloo 2","Nunito",sans-serif; font-size:21px; color:var(--leaf-d); } .bpage.think{ background:#FFF8E8; } .poempage div{ font-size:18px; font-weight:700; }
+.bpage.cover{ background:var(--leaf); color:#fff; border-left-color:var(--leaf-d); text-align:center; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:4px; }
+.covem{ font-size:64px; line-height:1; } .covtitle{ font-family:"Baloo 2","Nunito",sans-serif; font-size:26px; font-weight:800; line-height:1.15; color:#fff; } .covby{ font-size:16px; font-weight:800; opacity:.95; }
+button.covtitle{ background:none; border:none; } .ded{ font-size:20px; font-style:italic; font-weight:700; text-align:center; margin-top:30px; }
+.bhead{ display:inline-block; font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:20px; color:var(--leaf-d); border-bottom:3px solid var(--sun); margin-bottom:6px; }
+button.bhead, button.tocline, button.bline, button.capline{ background:none; border:none; padding:0 2px; text-align:left; font:inherit; color:var(--ink); } button.bhead{ font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:20px; color:var(--leaf-d); border-bottom:3px solid var(--sun); }
+.tocline, .bline{ display:inline-block; } .toc{ margin:4px 0; } .carlabel{ color:var(--leaf-d); }
+@media (max-width:640px){ .topics, .srcgrid, .bookshelf, .chapters, .train, .deskbook{ grid-template-columns:1fr; } }
+.chapters.one .chpage.done{ background:#F1F8F2; } .chapters.one .chpage.later{ opacity:.55; min-height:80px; } .chapters.one .chpage.big{ grid-column:span 1; box-shadow:0 0 0 4px rgba(242,193,78,.6); } .chpage .readbtn{ margin-top:6px; padding:2px 10px; }
+.onecard{ position:relative; background:#fff; border:4px solid var(--leaf); border-radius:18px; padding:20px 18px 14px; text-align:center; max-width:640px; margin:0 auto; }
+.onecard .readbtn{ position:absolute; left:10px; top:10px; padding:2px 10px; } .bigsent{ font-size:28px; font-weight:800; line-height:1.35; padding:4px 30px; }
+.stamprow{ margin-top:8px; display:flex; justify-content:center; align-items:center; gap:6px; } .stamprow .tool{ font-size:30px; } .stamp.think{ color:#B07A14; border-color:#B07A14; }
+.factbtn{ background:#2F8F4E; box-shadow:0 4px 0 #1F6B39; } .opbtn{ background:#C78A12; box-shadow:0 4px 0 #946609; } .factbtn small, .opbtn small{ display:block; font-size:14px; font-weight:700; opacity:.95; }
+.storyref{ position:relative; margin-bottom:10px; } .storyref .readbtn{ position:absolute; right:8px; top:8px; padding:2px 10px; } .storyref .source{ background:#FFFBEA; border-color:#EBD27A; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div><h1>My All About Book</h1><div class="where" id="where">My book</div></div>
+    <button class="btn quiet small" id="helpBtn">❓ Help</button>
+  </header>
+  <div class="trail" id="trail"></div>
+  <div class="guide">
+    <div class="guidewho"><div id="face"><svg viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M10 84 Q10 55 35 52 Q60 55 60 84 Z" fill="#8E3B46"/>
+      <path d="M28 53 L35 64 L42 53 Z" fill="#F4F1EA"/>
+      <path d="M30.5 57 L33.5 70 M39.5 57 L36.5 70" stroke="#1F7A80" stroke-width="1.6"/><rect x="30.5" y="69" width="9" height="9" rx="1.5" fill="#F2C14E"/>
+      <rect x="30" y="44" width="10" height="10" rx="3" fill="#C08A5E"/>
+      <ellipse cx="35" cy="33" rx="13" ry="14.5" fill="#C08A5E"/>
+      <path d="M21.5 30 Q21 16 35 16 Q49 16 48.5 30 Q46 23 39 22 Q30 21 26 24 Q22.5 26 21.5 30 Z" fill="#2B1D14"/>
+      <circle cx="30" cy="32" r="1.9" fill="#111"/><circle cx="40" cy="32" r="1.9" fill="#111"/>
+      <circle cx="30" cy="32" r="4.8" fill="none" stroke="#3A2F2A" stroke-width="1.4"/><circle cx="40" cy="32" r="4.8" fill="none" stroke="#3A2F2A" stroke-width="1.4"/><path d="M34.8 32 h0.4" stroke="#3A2F2A" stroke-width="1.4"/>
+      <path d="M26.5 25.8 Q30 24.4 33 25.8" stroke="#2B1D14" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M37 25.8 Q40 24.4 43.5 25.8" stroke="#2B1D14" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M30.5 40.5 Q35 43.5 39.5 40.5" stroke="#5C2A1A" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    </svg></div><div class="whoname" id="whoname">Mr. Rivera</div></div>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="readme" id="readme">🔊 Read to me</button></div>
+  </div>
+  <section class="stage" id="stage"></section>
+  <div class="peek" id="peek"></div>
+  <div class="overlay" id="help" hidden><div class="card">
+    <h3>Author notes</h3>
+    <p>📰 <b>Fact pages</b> teach. 📜 <b>Poems</b> rhyme. 📖 <b>Stories</b> have a problem. 📢 <b>Ads</b> want you to do something.</p>
+    <p>📕 A <b>title</b> fits the whole book. 📑 A <b>header</b> fits one chapter.</p>
+    <p>✅ A <b>fact</b> can be checked. 💭 An <b>opinion</b> is what someone thinks.</p>
+    <p>🔠 Start with a <b>capital</b>. End with a <b>period</b> or <b>question mark</b>.</p>
+    <p>✋ To move a piece, drag it. Or tap it, then tap where it goes.</p>
+    <div class="row"><button class="btn quiet" id="helpRead">🔊 Read to me</button><button class="btn" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+<script>try{var __h=location.hash.slice(1);window.AB=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.AB={};}</script><script>
+(function(){
+  window.abPost = function(m){ try { m.__ab = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var cur = null, miss = 0, seen = new WeakSet();
+  window.__setJob = function(v){ if (v === cur) return; if (cur) window.abPost({ type: "log", job: cur, ok: miss === 0 }); cur = v; miss = 0; };
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+      if (n.nodeType !== 1) return; var list = n.classList && n.classList.contains("coach") ? [n] : (n.querySelectorAll ? Array.prototype.slice.call(n.querySelectorAll(".coach")) : []);
+      list.forEach(function(c){ if (!seen.has(c)) { seen.add(c); miss++; } });
+    }); }); }).observe(document.documentElement, { subtree: true, childList: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.abPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script><script>
+(function(){
+"use strict";
+const $ = (id) => document.getElementById(id);
+const S = $("stage");
+const sleep = (ms) => new Promise(r => setTimeout(r, window.__fast ? 20 : ms));
+let SAID = "";
+const speak = (t, rate) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g, " ")); u.rate = rate || 0.78; speechSynthesis.speak(u); } catch (e) {} };
+const glow = () => { const b = $("say").closest(".bubble"); b.classList.remove("fresh"); void b.offsetWidth; b.classList.add("fresh"); };
+const guide = (t) => { if (t !== SAID) glow(); SAID = t; $("say").textContent = t; };
+$("readme").onclick = () => speak(SAID);
+
+const FACES = {"ames": "<svg viewBox=\"0 0 70 84\" aria-hidden=\"true\">\n      <path d=\"M10 84 Q10 55 35 52 Q60 55 60 84 Z\" fill=\"#7A9A6A\"/>\n      <path d=\"M22 60 L48 60 L50 84 L20 84 Z\" fill=\"#2F8F4E\"/><rect x=\"31\" y=\"66\" width=\"8\" height=\"6\" rx=\"1\" fill=\"#F4C430\"/>\n      <path d=\"M24 60 L28 53 M46 60 L42 53\" stroke=\"#2F8F4E\" stroke-width=\"2.5\"/>\n      <rect x=\"30\" y=\"44\" width=\"10\" height=\"10\" rx=\"3\" fill=\"#5C3A24\"/>\n      <ellipse cx=\"35\" cy=\"33\" rx=\"13\" ry=\"14.5\" fill=\"#5C3A24\"/>\n      <path d=\"M22.5 27 Q23 18 35 18 Q47 18 47.5 27 Q42 23 35 23 Q28 23 22.5 27 Z\" fill=\"#B9B9B9\"/>\n      <path d=\"M23 37 Q24 49 35 50 Q46 49 47 37 Q43 44 35 44 Q27 44 23 37 Z\" fill=\"#CFCFCF\"/>\n      <circle cx=\"30\" cy=\"32\" r=\"1.9\" fill=\"#111\"/><circle cx=\"40\" cy=\"32\" r=\"1.9\" fill=\"#111\"/>\n      <path d=\"M26.5 28.5 Q30 27 33 28.5\" stroke=\"#9A9A9A\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M37 28.5 Q40 27 43.5 28.5\" stroke=\"#9A9A9A\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\"/>\n      <path d=\"M30.5 40.5 Q35 43.5 39.5 40.5\" stroke=\"#5C2A1A\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\"/>\n    </svg>", "rivera": "<svg viewBox=\"0 0 70 84\" aria-hidden=\"true\">\n      <path d=\"M10 84 Q10 55 35 52 Q60 55 60 84 Z\" fill=\"#8E3B46\"/>\n      <path d=\"M28 53 L35 64 L42 53 Z\" fill=\"#F4F1EA\"/>\n      <path d=\"M30.5 57 L33.5 70 M39.5 57 L36.5 70\" stroke=\"#1F7A80\" stroke-width=\"1.6\"/><rect x=\"30.5\" y=\"69\" width=\"9\" height=\"9\" rx=\"1.5\" fill=\"#F2C14E\"/>\n      <rect x=\"30\" y=\"44\" width=\"10\" height=\"10\" rx=\"3\" fill=\"#C08A5E\"/>\n      <ellipse cx=\"35\" cy=\"33\" rx=\"13\" ry=\"14.5\" fill=\"#C08A5E\"/>\n      <path d=\"M21.5 30 Q21 16 35 16 Q49 16 48.5 30 Q46 23 39 22 Q30 21 26 24 Q22.5 26 21.5 30 Z\" fill=\"#2B1D14\"/>\n      <circle cx=\"30\" cy=\"32\" r=\"1.9\" fill=\"#111\"/><circle cx=\"40\" cy=\"32\" r=\"1.9\" fill=\"#111\"/>\n      <circle cx=\"30\" cy=\"32\" r=\"4.8\" fill=\"none\" stroke=\"#3A2F2A\" stroke-width=\"1.4\"/><circle cx=\"40\" cy=\"32\" r=\"4.8\" fill=\"none\" stroke=\"#3A2F2A\" stroke-width=\"1.4\"/><path d=\"M34.8 32 h0.4\" stroke=\"#3A2F2A\" stroke-width=\"1.4\"/>\n      <path d=\"M26.5 25.8 Q30 24.4 33 25.8\" stroke=\"#2B1D14\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M37 25.8 Q40 24.4 43.5 25.8\" stroke=\"#2B1D14\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\"/>\n      <path d=\"M30.5 40.5 Q35 43.5 39.5 40.5\" stroke=\"#5C2A1A\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\"/>\n    </svg>", "quinn": "<svg viewBox=\"0 0 70 84\" aria-hidden=\"true\">\n      <path d=\"M10 84 Q10 55 35 52 Q60 55 60 84 Z\" fill=\"#F2C14E\"/>\n      <path d=\"M29 53 L35 62 L41 53 Z\" fill=\"#FFFFFF\"/>\n      <path d=\"M31 56 L33 70 M39 56 L37 70\" stroke=\"#B83227\" stroke-width=\"1.6\"/><rect x=\"29.5\" y=\"69\" width=\"11\" height=\"8\" rx=\"1.5\" fill=\"#FFFFFF\" stroke=\"#1E1E22\" stroke-width=\"1\"/><path d=\"M31.5 72 h7 M31.5 74.5 h5\" stroke=\"#B83227\" stroke-width=\"1.1\"/>\n      <g fill=\"#C8551E\"><circle cx=\"21\" cy=\"30\" r=\"7\"/><circle cx=\"49\" cy=\"30\" r=\"7\"/><circle cx=\"19\" cy=\"39\" r=\"6\"/><circle cx=\"51\" cy=\"39\" r=\"6\"/><circle cx=\"21\" cy=\"47\" r=\"5\"/><circle cx=\"49\" cy=\"47\" r=\"5\"/></g>\n      <rect x=\"30\" y=\"44\" width=\"10\" height=\"10\" rx=\"3\" fill=\"#F5D7C1\"/>\n      <ellipse cx=\"35\" cy=\"33\" rx=\"13\" ry=\"14.5\" fill=\"#F5D7C1\"/>\n      <g fill=\"#D9672A\"><circle cx=\"24\" cy=\"21\" r=\"7\"/><circle cx=\"31\" cy=\"16\" r=\"7.5\"/><circle cx=\"39\" cy=\"16\" r=\"7.5\"/><circle cx=\"46\" cy=\"21\" r=\"7\"/><circle cx=\"35\" cy=\"20\" r=\"6\"/></g>\n      <path d=\"M47 17 L56 27\" stroke=\"#F2C14E\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M55 26 L57 28.5\" stroke=\"#3A2F2A\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n      <circle cx=\"30\" cy=\"32\" r=\"1.9\" fill=\"#111\"/><circle cx=\"40\" cy=\"32\" r=\"1.9\" fill=\"#111\"/>\n      <path d=\"M26.5 28 Q30 26.6 33 28\" stroke=\"#B5501F\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M37 28 Q40 26.6 43.5 28\" stroke=\"#B5501F\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\"/>\n      <g fill=\"#D99A6E\" opacity=\".75\"><circle cx=\"27\" cy=\"36.5\" r=\".9\"/><circle cx=\"29.5\" cy=\"38\" r=\".9\"/><circle cx=\"26\" cy=\"39\" r=\".9\"/><circle cx=\"43\" cy=\"36.5\" r=\".9\"/><circle cx=\"40.5\" cy=\"38\" r=\".9\"/><circle cx=\"44\" cy=\"39\" r=\".9\"/></g>\n      <path d=\"M30.5 40.5 Q35 43.5 39.5 40.5\" stroke=\"#A8483A\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\"/>\n    </svg>", "hana": "<svg viewBox=\"0 0 70 84\" aria-hidden=\"true\">\n      <path d=\"M10 84 Q10 55 35 52 Q60 55 60 84 Z\" fill=\"#C9B07A\"/>\n      <path d=\"M28 53 L35 61 L42 53 L42 58 L35 65 L28 58 Z\" fill=\"#B39A62\"/>\n      <rect x=\"44\" y=\"64\" width=\"9\" height=\"13\" rx=\"2\" fill=\"#2A2318\"/><rect x=\"47\" y=\"60\" width=\"2\" height=\"5\" fill=\"#2A2318\"/>\n      <path d=\"M17 66 L25 66\" stroke=\"#2E7D5B\" stroke-width=\"3\"/><circle cx=\"21\" cy=\"70\" r=\"2\" fill=\"#2E7D5B\"/>\n      <rect x=\"30\" y=\"44\" width=\"10\" height=\"10\" rx=\"3\" fill=\"#EDC9A6\"/>\n      <circle cx=\"35\" cy=\"12\" r=\"7\" fill=\"#1A1412\"/>\n      <ellipse cx=\"35\" cy=\"33\" rx=\"13\" ry=\"14.5\" fill=\"#EDC9A6\"/>\n      <path d=\"M21.5 31 Q21 16 35 16 Q49 16 48.5 31 Q46 22 38 21 Q30 21 24 25 Q22 27 21.5 31 Z\" fill=\"#1A1412\"/>\n      <circle cx=\"30\" cy=\"33\" r=\"1.9\" fill=\"#1E1E1E\"/><circle cx=\"40\" cy=\"33\" r=\"1.9\" fill=\"#1E1E1E\"/>\n      <path d=\"M26.5 29 Q30 27.5 33 29\" stroke=\"#1A1412\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M37 29 Q40 27.5 43.5 29\" stroke=\"#1A1412\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/>\n      <path d=\"M30.5 40 Q35 44 39.5 40\" stroke=\"#A8483A\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/>\n      <circle cx=\"27\" cy=\"38\" r=\"1.7\" fill=\"#E89A8E\" opacity=\".7\"/><circle cx=\"43\" cy=\"38\" r=\"1.7\" fill=\"#E89A8E\" opacity=\".7\"/>\n    </svg>", "ruby": "<svg viewBox=\"0 0 70 84\" aria-label=\"Ruby\"><path d=\"M14 84 Q13 58 35 54 Q57 58 56 84 Z\" fill=\"#D7263D\"/><path d=\"M35 56 L35 84\" stroke=\"#A81B2E\" stroke-width=\"2\"/><circle cx=\"35\" cy=\"64\" r=\"2\" fill=\"#F4C430\"/><circle cx=\"35\" cy=\"72\" r=\"2\" fill=\"#F4C430\"/><circle cx=\"35\" cy=\"80\" r=\"2\" fill=\"#F4C430\"/><path d=\"M19 58 Q16 36 35 31 Q54 36 51 58 Q47 50 35 50 Q23 50 19 58 Z\" fill=\"#D7263D\"/><rect x=\"31\" y=\"46\" width=\"8\" height=\"8\" rx=\"3\" fill=\"#8D5A3B\"/><ellipse cx=\"35\" cy=\"38\" rx=\"11\" ry=\"12\" fill=\"#8D5A3B\"/><g fill=\"#1B1412\"><circle cx=\"25\" cy=\"30\" r=\"5\"/><circle cx=\"30\" cy=\"25\" r=\"5.5\"/><circle cx=\"37\" cy=\"24\" r=\"5.5\"/><circle cx=\"44\" cy=\"27\" r=\"5\"/><circle cx=\"46\" cy=\"33\" r=\"4\"/><circle cx=\"24\" cy=\"35\" r=\"4\"/></g><circle cx=\"31\" cy=\"38\" r=\"1.6\" fill=\"#111\"/><circle cx=\"39\" cy=\"38\" r=\"1.6\" fill=\"#111\"/><path d=\"M31 43 Q35 46 39 43\" stroke=\"#5C2A1A\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"28\" cy=\"42\" r=\"1.6\" fill=\"#E08A7A\" opacity=\".7\"/><circle cx=\"42\" cy=\"42\" r=\"1.6\" fill=\"#E08A7A\" opacity=\".7\"/></svg>"};
+const TOPICS = {
+  turtle: { name: "Sea Turtles", em: "🐢", pic: "🐢🌊",
+    sources: {
+      fact: { kind: "fact", title: "Sea Turtles", body: ["Sea turtles live in warm oceans all over the world. They swim with long flippers instead of feet.", "A mother sea turtle crawls onto a beach at night to lay her eggs in the sand. When the babies hatch, they hurry to the water.", "Sea turtles can hold their breath for a long time, but they must swim up to breathe air."] },
+      poem: { kind: "poem", title: "Little Hatchling", body: ["Out of the sand and into the night,", "A tiny turtle runs toward the light.", "Over the beach to the rolling sea,", "Swim, little hatchling, swim and be free!"] },
+      story: { kind: "story", title: "Tess and the Lost Hatchling", body: ["One night, Tess and her dad walked on the beach.", "They saw a baby sea turtle crawling the wrong way, toward the bright porch light of a beach house!", "Tess called to it, but it kept crawling the wrong way.", "Then Tess remembered that baby turtles crawl toward light. She asked Dad to turn off the porch light.", "The turtle turned around and crawled toward the shining sea. Splash!"] },
+      ad: { kind: "ad", title: "Visit the Turtle Rescue Center!", body: ["See real baby sea turtles up close!", "Everyone loves our tours. Kids get in free!", "Open Saturday from 10 to 2. Don’t miss out!"] } },
+    titles: [["t1", "All About Sea Turtles", "right"], ["t2", "Animals of the World", "gen"], ["t3", "Turtle Flippers", "spec"], ["t4", "How to Build a Sandcastle", "off"]],
+    chapters: [["Where Sea Turtles Live", "Sea turtles live in warm oceans all over the world. They swim with long flippers."], ["Eggs on the Beach", "A mother sea turtle lays her eggs in the sand at night. The babies hurry to the water."], ["Coming Up for Air", "Sea turtles can hold their breath for a long time. But they must swim up to breathe air."]],
+    facts: ["Sea turtles swim with flippers.", "A mother turtle lays her eggs in the sand.", "Sea turtles breathe air.", "Baby turtles hurry to the water."],
+    opinions: [["Sea turtles are the cutest animals.", "cutest"], ["The beach is the best place to visit.", "best"], ["Baby turtles are so much fun to watch.", "fun"]],
+    caps: [["A baby sea turtle crawls toward the waves.", true], ["A turtle eats a sandwich at the park.", false, "Look at the photo. Is there a sandwich or a park?"], ["Sea turtles are the cutest animals.", false, "“The cutest” is an opinion. A caption tells what is HAPPENING in the photo."]],
+    train: { cards: [["Tess and Dad walk on the beach at night.", "Beginning"], ["A baby turtle crawls toward the porch light.", "Problem"], ["Tess calls to it, but it keeps going.", "Try"], ["Tess asks Dad to turn off the light, and the turtle turns toward the sea.", "Fix"]], sticker: "The beach house has a porch.",
+      hero: "Tess", outside: "walks on the beach with Dad", inside: "helpful", notword: "mean" },
+    edit: [["sea", "Sea", "cap"], " turtles live in warm oceans", [".", ".", "period", "end"], " They swim with long flippers. A mother turtle lays her eggs in the sand at ", ["nite", "night", "spell", ["nite", "night", "niht"]], ". ", ["the", "The", "cap"], " babies hurry to the water. Do sea turtles breathe air", ["?", "?", "question", "end"]] },
+  volcano: { name: "Volcanoes", em: "🌋", pic: "🌋🔥",
+    sources: {
+      fact: { kind: "fact", title: "Volcanoes", body: ["A volcano is an opening in the ground where hot, melted rock comes out.", "Under the ground, the melted rock is called magma. When it comes out, it is called lava. Lava is so hot that it glows bright orange.", "When lava cools down, it turns into hard, black rock. Some islands, like Hawaii, were made by volcanoes!"] },
+      poem: { kind: "poem", title: "Rumble, Rumble", body: ["Rumble, rumble, deep below,", "Melted rock begins to glow.", "Up it climbs and out it flows,", "Red and orange, there it goes!"] },
+      story: { kind: "story", title: "Kai and the Steam Cloud", body: ["Kai and Aunt Lani hiked in a volcano park.", "Suddenly, a thick cloud of steam blew across the trail. Kai could not see the path!", "Kai tried to walk through the steam, but it was too thick to see.", "Aunt Lani looked at the trail map. She found another path that went around the steam.", "They took the new path and saw a lake of glowing lava!"] },
+      ad: { kind: "ad", title: "Visit Fire Mountain Park!", body: ["See the hottest show on Earth!", "Everyone says it is amazing. Bring a camera!", "Open every day from 8 to 5. Don’t miss out!"] } },
+    titles: [["t1", "All About Volcanoes", "right"], ["t2", "Our Amazing Planet", "gen"], ["t3", "Orange Lava", "spec"], ["t4", "My Favorite Pizza", "off"]],
+    chapters: [["What Is a Volcano?", "A volcano is an opening in the ground. Hot, melted rock comes out of it."], ["Magma and Lava", "Under the ground, melted rock is called magma. When it comes out, it is called lava."], ["Islands Made by Volcanoes", "When lava cools, it turns into hard, black rock. Some islands were made this way!"]],
+    facts: ["Lava is melted rock.", "Lava glows bright orange.", "Cooled lava turns into black rock.", "Some islands were made by volcanoes."],
+    opinions: [["Volcanoes are the scariest thing on Earth.", "scariest"], ["Lava is the prettiest color.", "prettiest"], ["Volcano parks are the most fun trips.", "most fun"]],
+    caps: [["Bright orange lava flows down the side of a volcano.", true], ["Kids build a snowman in the yard.", false, "Look at the photo. Is there any snow?"], ["Volcanoes are the coolest thing ever.", false, "“The coolest” is an opinion. A caption tells what is HAPPENING in the photo."]],
+    train: { cards: [["Kai and Aunt Lani hike in a volcano park.", "Beginning"], ["A thick cloud of steam hides the path.", "Problem"], ["Kai tries to walk through the steam, but it is too thick.", "Try"], ["Aunt Lani finds another path on the map, and they go around.", "Fix"]], sticker: "The park has a gift shop.",
+      hero: "Aunt Lani", outside: "hikes with Kai", inside: "careful", notword: "silly" },
+    edit: [["a", "A", "cap"], " volcano is an opening in the ground", [".", ".", "period", "end"], " Melted rock under the ground is called magma. Lava is very ", ["hott", "hot", "spell", ["hott", "hot", "hote"]], ". ", ["when", "When", "cap"], " lava cools, it turns into black rock. Have you ever seen a volcano", ["?", "?", "question", "end"]] },
+  penguin: { name: "Penguins", em: "🐧", pic: "🐧🐧🐧",
+    sources: {
+      fact: { kind: "fact", title: "Penguins", body: ["Penguins are birds, but they cannot fly. They use their wings like flippers to swim fast in the ocean.", "Many penguins live where it is very cold. Thick feathers and a layer of fat keep them warm.", "Penguins huddle close together in big groups to stay warm in the wind. A father emperor penguin keeps the egg warm on his feet!"] },
+      poem: { kind: "poem", title: "Waddle, Waddle", body: ["Waddle, waddle, side to side,", "On the ice I love to slide.", "Into the water, splash! I go,", "Swimming fast through ice and snow!"] },
+      story: { kind: "story", title: "Pip Gets Cold", body: ["Pip the penguin played on the ice with his friends.", "Then a cold wind began to blow, and Pip started to shiver.", "Pip flapped his wings hard, but he was still cold.", "So Pip squeezed into the middle of the big penguin huddle.", "The other penguins kept him warm until the wind stopped."] },
+      ad: { kind: "ad", title: "Come to Penguin Point Aquarium!", body: ["Watch the cutest penguins in the world!", "Everyone loves feeding time.", "Open every day from 9 to 4. Don’t miss out!"] } },
+    titles: [["t1", "All About Penguins", "right"], ["t2", "All About Birds", "gen"], ["t3", "Penguin Feet", "spec"], ["t4", "How to Make Lemonade", "off"]],
+    chapters: [["Birds That Swim", "Penguins are birds, but they cannot fly. They use their wings to swim fast."], ["Staying Warm", "Thick feathers and a layer of fat keep penguins warm. They huddle close together in the wind."], ["Penguin Dads", "A father emperor penguin keeps the egg warm. He holds it on his feet!"]],
+    facts: ["Penguins are birds.", "Penguins cannot fly.", "Penguins use their wings to swim.", "Penguins huddle together to stay warm."],
+    opinions: [["Penguins are the cutest birds.", "cutest"], ["Waddling looks so silly.", "silly"], ["Penguins have the best life.", "best"]],
+    caps: [["Penguins huddle close together on the ice.", true], ["A penguin rides a bike in the city.", false, "Look at the photo. Is there a bike or a city?"], ["Penguins are the cutest birds.", false, "“The cutest” is an opinion. A caption tells what is HAPPENING in the photo."]],
+    train: { cards: [["Pip plays on the ice with his friends.", "Beginning"], ["A cold wind blows, and Pip starts to shiver.", "Problem"], ["Pip flaps his wings hard, but he is still cold.", "Try"], ["Pip squeezes into the middle of the huddle and gets warm.", "Fix"]], sticker: "The ice is white and shiny.",
+      hero: "Pip", outside: "has black and white feathers", inside: "smart", notword: "lazy" },
+    edit: [["penguins", "Penguins", "cap"], " are birds, but they cannot fly", [".", ".", "period", "end"], " They use their wings to swim very ", ["fasst", "fast", "spell", ["fasst", "fast", "fats"]], ". ", ["they", "They", "cap"], " huddle together to stay warm. Can you guess what penguins eat", ["?", "?", "question", "end"]] }
+};
+
+const setGuide = (k) => { $("face").innerHTML = FACES[k]; $("whoname").textContent = { rivera: "Mr. Rivera", hana: "Hana", quinn: "Ms. Quinn", ames: "Mr. Ames" }[k]; };
+
+/* what she has made so far; the app hands this back in and hears about changes */
+const SAVED = window.AB || {};
+const ST = Object.assign({ done: {}, stick: {}, topic: "", title: "", name: "", dedication: "", intro: false }, SAVED);
+const post = (m) => { if (window.abPost) window.abPost(m); };
+const toTop = () => { window.scrollTo(0, 0); try { if (window.parent !== window) parent.postMessage({ type: "scrollY", y: 0 }, "*"); } catch (e) {} };
+const save = () => post({ type: "state", state: ST });
+const T = () => TOPICS[ST.topic || "turtle"];
+const esc = (t) => String(t).replace(/</g, "&lt;");
+
+/* ---------- placing things: drag a piece, or tap it and then tap a place ---------- */
+const DND = { cb: null, sel: null, drag: null };
+const setBoard = (cb) => { DND.cb = cb; DND.sel = null; };
+function tapAt(target){
+  if (!DND.cb) return;
+  const p = target.closest("[data-piece]");
+  if (p) {
+    const id = p.dataset.piece;
+    if (DND.sel && DND.sel !== id && DND.cb.placed(id)) { const s = p.closest("[data-slot]"); const was = DND.sel; DND.sel = null; if (s) DND.cb.place(was, s.dataset.slot); return; }
+    if (DND.cb.placed(id)) { DND.sel = null; DND.cb.take(id); return; }
+    DND.sel = DND.sel === id ? null : id; DND.cb.redraw(); return;
+  }
+  const s = target.closest("[data-slot]");
+  if (s && DND.sel) { const was = DND.sel; DND.sel = null; DND.cb.place(was, s.dataset.slot); }
+}
+const clearOver = () => document.querySelectorAll(".over").forEach(x => x.classList.remove("over"));
+document.addEventListener("pointerdown", (e) => {
+  if (!DND.cb) return;
+  const p = e.target.closest("[data-piece]");
+  if (p) DND.drag = { id: p.dataset.piece, el: p, x0: e.clientX, y0: e.clientY, moved: false, ghost: null };
+});
+document.addEventListener("pointermove", (e) => {
+  const d = DND.drag; if (!d) return;
+  if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) {
+    d.moved = true; const r = d.el.getBoundingClientRect();
+    const g = d.el.cloneNode(true); g.removeAttribute("data-piece"); g.classList.add("ghost"); g.style.width = r.width + "px";
+    document.body.appendChild(g); d.ghost = g; d.dx = d.x0 - r.left; d.dy = d.y0 - r.top; d.el.classList.add("lifting");
+  }
+  if (d.moved) {
+    d.ghost.style.left = (e.clientX - d.dx) + "px"; d.ghost.style.top = (e.clientY - d.dy) + "px";
+    clearOver(); const t = document.elementFromPoint(e.clientX, e.clientY); const s = t && t.closest("[data-slot]"); if (s) s.classList.add("over");
+  }
+});
+const endDrag = (e, cancelled) => {
+  const d = DND.drag; DND.drag = null;
+  if (d && d.moved) {
+    d.ghost.remove(); d.el.classList.remove("lifting"); clearOver();
+    if (cancelled || !DND.cb) return;
+    const t = document.elementFromPoint(e.clientX, e.clientY); const s = t && t.closest("[data-slot]");
+    if (s) { DND.sel = null; DND.cb.place(d.id, s.dataset.slot); }
+    return;
+  }
+  if (!cancelled) tapAt(e.target);
+};
+document.addEventListener("pointerup", (e) => endDrag(e, false));
+document.addEventListener("pointercancel", (e) => endDrag(e, true));
+document.addEventListener("click", (e) => { if (e.detail === 0) tapAt(e.target); });   /* keyboard */
+
+/* a correct answer pops up a banner with the why, and a Next button */
+function popWin(w){
+  if (w.dataset.popped || !document.body.contains(w)) return; const nb = $("next"); if (!nb) return; w.dataset.popped = 1;
+  const ov = document.createElement("div"); ov.className = "winpop";
+  ov.innerHTML = `<div class="wincard" role="dialog" aria-live="polite"><div class="winstar">⭐</div><div class="wintext">${w.innerHTML}</div><button class="btn" id="winok">${nb.textContent} ➜</button></div>`;
+  document.body.appendChild(ov);
+  /* the banner replaces the message and Next button underneath it */
+  w.style.display = "none"; const row = nb.closest(".row"); if (row) row.style.visibility = "hidden";
+  if (window.parent !== window) { const y = Math.max(0, w.getBoundingClientRect().top + window.scrollY - 300); ov.style.position = "absolute"; ov.style.minHeight = document.documentElement.scrollHeight + "px"; ov.querySelector(".wincard").style.marginTop = y + "px"; try { parent.postMessage({ type: "scrollY", y: y }, "*"); } catch (e) {} }
+  const ok = ov.querySelector("#winok"); ok.onclick = () => { ov.remove(); if (document.body.contains(nb)) nb.click(); }; ok.focus({ preventScroll: true });
+}
+new MutationObserver(() => { const w = document.querySelector("#stage .win:not([data-popped])"); if (w) setTimeout(() => popWin(w), window.__fast ? 0 : 650); }).observe(S, { childList: true, subtree: true });
+/* in a visitor's question, [[word]] marks where to point */
+const tgt = (q) => q.replace(/\[\[(.+?)\]\]/g, '<mark class="tgt">$1</mark>');
+const untgt = (q) => q.replace(/\[\[|\]\]/g, "");
+
+function board(multi){
+  const many = new Set(multi || []), where = {};
+  return { where,
+    at: (s) => Object.keys(where).filter(p => where[p] === s),
+    placed: (p) => where[p] !== undefined,
+    place(p, s){ if (!many.has(s)) Object.keys(where).forEach(q => { if (where[q] === s && q !== p) delete where[q]; }); delete where[p]; where[p] = s; },
+    take(p){ delete where[p]; } };
+}
+const pieceBtn = (id, text, cls) => `<button class="piece${DND.sel === id ? " sel" : ""}${cls ? " " + cls : ""}" data-piece="${id}">${text}</button>`;
+const partBtn = (id, cls, inner) => `<button class="part ${cls}" data-part="${id}">${inner}</button>`;
+const nextRow = (label) => `<div class="row"><button class="btn" id="next">${label || "Next"}</button></div>`;
+const coachBox = (m) => m ? `<div class="coach">${m}</div>` : "";
+const HOW = `<p class="how">Drag each piece to where it belongs. Or tap a piece, then tap a place.</p>`;
+
+const pageHTML = (pg) => `<article class="page"><button class="readbtn" data-read>🔊 Read it to me</button><h2>${pg.title}</h2>${pg.body}</article>`;
+const wireRead = (root, pg) => root.querySelectorAll("[data-read]").forEach(b => b.onclick = () => speak(pg.title + ". " + pg.body));
+function setPeek(pg){
+  const w = $("peek"); if (!pg) { w.innerHTML = ""; return; }
+  w.innerHTML = `<button class="btn quiet small" id="peekBtn">📖 See the page again</button><div id="peekBox" hidden></div>`;
+  $("peekBtn").onclick = () => { const box = $("peekBox"); box.hidden = !box.hidden; if (!box.hidden) { box.innerHTML = pageHTML(pg); wireRead(box, pg); } $("peekBtn").textContent = box.hidden ? "📖 See the page again" : "📖 Hide the page"; };
+}
+/* ---------- small screens ---------- */
+const tell = (line, html, label) => (next) => { guide(line); S.innerHTML = html + nextRow(label); $("next").onclick = next; };
+const readPage = (line, pg) => (next) => { guide(line); setPeek(null); S.innerHTML = pageHTML(pg) + nextRow("I read it"); wireRead(S, pg); $("next").onclick = () => { setPeek(pg); next(); }; };
+
+/* ---------- the spectrum: where does each title belong? ---------- */
+const lineDemo = `<div class="spectrum" style="margin-bottom:6px"><div class="track"></div>
+  <div class="stop gen" style="min-height:0"><span class="dot"></span><b>Too general</b><small>fits a whole library</small></div>
+  <div class="stop right" style="min-height:0"><span class="dot"></span><b>Just right</b><small>fits the whole page</small></div>
+  <div class="stop spec" style="min-height:0"><span class="dot"></span><b>Too specific</b><small>fits only one sentence</small></div></div>`;
+const spectrum = (line, cfg) => (next) => {
+  guide(line);
+  const B = board(["gen", "right", "spec", "off"]); let msg = "", won = false;
+  const by = Object.fromEntries(cfg.titles.map(t => [t.id, t]));
+  const pc = (id) => won ? `<span class="fixed">${by[id].x}</span>` : pieceBtn(id, by[id].x);
+  const held = (slot) => B.at(slot).map(pc).join("") || `<span class="empty">put a title here</span>`;
+  const stop = (slot, name, note) => `<div class="stop ${slot}" data-slot="${slot}"><span class="dot"></span><b>${name}</b><small>${note}</small><div class="held">${held(slot)}</div></div>`;
+  function draw(){
+    const pile = cfg.titles.map(t => t.id).filter(id => !B.placed(id));
+    S.innerHTML = (won && cfg.sign ? `<div class="signhang"><div class="sign">${cfg.sign}</div></div>` : (cfg.above || "")) +
+      `<p class="ask">${cfg.ask}</p>
+      <div class="spectrum"><div class="track"></div>${stop("gen", "Too general", "fits a whole library")}${stop("right", "Just right", "fits the whole page")}${stop("spec", "Too specific", "fits only one sentence")}</div>
+      <div class="offtray" data-slot="off"><b>Off topic</b> <small>not about this page, so it is not on the line</small><div class="held">${held("off")}</div></div>
+      <div class="pile">${pile.map(pc).join("")}</div>` + coachBox(msg) +
+      (won ? `<div class="win">${cfg.win}</div>` + nextRow() : pile.length ? HOW : `<div class="row"><button class="btn" id="check">Check the titles</button></div>`);
+    if (won) { $("next").onclick = next; return; }
+    const c = $("check"); if (c) c.onclick = () => {
+      const wrong = cfg.titles.filter(t => B.where[t.id] !== t.bin);
+      if (wrong.length) { msg = wrong[0].co; wrong.forEach(t => B.take(t.id)); guide(msg); return draw(); }
+      won = true; msg = ""; setBoard(null); guide(cfg.win); draw();
+    };
+  }
+  setBoard({ place: (p, s) => { B.place(p, s); if (msg) guide(line); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed, redraw: draw });
+  draw();
+};
+
+/* ---------- visitors: she answers by pointing to her display ---------- */
+const visitors = (displayFn, list, opt) => (next) => {
+  let i = 0, solved = false, msg = "", hit = null; setPeek(null);
+  function draw(){
+    const v = list[i];
+    const body = v.swap
+      ? `<div class="card swap">${v.swap.before}<span class="blank" data-slot="blank">${solved ? `<span class="fixed">${v.swap.chips.find(c => c.ok).x}</span>` : ""}</span>${v.swap.after}</div>` + (solved ? "" : `<div class="pile">${v.swap.chips.map(c => pieceBtn("chip-" + c.x, c.x)).join("")}</div>`)
+      : displayFn();
+    S.innerHTML = `<div class="visit"><div class="vline">${list.map((x, n) => `<span class="${n < i || (n === i && solved) ? "happy" : n === i ? "now" : ""}">${n < i || (n === i && solved) ? "😊" : x.face}</span>`).join("")}</div>
+      <div class="vcard"><div class="vface${solved ? " joy" : ""}">${v.face}</div><div class="vsay${solved ? " yes" : ""}"><span>${solved ? v.yes : tgt(v.q)}</span> <button class="readme" id="vread">🔊</button></div></div></div>` +
+      body + coachBox(msg) +
+      (solved ? `<div class="win">${v.why}</div>` + nextRow(i < list.length - 1 ? "Next reader" : "Wave goodbye") : `<p class="how">${v.swap ? "Drag the words that fit into the sentence." : opt.ask}</p>`);
+    $("vread").onclick = () => speak(solved ? v.yes : untgt(v.q));
+    if (solved) {
+      if (hit) S.querySelectorAll(`[data-part="${hit}"]`).forEach(e => e.classList.add("answer"));
+      $("next").onclick = () => { i++; solved = false; msg = ""; hit = null; if (i >= list.length) return next(); enter(); };
+      return;
+    }
+    if (!v.swap) S.querySelectorAll("[data-part]").forEach(el => el.onclick = () => {
+      const p = el.dataset.part;
+      if (v.ok.includes(p)) { solved = true; hit = p; msg = ""; guide(v.why); draw(); }
+      else { msg = (v.no && v.no[p]) || v.hint; guide(msg); draw(); S.querySelectorAll(`[data-part="${p}"]`).forEach(e => e.classList.add("nope")); }
+    });
+  }
+  function enter(){
+    const v = list[i]; toTop();
+    guide(v.swap ? "Help me answer this one. Which words fit in the sentence?" : i === 0 ? opt.first : "Here comes another reader.");
+    if (v.swap) setBoard({ placed: () => false, take: () => {}, redraw: draw, place: (p) => { const c = v.swap.chips.find(k => "chip-" + k.x === p); if (c.ok) { solved = true; msg = ""; setBoard(null); guide(v.why); } else { msg = c.co; guide(msg); } draw(); } });
+    else setBoard(null);
+    draw();
+  }
+  enter();
+};
+
+
+
+const N = (face, q, ok, yes, why, more) => Object.assign({ face, q, ok, yes, why, hint: "That part tells something else. Which part answers the question?" }, more || {});
+const KINDS = { fact: ["📰", "Fact page", "true facts, sometimes with headers"], poem: ["📜", "Poem", "lines, rhyme, and a beat"], story: ["📖", "Story", "characters with a problem"], ad: ["📢", "Ad", "wants you to DO something"] };
+const sourceHTML = (k, full) => { const s = T().sources[k]; return `<div class="source ${s.kind}"><b>${s.title}</b>${s.kind === "poem" ? s.body.map(l => `<span class="pl">${l}</span>`).join("") : (full ? s.body : s.body.slice(0, 1)).map(p => `<span>${p}</span>`).join(" ")}${full ? "" : " …"}</div>`; };
+
+/* ---------- station 1: the source shelf (Mr. Rivera) ---------- */
+const shelfBuild = (next) => {
+  const line = "Put each source on the right shelf. Use the clues on each shelf to help you."; guide(line);
+  const B = board([]); let msg = "", won = false;
+  const pc = (k) => won ? `<div class="srcmini">${KINDS[k][0]} ${T().sources[k].title}</div>` : pieceBtn("src-" + k, `${KINDS[k][0] === "" ? "" : ""}<b>${T().sources[k].title}</b><small>${esc(T().sources[k].body[0])}</small>`, "srcpiece");
+  function draw(){
+    const pile = ["story", "ad", "fact", "poem"].filter(k => !B.placed("src-" + k));
+    S.innerHTML = `<div class="remindbar">📋 ${Object.values(KINDS).map(v => `<b>${v[1]}:</b> ${v[2]}`).join(" <span>·</span> ")}</div>
+      <div class="bookshelf">${Object.keys(KINDS).map(k => `<div class="bshelf" data-slot="sh-${k}"><span class="bslabel">${KINDS[k][0]} ${KINDS[k][1]}</span>${B.at("sh-" + k).map(p => pc(p.slice(4))).join("") || `<span class="empty">a source goes here</span>`}</div>`).join("")}</div>
+      <div class="pile">${won ? "" : pile.map(pc).join("")}</div>` + coachBox(msg) +
+      (won ? `<div class="win">Four sources, four kinds! Each one tells about ${T().name.toLowerCase()} in a different way.</div>` + nextRow() : pile.length ? HOW : `<div class="row"><button class="btn" id="check">Check the shelves</button></div>`);
+    if (won) { $("next").onclick = next; return; }
+    const c = $("check"); if (c) c.onclick = () => {
+      const bad = Object.keys(KINDS).find(k => B.where["src-" + k] !== "sh-" + k);
+      if (bad) { msg = { fact: "One source slid back out. It is full of true facts that teach you. Which shelf is that?", poem: "One source slid back out. It has short lines that rhyme. Which shelf is that?", story: "One source slid back out. It has characters, and someone has a problem. Which shelf is that?", ad: "One source slid back out. It wants you to come and visit. Which shelf is that?" }[bad];
+        Object.keys(KINDS).forEach(k => { if (B.where["src-" + k] !== "sh-" + k) B.take("src-" + k); }); guide(msg); return draw(); }
+      won = true; msg = ""; setBoard(null); guide("Every source is on the right shelf!"); draw();
+    };
+  }
+  setBoard({ place: (p, s) => { B.place(p, s); if (msg) guide(line); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed, redraw: draw });
+  draw();
+};
+const readSources = (next) => {
+  guide(`Here are four things I found about ${T().name.toLowerCase()}. Read them, or tap 🔊 to listen.`);
+  S.innerHTML = `<div class="srcgrid">${Object.keys(KINDS).map(k => `<div><button class="readbtn" data-r="${k}">🔊</button>${sourceHTML(k, true)}</div>`).join("")}</div>` + nextRow("I read them");
+  S.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { const s = T().sources[b.dataset.r]; speak(s.title + ". " + s.body.join(" ")); });
+  $("next").onclick = next;
+};
+
+/* ---------- station 2: chapter titles (Hana) ---------- */
+const headerBuild = (next) => {
+  const ch = T().chapters; let n = 0, msg = "", won = false, B = board([]);
+  const lineFor = () => `Chapter ${n + 1} of 3 needs a header. A header is a mini-title for one chapter. Read the page, then pick the header that fits.`;
+  guide(lineFor());
+  const optsFor = (k) => { const o = [k, (k + 1) % 3, 9]; return [o[(k + 1) % 3], o[(k + 2) % 3], o[k % 3]]; };
+  const text = (id) => id === "hd9" ? T().titles[1][1] : ch[+id.slice(2)][0];
+  function draw(){
+    const at = B.at("pg")[0];
+    S.innerHTML = `<div class="chapters one">${ch.map((c, k) => k < n || won ? `<div class="chpage done"><div class="chnum">Chapter ${k + 1}</div><span class="hdtext">${c[0]}</span></div>` : k === n ? `<div class="chpage big"><div class="chnum">Chapter ${k + 1}</div><div class="hdslot" data-slot="pg">${at ? pieceBtn(at, text(at)) : `<span class="empty">a header goes here</span>`}</div><p>${c[1]}</p><button class="readbtn" id="rd">🔊 Read the page</button></div>` : `<div class="chpage later"><div class="chnum">Chapter ${k + 1}</div><span class="empty">later</span></div>`).join("")}</div>
+      <div class="pile">${won ? "" : optsFor(n).map(k => "hd" + k).filter(id => !B.placed(id)).map(id => pieceBtn(id, text(id))).join("")}</div>` + coachBox(msg) +
+      (won ? `<div class="win">Every chapter has a header that tells what it is about. Readers can find any chapter fast!</div>` + nextRow() : at ? `<div class="row"><button class="btn" id="check">Check the header</button></div>` : HOW);
+    if (won) { $("next").onclick = next; return; }
+    const r = $("rd"); if (r) r.onclick = () => speak(ch[n][1]);
+    const c = $("check"); if (c) c.onclick = () => {
+      if (at !== "hd" + n) { msg = at === "hd9" ? `“${text(at)}” is too big. It fits a whole book, not just one chapter. Which header fits THIS page?` : `“${text(at)}” is about a different chapter. Read this page again. What is it about?`; B.take(at); guide(msg); return draw(); }
+      B.take(at); n++; msg = "";
+      if (n >= ch.length) { won = true; setBoard(null); guide("Your table of contents is ready!"); return draw(); }
+      guide("Yes! " + lineFor()); draw();
+    };
+  }
+  setBoard({ place: (p, s) => { B.place(p, s); if (msg) guide(lineFor()); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed, redraw: draw });
+  draw();
+};
+const titleSpectrum = (next) => spectrum("Your book needs a title for the cover. Put each title where it belongs on the line.", {
+  ask: `Which title fits your WHOLE book about ${T().name.toLowerCase()}?`, sign: T().titles[0][1],
+  titles: T().titles.map(([id, x, bin]) => ({ id, x, bin, co: bin === "right" ? "Think about the whole book. Which title fits every chapter?" : bin === "gen" ? `“${x}” is much bigger than your book. Is your book about all of that?` : bin === "spec" ? `“${x}” fits only one small part of your book.` : `Is your book about that at all?` })),
+  win: `“${T().titles[0][1]}” fits the whole book. That is your title!` })(() => { ST.title = T().titles[0][1]; save(); next(); });
+
+/* ---------- station 3: the fact pages (Ms. Quinn) ---------- */
+const factBuild = (next) => {
+  const all = T().facts.map((x, k) => ({ id: "f" + k, x, fact: true })).concat(T().opinions.map(([x, clue], k) => ({ id: "o" + k, x, fact: false, clue })));
+  const order = ["o0", "f1", "f0", "o2", "f3", "o1", "f2"].map(id => all.find(a => a.id === id));
+  let i = 0, msg = "", busy = false, stamp = "", won = false; const facts = [], think = [];
+  const lineFor = () => `Sentence ${i + 1} of ${order.length}. Read it. Is it a FACT you can check, or an OPINION someone thinks?`;
+  guide(lineFor());
+  function draw(){
+    const cur = order[i];
+    S.innerHTML = (won ? "" : `<div class="onecard"><button class="readbtn" id="rd">🔊</button><div class="bigsent">${cur.x}</div>${stamp}</div>
+      <div class="row">${busy ? "" : `<button class="btn factbtn" id="isfact">✅ Fact <small>I can check it</small></button><button class="btn opbtn" id="isop">💭 Opinion <small>someone thinks it</small></button>`}</div>`) + coachBox(msg) +
+      `<div class="desks"><div class="desk facts"><b>✅ My Fact Page</b>${facts.map(f => `<span class="chk"><span class="tcard">${f.x}</span><span class="tool">📚</span><span class="stamp">CHECKED</span></span>`).join("") || `<span class="empty">facts go here</span>`}</div>
+      <div class="desk ops"><b>💭 What I Think</b>${think.map(o => `<span class="tcard">${o.x}</span>`).join("") || `<span class="empty">opinions go here</span>`}</div></div>` +
+      (won ? `<div class="win">Every fact was checked in a science book. The opinions are on the What I Think page.</div>` + nextRow() : `<p class="how">${i} of ${order.length} sorted.</p>`);
+    if (won) { $("next").onclick = next; return; }
+    $("rd").onclick = () => speak(cur.x);
+    if (!busy) { $("isfact").onclick = () => answer(true); $("isop").onclick = () => answer(false); }
+  }
+  async function answer(saysFact){
+    const cur = order[i];
+    if (saysFact !== cur.fact) { msg = cur.fact ? `We CAN check “${cur.x}” in a science book. It is a fact!` : `No book can prove that. The word “${cur.clue}” shows what someone thinks. It is an opinion.`; guide(msg); return draw(); }
+    msg = ""; busy = true;
+    stamp = cur.fact ? `<div class="stamprow"><span class="tool">📚</span><span class="stamp">CHECKED</span></div>` : `<div class="stamprow"><span class="tool">💭</span><span class="stamp think">SOMEONE THINKS</span></div>`; draw(); await sleep(800);
+    (cur.fact ? facts : think).push(cur); stamp = ""; busy = false; i++;
+    if (i >= order.length) { won = true; guide("Your fact page is all facts!"); return draw(); }
+    guide(lineFor()); draw();
+  }
+  draw();
+};
+const captionBuild = (next) => {
+  const line = "Your fact page has a photo. Pick the caption that tells what is happening in it."; guide(line);
+  let msg = "", won = false; const B = board([]);
+  function draw(){
+    const caps = T().caps, at = B.at("cap")[0];
+    S.innerHTML = `<div class="photobox"><div class="photo">${T().pic}</div><div class="fpslot" data-slot="cap">${at ? (won ? `<span class="capline">${caps[+at.slice(1)][0]}</span>` : pieceBtn(at, caps[+at.slice(1)][0])) : `<span class="empty">the caption goes here</span>`}</div></div>
+      <div class="pile">${won ? "" : [1, 2, 0].filter(n => !B.placed("c" + n)).map(n => pieceBtn("c" + n, caps[n][0])).join("")}</div>` + coachBox(msg) +
+      (won ? `<div class="win">The caption tells readers exactly what is happening in your photo.</div>` + nextRow() : at ? `<div class="row"><button class="btn" id="check">Check the caption</button></div>` : HOW);
+    if (won) { $("next").onclick = next; return; }
+    const c = $("check"); if (c) c.onclick = () => { const n = +at.slice(1); if (!caps[n][1]) { msg = caps[n][2]; B.take(at); guide(msg); return draw(); } won = true; msg = ""; setBoard(null); guide("That caption fits the photo!"); draw(); };
+  }
+  setBoard({ place: (p, s) => { B.place(p, s); if (msg) guide(line); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed, redraw: draw });
+  draw();
+};
+
+/* ---------- station 4: the story page (Mr. Ames and Ruby) ---------- */
+const CARS = ["Beginning", "Problem", "Try", "Fix"];
+const trainBuild = (next) => {
+  const line = "Put the story on the Story Train. The story is right here if you need it. One card is a sticker!"; guide(line);
+  const tr = T().train, B = board(["st"]); let msg = "", won = false, busy = false;
+  const text = (id) => id === "stk" ? tr.sticker : tr.cards[+id.slice(1)][0];
+  const pc = (id) => (won || busy) ? `<span class="tcard">${text(id)}</span>` : pieceBtn(id, text(id));
+  const cb = { place: (p, s) => { B.place(p, s); if (msg) guide(line); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed, redraw: () => draw() };
+  function draw(){
+    const pile = ["k2", "stk", "k0", "k3", "k1"].filter(id => !B.placed(id)), full = [0, 1, 2, 3].every(n => B.at("c" + n).length);
+    S.innerHTML = `<div class="storyref"><button class="readbtn" id="rdst">🔊 Read the story</button>${sourceHTML("story", true)}</div><div class="display"><h3 class="dtitle">${T().sources.story.title}</h3><div class="rails"><span class="loco${won ? " gone" : ""}" id="loco">🚂</span></div>
+      <div class="train">${CARS.map((name, n) => `<div class="car"><span class="sig">${name}</span><div class="cslot" id="cs${n}" data-slot="c${n}">${B.at("c" + n).map(pc).join("") || `<span class="empty">what happened?</span>`}</div></div>`).join("")}</div></div>
+      <div class="aside" data-slot="st"><b>Sticker sheet</b> <small>true, but nothing happens in it</small><div class="held">${B.at("st").map(pc).join("")}</div></div>
+      <div class="pile">${pile.map(pc).join("")}</div>` + coachBox(msg) +
+      (won ? `<div class="win">Beginning, problem, try, and fix. Your story page is ready!</div>` + nextRow() : busy ? "" : full ? `<div class="row"><button class="btn" id="play">🚂 Run the train</button></div>` : HOW);
+    $("rdst").onclick = () => { const st = T().sources.story; speak(st.title + ". " + st.body.join(" ")); };
+    if (won) { $("next").onclick = next; return; }
+    const b = $("play"); if (b) b.onclick = play;
+  }
+  async function play(){
+    busy = true; msg = ""; setBoard(null); draw(); let stop = -1;
+    for (let n = 0; n < 4; n++) { $("loco").style.left = ((n + 0.5) / 4 * 100) + "%"; await sleep(700); const id = B.at("c" + n)[0];
+      if (id !== "k" + n) { stop = n; $("cs" + n).classList.add("stuck"); await sleep(700); break; } $("cs" + n).classList.add("go"); }
+    busy = false;
+    if (stop < 0) { won = true; guide("Toot toot! The whole story rode the train."); return draw(); }
+    const id = B.at("c" + stop)[0];
+    msg = id === "stk" ? `“${tr.sticker}” is true, but nothing HAPPENS in it. It goes on the sticker sheet.` : `The train stopped at the ${CARS[stop]} car! ${{ Beginning: "How does the story START, before anything goes wrong?", Problem: "What goes WRONG?", Try: "What does someone try that does NOT work?", Fix: "What finally WORKS?" }[CARS[stop]]}`;
+    [0, 1, 2, 3].forEach(n => { const k = B.at("c" + n)[0]; if (k && k !== "k" + n) B.take(k); });
+    guide(msg); setBoard(cb); draw();
+  }
+  setBoard(cb); draw();
+};
+const heroCard = (next) => {
+  const tr = T().train, line = `Make a character card for ${tr.hero}. Outside words tell how they look or what they do. Inside words tell what they are like.`; guide(line);
+  const chips = { out: tr.outside, in: tr.inside, no: tr.notword }, B = board(["out", "in", "no"]); let msg = "", won = false;
+  const pc = (k) => won ? `<span class="tcard">${chips[k]}</span>` : pieceBtn("h-" + k, chips[k]);
+  function draw(){
+    const pile = ["in", "no", "out"].filter(k => !B.placed("h-" + k));
+    S.innerHTML = rubyNote() + `<div class="idcard" style="max-width:560px;margin:10px auto 0"><h4>${tr.hero}</h4><div class="bcols"><div><b>📷 Outside</b><div class="bslot" data-slot="out">${B.at("out").map(p => pc(p.slice(2))).join("")}</div></div><div><b>💛 Inside</b><div class="bslot" data-slot="in">${B.at("in").map(p => pc(p.slice(2))).join("")}</div></div></div></div>
+      <div class="aside" data-slot="no"><b>Not ${tr.hero}</b> <small>this does not fit</small><div class="held">${B.at("no").map(p => pc(p.slice(2))).join("")}</div></div>
+      <div class="pile">${won ? "" : pile.map(pc).join("")}</div>` + coachBox(msg) +
+      (won ? `<div class="win">You can tell ${tr.hero} is ${tr.inside} from what happens in the story.</div>` + nextRow() : pile.length ? HOW : `<div class="row"><button class="btn" id="check">Check the card</button></div>`);
+    if (won) { $("next").onclick = next; return; }
+    const c = $("check"); if (c) c.onclick = () => {
+      const bad = ["out", "in", "no"].find(k => B.where["h-" + k] !== k);
+      if (bad) { msg = bad === "in" ? `Think about what ${tr.hero} DID in the story. Which word fits that?` : bad === "no" ? `Is ${tr.hero} really ${tr.notword}? Think about the story.` : `“${tr.outside}” is something you could SEE. That is an outside clue.`; ["out", "in", "no"].forEach(k => { if (B.where["h-" + k] !== k) B.take("h-" + k); }); guide(msg); return draw(); }
+      won = true; msg = ""; setBoard(null); guide("That is a great character card!"); draw();
+    };
+  }
+  setBoard({ place: (p, s) => { B.place(p, s); if (msg) guide(line); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed, redraw: draw });
+  draw();
+};
+const rubyNote = () => `<div class="rubysays">${FACES.ruby}<div><b>Ruby says:</b> Remember, you find inside words by watching what someone DOES!</div></div>`;
+
+/* ---------- station 5: the editor's desk (Ms. Quinn) ---------- */
+const FIXHINT = { cap: "A sentence starts with a capital letter.", period: "A telling sentence ends with a period.", question: "A question ends with a question mark.", spell: "Say the word slowly. Which spelling looks right?" };
+const editBuild = (next) => {
+  guide("My red pen marked a few mistakes on your page. Tap each ✏️ and fix it."); let fixed = {}, open = null, msg = "", won = false;
+  const toks = T().edit;
+  const choices = (t) => t[2] === "cap" ? [t[0], t[1]] : t[2] === "spell" ? t[3] : t[2] === "question" ? ["?", ".", "!"] : [".", "?", "!"];
+  function draw(){
+    const page = toks.map((t, n) => typeof t === "string" ? esc(t) : fixed[n] ? `<span class="fixed-ok">${t[1]}</span>` : `<button class="mistake${open === n ? " open" : ""}" data-m="${n}">${t[3] === "end" ? "▢" : t[0]}<sup>✏️</sup></button>`).join("");
+    const t = open !== null ? toks[open] : null;
+    S.innerHTML = `<div class="editpage"><h3 class="dtitle">${esc(ST.title || T().titles[0][1])}</h3><p>${page}</p></div>` +
+      (t ? `<div class="fixbox"><b>${{ cap: "Fix the capital letter:", period: "Which mark ends this sentence?", question: "Which mark ends this sentence?", spell: "Which spelling is right?" }[t[2]]}</b><div class="choices row">${choices(t).map(c => `<button class="choice fixc" data-c="${esc(c)}">${c}</button>`).join("")}</div></div>` : "") + coachBox(msg) +
+      (won ? `<div class="win">Every mistake is fixed! Capitals, end marks, and spelling, just like a real editor.</div>` + nextRow() : Object.keys(fixed).length === toks.filter(x => typeof x !== "string").length ? "" : `<p class="how">${Object.keys(fixed).length} of ${toks.filter(x => typeof x !== "string").length} fixed. Tap a ✏️ mistake.</p>`);
+    if (won) { $("next").onclick = next; return; }
+    S.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { open = +b.dataset.m; msg = ""; draw(); });
+    S.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { const c = b.dataset.c, tk = toks[open];
+      if (c === tk[1]) { fixed[open] = 1; open = null; msg = ""; const left = toks.filter(x => typeof x !== "string").length - Object.keys(fixed).length;
+        if (!left) { won = true; guide("Your page is perfect! Let me read it to you."); speak(toks.map(x => typeof x === "string" ? x : x[1]).join("")); } else guide(`Fixed! ${left} more to go.`); }
+      else { msg = FIXHINT[tk[2]]; guide(msg); }
+      draw(); });
+  }
+  draw();
+};
+const DEDS = (t) => ["This book is for my family.", "This book is for my teacher.", `This book is for everyone who loves ${t.name.toLowerCase()}.`];
+const authorPage = (next) => {
+  guide("Every book has an author! Write your name for the cover, and pick who your book is for."); let name = ST.name || "", ded = ST.dedication || "", msg = "";
+  const draw = () => {
+    S.innerHTML = `<div class="card"><h3>✍️ The author</h3><p>Write your name for the cover:</p><input id="nm" class="nameinput" maxlength="30" placeholder="Your name" value="${esc(name)}"></div>
+      <div class="card" style="margin-top:10px"><h3>💌 Who is your book for?</h3><p>Tap one, or write your own:</p><div class="choices">${DEDS(T()).map((x, n) => `<button class="choice${ded === x ? " on" : ""}" data-t="${n}">${x}</button>`).join("")}</div><textarea id="tx" rows="2" placeholder="This book is for …">${esc(ded)}</textarea></div>` + coachBox(msg) + `<div class="row"><button class="btn" id="next">Finish my book</button></div>`;
+    $("nm").oninput = () => { name = $("nm").value; };
+    S.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { name = $("nm").value; ded = DEDS(T())[+b.dataset.t]; msg = ""; speak(ded); draw(); });
+    $("tx").oninput = () => { ded = $("tx").value; S.querySelectorAll(".choice").forEach(c => c.classList.toggle("on", c.textContent === ded)); };
+    $("next").onclick = () => { name = $("nm").value.trim(); ded = $("tx").value.trim();
+      if (!name) { msg = "Write your name, so everyone knows who wrote this book!"; guide(msg); return draw(); }
+      if (ded.split(/\s+/).filter(Boolean).length < 4) { msg = "Tap who your book is for, or write a little more."; guide(msg); return draw(); }
+      ST.name = name; ST.dedication = ded; save(); next(); };
+  };
+  draw();
+};
+
+/* ---------- the book ---------- */
+const bookPages = (ask) => {
+  const t = T(), P = (id, cls, inner) => ask ? partBtn(id, cls, inner) : `<span class="${cls}">${inner}</span>`;
+  return [
+    `<div class="bpage cover"><div class="covem">${t.em}</div>${P("cover", "covtitle", esc(ST.title || t.titles[0][1]))}<div class="covby">by ${esc(ST.name || "the author")}</div></div>`,
+    `<div class="bpage"><h4>For…</h4><p class="ded">${esc(ST.dedication || DEDS(t)[0])}</p></div>`,
+    `<div class="bpage"><h4>Contents</h4>${t.chapters.map((c, n) => `<div class="toc">${P("toc" + n, "tocline", `Chapter ${n + 1}: ${c[0]}`)}</div>`).join("")}</div>`,
+    ...t.chapters.map((c, n) => `<div class="bpage">${P("ch" + n, "bhead", c[0])}<p>${c[1]}</p></div>`),
+    `<div class="bpage"><h4>✅ Fact Page</h4>${t.facts.map((f, n) => `<div>${P("fact" + n, "bline", "• " + f)}</div>`).join("")}<div class="photo small">${t.pic}</div>${P("cap", "capline", t.caps[0][0])}</div>`,
+    `<div class="bpage think"><h4>💭 What I Think</h4>${t.opinions.map(([o], n) => `<div>${P("op" + n, "bline", "• " + o)}</div>`).join("")}</div>`,
+    `<div class="bpage"><h4>📖 ${t.sources.story.title}</h4>${t.train.cards.map((c, n) => `<div>${P("tr" + n, "bline", `<b class="carlabel">${c[1]}:</b> ${c[0]}`)}</div>`).join("")}</div>`,
+    `<div class="bpage poempage"><h4>📜 ${t.sources.poem.title}</h4>${t.sources.poem.body.map(l => `<div>${l}</div>`).join("")}</div>` ];
+};
+const bookHTML = (ask) => `<div class="book">${bookPages(ask).join("")}</div>`;
+
+const STICKERS = ["⭐", "📚", "✏️", "🌈", "🎈", "💜"];
+const STATIONS = [
+  { id: "s1", g: "rivera", title: "The Source Shelf", label: "Station 1 · Kinds of texts", it: "📚", page: () => "Four sources, sorted by kind" },
+  { id: "s2", g: "hana", title: "Chapter Titles", label: "Station 2 · Titles and headers", it: "🦁", page: () => "Cover title and table of contents" },
+  { id: "s3", g: "quinn", title: "The Fact Pages", label: "Station 3 · Fact or opinion", it: "📰", page: () => "My Fact Page, a photo, and What I Think" },
+  { id: "s4", g: "ames", title: "The Story Page", label: "Station 4 · Problem, try, fix", it: "🌻", page: () => "A story page and a character card" },
+  { id: "s5", g: "quinn", title: "The Editor’s Desk", label: "Station 5 · Fix it like an editor", it: "✏️", page: () => "A perfect page, my name, and who it is for" }];
+STATIONS[0].steps = [
+  tell("Welcome back! Good authors read first. Different kinds of texts tell about a topic in different ways.", `<div class="card"><h3>Kinds of texts</h3>${Object.values(KINDS).map(v => `<p>${v[0]} <b>${v[1]}:</b> ${v[2]}</p>`).join("")}</div>`, "Got it"),
+  readSources, shelfBuild];
+STATIONS[1].steps = [
+  tell("A title tells what the WHOLE book is about. A header is a mini-title for just one chapter.", `<div class="card"><h3>Titles and headers</h3><p>📕 <b>Title:</b> fits the whole book.</p><p>📑 <b>Header:</b> fits one chapter.</p></div>`, "Got it"),
+  (next) => titleSpectrum(next), headerBuild];
+STATIONS[2].steps = [
+  tell("A FACT can be checked. An OPINION is what someone thinks or feels. Your fact page needs only facts!", `<div class="desks" style="margin-top:0"><div class="desk facts" style="min-height:0"><b>✅ Fact</b><p>It can be checked in a book.</p></div><div class="desk ops" style="min-height:0"><b>💭 Opinion</b><p>Clue words: best, cutest, fun, silly, scariest.</p></div></div>`, "Got it"),
+  factBuild, captionBuild];
+STATIONS[3].steps = [
+  tell("Hello again! Every story has a beginning, a problem, a try, and a fix. Let’s put yours on the Story Train.", rubyNote().replace("Remember, you find inside words by watching what someone DOES!", "I remember the Story Train! Something goes wrong, someone tries, and then something works."), "Let’s go"),
+  trainBuild, heroCard];
+STATIONS[4].steps = [
+  tell("Every real author has an editor. Editors check capitals, end marks, and spelling.", `<div class="card"><h3>Fix it like an editor</h3><p>🔠 A sentence starts with a <b>capital letter</b>.</p><p>⏺️ A telling sentence ends with a <b>period</b>.</p><p>❓ A question ends with a <b>question mark</b>.</p><p>🔤 Check that each word is <b>spelled</b> right.</p></div>`, "Got it"),
+  editBuild, authorPage];
+STATIONS.forEach(st => st.steps.push((next) => {
+  guide("Your pages are done! Pick a sticker for them."); let pick = null;
+  const draw = () => {
+    S.innerHTML = `<div class="file" style="max-width:520px;margin:10px auto 0"><span class="stuck-on">${pick || ""}</span><b>${st.title}</b><div>${st.page()}</div></div><div class="stickers">${STICKERS.map(x => `<button class="stk${pick === x ? " on" : ""}" data-k="${x}">${x}</button>`).join("")}</div>
+      <div class="row"><button class="btn" id="open" ${pick ? "" : "disabled"}>Put the pages in my book</button></div>`;
+    S.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { pick = b.dataset.k; draw(); });
+    $("open").onclick = () => { ST.done[st.id] = 1; ST.stick[st.id] = pick; save(); post({ type: "station", id: st.id });
+      guide("Your book is getting thicker!"); S.innerHTML = `<div class="center" style="padding:16px"><div class="movein">${st.it}</div></div>` + nextRow("Back to my book"); $("next").onclick = next; };
+  };
+  draw();
+}));
+
+/* ---------- getting around ---------- */
+function trail(label, n, total){
+  $("where").textContent = label || "My book";
+  $("trail").innerHTML = (label ? `<button class="btn quiet small" id="toHub">← My book</button>` : "") + (total ? `<div class="dots">${Array.from({ length: total }, (_, i) => `<i class="${i < n ? "done" : i === n ? "now" : ""}"></i>`).join("")}</div>` : "");
+  const b = $("toHub"); if (b) b.onclick = desk;
+}
+function run(st){
+  let i = 0; setPeek(null); setGuide(st.g);
+  const go = () => { if (i >= st.steps.length) return desk(); setBoard(null); trail(st.label, i, st.steps.length); toTop(); if (window.__setJob) window.__setJob(st.id + ":" + i); st.steps[i](() => { i++; go(); }); };
+  go();
+}
+const deskHTML = () => { const nx = STATIONS.findIndex(s => !ST.done[s.id]);
+  return `<div class="bookdesk"><div class="deskbook"><div class="dbcover">${T().em}<b>${esc(ST.title || "All About " + T().name)}</b><small>${ST.name ? "by " + esc(ST.name) : "by ___"}</small></div>
+    <div class="dbpages">${STATIONS.map((s, i) => { const k = ST.done[s.id] ? "full" : i === nx ? "next" : "soon";
+      return `<button class="nook ${k}" data-st="${s.id}">${k === "next" ? `<span class="badge">▶ Next up</span>` : ""}${k === "full" && ST.stick[s.id] ? `<span class="stuck-on">${ST.stick[s.id]}</span>` : ""}<span class="it">${s.it}</span><b>${i + 1}. ${s.title}</b><small>${k === "full" ? "pages done" : k === "next" ? "tap to start" : "not yet"}</small><span class="whoface">${FACES[s.g]}</span></button>`; }).join("")}</div></div></div>`; };
+function desk(){
+  setPeek(null); setBoard(null); setGuide("rivera"); trail("", 0, 0); toTop();
+  const n = STATIONS.filter(s => ST.done[s.id]).length, nx = STATIONS.find(s => !ST.done[s.id]);
+  guide(n === 0 ? "Let’s start with the Source Shelf. Tap the glowing page!" : nx ? `Your book is growing! Next up: ${nx.title}.` : "Your book is finished. Let’s take it to the class library!");
+  S.innerHTML = deskHTML() + (nx ? "" : `<div class="row"><button class="btn" id="grand">🎉 Launch my book</button></div>`);
+  S.querySelectorAll("[data-st]").forEach(b => b.onclick = () => run(STATIONS.find(s => s.id === b.dataset.st)));
+  const g = $("grand"); if (g) g.onclick = launch;
+}
+function launch(){
+  trail("Book launch", 0, 0); setGuide("rivera");
+  visitors(() => bookHTML(true), [
+    N("👧🏻", "What is your book called? Point to the [[title]].", ["cover"], `“${ST.title || T().titles[0][1]}.” I want to read it!`, "The title tells what the whole book is about.", { hint: "Look on the cover." }),
+    N("👦🏾", `Which chapter tells about ${T().chapters[1][0].toLowerCase()}? Point to the [[header]].`, ["ch1", "toc1"], "Found it! Headers make chapters easy to find.", "A header is a mini-title for one chapter.", { hint: "Look for the chapter with that header, or check the Contents page." }),
+    N("🧒🏼", `Is “${T().opinions[0][0]}” a fact? Point to the [[page]] it is on.`, ["op0"], "It is on What I Think, so it is an opinion!", "Opinions tell what someone thinks or feels.", { hint: "Look on the What I Think page." }),
+    N("👩🏽", "What was the PROBLEM in your story? Point to it.", ["tr1"], "Oh no! But I bet it gets fixed.", "The problem is the thing that goes wrong.", { hint: "Look at the story page for the part that says Problem." })
+  ], { ask: "Tap the part of your book that answers.", first: "The class is here for your book launch! Help them find things in your book." })(() => {
+    post({ type: "final", title: ST.title, name: ST.name, topic: T().name }); trail("My book is published!", 0, 0); toTop();
+    guide(`Congratulations, author! “${ST.title || T().titles[0][1]}” is on the class library shelf.`);
+    S.innerHTML = `<div class="tour"><section><h3>📕 My whole book</h3>${bookHTML(false)}</section></div><p class="center" style="margin-top:12px;color:#1F7A4E">Your book is saved in your Gallery.</p>` + nextRow("Back to my book"); $("next").onclick = desk;
+  });
+}
+function intro(){
+  trail("Welcome back", 0, 0); $("trail").innerHTML = ""; setGuide("rivera");
+  const pickTopic = (next) => {
+    guide("What should your book be about? Pick a topic!");
+    S.innerHTML = `<div class="topics">${Object.keys(TOPICS).map(k => `<button class="topic" data-k="${k}"><span class="tem">${TOPICS[k].em}</span><b>${TOPICS[k].name}</b></button>`).join("")}</div>`;
+    S.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { ST.topic = b.dataset.k; save(); next(); });
+  };
+  const screens = [
+    tell("Hi again! Look who came back to help you. This time, YOU are the author!", `<div class="card center"><div class="reunion">${["ames", "hana", "rivera", "quinn"].map(k => `<span>${FACES[k]}</span>`).join("")}</div><h3>Mr. Ames, Hana, Mr. Rivera, and Ms. Quinn</h3><p>You are going to write your very own book.</p></div>`, "Let’s make a book!"),
+    pickTopic,
+    tell(`Great choice! Each of us will help you make part of your book about ${TOPICS[ST.topic || "turtle"].name.toLowerCase()}.`, `<div class="card"><h3>Your book will have</h3><p>📚 Sources · 🦁 a title and chapters · 📰 fact pages · 🌻 a story · ✏️ an editor’s check</p></div>`, "To my book")];
+  let i = 0; const go = () => { if (i >= screens.length) { ST.intro = true; save(); return desk(); }
+    if (i === 2) screens[2] = tell(`Great choice! Each of us will help you make part of your book about ${T().name.toLowerCase()}.`, `<div class="card"><h3>Your book will have</h3><p>📚 Sources · 🦁 a title and chapters · 📰 fact pages · 🌻 a story · ✏️ an editor’s check</p></div>`, "To my book");
+    screens[i](() => { i++; go(); }); }; go();
+}
+const HELPTEXT = "Fact pages teach true facts. Poems have lines and rhyme. Stories have characters with a problem. Ads want you to do something. A title fits the whole book, and a header fits one chapter. A fact can be checked, and an opinion is what someone thinks. A sentence starts with a capital and ends with a period or a question mark.";
+$("helpBtn").onclick = () => { $("help").hidden = false; };
+$("helpClose").onclick = () => { $("help").hidden = true; };
+$("helpRead").onclick = () => speak(HELPTEXT);
+setTimeout(() => ST.intro && ST.topic ? desk() : intro(), 50);
+})();
+</script>
+</body>
+</html>

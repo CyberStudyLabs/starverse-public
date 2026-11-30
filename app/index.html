@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Starverse</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⭐</text></svg>">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>html,body{margin:0;background:#0B1026;}</style>
+</head>
+<body><div id="root"></div>
+<script>
+/* Classroom mode (default): keep Mission progress in this tab only. Home mode: save on this device. */
+(function(){try{var real=window.localStorage;if(real.getItem('sv_mode')==='home')return;var ss=window.sessionStorage,pass={sv_mode:1,starverse_pin:1};
+var w={getItem:function(k){return pass[k]?real.getItem(k):ss.getItem(k);},setItem:function(k,v){if(!pass[k])ss.setItem(k,v);},removeItem:function(k){if(!pass[k])ss.removeItem(k);},clear:function(){ss.clear();},key:function(i){return ss.key(i);},get length(){return ss.length;}};
+Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return w;}});}catch(e){}})();
+</script>
+<script src="app.js"></script></body>
+</html>

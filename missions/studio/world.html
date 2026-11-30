@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Studio — Build the World</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: dark;
+  --neb:#6832F6; --orbit:#22D3EE; --star:#FFD93D; --solar:#FF8A3D; --mag:#FF5ACD; --mint:#7CFBB2;
+  --cloud:#F5F8FF; --lilac:#EEF0FF; --ink:#141A33; --sub:#4B5580; --ok:#127A4A; --no:#B3281F; --accent:#FF8A3D;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ color-scheme:light; } }
+:root[data-theme="light"]{ color-scheme:light; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+*{ box-sizing:border-box; }
+body{ margin:0; min-height:100%; background:radial-gradient(1200px 600px at 20% -10%,#2D3B78 0%,#0B1026 55%,#050A1A 100%); color:#E8ECFF; font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:960px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:#fff; line-height:1.05; }
+h1 span{ color:var(--accent); }
+.sub{ font-weight:800; color:#AEB8E8; margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.steps{ display:flex; gap:6px; margin:8px 0 12px; }
+.dot{ width:16px; height:16px; border-radius:50%; background:#2D3768; } .dot.now{ background:var(--star); outline:3px solid var(--accent); } .dot.done{ background:var(--mint); }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.bubble{ position:relative; flex:1; background:var(--cloud); color:var(--ink); border-radius:18px; padding:12px 16px; font-weight:700; font-size:18px; line-height:1.45; }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--cloud); transform:rotate(45deg); }
+.speak{ border:none; background:var(--lilac); color:#3B2BA0; border-radius:999px; padding:5px 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; margin-top:6px; }
+.panel{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:16px; }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--lilac); color:#3B2BA0; } .btn.dark{ background:#2D3768; color:#fff; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.fb{ font-weight:800; font-size:16px; min-height:22px; margin-top:8px; text-align:center; } .fb.ok{ color:var(--ok); } .fb.no{ color:var(--no); }
+.center{ text-align:center; }
+.q{ font-weight:800; font-size:19px; text-align:center; margin-top:12px; }
+.order{ display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap; background:#fff; border:3px solid #D7DCF5; border-radius:18px; padding:12px 16px; }
+.order .em{ font-size:44px; } .order .big{ font-family:'Baloo 2'; font-weight:800; font-size:30px; }
+.stage2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px; } @media (max-width:760px){ .stage2{ grid-template-columns:1fr; } }
+.box{ background:#fff; border:3px solid #D7DCF5; border-radius:18px; padding:12px; }
+.box h3{ margin:0 0 6px; font-size:17px; } .box.locked{ opacity:.45; }
+.entry{ display:flex; align-items:center; justify-content:center; gap:8px; }
+.screen{ font-family:'Baloo 2'; font-size:34px; font-weight:800; min-width:170px; height:58px; border-radius:14px; background:var(--lilac); border:3px solid #D7DCF5; display:flex; align-items:center; justify-content:center; color:var(--neb); padding:0 12px; }
+.numpad{ display:inline-grid; grid-template-columns:repeat(5,50px); gap:6px; margin-top:8px; }
+.key{ height:46px; border:none; border-radius:12px; background:var(--lilac); font-family:'Baloo 2'; font-size:22px; font-weight:800; cursor:pointer; color:var(--ink); }
+.key.wide{ grid-column:span 2; } .key.go{ background:var(--neb); color:#fff; }
+.key:focus-visible{ outline:3px solid var(--neb); }
+.area{ border-collapse:collapse; margin:0 auto; }
+.area th{ font-family:'Baloo 2'; font-weight:800; font-size:22px; color:var(--sub); padding:4px 10px; }
+.area td{ border:3px solid #6832F6; padding:0; }
+.cellbtn{ display:block; min-width:110px; height:64px; border:none; background:#F4F0FF; font-family:'Baloo 2'; font-weight:800; font-size:24px; color:var(--neb); cursor:pointer; }
+.cellbtn.sel{ background:#FFF7DB; outline:3px solid var(--star); outline-offset:-3px; } .cellbtn.done{ background:#DDF6E8; color:var(--ok); }
+.cellbtn:focus-visible{ outline:3px solid var(--neb); outline-offset:-3px; }
+.work3{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; } @media (max-width:760px){ .work3{ grid-template-columns:1fr; } }
+.wcard{ background:#fff; border:3px solid #D7DCF5; border-radius:16px; padding:10px; cursor:pointer; font-family:inherit; color:var(--ink); text-align:center; }
+.wcard.sel{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.2); } .wcard.right{ border-color:#2FB673; background:#F1FBF5; } .wcard.wrong{ border-color:var(--no); background:#FFF3F1; }
+.wcard:focus-visible{ outline:4px solid var(--neb); }
+.mono{ font-family:'Baloo 2'; font-weight:800; font-size:22px; line-height:1.15; text-align:right; display:inline-block; }
+.mono .ln{ border-top:3px solid var(--ink); }
+.chunks{ display:grid; grid-template-columns:auto auto auto; gap:4px 16px; font-family:'Baloo 2'; font-weight:800; font-size:22px; justify-content:center; }
+.chunks .neg{ color:var(--no); } .chunks .grp{ color:var(--neb); }
+.choice{ border:3px solid #D7DCF5; background:#fff; border-radius:14px; padding:9px 16px; font-family:'Baloo 2','Nunito',sans-serif; font-size:20px; font-weight:800; color:var(--ink); cursor:pointer; }
+.choice:focus-visible{ outline:4px solid var(--neb); outline-offset:2px; }
+.choice.right{ border-color:#2FB673; background:#DDF6E8; } .choice.wrong{ border-color:var(--no); background:#FDE4E1; }
+.choice.sel{ border-color:var(--neb); background:#EEE7FF; }
+.help-card{ position:fixed; inset:0; background:rgba(5,10,26,.7); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:18px; max-width:600px; width:100%; }
+.board{ background:rgba(255,255,255,.06); border:2px solid #2D3768; border-radius:16px; padding:10px 12px; margin-bottom:12px; }
+.board .lst{ display:flex; gap:6px; flex-wrap:wrap; }
+.board .st{ display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; color:#AEB8E8; background:#141C40; }
+.board .st.done{ color:#7CFBB2; } .board .st.now{ background:var(--neb); color:#fff; }
+.board .what{ margin-top:8px; font-weight:700; font-size:15px; color:#E8ECFF; }
+.board .what b{ color:var(--star); }
+.expr{ display:flex; flex-wrap:wrap; gap:4px; justify-content:center; align-items:center; font-family:'Baloo 2'; font-weight:800; font-size:34px; background:#fff; border:3px solid #D7DCF5; border-radius:18px; padding:12px; min-height:76px; }
+.tok{ padding:0 4px; } .tok.grp{ color:#B65B12; } .tok.brk{ color:#C2185B; }
+.opbtn{ border:none; background:var(--lilac); color:var(--neb); border-radius:12px; font-family:'Baloo 2'; font-weight:800; font-size:30px; min-width:46px; height:52px; cursor:pointer; }
+.opbtn:hover{ background:#E2D9FF; } .opbtn.bad{ background:#FDE4E1; color:var(--no); } .opbtn:focus-visible{ outline:3px solid var(--neb); }
+.hist{ font-family:'Baloo 2'; font-weight:800; font-size:20px; color:var(--sub); text-align:center; line-height:1.5; margin-top:8px; }
+.slotp{ border:2px dashed #B9AEEA; background:#F7F4FF; border-radius:10px; min-width:26px; height:46px; cursor:pointer; font-family:'Baloo 2'; font-size:30px; font-weight:800; color:#B65B12; }
+.slotp.on{ border-style:solid; border-color:#B65B12; background:#FFF4EA; }
+.tiles{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:10px; }
+.tile{ border:none; border-radius:12px; min-width:48px; height:50px; padding:0 12px; font-family:'Baloo 2'; font-weight:800; font-size:24px; cursor:pointer; background:var(--lilac); color:var(--ink); }
+.tile.var{ background:#FFF4D6; color:#8A5A00; } .tile.grp{ background:#FFE9DA; color:#B65B12; } .tile.op{ background:#EDE7FF; color:var(--neb); }
+.tile:focus-visible{ outline:3px solid var(--neb); }
+.build{ display:flex; flex-wrap:wrap; gap:4px; justify-content:center; align-items:center; min-height:70px; font-family:'Baloo 2'; font-weight:800; font-size:30px; background:#fff; border:3px dashed #B9AEEA; border-radius:16px; padding:10px; }
+.build .v{ color:#8A5A00; } .build .g{ color:#B65B12; } .build .o{ color:var(--neb); }
+.rcard{ border:3px solid #D7DCF5; background:#fff; border-radius:16px; padding:12px 14px; text-align:left; cursor:pointer; font-family:inherit; color:var(--ink); }
+.rcard.on{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.2); } .rcard b{ font-size:17px; } .rcard:focus-visible{ outline:4px solid var(--neb); }
+.demo{ display:grid; grid-template-columns:1fr 1fr; gap:14px; } @media (max-width:700px){ .demo{ grid-template-columns:1fr; } }
+.check{ border:3px solid #D7DCF5; background:#fff; border-radius:16px; padding:12px; margin-top:10px; }
+.check.ok{ border-color:#2FB673; background:#F1FBF5; } .check.fix{ border-color:var(--solar); background:#FFF4EA; }
+.tbl{ border-collapse:collapse; margin:0 auto; font-weight:800; font-size:18px; }
+.tbl th, .tbl td{ border:2px solid #D7DCF5; padding:6px 12px; text-align:center; background:#fff; min-width:54px; }
+.tbl th{ background:var(--lilac); } .tbl td.done{ background:#DDF6E8; color:#127A4A; } .tbl td.cur{ background:#FFF7DB; outline:3px solid var(--star); outline-offset:-3px; }
+.gbox{ background:#0F1636; border-radius:16px; padding:8px; display:inline-block; }
+.gbox svg{ display:block; max-width:100%; height:auto; touch-action:none; }
+.nudge{ display:flex; flex-direction:column; gap:6px; }
+.nudge button{ width:54px; height:44px; border:none; border-radius:12px; background:var(--lilac); font-size:22px; font-weight:800; cursor:pointer; color:var(--ink); }
+.arr{ display:inline-grid; gap:6px; background:#0F1636; padding:12px; border-radius:14px; }
+.arr .d{ width:22px; height:22px; border-radius:50%; background:#7CFBB2; display:flex; align-items:center; justify-content:center; font-size:13px; }
+.arr.bad .d.last{ background:#FF8A3D; } .arr.line .d{ background:#22D3EE; }
+.stepper{ display:inline-flex; align-items:center; gap:8px; background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:6px 10px; font-weight:800; }
+.stepper button{ width:42px; height:42px; border-radius:10px; border:none; background:var(--lilac); font-size:22px; font-weight:800; cursor:pointer; color:var(--ink); }
+.stepper .v{ font-family:'Baloo 2'; font-size:28px; min-width:30px; text-align:center; }
+.bugcard{ border:3px solid #FFB4A8; background:#FFF4F2; border-radius:16px; padding:12px 14px; }
+.bugcard h3{ margin:0 0 4px; color:#B3281F; }
+.chip{ display:inline-block; border-radius:999px; padding:4px 12px; font-weight:800; font-size:14px; margin:2px; }
+.chip.p{ background:#E6FBFF; color:#0E7490; } .chip.c{ background:#E2F6EA; color:#127A4A; } .chip.u{ background:var(--lilac); color:var(--sub); }
+.cl{ display:grid; gap:8px; }
+.cli{ display:flex; align-items:center; gap:10px; background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:10px 14px; font-weight:800; }
+.cli.done{ border-color:#2FB673; background:#F1FBF5; } .cli.now{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.15); }
+.cli .ic{ font-size:26px; } .cli .st{ margin-left:auto; font-size:14px; }
+.slot{ width:56px; height:52px; border-radius:12px; border:3px solid #D7DCF5; background:#fff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; color:var(--neb); font-family:'Baloo 2'; font-weight:800; font-size:28px; }
+.slot.on{ border-color:var(--neb); box-shadow:0 0 0 3px rgba(104,50,246,.2); }
+.pair{ display:inline-flex; align-items:center; gap:4px; font-family:'Baloo 2'; font-size:30px; font-weight:800; }
+.gridbox{ background:#0F1636; border-radius:16px; padding:8px; display:inline-block; } .gridbox svg{ display:block; max-width:100%; height:auto; }
+.poster{ border-radius:22px; padding:22px; color:#fff; background:linear-gradient(150deg,#2D3B78,#6832F6 55%,#FF5ACD); text-align:center; }
+.poster h2{ font-family:'Baloo 2'; font-size:44px; margin:4px 0; line-height:1; }
+.poster .rule{ display:inline-block; background:rgba(255,255,255,.15); border-radius:12px; padding:6px 12px; font-family:'Baloo 2'; font-weight:800; font-size:20px; margin:4px; }
+.bigbtn{ font-family:'Baloo 2'; font-weight:800; font-size:30px; padding:18px 40px; border-radius:999px; border:none; background:linear-gradient(90deg,#FF8A3D,#FF5ACD); color:#fff; cursor:pointer; box-shadow:0 8px 24px rgba(255,90,205,.4); }
+.probline{ font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:30px; text-align:center; margin:16px 0 14px; color:var(--ink); }
+.instr{ font-weight:800; font-size:20px; text-align:center; color:#3B2BA0; background:#EEE7FF; border:2px solid #C9B8FF; border-radius:14px; padding:10px 14px; margin:14px auto 0; max-width:640px; }
+.talk > svg{ flex:none; background:#E8ECFF; border:2px solid #AEB8E8; border-radius:18px; padding:3px; }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>🌍 Build the <span>World</span></h1><div class="sub">Game Studio · Turbo Rush 🏎️</div></div>
+    <button class="btn dark help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="66" height="80" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M14 82 Q12 56 35 54 Q58 56 56 82 Z" fill="#6832F6"/><rect x="29" y="46" width="12" height="10" fill="#B07A57"/>
+      <circle cx="35" cy="36" r="16" fill="#B07A57"/><path d="M18 34 Q16 12 35 12 Q54 12 52 34 Q48 22 35 22 Q22 22 18 34Z" fill="#1C2444"/>
+      <rect x="15" y="30" width="6" height="12" rx="3" fill="#22D3EE"/><rect x="49" y="30" width="6" height="12" rx="3" fill="#22D3EE"/><path d="M18 30 Q35 4 52 30" stroke="#22D3EE" stroke-width="3" fill="none"/>
+      <circle cx="29" cy="38" r="2.4" fill="#141A33"/><circle cx="41" cy="38" r="2.4" fill="#141A33"/><path d="M29 44 Q35 49 41 44" stroke="#5A2E1E" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--neb)">Field briefing: big-number building</div>
+    <p style="font-weight:700;font-size:17px;line-height:1.55;margin:8px 0">🎯 <b>Trap the answer first.</b> Low estimate (an easy number that's too small) → high estimate (an easy number that's too big) → pick a number in between.<br>🟪 <b>Area model:</b> break each number into parts, multiply every pair, then add.<br>⚠️ In the standard algorithm, the tens row gets a 0 at the end.<br>✂️ <b>Dividing:</b> take away big groups first, then smaller ones. Add up the groups.<br>🌲 <b>Leftovers:</b> "full" drops the leftover. "Enough for everything" needs one more.</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+
+<script>try{var __h=location.hash.slice(1);window.STUDIO=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.STUDIO={};}</script><script>
+(function(){
+  var D = window.STUDIO || {};
+  var GEN = {
+    racing:  { genre: "Racing game", em: "🏎️", title: "Turbo Rush", stat: "top speed", icon: "⚡", item: "⚡", items: "boost pads", tree: "trackside trees", prize: ["trophy podium", "🏆", 5, 5] },
+    farm:    { genre: "Cozy farm game", em: "🌻", title: "Harvest Hollow", stat: "harvest size", icon: "🥕", item: "🥕", items: "carrot patches", tree: "apple trees", prize: ["golden egg", "🥚", 9, 9] },
+    mystery: { genre: "Mystery adventure", em: "🕵️", title: "The Clocktower Case", stat: "flashlight power", icon: "🔦", item: "🔎", items: "clues", tree: "garden hedges", prize: ["secret map", "🗺️", 8, 9] },
+    rhythm:  { genre: "Rhythm game", em: "🎵", title: "Beat Blast", stat: "combo meter", icon: "🎵", item: "💡", items: "spotlights", tree: "potted palms", prize: ["gold record", "📀", 5, 9] },
+  };
+  var g = GEN[D.genre] || GEN.racing, title = D.title || g.title;
+  window.studioV = { title: title, em: g.em, genre: g.genre, stat: g.stat, Stat: g.stat[0].toUpperCase() + g.stat.slice(1), icon: g.icon, item: g.item, items: g.items, tree: g.tree };
+  var SCORE = {
+    A: { words: "Triple the coins, then add a 20-point starter bonus.", T: [3, "*", "c", "+", 20] },
+    B: { words: "Add a 20-point starter bonus to the coins, then split it evenly between 2 teammates.", T: ["(", "c", "+", 20, ")", "/", 2] },
+    C: { words: "Add the coins and stars, triple that, add a 20-point starter — and double everything if you finished without crashing.", T: [2, "*", "[", 3, "*", "(", "c", "+", "s", ")", "+", 20, "]"] },
+  };
+  var sc = SCORE[D.scoreK] || SCORE.C, T = D.scoreT || sc.T;
+  var SYMS = { "*": "×", "/": "÷", "+": "+", "-": "−", c: "coins", s: "stars" };
+  var GROW = { A: ["adding", 6, "y = x + 6"], B: ["multiplying", 6, "y = 6x"], C: ["multiplying", 3, "y = 3x"] }, gr = GROW[D.growK] || GROW.B;
+  window.studioME = { title: title, em: g.em, genre: g.genre, stat: g.stat, prize: g.prize[0], trophyEm: g.prize[1], trophy: [g.prize[2], g.prize[3]],
+    scoreWords: sc.words, scoreT: T, scoreShow: T.map(function(t){ return SYMS[t] || t; }).join(" ").replace(/\( /g, "(").replace(/ \)/g, ")").replace(/\[ /g, "[").replace(/ \]/g, "]"),
+    growKind: gr[0], grow: gr[1], growShow: gr[2], coins: D.coins || 245 };
+
+  var css = document.createElement("style"); css.textContent = ".okbanner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,10,26,.35);z-index:30}.okbanner .card{background:#127A4A;color:#fff;border-radius:24px;padding:22px 36px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3);animation:okpop .25s ease-out;min-width:260px;font-family:Nunito,system-ui,sans-serif}.okbanner .t{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:40px;line-height:1}.okbanner .s{font-weight:800;font-size:16px;margin-top:4px;opacity:.9}.okbanner .b2{height:8px;background:rgba(255,255,255,.3);border-radius:99px;margin-top:12px;overflow:hidden}.okbanner .b2 i{display:block;height:100%;width:0;background:#7CFBB2;animation:okfill linear forwards}@keyframes okpop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}@keyframes okfill{to{width:100%}}"; document.head.appendChild(css);
+  window.pause = function(ms, cb, big){ var sy = document.getElementById("say"); var said = (sy && sy.textContent || "").trim(); var msg = said && !/…$/.test(said) ? said : (big ? "Next step coming up…" : "Nice work — moving on…"); var t = Math.max(ms, Math.min(6000, 1400 + msg.length * 38)); var el = document.createElement("div"); el.className = "okbanner"; el.innerHTML = '<div class="card"><div class="t">' + (big ? "✓ Step complete!" : "✓ Correct!") + '</div><div class="s" style="font-size:19px;max-width:520px;line-height:1.4;margin:8px auto 0">' + msg + '</div><div class="b2"><i style="animation-duration:' + (t - 150) + 'ms"></i></div></div>'; document.body.appendChild(el); setTimeout(function(){ el.remove(); window.__lastBanner = Date.now(); cb(); }, t); };
+  window.studioPost = function(m){ try { m.__studio = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  // log each station job once it's finished: first try = no wrong answers anywhere in that job
+  var cur = null, miss = 0, seen = new WeakMap();
+  Object.defineProperty(window, "__job", { configurable: true, get: function(){ return cur; }, set: function(v){
+    if (v === cur) return;
+    if (cur) window.studioPost({ type: "log", job: cur, ok: miss === 0 });
+    cur = v; miss = 0;
+    if (v === "end") window.studioPost({ type: "done" });
+  } });
+  function check(el){
+    if (!el || !el.classList || !el.classList.contains("fb")) return;
+    var txt = (el.textContent || "").trim(), sig = el.className + "|" + txt;
+    if (!txt || seen.get(el) === sig) return; seen.set(el, sig);
+    if (el.classList.contains("no")) miss++;
+  }
+  function start(){
+    document.querySelectorAll(".sub").forEach(function(e){ if (/Game Studio ·/.test(e.textContent) && D.genre) e.textContent = "Game Studio · " + title + " " + g.em; });
+    new MutationObserver(function(ms){ ms.forEach(function(m){
+      if (m.type === "attributes") check(m.target);
+      else if (m.type === "characterData") check(m.target.parentElement);
+      m.addedNodes && m.addedNodes.forEach(function(n){ if (n.nodeType === 1) { check(n); n.querySelectorAll && n.querySelectorAll(".fb").forEach(check); } else check(n.parentElement); });
+    }); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"], characterData: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.studioPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const BOARD = [["🗺️", "Map the level"], ["🌍", "Build the world", "One level isn't a game. You design all 12 levels — and the game needs exact totals for everything you put in them."], ["🧮", "Write the scoring rules"], ["📈", "Design leveling up"], ["🐞", "Fix the bugs"], ["🚀", "Launch day"]];
+  const CUR = 1;
+  $("board").innerHTML = `<div style="font-weight:800;font-size:13px;color:#AEB8E8;margin-bottom:6px">📋 PRODUCTION BOARD</div><div class="lst">${BOARD.map((b, i) => `<span class="st ${i < CUR ? "done" : i === CUR ? "now" : ""}">${i < CUR ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div><div class="what">Today's step: <b>${BOARD[CUR][1]}</b> — ${BOARD[CUR][2]}</div>`;
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} };
+  $("speak").onclick = () => read(say);
+  const HELP = "Trap the answer first: a low estimate that's too small, a high estimate that's too big, then pick a number in between. Area model: break each number into parts, multiply every pair, then add. In the standard algorithm, the tens row gets a zero at the end. Dividing: take away big groups first. Leftovers: full drops the leftover, enough for everything needs one more.";
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+  const V = window.studioV;
+  const SYM = { "*": "×", "/": "÷", "+": "+", "-": "−" };
+  const fmt = (n) => n.toLocaleString("en-US");
+  const MY = {};   // his design decisions
+
+  function pad(box, { max = 5, onEnter }){
+    let v = "";
+    const draw = () => {
+      box.innerHTML = `<div class="entry"><div class="screen" aria-live="polite">${v ? fmt(+v) : "&nbsp;"}</div></div>
+        <div class="center"><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button class="key" data-d="${d}">${d}</button>`).join("")}<button class="key" data-d="del" aria-label="erase">⌫</button><button class="key wide go" data-d="ok">✓ Check</button></div></div>`;
+      box.querySelectorAll(".key").forEach(k => k.onclick = () => {
+        const d = k.dataset.d;
+        if (d === "del") { v = v.slice(0, -1); return draw(); }
+        if (d === "ok") { if (!v) return; if (onEnter(+v) === "clear") { v = ""; draw(); } return; }
+        if (v.length < max) { v = (v + d).replace(/^0+(\d)/, "$1"); draw(); }
+      });
+    };
+    draw();
+  }
+  const calc = (a, op, b) => op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : a / b;
+  const OPN = { "+": "adding", "-": "subtracting", "*": "multiplying", "/": "dividing" };
+  function smartPad(box, { a, op, b, onRight }){
+    const ans = calc(a, op, b);
+    box.innerHTML = `<div class="sp"></div><div class="fb no spf"></div>`;
+    pad(box.querySelector(".sp"), { onEnter: (v) => {
+      if (v === ans) { onRight(v); return; }
+      const other = ["+", "-", "*", "/"].filter(o => o !== op).find(o => calc(a, o, b) === v);
+      const msg = other ? `Check your operation — that's ${fmt(a)} ${SYM[other]} ${fmt(b)}, but this step is ${fmt(a)} ${SYM[op]} ${fmt(b)}.` : Math.abs(v - ans) <= Math.max(10, ans * 0.15) ? `So close — check your ${OPN[op]}: ${fmt(a)} ${SYM[op]} ${fmt(b)}.` : "Read it again — are you using the right numbers?";
+      box.querySelector(".spf").textContent = msg; talk(msg); return "clear";
+    } });
+  }
+  function choose(box, opts, right, hint, onRight, yay){
+    box.innerHTML = `<div class="row">${opts.map(o => `<button class="choice" data-o="${o}">${o}</button>`).join("")}</div><div class="fb fbP"></div>`;
+    const fb = box.querySelector(".fbP");
+    box.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+      if (b.dataset.o === right) { b.classList.add("right"); fb.className = "fb fbP ok"; fb.textContent = "✓"; box.querySelectorAll(".choice").forEach(x => x.disabled = true); talk(yay); onRight(); }
+      else { b.classList.add("wrong"); fb.className = "fb fbP no"; fb.textContent = typeof hint === "function" ? hint(b.dataset.o) : hint; talk(fb.textContent); }
+    });
+  }
+  function designPick(box, { title, opts, render: show, onPick }){
+    let pick = null;
+    const draw = () => {
+      box.innerHTML = `<div class="q" style="margin-top:0">${title}</div><div style="display:grid;gap:10px;margin-top:8px">${opts.map((o, i) => `<button class="rcard${pick === i ? " on" : ""}" data-i="${i}">${show(o)}</button>`).join("")}</div><div class="row"><button class="btn go" id="dp" ${pick === null ? "disabled" : ""}>✔ Lock it in</button></div>`;
+      box.querySelectorAll(".rcard").forEach(b => b.onclick = () => { pick = +b.dataset.i; draw(); });
+      box.querySelector("#dp").onclick = () => onPick(opts[pick]);
+    };
+    draw();
+  }
+
+  /* ---------- trap the answer: low → high → middle ---------- */
+  function trap(box, { low, high, why, onDone }){
+    // low/high = { a, op, b, words }
+    let lo = null, hi = null;
+    const go = () => {
+      if (lo === null) {
+        box.innerHTML = `<h3>🎯 Step 1 · Trap the answer</h3><div class="instr" style="font-size:17px;margin-top:4px">${low.words}</div><div class="probline">Low: ${fmt(low.a)} ${SYM[low.op]} ${fmt(low.b)} = ?</div><div id="tp"></div>`;
+        smartPad(box.querySelector("#tp"), { a: low.a, op: low.op, b: low.b, onRight: (v) => { lo = v; talk(`Low estimate: ${fmt(v)}. Now a high one.`); go(); } });
+      } else if (hi === null) {
+        box.innerHTML = `<h3>🎯 Step 1 · Trap the answer</h3><div style="font-weight:800;color:#127A4A">Low: ${fmt(lo)} ✓</div><div class="instr" style="font-size:17px">${high.words}</div><div class="probline">High: ${fmt(high.a)} ${SYM[high.op]} ${fmt(high.b)} = ?</div><div id="tp"></div>`;
+        smartPad(box.querySelector("#tp"), { a: high.a, op: high.op, b: high.b, onRight: (v) => { hi = v; talk(`High estimate: ${fmt(v)}. The real answer is trapped between ${fmt(lo)} and ${fmt(hi)}. Pick a number in between.`); go(); } });
+      } else {
+        box.innerHTML = `<h3>🎯 Step 1 · Trap the answer</h3><div style="font-weight:800;color:#127A4A">Low: ${fmt(lo)} ✓ · High: ${fmt(hi)} ✓</div><div class="instr" style="font-size:17px">The answer is trapped between ${fmt(lo)} and ${fmt(hi)}. Pick any number in between.</div><div class="probline">My estimate: ?</div><div id="tp"></div><div class="fb no" id="tpf"></div>`;
+        pad(box.querySelector("#tp"), { onEnter: (n) => {
+          if (n > lo && n < hi) { box.innerHTML = `<h3>🎯 Step 1 · Trap the answer</h3><div style="font-weight:800;line-height:1.6;color:#127A4A">Low: ${fmt(lo)}<br>My estimate: ${fmt(n)}<br>High: ${fmt(hi)}</div>`; onDone({ lo, hi, est: n }); return; }
+          const m = `Pick a number BETWEEN ${fmt(lo)} and ${fmt(hi)}.`; box.querySelector("#tpf").textContent = m; talk(m); return "clear";
+        } });
+      }
+    };
+    go();
+  }
+  function payoff(box, { lo, hi, est, exact, label }){
+    const W = 560, x = (n) => 70 + (Math.max(lo, Math.min(hi, n)) - lo) / (hi - lo) * (W - 140);
+    const mark = (n, lab, col, up) => `<line x1="${x(n)}" y1="44" x2="${x(n)}" y2="${up ? 26 : 62}" stroke="${col}" stroke-width="3"/><circle cx="${x(n)}" cy="44" r="7" fill="${col}"/><text x="${x(n)}" y="${up ? 18 : 80}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="14" fill="${col}">${lab}</text>`;
+    box.innerHTML = `<h3>✅ It makes sense</h3><svg viewBox="0 0 ${W} 92" style="width:100%;height:auto"><line x1="70" y1="44" x2="${W - 70}" y2="44" stroke="#24204A" stroke-width="3"/>${mark(lo, `low ${fmt(lo)}`, "#5B6B8E", true)}${mark(hi, `high ${fmt(hi)}`, "#5B6B8E", true)}${mark(est, `estimate ${fmt(est)}`, "#B65B12", false)}${mark(exact, `exact ${fmt(exact)}`, "#127A4A", Math.abs(x(est) - x(exact)) < 90)}</svg><div class="expr" style="background:#DDF6E8;border-color:#2FB673;margin-top:6px;font-size:26px">${label} ✓</div>`;
+  }
+
+  /* area model for A × B with his numbers */
+  const parts = (n) => { const s = String(n), out = []; [...s].forEach((d, i) => { if (+d) out.push(+d * 10 ** (s.length - 1 - i)); }); return out; };
+  function areaModel(box, A, B, onDone){
+    const PA = parts(A), PB = parts(B), vals = {}; let sel = null;
+    const draw = () => {
+      const filled = Object.keys(vals).length === PA.length * PB.length;
+      box.innerHTML = `<h3>🧮 Step 2 · Exact — area model</h3>
+        <table class="area"><tr><th></th>${PA.map(a => `<th>${fmt(a)}</th>`).join("")}</tr>${PB.map(b => `<tr><th>${b}</th>${PA.map(a => { const k = `${a}x${b}`; return `<td><button class="cellbtn${vals[k] ? " done" : sel === k ? " sel" : ""}" data-k="${k}">${vals[k] ? fmt(vals[k]) : sel === k ? "?" : ""}</button></td>`; }).join("")}</tr>`).join("")}</table>
+        ${filled ? `<div class="probline">${Object.values(vals).map(fmt).join(" + ")} = ?</div><div id="am"></div>` : sel ? `<div class="probline">${fmt(+sel.split("x")[0])} × ${sel.split("x")[1]} = ?</div><div id="am"></div>` : `<div class="instr" style="font-size:16px">Tap a box to fill it.</div>`}`;
+      box.querySelectorAll(".cellbtn").forEach(b => b.onclick = () => { if (vals[b.dataset.k]) return; sel = b.dataset.k; draw(); });
+      if (filled) { const vs = Object.values(vals), tot = vs.reduce((x, y) => x + y, 0), rest = tot - vs[vs.length - 1]; smartPad(box.querySelector("#am"), { a: rest, op: "+", b: vs[vs.length - 1], onRight: (v) => onDone(v) }); box.querySelector(".probline").textContent = `${vs.map(fmt).join(" + ")} = ?`; }
+      else if (sel) { const [a, b] = sel.split("x").map(Number); smartPad(box.querySelector("#am"), { a, op: "*", b, onRight: (v) => { vals[sel] = v; sel = null; draw(); } }); }
+    };
+    draw();
+  }
+
+  const JOBS = ["why", "coins", "tiles", "methods", "stars", "trees", "secret", "smell", "end"];
+  let j = 0;
+  const steps = () => { window.__job = JOBS[j]; $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = (ms = 2600) => { if (ms < 900 || (window.__lastBanner && Date.now() - window.__lastBanner < 500)) { j++; return setTimeout(render, ms < 900 ? ms : 0); } pause(ms, () => { j++; render(); }, true); };
+  const two = (l, r) => `<div class="stage2"><div class="box" id="L">${l || ""}</div><div class="box locked" id="R">${r || `<h3>🧮 Step 2 · Exact</h3><div style="font-weight:700;color:var(--sub)">🔒 Trap the answer first.</div>`}</div></div>`;
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "why") {
+      talk(`You mapped Level 1 of ${V.title}. But one level isn't a game — ours has 12. Now you design what goes in ALL of them: coins, ground tiles, bonus stars, and forests. And here's the job nobody sees: the game needs EXACT totals for everything. The "Collect all the coins!" award needs the coin total. The artist needs the tile count. If a number's wrong, the game breaks.`);
+      S.innerHTML = `<div class="stage2" style="margin-top:0"><div class="box"><h3>🌍 What you'll design</h3><div style="font-weight:700;line-height:1.8">🪙 How many coins go in each level<br>🟩 How big Level 2 is<br>⭐ How many bonus stars to hide<br>🌲 How big each forest is</div></div>
+        <div class="box"><h3>🎯 How builders work with big numbers</h3><div style="font-weight:700;line-height:1.6">Before the exact math, <b>trap the answer</b>: an easy LOW estimate that's too small, an easy HIGH estimate that's too big — and the real answer has to land between them. If your exact answer lands outside the trap, you know something went wrong.</div></div></div>
+        <div class="row"><button class="btn go" id="go">🪙 Design the coins</button></div>`;
+      $("go").onclick = () => next(300); return;
+    }
+
+    if (job === "coins") {
+      talk("First design choice: how many coins go in EACH level? More coins means more to collect, but the levels get crowded. Pick one — all 12 levels will use it.");
+      S.innerHTML = `<div id="d"></div>`;
+      designPick($("d"), { title: "🪙 Coins per level", opts: [160, 245, 375], render: (n) => `<b>${n} coins per level</b><div style="font-weight:700;color:var(--sub)">${n === 160 ? "Roomy — easy to grab them all" : n === 245 ? "Balanced — a good challenge" : "Packed — a coin everywhere you look"}</div>`, onPick: (n) => {
+        MY.coins = n; studioPost({ type: "coins", n });
+        talk(`${n} coins per level. Now the "Collect all the coins!" award needs the exact total: ${n} coins × 12 levels. Trap it first.`);
+        S.innerHTML = `<div class="order"><span class="em">🪙</span><span class="big" style="font-size:20px">${n} coins per level × 12 levels</span></div>` + two();
+        trap($("L"), { low: { a: n, op: "*", b: 10, words: "12 is more than 10. So ×10 gives a LOW estimate." }, high: { a: n, op: "*", b: 20, words: "12 is less than 20. So ×20 gives a HIGH estimate. (Tip: double your low.)" }, onDone: (t) => {
+          $("R").classList.remove("locked");
+          areaModel($("R"), n, 12, (v) => { MY.coinTotal = v; payoff($("R"), { ...t, exact: v, label: `${fmt(v)} coins` }); talk(`${fmt(v)} coins — inside your trap, so it makes sense. That's the number on the "Collect them all!" award.`); next(3600); });
+        } });
+      } });
+      return;
+    }
+
+    if (job === "tiles") {
+      talk("Next: Level 2 is built from square ground tiles, and you decide its size. Wider means more to explore; taller means more to climb. The artist needs the exact tile count.");
+      S.innerHTML = `<div id="d"></div>`;
+      const OPTS = [[318, 24], [264, 32], [405, 21]];
+      designPick($("d"), { title: "🟩 Level 2's size", opts: OPTS, render: ([w, h]) => `<b>${w} tiles wide × ${h} tiles tall</b><div style="font-weight:700;color:var(--sub)">${w > 400 ? "Super long and low" : h > 30 ? "Tall — lots of climbing" : "Long with some hills"}</div>`, onPick: ([w, h]) => {
+        MY.w = w; MY.h = h;
+        const lowB = Math.floor(h / 10) * 10, highB = lowB + 10;
+        talk(`${w} × ${h}. Trap the tile count first.`);
+        S.innerHTML = `<div class="order"><span class="em">🟩</span><span class="big" style="font-size:20px">${w} tiles wide × ${h} tiles tall</span></div>` + two();
+        trap($("L"), { low: { a: w, op: "*", b: lowB, words: `${h} is more than ${lowB}. So ×${lowB} gives a LOW estimate.` }, high: { a: w, op: "*", b: highB, words: `${h} is less than ${highB}. So ×${highB} gives a HIGH estimate.` }, onDone: (t) => {
+          $("R").classList.remove("locked");
+          areaModel($("R"), w, h, (v) => { MY.tiles = v; payoff($("R"), { ...t, exact: v, label: `${fmt(v)} tiles` }); talk(`${fmt(v)} tiles for Level 2 — inside your trap. The artist has the count.`); next(3600); });
+        } });
+      } });
+      return;
+    }
+
+    if (job === "methods") {
+      const w = MY.w, h = MY.h, ones = h % 10, tens = h - ones, right = w * h;
+      const PA = parts(w);
+      const W = [
+        { who: "🧑🏽 Ari", kind: "Area model", ok: true, html: `<table class="area" style="font-size:14px"><tr><th></th>${PA.map(a => `<th style="font-size:15px">${a}</th>`).join("")}</tr>${[tens, ones].filter(Boolean).map(b => `<tr><th style="font-size:15px">${b}</th>${PA.map(a => `<td style="padding:5px 7px">${fmt(a * b)}</td>`).join("")}</tr>`).join("")}</table><div class="mono" style="font-size:18px;margin-top:6px">= ${fmt(right)}</div>` },
+        { who: "👧🏻 Bee", kind: "Partial products", ok: true, html: `<div class="mono">${w}<br>× ${h}<div class="ln"></div>${fmt(w * ones)}<br>${fmt(w * tens)}<div class="ln"></div>${fmt(right)}</div>` },
+        { who: "👦🏾 Cy", kind: "Standard algorithm", ok: false, html: `<div class="mono">${w}<br>× ${h}<div class="ln"></div>${fmt(w * ones)}<br>${fmt(w * tens / 10)}<div class="ln"></div>${fmt(w * ones + w * tens / 10)}</div>` },
+      ];
+      const pick = new Set(); let checked = false;
+      talk(`The artist asked three teammates to double-check your Level 2 tile count, ${w} × ${h}. Each used a different method. Select EVERY one that's correct.`);
+      const draw = (msg, cls) => {
+        S.innerHTML = `<div class="order"><span class="em">🟩</span><span class="big" style="font-size:20px">Checking your Level 2: ${w} × ${h}</span></div>
+          <div class="work3" style="margin-top:12px">${W.map((x, i) => `<button class="wcard${checked ? (x.ok ? " right" : " wrong") : pick.has(i) ? " sel" : ""}" data-i="${i}" ${checked ? "disabled" : ""}><div style="font-weight:800">${x.who} · ${x.kind}</div><div style="margin-top:8px">${x.html}</div>${pick.has(i) && !checked ? '<div style="color:var(--neb);font-weight:800;margin-top:6px">✓ selected</div>' : ""}</button>`).join("")}</div>
+          ${checked ? "" : `<div class="row"><button class="btn go" id="chk" ${pick.size ? "" : "disabled"}>Check my picks</button></div>`}
+          <div id="after"></div><div class="fb ${cls || ""}">${msg || ""}</div>`;
+        S.querySelectorAll(".wcard").forEach(b => b.onclick = () => { const i = +b.dataset.i; pick.has(i) ? pick.delete(i) : pick.add(i); draw(); });
+        const c = $("chk"); if (c) c.onclick = () => {
+          if (pick.has(0) && pick.has(1) && !pick.has(2)) {
+            checked = true; draw(`✓ Ari and Bee match your ${fmt(right)}!`, "ok");
+            talk(`Ari and Bee both got ${fmt(right)} — same as you. Cy's is way too small. What went wrong?`);
+            $("after").innerHTML = `<div class="q">What was Cy's mistake?</div><div id="c"></div>`;
+            choose($("after").querySelector("#c"), [`Forgot the 0 in the tens row (should be ${fmt(w * tens)})`, `Multiplied ${w} × ${ones} wrong`, "Added the rows wrong"], `Forgot the 0 in the tens row (should be ${fmt(w * tens)})`,
+              `Look at Cy's second row. The ${tens / 10} in ${h} is really ${tens} — so ${w} × ${tens} should be…?`, () => next(3200), `Yes — that row is ${w} × ${tens}, not ${w} × ${tens / 10}. Your trap would have caught it: Cy's answer is below your low estimate!`);
+            return;
+          }
+          if (pick.has(2)) { talk(`Check Cy's answer against your trap — is ${fmt(w * ones + w * tens / 10)} anywhere between your low and high estimates?`); return draw("One of your picks isn't right.", "no"); }
+          talk("You missed one — two of these methods got your answer. Different methods, same answer."); draw("There's another correct one.", "no");
+        };
+      };
+      draw(); return;
+    }
+
+    if (job === "stars") {
+      talk("Bonus stars! You decide how many to hide in the whole game. They'll be split evenly across all 12 levels.");
+      S.innerHTML = `<div id="d"></div>`;
+      designPick($("d"), { title: "⭐ Bonus stars to hide in the game", opts: [1536, 1728, 1920], render: (n) => `<b>${fmt(n)} stars</b><div style="font-weight:700;color:var(--sub)">split evenly across 12 levels</div>`, onPick: (N) => {
+        MY.stars = N; const per = N / 12;
+        talk(`${fmt(N)} stars ÷ 12 levels. Trap it first: use friendly numbers that 12 divides easily — 1,200 and 2,400.`);
+        S.innerHTML = `<div class="order"><span class="em">⭐</span><span class="big" style="font-size:20px">${fmt(N)} stars ÷ 12 levels</span></div>` + two();
+        trap($("L"), { low: { a: 1200, op: "/", b: 12, words: `${fmt(N)} is more than 1,200. So 1,200 ÷ 12 gives a LOW estimate.` }, high: { a: 2400, op: "/", b: 12, words: `${fmt(N)} is less than 2,400. So 2,400 ÷ 12 gives a HIGH estimate.` }, onDone: (t) => {
+          $("R").classList.remove("locked"); let left = N; const takes = [];
+          const draw = (msg) => {
+            const done = left < 12, groups = takes.reduce((a, b) => a + b, 0);
+            $("R").innerHTML = `<h3>✂️ Step 2 · Exact — take away groups of 12</h3><div class="chunks"><span></span><span>${fmt(N)}</span><span></span>${takes.map(g => `<span class="neg">−</span><span class="neg">${fmt(g * 12)}</span><span class="grp">(${g} group${g === 1 ? "" : "s"})</span>`).join("")}<span></span><span style="border-top:3px solid var(--ink)">${fmt(left)}</span><span>left</span></div>
+              ${done ? `<div class="probline">${takes.join(" + ")} = ?</div><div id="sm"></div>` : `<div class="row" style="margin-top:8px">${[100, 50, 20, 10, 5, 2, 1].map(g => `<button class="btn ghost" data-g="${g}" style="padding:8px 12px">${g} groups (${fmt(g * 12)})</button>`).join("")}</div>${takes.length ? `<div class="row"><button class="btn ghost" id="un">↩ Undo</button></div>` : ""}<div class="fb no">${msg || ""}</div>`}`;
+            $("R").querySelectorAll("[data-g]").forEach(b => b.onclick = () => { const g = +b.dataset.g; if (g * 12 > left) { const m = `${g} groups is ${fmt(g * 12)} — only ${fmt(left)} left. Try a smaller chunk.`; talk(m); return draw(m); } takes.push(g); left -= g * 12; if (left < 12) talk("Nothing left to share! Add up the groups you took."); draw(); });
+            const u = $("un"); if (u) u.onclick = () => { left += takes.pop() * 12; draw(); };
+            if (done) { const last = takes[takes.length - 1], rest = groups - last; smartPad($("sm"), { a: rest, op: "+", b: last, onRight: (v) => { MY.starsPer = v; payoff($("R"), { ...t, exact: v, label: `${v} stars per level` }); talk(`${v} stars per level — inside your trap. Check: ${v} × 12 = ${fmt(N)}.`); next(3600); } }); }
+          };
+          draw();
+        } });
+      } });
+      return;
+    }
+
+    if (job === "trees") {
+      talk(`Time to plant ${V.tree}! There are 1,000 trees to place around the map. You decide how many trees make one forest.`);
+      S.innerHTML = `<div id="d"></div>`;
+      designPick($("d"), { title: "🌲 Trees in each forest", opts: [24, 30, 45], render: (n) => `<b>${n} trees per forest</b><div style="font-weight:700;color:var(--sub)">${n < 30 ? "Lots of small forests" : n > 40 ? "A few big forests" : "Medium forests"}</div>`, onPick: (F) => {
+        const q = Math.floor(1000 / F), r = 1000 % F; MY.forest = F;
+        let step = 1;
+        const go = () => {
+          S.innerHTML = `<div class="order"><span class="em">🌲</span><span class="big" style="font-size:20px">1,000 trees ÷ ${F} per forest = ${q} R ${r}</span></div>
+            <div class="instr" style="font-size:16px">The division's done: ${q} groups of ${F}, with ${r} trees left over. But two teammates are asking two different questions…</div>
+            <div class="stage2"><div class="box"><h3>🧑🏻 The artist asks:</h3><div style="font-weight:800;font-size:18px">"How many forests will be <u>completely full</u>?"</div><div id="a1" style="margin-top:8px"></div></div>
+            <div class="box ${step < 2 ? "locked" : ""}"><h3>👩🏽 The map builder asks:</h3><div style="font-weight:800;font-size:18px">"How many forests do I need so <u>every single</u> tree gets planted?"</div><div id="a2" style="margin-top:8px"></div></div></div>`;
+          if (step === 1) choose($("a1"), [String(q - 1), String(q), String(q + 1)], String(q), (o) => +o > q ? `Only FULL forests count. The ${r} leftover trees don't fill one.` : `${q} forests fill up with ${r} trees left over. Can all ${q} be full?`, () => { step = 2; pause(1500, go); }, `${q} full forests — the ${r} leftover trees can't fill one.`);
+          else { $("a1").innerHTML = `<div style="font-weight:800;color:var(--ok)">✓ ${q} full forests</div>`; choose($("a2"), [String(q - 1), String(q), String(q + 1)], String(q + 1), (o) => +o === q ? `If you only make ${q} forests, where do the ${r} leftover trees go?` : `You need a spot for all 1,000 trees — including the ${r} leftovers.`, () => next(3000), `${q + 1} forests — ${q} full ones, plus one more for the ${r} leftovers. Same division, different answer, because the question changed!`); }
+        };
+        go();
+      } });
+      return;
+    }
+
+    if (job === "secret") {
+      const O = [{ t: "144 wide × 12 tall", ok: true }, { t: "86 wide × 20 tall", ok: false }, { t: "72 wide × 24 tall", ok: true }, { t: "132 wide × 13 tall", ok: false }];
+      const pick = new Set();
+      talk("Your last design: a SECRET level. The game's memory has room for exactly 1,728 ground tiles. Pick TWO shapes that use exactly 1,728 tiles — you'll choose your favorite later.");
+      const draw = (msg, cls) => {
+        S.innerHTML = `<div class="order"><span class="em">🔒</span><span class="big">Secret level: exactly 1,728 tiles</span></div>
+          <div class="row">${O.map((o, i) => `<button class="choice${pick.has(i) ? " sel" : ""}" data-i="${i}">${o.t}</button>`).join("")}</div>
+          <div class="row"><button class="btn go" id="chk" ${pick.size === 2 ? "" : "disabled"}>Check my TWO</button></div><div class="fb ${cls || ""}">${msg || ""}</div>`;
+        S.querySelectorAll(".choice").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (pick.has(i)) pick.delete(i); else if (pick.size < 2) pick.add(i); draw(); });
+        $("chk").onclick = () => {
+          const wrong = [...pick].filter(i => !O[i].ok);
+          if (!wrong.length) { talk("Both fit! 144 × 12 and 72 × 24 — half as wide, twice as tall, same number of tiles."); draw("✓ 144 × 12 and 72 × 24", "ok"); return next(3600); }
+          const w = O[wrong[0]]; const m = w.t.startsWith("86") ? "Check 86 × 20: that's 1,720 — so close, but the memory needs exactly 1,728." : "Check 132 × 13: 1,320 + 396 = 1,716 — not 1,728.";
+          talk(m); pick.delete(wrong[0]); draw(m, "no");
+        };
+      };
+      draw(); return;
+    }
+
+    if (job === "smell") {
+      talk("Last one. A teammate wrote in the design doc: \"Level 7 is 47 tiles wide and 38 tiles tall, so it uses 17,860 tiles.\" Trap it: is that even possible?");
+      S.innerHTML = `<div class="order"><span class="em">🤔</span><span class="big">47 × 38 = 17,860 tiles?</span></div>
+        <div class="instr">Trap it: 47 × 38 is less than 50 × 40. So the answer has to be less than ___.</div><div class="probline">50 × 40 = ?</div><div id="p"></div><div id="d"></div>`;
+      smartPad($("p"), { a: 50, op: "*", b: 40, onRight: () => {
+        $("p").innerHTML = `<div class="center" style="font-weight:800;color:#127A4A">50 × 40 = 2,000 ✓</div>`;
+        $("d").innerHTML = `<div class="q">The real answer must be less than 2,000. Is 17,860 possible?</div><div id="c"></div><div id="e"></div>`;
+        choose($("d").querySelector("#c"), ["Yes", "No — it's way too big"], "No — it's way too big", "17,860 is way more than 2,000. Can it be right?", () => {
+          $("e").innerHTML = `<div class="instr">Find the real answer: break 38 into 30 + 8.</div><div class="probline">47 × 30 = ?</div><div id="p2"></div>`;
+          smartPad($("e").querySelector("#p2"), { a: 47, op: "*", b: 30, onRight: () => {
+            $("e").innerHTML = `<div class="center" style="font-weight:800;color:#127A4A">47 × 30 = 1,410 ✓</div><div class="probline">47 × 8 = ?</div><div id="p3"></div>`;
+            smartPad($("e").querySelector("#p3"), { a: 47, op: "*", b: 8, onRight: () => {
+              $("e").innerHTML = `<div class="center" style="font-weight:800;color:#127A4A">47 × 30 = 1,410 ✓ · 47 × 8 = 376 ✓</div><div class="probline">1,410 + 376 = ?</div><div id="p4"></div>`;
+              smartPad($("e").querySelector("#p4"), { a: 1410, op: "+", b: 376, onRight: () => { talk("1,786 tiles — the teammate typed an extra 0. Your trap caught it without solving anything. Design doc fixed!"); next(3200); } });
+            } });
+          } });
+        }, "Way too big — it can't be more than 2,000.");
+      } });
+      return;
+    }
+
+    talk(`All 12 levels of ${V.title} are designed — and every total is exact. Next on the production board: writing the scoring rules!`);
+    S.innerHTML = `<div class="box" style="max-width:560px;margin:0 auto"><h3>🌍 Your world design</h3><div style="font-weight:800;line-height:1.9">🪙 ${MY.coins} coins per level → <span style="color:#127A4A">${fmt(MY.coinTotal)} coins total</span><br>🟩 Level 2: ${MY.w} × ${MY.h} → <span style="color:#127A4A">${fmt(MY.tiles)} tiles</span><br>⭐ ${fmt(MY.stars)} bonus stars → <span style="color:#127A4A">${MY.starsPer} per level</span><br>🌲 ${MY.forest} trees per forest<br>🔒 Secret level: 1,728 tiles</div></div>`;
+  }
+
+  talk("Opening the world editor…");
+  setTimeout(render, 1200);
+})();
+</script>
+</body>
+</html>

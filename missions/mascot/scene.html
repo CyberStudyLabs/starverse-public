@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Case of the Missing Mascot — The Scene</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{ color-scheme:dark; --bg:#0B1026; --navy:#2D3B78; --neb:#6832F6; --star:#FFD93D; --mint:#7CFBB2; --cloud:#F5F8FF; --lilac:#EEF0FF; --ink:#141A33; --sub:#4B5580; --ok:#127A4A; --no:#B3281F;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+:root[data-theme="light"]{ color-scheme:light; }
+*{ box-sizing:border-box; } html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+body{ margin:0; min-height:100%; background:radial-gradient(1200px 600px at 20% -10%,#2D3B78 0%,#0B1026 55%,#050A1A 100%); color:#E8ECFF; font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:960px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:#fff; line-height:1.05; } h1 span{ color:var(--star); }
+.sub{ font-weight:800; color:#AEB8E8; margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.board{ background:rgba(255,255,255,.06); border:2px solid #2D3768; border-radius:16px; padding:10px 12px; margin:8px 0 12px; }
+.board .lst{ display:flex; gap:6px; flex-wrap:wrap; }
+.board .st{ padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; color:#AEB8E8; background:#141C40; }
+.board .st.done{ color:#7CFBB2; } .board .st.now{ background:var(--neb); color:#fff; }
+.board .what{ margin-top:8px; font-weight:700; font-size:15px; } .board .what b{ color:var(--star); }
+.steps{ display:flex; gap:6px; margin:0 0 12px; } .dot{ width:16px; height:16px; border-radius:50%; background:#2D3768; } .dot.now{ background:var(--star); outline:3px solid var(--neb); } .dot.done{ background:var(--mint); }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.talk > svg{ flex:none; background:#E8ECFF; border:2px solid #AEB8E8; border-radius:18px; padding:3px; }
+.bubble{ position:relative; flex:1; background:var(--cloud); color:var(--ink); border-radius:18px; padding:12px 16px; font-weight:700; font-size:18px; line-height:1.5; }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--cloud); transform:rotate(45deg); }
+.speak{ border:none; background:var(--lilac); color:#3B2BA0; border-radius:999px; padding:5px 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; margin-top:6px; }
+.panel{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:16px; }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--lilac); color:#3B2BA0; } .btn.dark{ background:#2D3768; color:#fff; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.box{ background:#fff; border:3px solid #D7DCF5; border-radius:18px; padding:12px 14px; }
+.box h3{ margin:0 0 6px; font-size:18px; }
+.doc{ background:#FFFDF6; border:3px solid #E5D8BC; border-radius:16px; padding:14px 16px; font-size:17px; line-height:1.6; font-weight:600; }
+.doc .lab{ font-size:13px; font-weight:800; color:#8A6A2A; letter-spacing:.5px; text-transform:uppercase; }
+.doc h3{ margin:2px 0 8px; font-family:'Baloo 2'; font-size:22px; }
+.doc p{ margin:0 0 8px; }
+.q{ font-weight:800; font-size:19px; margin:14px 0 8px; }
+.opts{ display:grid; gap:8px; }
+.opt{ text-align:left; border:3px solid #D7DCF5; background:#fff; border-radius:14px; padding:11px 14px; font-family:inherit; font-size:17px; font-weight:700; color:var(--ink); cursor:pointer; }
+.opt:hover{ border-color:#B9AEEA; } .opt.wrong{ border-color:var(--no); background:#FDE4E1; } .opt.right{ border-color:#2FB673; background:#DDF6E8; }
+.opt:disabled{ cursor:default; } .opt:focus-visible{ outline:4px solid var(--neb); }
+.coach{ margin-top:10px; background:#FFF4D6; border:2px solid #F1C84B; border-radius:14px; padding:10px 14px; font-weight:800; color:#6B4E00; }
+.why{ margin-top:10px; background:#E2F6EA; border:3px solid #2FB673; border-radius:14px; padding:12px 14px; font-weight:800; color:#0F5132; font-size:17px; line-height:1.5; }
+.why b{ font-family:'Baloo 2'; font-size:20px; }
+.two{ display:grid; grid-template-columns:1.05fr 1fr; gap:14px; align-items:start; } @media (max-width:820px){ .two{ grid-template-columns:1fr; } }
+.stamps{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; } @media (max-width:700px){ .stamps{ grid-template-columns:1fr; } }
+.stamp{ border-radius:16px; padding:12px; border:3px solid; background:#fff; }
+.stamp .t{ font-family:'Baloo 2'; font-weight:800; font-size:20px; letter-spacing:1px; }
+.stamp.imp{ border-color:#B3281F; } .stamp.imp .t{ color:#B3281F; }
+.stamp.exp{ border-color:#C77700; } .stamp.exp .t{ color:#A36000; }
+.stamp.pos{ border-color:#2D3B78; } .stamp.pos .t{ color:#2D3B78; }
+.chip{ display:inline-block; border-radius:8px; padding:3px 9px; font-weight:800; font-size:13px; letter-spacing:.5px; border:2px solid; transform:rotate(-2deg); }
+.chip.imp{ color:#B3281F; border-color:#B3281F; background:#FDE4E1; } .chip.exp{ color:#A36000; border-color:#C77700; background:#FFF1DA; } .chip.pos{ color:#2D3B78; border-color:#2D3B78; background:#E8ECFF; }
+.pieces{ display:grid; gap:8px; } .piece{ text-align:left; border:3px solid #D7DCF5; background:#fff; border-radius:12px; padding:10px 12px; font-family:inherit; font-size:16px; font-weight:700; color:var(--ink); cursor:pointer; }
+.piece.sel{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.18); } .piece.bad{ border-color:var(--no); background:#FDE4E1; }
+.bins{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; } @media (max-width:700px){ .bins{ grid-template-columns:1fr; } }
+.bin{ border:3px dashed #B9AEEA; border-radius:16px; padding:10px; min-height:110px; background:#F8F7FF; cursor:pointer; text-align:left; font-family:inherit; color:var(--ink); }
+.bin h4{ margin:0 0 6px; } .bin .in{ font-weight:700; font-size:14px; background:#fff; border:2px solid #D7DCF5; border-radius:10px; padding:6px 8px; margin-top:6px; }
+.toks{ display:grid; gap:8px; } .tok{ text-align:left; border:3px solid #E5D8BC; background:#FFFDF6; border-radius:12px; padding:10px 12px; font-family:inherit; font-size:17px; font-weight:700; color:var(--ink); cursor:pointer; }
+.tok.right{ border-color:#2FB673; background:#DDF6E8; } .tok.wrong{ border-color:var(--no); background:#FDE4E1; }
+.fact{ display:flex; gap:12px; align-items:flex-start; background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:10px 12px; margin-top:8px; font-weight:700; font-size:16px; }
+.fact .ic{ font-size:28px; } .fact.new{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.15); }
+.remind{ background:#EEE7FF; border:2px solid #C9B8FF; border-radius:14px; padding:8px 12px; font-weight:800; color:#3B2BA0; margin-top:10px; font-size:15px; }
+.wall{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+.card{ background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:8px 10px; font-weight:800; }
+.card small{ display:block; font-weight:700; color:var(--sub); }
+.help-card{ position:fixed; inset:0; background:rgba(5,10,26,.7); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:18px; max-width:580px; width:100%; }
+.line{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; min-height:60px; background:#fff; border:3px dashed #B9AEEA; border-radius:14px; padding:8px; }
+.lk{ display:inline-block; margin:2px; }
+.line .lk{ background:#EEE7FF; border:2px solid #C9B8FF; border-radius:10px; padding:6px 8px; font-weight:800; font-size:14px; }
+.park .lk{ border:2px solid #F1C84B; border-radius:10px; padding:6px 8px; font-weight:800; font-size:14px; }
+.park{ background:#FFF4D6; border:3px dashed #F1C84B; border-radius:14px; padding:8px; min-height:50px; }
+.cardbtns{ display:flex; gap:6px; margin-top:6px; }
+.cardbtns button{ border:none; border-radius:999px; padding:6px 10px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+
+.evbox{ background:#FFFBF0; border:3px solid #C9A36B; border-radius:14px; padding:10px 12px; margin-top:4px; }
+.evh{ font-weight:800; color:#8A6A2A; font-size:13px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:6px; }
+.evi{ background:#fff; border:2px solid #E5D3A8; border-radius:10px; padding:8px 10px; margin-top:6px; font-weight:600; font-size:15.5px; line-height:1.5; }
+.evl{ font-weight:800; font-size:13px; color:#6B5539; margin-bottom:2px; }
+.scale{ display:flex; align-items:center; gap:10px; font-weight:800; color:#5A3E10; margin-bottom:8px; } .scale .arr{ flex:1; height:6px; border-radius:99px; background:linear-gradient(90deg,#B3281F,#2D3B78,#C77700); position:relative; } .scale .arr::after{ content:""; position:absolute; right:-6px; top:-6px; border:9px solid transparent; border-left:12px solid #C77700; }
+.wallgrid{ grid-template-columns:minmax(240px,.75fr) 1.45fr !important; } @media (max-width:820px){ .wallgrid{ grid-template-columns:1fr !important; } }
+.wallgrid .bins{ gap:8px; } .wallgrid .in{ font-size:13.5px; }
+.speak.more{ background:var(--pin,#C0392B); color:#fff; }
+mark.hl{ background:#FFF1A8; padding:1px 3px; border-radius:4px; font-weight:800; color:inherit; }
+details.full{ margin-top:6px; font-size:14.5px; } details.full summary{ cursor:pointer; font-weight:800; color:#8A6A2A; }
+.evbox{ background:#FFFBF0; border:3px solid #C9A36B; border-radius:14px; padding:10px 12px; margin-top:4px; }
+.evh{ font-weight:800; color:#8A6A2A; font-size:13px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:6px; }
+.evi{ background:#fff; border:2px solid #E5D3A8; border-radius:10px; padding:8px 10px; margin-top:6px; font-weight:600; font-size:15.5px; line-height:1.5; }
+.evl{ font-weight:800; font-size:13px; color:#6B5539; margin-bottom:2px; }
+.whyban{ position:fixed; inset:0; background:rgba(40,25,10,.55); display:flex; align-items:center; justify-content:center; padding:20px; z-index:40; }
+.whyban .card{ background:#E2F6EA; border:4px solid #2FB673; border-radius:22px; padding:20px 22px; max-width:620px; width:100%; box-shadow:0 14px 40px rgba(0,0,0,.3); }
+.whyban .card .why{ margin:0; border:none; background:transparent; padding:0; font-size:19px; }
+.faded{ position:relative; } .faded > .doc{ opacity:.18; filter:blur(1.5px); max-height:420px; overflow:hidden; } .faded.open > .doc{ opacity:1; filter:none; max-height:none; overflow:visible; } .showart{ position:sticky; top:10px; z-index:2; display:block; margin:0 auto 8px; }
+/* ===== detective-board theme: corkboard, wood frame, manila folders, red pins ===== */
+:root{ color-scheme:light; --cork:#C9A36B; --wood:#5B3A1E; --wood2:#7A5230; --manila:#F6E7C8; --paper:#FFFBF0; --pin:#C0392B; --ink:#2A1E12; --sub:#6B5539; }
+body{ background-color:var(--cork); background-image:radial-gradient(rgba(90,60,25,.22) 1.2px, transparent 1.6px), radial-gradient(rgba(255,240,210,.18) 1px, transparent 1.6px); background-size:14px 14px, 22px 22px; background-position:0 0, 7px 9px; color:var(--ink); }
+main{ background:transparent; }
+.top{ background:linear-gradient(180deg,var(--wood2),var(--wood)); border-radius:16px; padding:10px 14px; box-shadow:0 4px 0 rgba(0,0,0,.25); }
+h1{ color:#FFF3DA; } h1 span{ color:#FFD27A; } .sub{ color:#F0D9B0; }
+.btn.dark{ background:#3E2612; color:#FFF3DA; }
+.board{ background:var(--manila); border:2px solid #D9C08F; color:var(--ink); position:relative; box-shadow:0 3px 0 rgba(0,0,0,.18); }
+.board::before{ content:""; position:absolute; top:-7px; left:22px; width:14px; height:14px; border-radius:50%; background:var(--pin); box-shadow:inset -2px -2px 0 rgba(0,0,0,.25); }
+.board > div:first-child{ color:#8A6A2A !important; }
+.board .st{ background:#FFF8E6; color:#6B5539; border:2px solid #E5D3A8; } .board .st.done{ color:#1E7A45; border-color:#9ED8B4; } .board .st.now{ background:var(--pin); color:#fff; border-color:var(--pin); }
+.board .what{ color:var(--ink); } .board .what b{ color:var(--pin); }
+.dot{ background:#E9D6AE; border:2px solid #B08A55; } .dot.done{ background:#2FB673; border-color:#1E7A45; } .dot.now{ background:var(--pin); outline:3px solid #FFD27A; }
+.talk > svg{ background:var(--paper); border:2px solid #D9C08F; }
+.bubble{ background:var(--paper); background-image:repeating-linear-gradient(180deg, transparent 0 27px, rgba(80,120,200,.18) 27px 28px); border-top:5px solid #E26A6A; box-shadow:0 3px 0 rgba(0,0,0,.15); }
+.bubble::before{ background:var(--paper); }
+.panel{ background:var(--manila); border:2px solid #D9C08F; box-shadow:0 4px 0 rgba(0,0,0,.18); position:relative; }
+.panel::before{ content:""; position:absolute; top:-9px; left:28px; width:120px; height:18px; background:var(--manila); border:2px solid #D9C08F; border-bottom:none; border-radius:10px 10px 0 0; }
+.box{ background:var(--paper); border-color:#E5D3A8; }
+.remind{ background:#FFF1D0; border-color:#E8C77A; color:#5A3E10; }
+.opt, .piece, .tok, .card, .fact{ background:var(--paper); border-color:#E5D3A8; }
+.bin{ background:#FFF6E0; border-color:#C9A36B; }
+.btn.go{ background:var(--pin); } .btn.ghost{ background:#FFF1D0; color:#5A3E10; }
+.speak{ background:#FFF1D0; color:#5A3E10; }
+.help-card .inner{ background:var(--paper); }
+.whyban{ position:fixed; inset:0; background:rgba(40,25,10,.55); display:flex; align-items:center; justify-content:center; padding:20px; z-index:40; }
+.whyban .card{ background:#E2F6EA; border:4px solid #2FB673; border-radius:22px; padding:20px 22px; max-width:620px; width:100%; box-shadow:0 14px 40px rgba(0,0,0,.3); }
+.whyban .card .why{ margin:0; border:none; background:transparent; padding:0; font-size:19px; }
+.faded{ position:relative; } .faded .doc{ opacity:.18; filter:blur(1.5px); max-height:420px; overflow:hidden; } .faded.open .doc{ opacity:1; filter:none; max-height:none; overflow:visible; }
+.showart{ position:sticky; top:10px; z-index:2; display:block; margin:0 auto 8px; } .two.solo{ grid-template-columns:1fr !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>🗺️ The <span>Scene</span></h1><div class="sub">The Case of the Missing Mascot 🐢</div></div>
+    <button class="btn dark help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="66" height="80" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M10 84 Q10 54 35 51 Q60 54 60 84 Z" fill="#7A5A3A"/>
+      <path d="M27 52 L35 70 L43 52 Z" fill="#F5F8FF"/>
+      <path d="M17 60 L29 53 L33 84 L20 84 Z" fill="#6A4C30"/><path d="M53 60 L41 53 L37 84 L50 84 Z" fill="#6A4C30"/>
+      <path d="M17 38 Q15 12 35 11 Q55 12 53 38 Q54 52 35 55 Q16 52 17 38 Z" fill="#1F6F78"/>
+      <ellipse cx="35" cy="35" rx="12.5" ry="14" fill="#D9A77E"/>
+      <path d="M22 30 Q24 19 35 19 Q46 19 48 30 Q42 24 35 24 Q28 24 22 30 Z" fill="#1F6F78"/>
+      <circle cx="30" cy="35" r="1.9" fill="#1E1E1E"/><circle cx="40" cy="35" r="1.9" fill="#1E1E1E"/>
+      <path d="M27 31 Q30 29.5 32.5 31" stroke="#2A1C14" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M37.5 31 Q40 29.5 43 31" stroke="#2A1C14" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M31 42 Q35 45 39 42" stroke="#8A3E2E" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="55" cy="66" r="6" fill="none" stroke="#FFD93D" stroke-width="2.4"/><line x1="59" y1="70" x2="64" y2="76" stroke="#FFD93D" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--neb)">Detective's notes: the three stamps</div>
+    <p style="font-weight:700;font-size:17px;line-height:1.6;margin:8px 0">From cleared to most suspicious:<br>🟥 <b>IMPOSSIBLE</b> — the place or time PROVES they couldn't have done it. They're cleared.<br>🟦 <b>POSSIBLE</b> — they could have, but no clue points at them. We just can't rule them out yet.<br>🟧 <b>NEEDS EXPLAINING</b> — they could have, AND a clue points at them or their story doesn't add up. Most suspicious — but still not proof.<br>🗺️ Ask two questions: <b>Place</b> — could they have been there? <b>Time</b> — could it have happened then?</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+<script>
+(function(){
+  window.casePost = function(m){ try { m.__mascot = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var cur = null, miss = 0, seen = new WeakSet();
+  window.__setJob = function(v){ if (v === cur) return; if (cur) window.casePost({ type: "log", job: cur, ok: miss === 0 }); cur = v; miss = 0; };
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+      if (n.nodeType !== 1) return; var list = n.classList && n.classList.contains("coach") ? [n] : (n.querySelectorAll ? Array.prototype.slice.call(n.querySelectorAll(".coach")) : []);
+      list.forEach(function(c){ if (!seen.has(c)) { seen.add(c); miss++; } });
+    }); }); }).observe(document.documentElement, { subtree: true, childList: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.casePost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const D = {"train": {"name": "The Painted Lockers", "doc": {"title": "The Painted Lockers", "label": "Training file · the week the sixth-grade hallway was repainted", "paras": ["For one week in October, the sixth-grade hallway was closed for painting. Plastic sheeting hung across both ends. Every locker was taped shut, and the tape stayed on from Monday morning until Friday afternoon.", "On Wednesday, a soccer ball went missing from the gym equipment closet. Three students said where they'd been.", "ANDRE: “I was at my locker in the sixth-grade hall, grabbing my math book. Then I went to lunch.”", "KEISHA: “I was in the library the whole lunch period. Mrs. Okonjo signed me in at 11:40 and out at 12:15.”", "TOMAS: “I was in the gym. I was looking for my water bottle and I didn't see anybody.”"]}, "intro": "Read the training file. A soccer ball went missing from the gym closet at lunch on Wednesday. Test what each kid SAID against where things WERE — then stamp them.", "items": [{"t": "mc", "q": "Andre says he was at his locker in the sixth-grade hall during lunch. What's wrong with his story?", "fb": "Every locker was taped shut all week, so Andre's story can't be true. Careful — that does NOT clear him. A story that doesn't add up is a clue pointing AT him.", "opts": [{"x": "The lockers were taped shut all week, so his story can't be true", "c": 1}, {"x": "The sixth-grade hall is too far from the gym for him to get there", "g": "distance, not the setting", "co": "Distance isn't in the file. What does the file say about the lockers that whole week?"}, {"x": "Nothing — he said he went to lunch afterward, so he's being honest", "g": "misses the taped lockers", "co": "Reread the first paragraph. Could anyone open a locker on Wednesday?"}, {"x": "Nothing — students go to their lockers at lunch all the time", "g": "ignores the setting", "co": "Usually, yes. But what was different about the lockers THIS week?"}]}, {"t": "sort", "q": "Now stamp all three kids for the missing soccer ball.", "bins": ["IMPOSSIBLE", "POSSIBLE", "NEEDS EXPLAINING"], "fb": "Keisha is cleared — the library sign-in places her somewhere else the whole lunch. Tomas was in the gym, so he could have, but no clue points at him — possible, and that is NOT the same as guilty. Andre's story can't be true, and that's a clue pointing at him — he needs explaining.", "pieces": [{"x": "Keisha — signed into the library from 11:40 to 12:15", "bin": "IMPOSSIBLE", "co": "Where does the sign-in sheet prove she was for the whole lunch? Could she have been in the gym?"}, {"x": "Tomas — in the gym looking for his water bottle; saw nobody", "bin": "POSSIBLE", "co": "He was in the gym, so he could have. But does any clue point at him? Being somewhere isn't the same as doing something."}, {"x": "Andre — says he was at his locker, but the lockers were taped shut", "bin": "NEEDS EXPLAINING", "co": "His story can't be true. Does that clear him — or is it a clue pointing at him?"}]}]}, "walk": {"name": "Walk the Scene", "setup": ["Three new facts came in overnight. Read them against the map before you touch the suspect wall.", "MAP: the courtyard has exactly two ways in — the gym doors, or the side-entrance gate off the parking loop. No other door reaches it.", "WEATHER: the rain started after midnight and stopped near dawn.", "SCHEDULE: Coach Park runs district practice across town at 6:15 every Friday morning. Ms. Rivera's 6:00 route puts her in B-hall at 6:40."], "remind": "Place: could they have stood there? Time: could it have happened in that window? A claim that fails either fence is out.", "items": [{"t": "mc", "q": "The courtyard has only two ways in. Priya saw a car idling at the side entrance between 8:52 and 9:15. Why does the MAP make that car matter?", "fb": "The side gate is one of only two doors to Turbo. A car parked at one of two entrances during the window stops being ‘probably nothing’ the second you look at the map.", "opts": [{"x": "The side entrance is one of only two ways to reach the courtyard", "c": 1}, {"x": "Cars aren't allowed in the parking loop after dark", "g": "invented rule"}, {"x": "It proves the driver is the one who took Turbo away", "g": "leap past the evidence", "co": "The map makes it IMPORTANT. Does it make it proven? Keep those separate."}, {"x": "It doesn't — Priya said it was probably nothing", "g": "witness framing accepted"}], "ev": "<div class=\"evi\"><div class=\"evl\">🗣️ Priya's statement</div><mark class=\"hl\">“a car idled by the side entrance for a while. Like, a long while. It was gone when my mom pulled up at 9:15.”</mark><details class=\"full\"><summary>Read the full statement</summary>“I shot the setup Thursday for yearbook. I've got timestamps on everything if you want them. 8:41 PM: Coach with the wagon. 8:52: the courtyard — lamp on, Turbo's head poking out, totally normal. Then I packed up out front waiting for my ride, and — this is probably nothing — a car idled by the side entrance for a while. Like, a long while. It was gone when my mom pulled up at 9:15.”</details></div><div class=\"evi\"><div class=\"evl\">🗺️ The map</div><mark class=\"hl\">Only TWO ways into the courtyard: the gym doors, or the side gate off the parking loop.</mark></div>"}, {"t": "mc", "q": "Both papers got wet, and it only rained between midnight and dawn. What does that tell you about WHEN the note was left in the enclosure?", "fb": "Before dawn. The note got wet, and it only rained between midnight and dawn — so the note was already in the enclosure while it rained. The 6:40 visitor's sign-in got wet too, so they came in from the rain. The weather works like a clock: it tells us WHEN.", "opts": [{"x": "Before dawn — it was already sitting there while it rained", "c": 1}, {"x": "The rain proves the gate was left open all night long", "g": "unsupported", "co": "The courtyard has a screen. What do we actually know got wet — the gate, or the paper?"}, {"x": "Nothing — paper smudges on its own when it sits outside", "g": "dismisses the evidence"}, {"x": "The note was written Friday at 8:05, right before the office opened", "g": "contradicts the rain timing", "co": "If it were written at 8:05, when did it get rained on? The rain stopped near dawn."}], "ev": "<div class=\"evi\"><div class=\"evl\">📋 Incident report, 8:05 AM</div><mark class=\"hl\">A folded note sits inside the enclosure — it rained overnight, and the ink is smudged beyond reading.</mark><details class=\"full\"><summary>Read the full statement</summary>FRIDAY, 8:05 AM — Dev Okafor, this week's care-roster student, arrives at the enclosure and calls for a teacher. The enclosure is EMPTY. The gate is latched from the outside. The morning lettuce is untouched. A folded piece of paper sits inside the enclosure — but it rained overnight through the courtyard screen, and the ink is smudged beyond reading.</details></div><div class=\"evi\"><div class=\"evl\">🗣️ Mr. Bell's statement</div><mark class=\"hl\">“There’s a Friday entry at 6:40 AM… The ink ran. Rain got into everything yesterday.”</mark><details class=\"full\"><summary>Read the full statement</summary>“The sign-in log doesn't lie, so here it is. Thursday after hours: Coach Park, out 9:02 PM. That's the last entry Thursday. Friday: me at 5:50, Ms. Rivera 6:00 on the dot. And — huh. That's odd. There's a Friday entry at 6:40 AM, signed in but never signed out. The name line just says... well, see for yourself. The ink ran. Rain got into everything yesterday.”</details></div><div class=\"evi\"><div class=\"evl\">🌧️ The weather</div><mark class=\"hl\">The rain started after midnight and stopped near dawn.</mark></div>"}, {"t": "mc", "q": "Coach Park is across town at 6:15, and Ms. Rivera is in B-hall at 6:40. What does that do to the 6:40 sign-in?", "fb": "Clears both of them for the 6:40 entry — and that's the whole point of setting. Two names off the slip, and whoever signed in at 6:40 is someone else entirely.", "opts": [{"x": "Neither of them could be the 6:40 visitor", "c": 1}, {"x": "It proves Coach Park lied about the gym", "g": "different question", "co": "The gym is a separate problem — this question is only about 6:40. Where is each of them at that minute?"}, {"x": "It makes Ms. Rivera the 6:40 visitor", "g": "backwards"}, {"x": "Nothing — either one could still have signed in at 6:40", "g": "no"}], "ev": "<div class=\"evi\"><div class=\"evl\">🗣️ Mr. Bell's statement</div><mark class=\"hl\">“Friday: me at 5:50, Ms. Rivera 6:00 on the dot. And… there’s a Friday entry at 6:40 AM.”</mark><details class=\"full\"><summary>Read the full statement</summary>“The sign-in log doesn't lie, so here it is. Thursday after hours: Coach Park, out 9:02 PM. That's the last entry Thursday. Friday: me at 5:50, Ms. Rivera 6:00 on the dot. And — huh. That's odd. There's a Friday entry at 6:40 AM, signed in but never signed out. The name line just says... well, see for yourself. The ink ran. Rain got into everything yesterday.”</details></div><div class=\"evi\"><div class=\"evl\">🗓️ The schedules</div><mark class=\"hl\">Coach Park: district practice across town at 6:15. Ms. Rivera: her route puts her in B-hall at 6:40.</mark></div>"}]}, "wall": {"name": "Stamp the Wall", "setup": ["Now the wall. Every suspect gets one of three stamps — and ‘needs explaining’ is a real answer, not a cop-out."], "remind": "POSSIBLE = place and time work. IMPOSSIBLE = the setting rules them out. NEEDS EXPLAINING = something in their story doesn't sit right yet.", "items": [{"t": "sort", "q": "Stamp all five.", "fb": "Rivera, Park, and Bell are all placed somewhere else at 6:40 — impossible. Priya could have been there, but no clue points at her — possible. Dev could have been there AND his story has a hole: 8:05 is not 'like always' when his shift starts at 7:45. He needs explaining. Still not proof — but he's the most suspicious on the wall.", "bins": ["IMPOSSIBLE", "POSSIBLE", "NEEDS EXPLAINING"], "pieces": [{"x": "Ms. Rivera — in B-hall at 6:40 on her route", "bin": "IMPOSSIBLE", "co": "Where does her route put her at exactly 6:40? Check the schedules."}, {"x": "Coach Park — at district practice across town at 6:15", "bin": "IMPOSSIBLE", "co": "Could he be across town at 6:15 AND signing in at school at 6:40? Check the schedules."}, {"x": "Mr. Bell — signed in at 5:50 and already working in the office", "bin": "IMPOSSIBLE", "co": "Bell was already inside at 5:50. Would he need to sign in again at 6:40? Check his statement."}, {"x": "Priya Nair — left Thursday at 9:15 PM; nothing says where she was Friday morning", "bin": "POSSIBLE", "co": "Does anything place Priya somewhere else Friday morning? Does any clue point at her? If nothing does either, which stamp is that?"}, {"x": "Dev Okafor — says he came at 8:05 'like always,' but his shift starts at 7:45", "bin": "NEEDS EXPLAINING", "co": "Nothing places Dev somewhere else — AND his story doesn't add up. 'Like always' at 8:05, when his shift starts at 7:45? Which stamp is for 'could have, and something doesn't add up'?"}]}, {"t": "tap", "q": "PROVE IT: Tap the fact that clears Coach Park for the 6:40 entry.", "fb": "District practice across town at 6:15. That's the fence doing its job.", "toks": ["He said he locked the gym behind him at nine.", "He runs district practice across town at 6:15 every Friday morning.", "He checked the courtyard at 8:50 because it was getting cold.", "Turbo is the pep rally finale, thirty years running."], "ok": [{"set": [1]}], "co": "Which fact puts his body somewhere else at that exact time?"}, {"t": "mc", "q": "One person who is IMPOSSIBLE for 6:40 still has a problem. Who, and what is it?", "fb": "Coach Park — he can't be the 6:40 visitor, but the gym he says he locked at 9:02 PM the night before was already unlocked when Ms. Rivera arrived at 6:00 AM. Those are two different questions, and a detective keeps them apart.", "opts": [{"x": "Coach Park — the gym he locked at 9:02 PM the night before was unlocked by 6:00 AM", "c": 1}, {"x": "Ms. Rivera — she noticed the lamp was out before anyone else", "g": "noticing isn't a problem"}, {"x": "Mr. Bell — his sign-in log got ruined by the rain overnight", "g": "the rain isn't his doing"}, {"x": "Priya — she didn't report the car she saw idling outside", "g": "she did report it"}]}]}, "evboard": "<div class=\"evi\"><div class=\"evl\">🗓️ Coach Park</div><mark class=\"hl\">District practice across town at 6:15 every Friday morning.</mark></div><div class=\"evi\"><div class=\"evl\">🗓️ Ms. Rivera</div><mark class=\"hl\">Her 6:00 route puts her in B-hall at 6:40.</mark><details class=\"full\"><summary>Read the full statement</summary>“I unlock at six, same as every morning. Halls quiet, courtyard quiet. But that lamp was off, and I'll swear to it — I notice that lamp the way you'd notice a missing tooth. Thirty years I've checked on that animal. I didn't touch the enclosure. I had four hallways to open and the gym doors were already unlocked, which they should NOT have been.”</details></div><div class=\"evi\"><div class=\"evl\">🗣️ Mr. Bell</div><mark class=\"hl\">Signed in at 5:50 — already working in the office.</mark><details class=\"full\"><summary>Read the full statement</summary>“The sign-in log doesn't lie, so here it is. Thursday after hours: Coach Park, out 9:02 PM. That's the last entry Thursday. Friday: me at 5:50, Ms. Rivera 6:00 on the dot. And — huh. That's odd. There's a Friday entry at 6:40 AM, signed in but never signed out. The name line just says... well, see for yourself. The ink ran. Rain got into everything yesterday.”</details></div><div class=\"evi\"><div class=\"evl\">🗣️ Priya</div><mark class=\"hl\">Left Thursday night at 9:15 PM. Nothing about Friday morning.</mark><details class=\"full\"><summary>Read the full statement</summary>“I shot the setup Thursday for yearbook. I've got timestamps on everything if you want them. 8:41 PM: Coach with the wagon. 8:52: the courtyard — lamp on, Turbo's head poking out, totally normal. Then I packed up out front waiting for my ride, and — this is probably nothing — a car idled by the side entrance for a while. Like, a long while. It was gone when my mom pulled up at 9:15.”</details></div><div class=\"evi\"><div class=\"evl\">🗣️ Dev</div><mark class=\"hl\">Arrived at 8:05 “like always” — but his shift starts at 7:45.</mark><details class=\"full\"><summary>Read the full statement</summary>“I got there at 8:05 like always. Okay — 8:05 is not ‘like always,’ my shift starts at 7:45, but the bus, and I had to— look, the point is the enclosure was empty when I got there. I did everything right this week. The lamp, the water, everything. Thursday he seemed... he was fine. He was basically fine.”</details></div>"};
+  const $ = (id) => document.getElementById(id);
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} };
+
+  /* Haddad talks in short pieces: tap ▸ for the next one */
+  function talkSeq(raw, onEnd){
+    /* short lines ride together in one bubble; only longer talk gets a Next ▸ */
+    const lines = []; raw.forEach(t => { const last = lines[lines.length - 1]; if (last !== undefined && (last + " " + t).length <= 210) lines[lines.length - 1] = last + " " + t; else lines.push(t); });
+    let i = 0;
+    const show = () => {
+      say = lines[i]; const el = $("say"); el.textContent = lines[i];
+      if (i < lines.length - 1) { const b = document.createElement("button"); b.className = "speak more"; b.textContent = "Next ▸"; b.style.marginLeft = "8px"; b.onclick = () => { i++; show(); }; el.appendChild(document.createTextNode(" ")); el.appendChild(b); }
+      else if (onEnd) onEnd();
+      /* the screen's main button waits until she's finished */
+      setTimeout(() => { const g = $("go"); if (g) { g.disabled = i < lines.length - 1; g.title = g.disabled ? "Tap Next ▸ in Detective Haddad's bubble first" : ""; } }, 0);
+    };
+    show();
+  }
+  /* evidence: just the line that matters, with the full statement one tap away */
+  const evi = (label, key, full) => `<div class="evi"><div class="evl">${label}</div><mark class="hl">${key}</mark>${full ? `<details class="full"><summary>Read the full statement</summary>${full}</details>` : ""}</div>`;
+  $("speak").onclick = () => read(say);
+  const HELP = "From cleared to most suspicious. Impossible: the place or time proves they couldn't have done it, so they're cleared. Possible: they could have, but no clue points at them, so we just can't rule them out yet. Needs explaining: they could have, and a clue points at them or their story doesn't add up. That's the most suspicious, but it's still not proof.";
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+
+  const BOARD = [["🗂️", "Get the facts", "Figure out what happened, in order — and which facts actually matter."], ["🎭", "Meet the people", "Learn who everyone is from what they DO."], ["🗺️", "Walk the scene", "Use WHERE and WHEN to see who could have been there."], ["🧪", "The clue lab", "Read between the lines of what people said."], ["💛", "Find the motive", "Figure out WHY it happened — and what the story means."], ["🏁", "Close the case", "Finish the story, start to end."]];
+  const board = (cur) => { $("board").innerHTML = `<div style="font-weight:800;font-size:13px;color:#AEB8E8;margin-bottom:6px">📌 THE CASE BOARD</div><div class="lst">${BOARD.map((b, i) => `<span class="st ${i < cur ? "done" : i === cur ? "now" : ""}">${i < cur ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div>${cur >= 0 ? `<div class="what">Today: <b>${BOARD[cur][1]}</b> — ${BOARD[cur][2]}</div>` : ""}`; };
+
+  /* ---------- question runners: the why stays up until he taps Next ---------- */
+  function mc(box, it, onDone){
+    let done = false;
+    const seed = [...it.q].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    window.__qn = (window.__qn || 0) + 1; const POS = [1, 3, 2, 1, 2, 3, 0, 3, 1, 2]; const ci = it.opts.findIndex(o => o.c); const ord = it.opts.map((o, i) => i).filter(i => i !== ci).sort((a, b) => ((Math.imul(a + 1, 2654435761) ^ seed) >>> 0) % 997 - ((Math.imul(b + 1, 2654435761) ^ seed) >>> 0) % 997); if (ci >= 0) ord.splice(Math.min(POS[window.__qn % POS.length], ord.length), 0, ci);
+    box.innerHTML = `${it.ev ? `<div class="evbox"><div class="evh">📎 Evidence for this question</div>${it.ev}</div>` : ""}<div class="q">${it.q}</div><div class="opts">${ord.map(i => `<button class="opt" data-i="${i}">${it.opts[i].x}</button>`).join("")}</div><div id="fbk"></div>`;
+    box.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      if (done) return;
+      const o = it.opts[+b.dataset.i];
+      if (o.c) { done = true; b.classList.add("right"); box.querySelectorAll(".opt").forEach(x => x.disabled = true);
+        box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Yes.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; }
+      else { b.classList.add("wrong"); b.disabled = true; const c = o.co || "Not this one. Reread the question — what is it really asking?"; box.querySelector("#fbk").innerHTML = `<div class="coach">🧭 ${c}</div>`; talk(c); }
+    });
+  }
+  function sortIt(box, it, onDone){
+    const where = {}; let sel = null, bad = [];
+    const cls = (k) => { const n = it.bins[k] || ""; return /IMPOSSIBLE/.test(n) ? "imp" : /NEEDS/.test(n) ? "exp" : /POSSIBLE/.test(n) ? "pos" : k === 0 ? "pos" : "exp"; };
+    const draw = (msg) => {
+      const left = it.pieces.map((p, i) => i).filter(i => !where[i]);
+      box.innerHTML = `<div class="q">${it.q}</div><div style="font-weight:700;color:var(--sub)">Tap a card, then tap 📌 Pin here under where it goes. Changed your mind? Tap ✕ to take a card back.</div>
+        <div class="pieces" style="margin-top:8px">${left.map(i => `<button class="piece${sel === i ? " sel" : ""}${bad.includes(i) ? " bad" : ""}" data-i="${i}">${it.pieces[i].x}</button>`).join("") || `<div style="font-weight:800;color:var(--ok)">All sorted.</div>`}</div>
+        <div class="bins" style="grid-template-columns:repeat(${it.bins.length > 3 ? 2 : it.bins.length},1fr)">${it.bins.map((bn, k) => `<div class="bin" style="cursor:default"><h4><span class="chip ${cls(k)}">${bn}</span></h4><button class="btn ${sel === null ? "ghost" : "go"} pinhere" data-b="${k}" style="width:100%;padding:8px 10px;font-size:14px" ${sel === null ? "disabled" : ""}>📌 Pin here</button>${it.pieces.map((p, i) => where[i] === bn ? `<div class="in" style="display:flex;gap:6px;align-items:flex-start;justify-content:space-between"><span>${p.x}</span><button data-r="${i}" aria-label="take this card back" title="Take it back" style="border:none;background:#FDE4E1;color:#B3281F;border-radius:8px;font-weight:800;cursor:pointer;padding:2px 7px;flex:none">✕</button></div>` : "").join("")}</div>`).join("")}</div>
+        ${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div class="row">${Object.keys(where).length ? '<button class="btn ghost" id="clr">↺ Clear the board</button>' : ""}${left.length ? "" : '<button class="btn go" id="chk">✓ Check</button>'}</div><div id="fbk"></div>`;
+      box.querySelectorAll(".piece").forEach(b => b.onclick = () => { sel = +b.dataset.i; draw(msg); });
+      box.querySelectorAll(".pinhere").forEach(b => b.onclick = () => { if (sel === null) return; where[sel] = it.bins[+b.dataset.b]; sel = null; bad = []; draw(); });
+      box.querySelectorAll("[data-r]").forEach(b => b.onclick = (e) => { e.stopPropagation(); delete where[+b.dataset.r]; draw(); });
+      const cl = box.querySelector("#clr"); if (cl) cl.onclick = () => { Object.keys(where).forEach(k => delete where[k]); sel = null; bad = []; draw(); };
+      const ck = box.querySelector("#chk"); if (ck) ck.onclick = () => {
+        const wrong = it.pieces.map((p, i) => i).filter(i => where[i] !== it.pieces[i].bin);
+        if (!wrong.length) { box.querySelectorAll(".row").forEach(r => r.remove()); box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Sorted.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; return; }
+        bad = wrong; wrong.forEach(i => delete where[i]); const c = it.pieces[wrong[0]].co || "Some cards came back. Use the cover-up test: hide the fact — does anything else in the story change?"; talk(c); draw(c);
+      };
+    };
+    draw();
+  }
+  function tapIt(box, it, onDone){
+    const okSets = it.ok.map(o => o.set[0]); let done = false;
+    window.__tn = (window.__tn || 0) + 1; const TP = [2, 1, 3, 0, 2, 3, 1, 3, 2, 1]; const tc = okSets[0]; const tord = it.toks.map((t, i) => i).filter(i => i !== tc); if (tc >= 0 && tc < it.toks.length) tord.splice(Math.min(TP[window.__tn % TP.length], tord.length), 0, tc);
+    box.innerHTML = `<div class="q">${it.q}</div><div class="toks">${tord.map(i => `<button class="tok" data-i="${i}">${it.toks[i]}</button>`).join("")}</div><div id="fbk"></div>`;
+    box.querySelectorAll(".tok").forEach(b => b.onclick = () => {
+      if (done) return;
+      const hit = okSets.indexOf(+b.dataset.i);
+      if (hit >= 0) { done = true; b.classList.add("right"); const msg = it.ok[hit].note || it.fb; box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ That's your proof.</b> ${msg}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(msg); box.querySelector("#nx").onclick = onDone; }
+      else { b.classList.add("wrong"); const c = it.co || "Look again."; box.querySelector("#fbk").innerHTML = `<div class="coach">🧭 ${c}</div>`; talk(c); }
+    });
+  }
+  /* order: put the driving events in order, park the noise */
+  function orderIt(box, it, onDone){
+    const line = [], parked = [], hist = []; let msg = "";
+    /* cards come out shuffled, so he has to use the report's times to put them in order */
+    const mixed = it.pieces.map((p, i) => i).sort((a, b) => ((a * 7 + 3) % 11) - ((b * 7 + 3) % 11));
+    const draw = () => {
+      const left = mixed.filter(i => !line.includes(i) && !parked.includes(i));
+      box.innerHTML = `<div class="q">${it.q}</div><div style="font-weight:700;color:var(--sub)">For each card: add it to the driving line (in order), or park it as "${it.stickerLabel.toLowerCase()}."</div>
+        <div style="font-weight:800;margin-top:10px">🔗 The driving line</div><div class="line">${line.map((i, n) => `${n ? "→" : ""}<span class="lk">${it.pieces[i].x}</span>`).join(" ") || '<span style="color:var(--sub);font-weight:700">empty — add the first event</span>'}</div>
+        <div style="font-weight:800;margin-top:10px">🅿️ ${it.stickerLabel}</div><div class="park">${parked.map(i => `<span class="lk" style="background:#fff;border-color:#F1C84B">${it.pieces[i].x}</span>`).join(" ") || '<span style="color:#8A6A2A;font-weight:700">nothing parked yet</span>'}</div>
+        <div class="pieces" style="margin-top:10px">${left.map(i => `<div class="piece" style="cursor:default">${it.pieces[i].x}<div class="cardbtns"><button data-a="${i}" style="background:#EEE7FF;color:#3B2BA0">🔗 Add to the line</button><button data-p="${i}" style="background:#FFF4D6;color:#6B4E00">🅿️ Not this story</button></div></div>`).join("")}</div>
+        <div class="row">${line.length || parked.length ? '<button class="btn ghost" id="undo">↩ Undo</button>' : ""}${left.length ? "" : '<button class="btn go" id="chk">✓ Check my line</button>'}</div>
+        ${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div id="fbk"></div>`;
+      box.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { line.push(+b.dataset.a); hist.push("l"); msg = ""; draw(); });
+      box.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { parked.push(+b.dataset.p); hist.push("p"); msg = ""; draw(); });
+      const u = box.querySelector("#undo"); if (u) u.onclick = () => { const h = hist.pop(); if (h === "p") parked.pop(); else line.pop(); draw(); };
+      const ck = box.querySelector("#chk"); if (ck) ck.onclick = () => {
+        const noiseIn = line.find(i => it.pieces[i].sticker), mattersOut = parked.find(i => !it.pieces[i].sticker);
+        if (noiseIn !== undefined || mattersOut !== undefined) { msg = noiseIn !== undefined ? it.stickerCo : it.co; line.length = 0; parked.length = 0; hist.length = 0; talk(msg); return draw(); }
+        if (line.join() !== it.correct.join()) { msg = "Right events — but check the ORDER. Which one happened first? Use the times in the report."; line.length = 0; parked.length = 0; hist.length = 0; talk(msg); return draw(); }
+        box.querySelector(".row").innerHTML = ""; box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Clean line.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone;
+      };
+    };
+    draw();
+  }
+  /* meter: for each event, does the tension rise or stay flat? */
+  function meterIt(box, it, onDone){
+    const pts = [20]; let k = 0;
+    const svg = () => { const W = 520, H = 170, dx = (W - 40) / it.cards.length; let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><rect width="${W}" height="${H}" rx="12" fill="#0F1636"/><text x="12" y="20" font-family="Nunito" font-weight="800" font-size="12" fill="#AEB8E8">TENSION</text>`;
+      s += `<polyline points="${pts.map((p, i) => `${20 + i * dx},${H - 20 - p}`).join(" ")}" fill="none" stroke="#FFD93D" stroke-width="4" stroke-linejoin="round"/>` + pts.map((p, i) => `<circle cx="${20 + i * dx}" cy="${H - 20 - p}" r="6" fill="#FF8A3D" stroke="#fff" stroke-width="2"/>`).join(""); return s + `</svg>`; };
+    const draw = (msg) => {
+      if (k >= it.cards.length) { box.innerHTML = `<div class="q">${it.q}</div>${svg()}<div class="why"><b>✓ Still climbing.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; return; }
+      const c = it.cards[k];
+      box.innerHTML = `<div class="q">${it.q}</div>${svg()}<div class="fact new" style="margin-top:10px"><span class="ic">🃏</span><span>${c.x}</span></div><div class="q" style="font-size:17px">Does this make the problem worse — or does the line stay flat?</div>
+        <div class="row" style="margin-top:4px"><button class="btn go" data-k="rise">📈 Tension rises</button><button class="btn ghost" data-k="flat">➖ Stays flat</button></div>${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}`;
+      box.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+        if (b.dataset.k !== c.kind) { const m = c.co || (c.kind === "rise" ? "Does this make the mystery harder or scarier? Then the line goes up." : "Does this tighten the problem at all? If not, the line stays flat."); talk(m); return draw(m); }
+        pts.push(c.kind === "rise" ? pts[pts.length - 1] + 30 : pts[pts.length - 1]); if (c.co) talk(c.co); k++; draw();
+      });
+    };
+    draw();
+  }
+
+  /* read first: the questions wait until he's read the text; then the text fades to the side with a show/hide button */
+  function gate(box, start){
+    const two = box.closest(".two"); if (!two || box.dataset.gated) return start();
+    const cols = [...two.children], qcol = cols.find(c => c.contains(box)), dcol = cols.find(c => c !== qcol);
+    if (!dcol || !dcol.querySelector(".doc")) return start();
+    box.dataset.gated = 1; qcol.style.display = "none"; two.classList.add("solo");
+    const row = document.createElement("div"); row.className = "row"; row.innerHTML = '<button class="btn go">I\'ve read it — start the questions</button>'; two.after(row);
+    row.querySelector("button").onclick = () => {
+      row.remove(); qcol.style.display = ""; two.classList.remove("solo"); dcol.classList.add("faded");
+      const t = document.createElement("button"); t.className = "btn ghost showart"; t.textContent = "📄 Show the text"; dcol.prepend(t);
+      t.onclick = () => { dcol.classList.toggle("open"); t.textContent = dcol.classList.contains("open") ? "📄 Hide the text" : "📄 Show the text"; };
+      start(); window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  }
+  /* right-answer feedback pops up as a banner over a dimmed screen; Next closes it */
+  new MutationObserver((ms) => ms.forEach(m => m.addedNodes.forEach(n => {
+    if (n.nodeType !== 1) return;
+    const w = n.classList && n.classList.contains("why") ? n : n.querySelector && n.querySelector(".why");
+    if (!w || w.closest(".whyban")) return;
+    const row = w.nextElementSibling && w.nextElementSibling.classList.contains("row") ? w.nextElementSibling : null;
+    const ov = document.createElement("div"); ov.className = "whyban"; const card = document.createElement("div"); card.className = "card"; ov.appendChild(card);
+    card.appendChild(w); if (row) { card.appendChild(row); row.querySelectorAll("button").forEach(b => b.addEventListener("click", () => ov.remove(), { capture: true })); }
+    document.body.appendChild(ov); const b0 = card.querySelector("button"); if (b0) b0.focus();
+  }))).observe(document.getElementById("stage"), { childList: true, subtree: true });
+  const run = (box, items, onDone) => gate(box, () => runInner(box, items, onDone));
+  const runInner = (box, items, onDone) => { let k = 0; const one = () => { if (k >= items.length) return onDone(); const it = items[k++]; ({ sort: sortIt, tap: tapIt, order: orderIt, meter: meterIt }[it.t] || mc)(box, it, one); }; one(); };
+
+  new MutationObserver((ms) => ms.forEach(m => m.addedNodes.forEach(n => {
+    if (n.nodeType !== 1) return;
+    const w = n.classList && n.classList.contains("why") ? n : n.querySelector && n.querySelector(".why");
+    if (!w || w.closest(".whyban")) return;
+    const row = w.nextElementSibling && w.nextElementSibling.classList.contains("row") ? w.nextElementSibling : null;
+    const ov = document.createElement("div"); ov.className = "whyban"; const card = document.createElement("div"); card.className = "card"; ov.appendChild(card);
+    card.appendChild(w); if (row) { card.appendChild(row); row.querySelectorAll("button").forEach(b => b.addEventListener("click", () => ov.remove(), { capture: true })); }
+    document.body.appendChild(ov); const b0 = card.querySelector("button"); if (b0) b0.focus();
+  }))).observe(document.getElementById("stage"), { childList: true, subtree: true });
+  function readThenAsk(S, doc, start){
+    S.innerHTML = doc + `<div class="row"><button class="btn go" id="go">I've read it — start the questions</button></div>`;
+    $("go").onclick = () => {
+      S.innerHTML = `<div class="two"><div class="faded" id="fd"><button class="btn ghost showart" id="sa">📄 Show the file</button>${doc}</div><div id="qs"></div></div>`;
+      $("sa").onclick = () => { const f = $("fd"); f.classList.toggle("open"); $("sa").textContent = f.classList.contains("open") ? "📄 Hide the file" : "📄 Show the file"; };
+      start($("qs")); window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  }
+  const docHTML = (d) => `<div class="doc"><div class="lab">${d.label || ""}</div><h3>📄 ${d.title}</h3>${d.paras.map(p => `<p>${p}</p>`).join("")}</div>`;
+  const PEOPLE = { rivera: ["Ms. Rivera", "notices what others miss"], coachp: ["Coach Park", "carries the whole show"], priya: ["Priya Nair", "documents by instinct"], bell: ["Mr. Bell", "trusts the record"], dev: ["Dev Okafor", "explains before he's asked"] };
+  const wallHTML = (stamps) => `<div class="wall">${Object.keys(PEOPLE).map(k => `<div class="card">${PEOPLE[k][0]}<small>${PEOPLE[k][1]}</small>${stamps && stamps[k] ? `<div style="margin-top:6px"><span class="chip ${stamps[k][0]}">${stamps[k][1]}</span></div>` : ""}</div>`).join("")}</div>`;
+  function map(hi = []){
+    const H = (k) => hi.includes(k);
+    return `<svg viewBox="0 0 520 300" style="width:100%;max-width:520px;height:auto;display:block;margin:0 auto" role="img" aria-label="map of the school courtyard">
+      <rect x="0" y="0" width="520" height="300" rx="14" fill="#FFFBF0" stroke="#D9C08F" stroke-width="2"/>
+      <rect x="20" y="20" width="200" height="120" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="120" y="86" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#5B3A1E">GYM</text>
+      <rect x="300" y="20" width="200" height="70" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="400" y="52" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="17" fill="#5B3A1E">FRONT OFFICE</text><text x="400" y="72" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#6B5539">sign-in sheet</text>
+      <rect x="300" y="100" width="200" height="40" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="400" y="126" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="16" fill="#5B3A1E">B-HALL</text>
+      <rect x="20" y="160" width="300" height="120" rx="10" fill="#D8F0D0" stroke="#2E7D32" stroke-width="3"/><text x="170" y="196" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="18" fill="#1E5C24">COURTYARD</text>
+      <text x="170" y="240" text-anchor="middle" font-size="30">🐢</text><text x="170" y="266" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#1E5C24">Turbo's enclosure</text>
+      <rect x="95" y="144" width="60" height="16" rx="4" fill="${H("gymdoor") ? "#FFD27A" : "#8D6E4F"}" stroke="#5B3A1E"/><text x="125" y="156" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="10" fill="#1E1E1E">gym doors</text>
+      <rect x="320" y="200" width="14" height="44" rx="3" fill="${H("gate") ? "#FFD27A" : "#8D6E4F"}" stroke="#5B3A1E"/><text x="327" y="192" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#1E1E1E">side gate</text>
+      <rect x="360" y="170" width="140" height="110" rx="10" fill="#E5E1D8" stroke="#6B7285" stroke-width="2" stroke-dasharray="6 4"/><text x="430" y="196" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="15" fill="#3F4558">PARKING LOOP</text>
+      ${H("car") ? `<text x="430" y="248" text-anchor="middle" font-size="30">🚗</text>` : ""}
+      ${H("rain") ? `<text x="268" y="190" font-size="26">🌧️</text>` : ""}
+    </svg>`;
+  }
+
+  const JOBS = ["recap", "wall0", "job", "stampImp", "stampPos", "stampExp", "cookies", "trainIntro", "training", "files", "walk", "wall", "wrap1", "wrap2"];
+  let j = 0;
+  const steps = () => { window.__setJob && window.__setJob(JOBS[j]); if (j === JOBS.length - 1 && !window.__doneSent) { window.__doneSent = 1; window.casePost && window.casePost({ type: "done" }); if ("scene" === "close") window.casePost && window.casePost({ type: "gallery" }); } $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = () => { j++; render(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const head = (t, s) => `<div class="box" style="margin-bottom:12px"><h3>${t}</h3><div style="font-weight:700;line-height:1.6">${s}</div></div>`;
+  const goBtn = (t) => `<div class="row"><button class="btn go" id="go">${t}</button></div>`;
+  const SCALE = `<div class="scale"><span>✅ Cleared</span><span class="arr"></span><span>🔎 Most suspicious</span></div>`;
+  const STAMP = { imp: ["IMPOSSIBLE", "The place or time PROVES they couldn't have done it. They're cleared."], pos: ["POSSIBLE", "They could have — but no clue points at them. We just can't rule them out yet."], exp: ["NEEDS EXPLAINING", "They could have — AND a clue points at them, or their story doesn't add up."] };
+  const stampCards = (upto) => `${SCALE}<div class="stamps">${["imp", "pos", "exp"].map((k, n) => n < upto ? `<div class="stamp ${k}"><div class="t">${STAMP[k][0]}</div><div style="font-weight:700">${STAMP[k][1]}</div></div>` : `<div class="stamp" style="border-color:#E5D3A8;opacity:.5"><div class="t" style="color:#B08A55">?</div></div>`).join("")}</div>`;
+  board(2);
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "recap") {
+      talkSeq(["Good to see you again, detective.", "We know WHAT happened and WHO everyone is. Here are the facts."]);
+      S.innerHTML = head("🗂️ What we know so far", "🐢 Turbo was gone Friday at 8:05 AM.<br>🔒 The gate was latched from the OUTSIDE.<br>📝 A note in the enclosure — smudged by rain.<br>🖊️ Someone signed in at the office at 6:40 AM — also smudged.<br>🏫 Coach Park says he locked the gym at 9:02 PM Thursday.") + goBtn("Next");
+      $("go").onclick = next; return;
+    }
+    if (job === "wall0") {
+      talk("And here's our suspect wall, with the traits we pinned.");
+      S.innerHTML = `<div class="box"><h3>🎭 The suspect wall</h3>${wallHTML()}</div>` + goBtn("Next");
+      $("go").onclick = next; return;
+    }
+    if (job === "job") {
+      talkSeq(["Today we walk the scene.", "WHERE things are and WHEN they happened can prove who could — and couldn't — have been there."]);
+      S.innerHTML = head("🗺️ Today's job: walk the scene", "A locked door means no one walks through it. If someone was across town, they weren't in the courtyard.") + goBtn("How do detectives sort suspects?");
+      $("go").onclick = next; return;
+    }
+    if (job === "stampImp" || job === "stampPos" || job === "stampExp") {
+      const n = { stampImp: 1, stampPos: 2, stampExp: 3 }[job];
+      talkSeq([["Detectives sort every suspect into three piles, from cleared to most suspicious.", "Pile one: IMPOSSIBLE. They're cleared."], ["Pile two: POSSIBLE.", "They could have, but no clue points at them. That is NOT proof they did it."], ["Pile three: NEEDS EXPLAINING.", "They could have — AND a clue points at them. Most suspicious, but still not proof."]][n - 1]);
+      S.innerHTML = stampCards(n) + goBtn(n < 3 ? "Next stamp" : "Try it");
+      $("go").onclick = next; return;
+    }
+    if (job === "cookies") {
+      const it = { q: "Cookies disappeared from the kitchen between 2:00 and 4:00. Stamp each person.", bins: ["IMPOSSIBLE", "POSSIBLE", "NEEDS EXPLAINING"],
+        fb: "Mom was at work — impossible, cleared. Your little brother was home, but no clue points at him — possible. Your sister was home AND has crumbs on her shirt — she needs explaining. Most suspicious, but crumbs still aren't proof.",
+        pieces: [{ x: "Mom — at work all afternoon; her boss saw her there", bin: "IMPOSSIBLE", co: "Could Mom have been in the kitchen if her boss saw her at work?" }, { x: "Your sister — home, with cookie crumbs on her shirt", bin: "NEEDS EXPLAINING", co: "She could have — AND the crumbs are a clue. Which stamp is 'could have, and a clue points at them'?" }, { x: "Your little brother — home all afternoon, nothing else to go on", bin: "POSSIBLE", co: "He could have — but no clue points at him. Which stamp is that?" }] };
+      talkSeq(["Try it on an easy case first.", "Missing cookies!"]);
+      S.innerHTML = stampCards(3) + `<div class="box" style="margin-top:12px"><h3>🍪 Practice case: the missing cookies</h3><div id="qs"></div></div>`;
+      sortIt($("qs"), it, next); return;
+    }
+    if (job === "trainIntro") {
+      talkSeq(["Before Turbo's files, some detective training.", "A practice case: a soccer ball went missing at another school."]);
+      S.innerHTML = head("🎓 Detective training", "Read the file. Check each student's story against the setting. Then stamp all three.") + goBtn("📄 Open the training file");
+      $("go").onclick = next; return;
+    }
+    if (job === "training") {
+      talkSeq(["Read the file first.", "Then test what each kid SAID against where things WERE."]);
+      readThenAsk(S, `${docHTML(D.train.doc)}`, (box) => run(box, D.train.items, next)); return;
+    }
+    if (job === "files") {
+      const F = [["🗺️", D.walk.setup[1], "gate"], ["🌧️", D.walk.setup[2], "rain"], ["🗓️", D.walk.setup[3], ""]];
+      const why = [["Training passed — here are Turbo's real files.", "Fact one: the map. Only TWO ways into the courtyard."], ["Fact two: the weather. Two papers got wet — the note, and the 6:40 sign-in.", "It only rained between midnight and dawn. So the rain tells us WHEN."], ["Fact three: the schedules.", "If someone was somewhere else, they couldn't have been at school."]];
+      let k = 0;
+      const draw = () => {
+        S.innerHTML = `<div class="two"><div>${map(["gymdoor", ...F.slice(0, k + 1).map(f => f[2])])}</div><div><div style="font-weight:800">📂 New facts overnight</div>${F.slice(0, k + 1).map((f, i) => `<div class="fact ${i === k ? "new" : ""}"><span class="ic">${f[0]}</span><span>${f[1]}</span></div>`).join("")}
+          ${goBtn(k < 2 ? "Next fact" : "Start the case questions")}</div></div>`;
+        talkSeq(why[k]);
+        $("go").onclick = () => { if (k < 2) { k++; draw(); } else next(); };
+      };
+      draw(); return;
+    }
+    if (job === "walk") {
+      talkSeq(["Now use those facts.", "The evidence for each question is right above it."]);
+      S.innerHTML = `<div class="two"><div>${map(["gymdoor", "gate", "car", "rain"])}<div class="remind">${D.walk.remind}</div></div><div id="qs"></div></div>`;
+      run($("qs"), D.walk.items, next); return;
+    }
+    if (job === "wall") {
+      talkSeq(["Time for the suspect wall.", "The question: who could have been the person who signed in at 6:40?"]);
+      S.innerHTML = `<div class="two wallgrid"><div class="evbox" style="margin-top:0"><div class="evh">📎 The evidence board</div>${D.evboard}</div><div><div style="font-family:'Baloo 2';font-weight:800;font-size:22px;color:var(--pin,#C0392B);margin-bottom:6px">🖊️ Who could have been the 6:40 visitor?</div>${SCALE}<div id="qs"></div></div></div>`;
+      run($("qs"), D.wall.items, next); return;
+    }
+    if (job === "wrap1") {
+      talkSeq(["Good detective work.", "The scene cleared three people for 6:40. Two are still on the board."]);
+      S.innerHTML = `<div class="box"><h3>📌 Who could have been the 6:40 visitor?</h3>${wallHTML({ rivera: ["imp", "IMPOSSIBLE"], coachp: ["imp", "IMPOSSIBLE"], bell: ["imp", "IMPOSSIBLE"], priya: ["pos", "POSSIBLE"], dev: ["exp", "NEEDS EXPLAINING"] })}
+          <div style="font-weight:800;margin-top:10px">🏫 A separate question: <span style="font-weight:700">Coach Park locked the gym at 9:02 PM the night before — so who unlocked it before 6:00 AM?</span></div></div>` + goBtn("What's next?");
+      $("go").onclick = next; return;
+    }
+    board(3);
+    talkSeq(["Next step: the Clue Lab.", "We'll read between the lines of what people said."]);
+    S.innerHTML = head("🧪 Next: the Clue Lab", "Priya and Dev are still on the board for 6:40. The clues will tell us more.");
+  }
+  talk("Opening the case file…");
+  setTimeout(render, 900);
+})();
+</script>
+<script>
+/* __bannerfix__ inside the app, a page is shown at its full height, so a centered banner could land far from the question: put it next to the question and scroll there */
+(function(){
+  if (window.parent === window) return;
+  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+    if (n.nodeType !== 1 || !n.classList || !n.classList.contains("whyban")) return;
+    var qs = document.querySelectorAll("#qs, .q"); var a = qs.length ? qs[qs.length - 1] : null;
+    var y = a ? Math.max(0, a.getBoundingClientRect().top + window.scrollY - 20) : 0;
+    n.style.alignItems = "flex-start"; n.style.position = "absolute"; n.style.minHeight = document.documentElement.scrollHeight + "px";
+    var card = n.querySelector(".card"); if (card) card.style.marginTop = y + "px";
+    try { parent.postMessage({ type: "scrollY", y: y }, "*"); } catch (e) {}
+  }); }); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+})();
+</script></body>
+</html>

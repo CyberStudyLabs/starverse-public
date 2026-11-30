@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Studio — Fix the Bugs</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: dark;
+  --neb:#6832F6; --orbit:#22D3EE; --star:#FFD93D; --solar:#FF8A3D; --mag:#FF5ACD; --mint:#7CFBB2;
+  --cloud:#F5F8FF; --lilac:#EEF0FF; --ink:#141A33; --sub:#4B5580; --ok:#127A4A; --no:#B3281F; --accent:#FF8A3D;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ color-scheme:light; } }
+:root[data-theme="light"]{ color-scheme:light; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+*{ box-sizing:border-box; }
+body{ margin:0; min-height:100%; background:radial-gradient(1200px 600px at 20% -10%,#2D3B78 0%,#0B1026 55%,#050A1A 100%); color:#E8ECFF; font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:960px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:#fff; line-height:1.05; }
+h1 span{ color:var(--accent); }
+.sub{ font-weight:800; color:#AEB8E8; margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.steps{ display:flex; gap:6px; margin:8px 0 12px; }
+.dot{ width:16px; height:16px; border-radius:50%; background:#2D3768; } .dot.now{ background:var(--star); outline:3px solid var(--accent); } .dot.done{ background:var(--mint); }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.bubble{ position:relative; flex:1; background:var(--cloud); color:var(--ink); border-radius:18px; padding:12px 16px; font-weight:700; font-size:18px; line-height:1.45; }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--cloud); transform:rotate(45deg); }
+.speak{ border:none; background:var(--lilac); color:#3B2BA0; border-radius:999px; padding:5px 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; margin-top:6px; }
+.panel{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:16px; }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--lilac); color:#3B2BA0; } .btn.dark{ background:#2D3768; color:#fff; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.fb{ font-weight:800; font-size:16px; min-height:22px; margin-top:8px; text-align:center; } .fb.ok{ color:var(--ok); } .fb.no{ color:var(--no); }
+.center{ text-align:center; }
+.q{ font-weight:800; font-size:19px; text-align:center; margin-top:12px; }
+.order{ display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap; background:#fff; border:3px solid #D7DCF5; border-radius:18px; padding:12px 16px; }
+.order .em{ font-size:44px; } .order .big{ font-family:'Baloo 2'; font-weight:800; font-size:30px; }
+.stage2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px; } @media (max-width:760px){ .stage2{ grid-template-columns:1fr; } }
+.box{ background:#fff; border:3px solid #D7DCF5; border-radius:18px; padding:12px; }
+.box h3{ margin:0 0 6px; font-size:17px; } .box.locked{ opacity:.45; }
+.entry{ display:flex; align-items:center; justify-content:center; gap:8px; }
+.screen{ font-family:'Baloo 2'; font-size:34px; font-weight:800; min-width:170px; height:58px; border-radius:14px; background:var(--lilac); border:3px solid #D7DCF5; display:flex; align-items:center; justify-content:center; color:var(--neb); padding:0 12px; }
+.numpad{ display:inline-grid; grid-template-columns:repeat(5,50px); gap:6px; margin-top:8px; }
+.key{ height:46px; border:none; border-radius:12px; background:var(--lilac); font-family:'Baloo 2'; font-size:22px; font-weight:800; cursor:pointer; color:var(--ink); }
+.key.wide{ grid-column:span 2; } .key.go{ background:var(--neb); color:#fff; }
+.key:focus-visible{ outline:3px solid var(--neb); }
+.area{ border-collapse:collapse; margin:0 auto; }
+.area th{ font-family:'Baloo 2'; font-weight:800; font-size:22px; color:var(--sub); padding:4px 10px; }
+.area td{ border:3px solid #6832F6; padding:0; }
+.cellbtn{ display:block; min-width:110px; height:64px; border:none; background:#F4F0FF; font-family:'Baloo 2'; font-weight:800; font-size:24px; color:var(--neb); cursor:pointer; }
+.cellbtn.sel{ background:#FFF7DB; outline:3px solid var(--star); outline-offset:-3px; } .cellbtn.done{ background:#DDF6E8; color:var(--ok); }
+.cellbtn:focus-visible{ outline:3px solid var(--neb); outline-offset:-3px; }
+.work3{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; } @media (max-width:760px){ .work3{ grid-template-columns:1fr; } }
+.wcard{ background:#fff; border:3px solid #D7DCF5; border-radius:16px; padding:10px; cursor:pointer; font-family:inherit; color:var(--ink); text-align:center; }
+.wcard.sel{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.2); } .wcard.right{ border-color:#2FB673; background:#F1FBF5; } .wcard.wrong{ border-color:var(--no); background:#FFF3F1; }
+.wcard:focus-visible{ outline:4px solid var(--neb); }
+.mono{ font-family:'Baloo 2'; font-weight:800; font-size:22px; line-height:1.15; text-align:right; display:inline-block; }
+.mono .ln{ border-top:3px solid var(--ink); }
+.chunks{ display:grid; grid-template-columns:auto auto auto; gap:4px 16px; font-family:'Baloo 2'; font-weight:800; font-size:22px; justify-content:center; }
+.chunks .neg{ color:var(--no); } .chunks .grp{ color:var(--neb); }
+.choice{ border:3px solid #D7DCF5; background:#fff; border-radius:14px; padding:9px 16px; font-family:'Baloo 2','Nunito',sans-serif; font-size:20px; font-weight:800; color:var(--ink); cursor:pointer; }
+.choice:focus-visible{ outline:4px solid var(--neb); outline-offset:2px; }
+.choice.right{ border-color:#2FB673; background:#DDF6E8; } .choice.wrong{ border-color:var(--no); background:#FDE4E1; }
+.choice.sel{ border-color:var(--neb); background:#EEE7FF; }
+.help-card{ position:fixed; inset:0; background:rgba(5,10,26,.7); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:18px; max-width:600px; width:100%; }
+.board{ background:rgba(255,255,255,.06); border:2px solid #2D3768; border-radius:16px; padding:10px 12px; margin-bottom:12px; }
+.board .lst{ display:flex; gap:6px; flex-wrap:wrap; }
+.board .st{ display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; color:#AEB8E8; background:#141C40; }
+.board .st.done{ color:#7CFBB2; } .board .st.now{ background:var(--neb); color:#fff; }
+.board .what{ margin-top:8px; font-weight:700; font-size:15px; color:#E8ECFF; }
+.board .what b{ color:var(--star); }
+.expr{ display:flex; flex-wrap:wrap; gap:4px; justify-content:center; align-items:center; font-family:'Baloo 2'; font-weight:800; font-size:34px; background:#fff; border:3px solid #D7DCF5; border-radius:18px; padding:12px; min-height:76px; }
+.tok{ padding:0 4px; } .tok.grp{ color:#B65B12; } .tok.brk{ color:#C2185B; }
+.opbtn{ border:none; background:var(--lilac); color:var(--neb); border-radius:12px; font-family:'Baloo 2'; font-weight:800; font-size:30px; min-width:46px; height:52px; cursor:pointer; }
+.opbtn:hover{ background:#E2D9FF; } .opbtn.bad{ background:#FDE4E1; color:var(--no); } .opbtn:focus-visible{ outline:3px solid var(--neb); }
+.hist{ font-family:'Baloo 2'; font-weight:800; font-size:20px; color:var(--sub); text-align:center; line-height:1.5; margin-top:8px; }
+.slotp{ border:2px dashed #B9AEEA; background:#F7F4FF; border-radius:10px; min-width:26px; height:46px; cursor:pointer; font-family:'Baloo 2'; font-size:30px; font-weight:800; color:#B65B12; }
+.slotp.on{ border-style:solid; border-color:#B65B12; background:#FFF4EA; }
+.tiles{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:10px; }
+.tile{ border:none; border-radius:12px; min-width:48px; height:50px; padding:0 12px; font-family:'Baloo 2'; font-weight:800; font-size:24px; cursor:pointer; background:var(--lilac); color:var(--ink); }
+.tile.var{ background:#FFF4D6; color:#8A5A00; } .tile.grp{ background:#FFE9DA; color:#B65B12; } .tile.op{ background:#EDE7FF; color:var(--neb); }
+.tile:focus-visible{ outline:3px solid var(--neb); }
+.build{ display:flex; flex-wrap:wrap; gap:4px; justify-content:center; align-items:center; min-height:70px; font-family:'Baloo 2'; font-weight:800; font-size:30px; background:#fff; border:3px dashed #B9AEEA; border-radius:16px; padding:10px; }
+.build .v{ color:#8A5A00; } .build .g{ color:#B65B12; } .build .o{ color:var(--neb); }
+.rcard{ border:3px solid #D7DCF5; background:#fff; border-radius:16px; padding:12px 14px; text-align:left; cursor:pointer; font-family:inherit; color:var(--ink); }
+.rcard.on{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.2); } .rcard b{ font-size:17px; } .rcard:focus-visible{ outline:4px solid var(--neb); }
+.demo{ display:grid; grid-template-columns:1fr 1fr; gap:14px; } @media (max-width:700px){ .demo{ grid-template-columns:1fr; } }
+.check{ border:3px solid #D7DCF5; background:#fff; border-radius:16px; padding:12px; margin-top:10px; }
+.check.ok{ border-color:#2FB673; background:#F1FBF5; } .check.fix{ border-color:var(--solar); background:#FFF4EA; }
+.tbl{ border-collapse:collapse; margin:0 auto; font-weight:800; font-size:18px; }
+.tbl th, .tbl td{ border:2px solid #D7DCF5; padding:6px 12px; text-align:center; background:#fff; min-width:54px; }
+.tbl th{ background:var(--lilac); } .tbl td.done{ background:#DDF6E8; color:#127A4A; } .tbl td.cur{ background:#FFF7DB; outline:3px solid var(--star); outline-offset:-3px; }
+.gbox{ background:#0F1636; border-radius:16px; padding:8px; display:inline-block; }
+.gbox svg{ display:block; max-width:100%; height:auto; touch-action:none; }
+.nudge{ display:flex; flex-direction:column; gap:6px; }
+.nudge button{ width:54px; height:44px; border:none; border-radius:12px; background:var(--lilac); font-size:22px; font-weight:800; cursor:pointer; color:var(--ink); }
+.arr{ display:inline-grid; gap:6px; background:#0F1636; padding:12px; border-radius:14px; }
+.arr .d{ width:22px; height:22px; border-radius:50%; background:#7CFBB2; display:flex; align-items:center; justify-content:center; font-size:13px; }
+.arr.bad .d.last{ background:#FF8A3D; } .arr.line .d{ background:#22D3EE; }
+.stepper{ display:inline-flex; align-items:center; gap:8px; background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:6px 10px; font-weight:800; }
+.stepper button{ width:42px; height:42px; border-radius:10px; border:none; background:var(--lilac); font-size:22px; font-weight:800; cursor:pointer; color:var(--ink); }
+.stepper .v{ font-family:'Baloo 2'; font-size:28px; min-width:30px; text-align:center; }
+.bugcard{ border:3px solid #FFB4A8; background:#FFF4F2; border-radius:16px; padding:12px 14px; }
+.bugcard h3{ margin:0 0 4px; color:#B3281F; }
+.chip{ display:inline-block; border-radius:999px; padding:4px 12px; font-weight:800; font-size:14px; margin:2px; }
+.chip.p{ background:#E6FBFF; color:#0E7490; } .chip.c{ background:#E2F6EA; color:#127A4A; } .chip.u{ background:var(--lilac); color:var(--sub); }
+.talk > svg{ flex:none; background:#E8ECFF; border:2px solid #AEB8E8; border-radius:18px; padding:3px; }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>🐞 Fix the <span>Bugs</span></h1><div class="sub">Game Studio · Turbo Rush 🏎️</div></div>
+    <button class="btn dark help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="66" height="80" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M14 82 Q12 56 35 54 Q58 56 56 82 Z" fill="#6832F6"/><rect x="29" y="46" width="12" height="10" fill="#B07A57"/>
+      <circle cx="35" cy="36" r="16" fill="#B07A57"/><path d="M18 34 Q16 12 35 12 Q54 12 52 34 Q48 22 35 22 Q22 22 18 34Z" fill="#1C2444"/>
+      <rect x="15" y="30" width="6" height="12" rx="3" fill="#22D3EE"/><rect x="49" y="30" width="6" height="12" rx="3" fill="#22D3EE"/><path d="M18 30 Q35 4 52 30" stroke="#22D3EE" stroke-width="3" fill="none"/>
+      <circle cx="29" cy="38" r="2.4" fill="#141A33"/><circle cx="41" cy="38" r="2.4" fill="#141A33"/><path d="M29 44 Q35 49 41 44" stroke="#5A2E1E" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--neb)">Field briefing: today's bugs</div>
+    <p style="font-weight:700;font-size:17px;line-height:1.55;margin:8px 0">🧱 Every rectangle is a <b>factor pair</b>: 3 rows of 4 → 3 × 4 = 12, so 3 and 4 are <b>factors</b> of 12.<br>🟦 <b>Prime</b>: exactly <b>two</b> factors — 1 and itself. Only one rectangle (1 × 7).<br>🟩 <b>Composite</b>: <b>more than two</b> factors. 12 has 1, 2, 3, 4, 6, 12.<br>⚠️ Odd doesn't mean prime (9 = 3 × 3). Even doesn't mean composite (2 is prime!). <b>1</b> has only one factor — it's neither.<br>🔤 A <b>letter</b> can stand for a number you don't know yet: p + 75 = 400.<br>↩️ To find the letter, <b>work backward</b> — undo each step. Then plug your answer back in to check.</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+
+<script>try{var __h=location.hash.slice(1);window.STUDIO=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.STUDIO={};}</script><script>
+(function(){
+  var D = window.STUDIO || {};
+  var GEN = {
+    racing:  { genre: "Racing game", em: "🏎️", title: "Turbo Rush", stat: "top speed", icon: "⚡", item: "⚡", items: "boost pads", tree: "trackside trees", prize: ["trophy podium", "🏆", 5, 5] },
+    farm:    { genre: "Cozy farm game", em: "🌻", title: "Harvest Hollow", stat: "harvest size", icon: "🥕", item: "🥕", items: "carrot patches", tree: "apple trees", prize: ["golden egg", "🥚", 9, 9] },
+    mystery: { genre: "Mystery adventure", em: "🕵️", title: "The Clocktower Case", stat: "flashlight power", icon: "🔦", item: "🔎", items: "clues", tree: "garden hedges", prize: ["secret map", "🗺️", 8, 9] },
+    rhythm:  { genre: "Rhythm game", em: "🎵", title: "Beat Blast", stat: "combo meter", icon: "🎵", item: "💡", items: "spotlights", tree: "potted palms", prize: ["gold record", "📀", 5, 9] },
+  };
+  var g = GEN[D.genre] || GEN.racing, title = D.title || g.title;
+  window.studioV = { title: title, em: g.em, genre: g.genre, stat: g.stat, Stat: g.stat[0].toUpperCase() + g.stat.slice(1), icon: g.icon, item: g.item, items: g.items, tree: g.tree };
+  var SCORE = {
+    A: { words: "Triple the coins, then add a 20-point starter bonus.", T: [3, "*", "c", "+", 20] },
+    B: { words: "Add a 20-point starter bonus to the coins, then split it evenly between 2 teammates.", T: ["(", "c", "+", 20, ")", "/", 2] },
+    C: { words: "Add the coins and stars, triple that, add a 20-point starter — and double everything if you finished without crashing.", T: [2, "*", "[", 3, "*", "(", "c", "+", "s", ")", "+", 20, "]"] },
+  };
+  var sc = SCORE[D.scoreK] || SCORE.C, T = D.scoreT || sc.T;
+  var SYMS = { "*": "×", "/": "÷", "+": "+", "-": "−", c: "coins", s: "stars" };
+  var GROW = { A: ["adding", 6, "y = x + 6"], B: ["multiplying", 6, "y = 6x"], C: ["multiplying", 3, "y = 3x"] }, gr = GROW[D.growK] || GROW.B;
+  window.studioME = { title: title, em: g.em, genre: g.genre, stat: g.stat, prize: g.prize[0], trophyEm: g.prize[1], trophy: [g.prize[2], g.prize[3]],
+    scoreWords: sc.words, scoreT: T, scoreShow: T.map(function(t){ return SYMS[t] || t; }).join(" ").replace(/\( /g, "(").replace(/ \)/g, ")").replace(/\[ /g, "[").replace(/ \]/g, "]"),
+    growKind: gr[0], grow: gr[1], growShow: gr[2], coins: D.coins || 245 };
+
+  var css = document.createElement("style"); css.textContent = ".okbanner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,10,26,.35);z-index:30}.okbanner .card{background:#127A4A;color:#fff;border-radius:24px;padding:22px 36px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3);animation:okpop .25s ease-out;min-width:260px;font-family:Nunito,system-ui,sans-serif}.okbanner .t{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:40px;line-height:1}.okbanner .s{font-weight:800;font-size:16px;margin-top:4px;opacity:.9}.okbanner .b2{height:8px;background:rgba(255,255,255,.3);border-radius:99px;margin-top:12px;overflow:hidden}.okbanner .b2 i{display:block;height:100%;width:0;background:#7CFBB2;animation:okfill linear forwards}@keyframes okpop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}@keyframes okfill{to{width:100%}}"; document.head.appendChild(css);
+  window.pause = function(ms, cb, big){ var sy = document.getElementById("say"); var said = (sy && sy.textContent || "").trim(); var msg = said && !/…$/.test(said) ? said : (big ? "Next step coming up…" : "Nice work — moving on…"); var t = Math.max(ms, Math.min(6000, 1400 + msg.length * 38)); var el = document.createElement("div"); el.className = "okbanner"; el.innerHTML = '<div class="card"><div class="t">' + (big ? "✓ Step complete!" : "✓ Correct!") + '</div><div class="s" style="font-size:19px;max-width:520px;line-height:1.4;margin:8px auto 0">' + msg + '</div><div class="b2"><i style="animation-duration:' + (t - 150) + 'ms"></i></div></div>'; document.body.appendChild(el); setTimeout(function(){ el.remove(); window.__lastBanner = Date.now(); cb(); }, t); };
+  window.studioPost = function(m){ try { m.__studio = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  // log each station job once it's finished: first try = no wrong answers anywhere in that job
+  var cur = null, miss = 0, seen = new WeakMap();
+  Object.defineProperty(window, "__job", { configurable: true, get: function(){ return cur; }, set: function(v){
+    if (v === cur) return;
+    if (cur) window.studioPost({ type: "log", job: cur, ok: miss === 0 });
+    cur = v; miss = 0;
+    if (v === "end") window.studioPost({ type: "done" });
+  } });
+  function check(el){
+    if (!el || !el.classList || !el.classList.contains("fb")) return;
+    var txt = (el.textContent || "").trim(), sig = el.className + "|" + txt;
+    if (!txt || seen.get(el) === sig) return; seen.set(el, sig);
+    if (el.classList.contains("no")) miss++;
+  }
+  function start(){
+    document.querySelectorAll(".sub").forEach(function(e){ if (/Game Studio ·/.test(e.textContent) && D.genre) e.textContent = "Game Studio · " + title + " " + g.em; });
+    new MutationObserver(function(ms){ ms.forEach(function(m){
+      if (m.type === "attributes") check(m.target);
+      else if (m.type === "characterData") check(m.target.parentElement);
+      m.addedNodes && m.addedNodes.forEach(function(n){ if (n.nodeType === 1) { check(n); n.querySelectorAll && n.querySelectorAll(".fb").forEach(check); } else check(n.parentElement); });
+    }); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"], characterData: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.studioPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const BOARD = [
+    ["🗺️", "Map the level", "Decide what your game's world looks like and where everything goes."],
+    ["🌍", "Build the world", "Fill all 12 levels with ground tiles, coins, stars, and trees."],
+    ["🧮", "Write the scoring rules", "Write the rule for how many level-up points players earn."],
+    ["📈", "Design leveling up", "Decide how players get stronger as they play."],
+    ["🐞", "Fix the bugs", "Playtesters found problems. Find what's causing each bug and fix it before launch."],
+    ["🚀", "Launch day", "Release your game to the world!"],
+  ];
+  const CUR = 4;
+  $("board").innerHTML = `<div style="font-weight:800;font-size:13px;color:#AEB8E8;margin-bottom:6px">📋 PRODUCTION BOARD</div><div class="lst">${BOARD.map((b, i) => `<span class="st ${i < CUR ? "done" : i === CUR ? "now" : ""}">${i < CUR ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div><div class="what">Today's step: <b>${BOARD[CUR][1]}</b> — ${BOARD[CUR][2]}</div>`;
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} };
+  $("speak").onclick = () => read(say);
+  const HELP = "Every rectangle is a factor pair: 3 rows of 4 means 3 times 4 is 12, so 3 and 4 are factors of 12. Prime: exactly two factors, 1 and itself. Composite: more than two factors. Odd doesn't mean prime, 9 is 3 times 3. Even doesn't mean composite, 2 is prime. 1 has only one factor, so it's neither. A letter can stand for a number you don't know yet. To find the letter, work backward, undo each step, then plug your answer back in to check.";
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+  const V = window.studioV;
+  const SYM = { "*": "×", "/": "÷", "+": "+", "-": "−" };
+
+  function pad(box, { max = 4, onEnter }){
+    let v = "";
+    const draw = () => {
+      box.innerHTML = `<div class="entry"><div class="screen" aria-live="polite">${v || "&nbsp;"}</div></div>
+        <div class="center"><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button class="key" data-d="${d}">${d}</button>`).join("")}<button class="key" data-d="del" aria-label="erase">⌫</button><button class="key wide go" data-d="ok">✓ Check</button></div></div>`;
+      box.querySelectorAll(".key").forEach(k => k.onclick = () => {
+        const d = k.dataset.d;
+        if (d === "del") { v = v.slice(0, -1); return draw(); }
+        if (d === "ok") { if (!v) return; if (onEnter(+v) === "clear") { v = ""; draw(); } return; }
+        if (v.length < max) { v = (v + d).replace(/^0+(\d)/, "$1"); draw(); }
+      });
+    };
+    draw();
+  }
+  function choose(box, opts, right, hint, onRight, yay){
+    box.innerHTML = `<div class="row">${opts.map(o => `<button class="choice" data-o="${o}">${o}</button>`).join("")}</div><div class="fb fbP"></div>`;
+    const fb = box.querySelector(".fbP");
+    box.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+      if (b.dataset.o === right) { b.classList.add("right"); fb.className = "fb fbP ok"; fb.textContent = "✓"; box.querySelectorAll(".choice").forEach(x => x.disabled = true); talk(yay); onRight(); }
+      else { b.classList.add("wrong"); fb.className = "fb fbP no"; fb.textContent = "Not quite."; talk(typeof hint === "function" ? hint(b.dataset.o) : hint); }
+    });
+  }
+
+  /* number pad that explains WHY an answer is wrong: wrong operation, arithmetic slip, or misread */
+  const OPN = { "+": "adding", "-": "subtracting", "*": "multiplying", "/": "dividing" };
+  const PAST = { "+": "added", "-": "subtracted", "*": "multiplied", "/": "divided" };
+  const andList = (a) => a.length <= 1 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+  const calc = (a, op, b) => op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : a / b;
+  function smartPad(box, { a, op, b, onRight, undo }){
+    const ans = calc(a, op, b);
+    const fbId = "sf" + Math.random().toString(36).slice(2, 7);
+    box.innerHTML = `<div id="${fbId}p"></div><div class="fb no" id="${fbId}"></div>`;
+    pad(box.querySelector(`#${fbId}p`), { onEnter: (v) => {
+      if (v === ans) { box.querySelector(`#${fbId}`).textContent = ""; onRight(v); return; }
+      let msg;
+      const other = ["+", "-", "*", "/"].filter(o => o !== op).find(o => calc(a, o, b) === v);
+      if (other) msg = undo ? `Check your operation — you ${PAST[other]}. To undo ${undo}, you need the opposite.` : `Check your operation — that's ${a} ${SYM[other]} ${b}, but this step is ${a} ${SYM[op]} ${b}.`;
+      else if (Math.abs(v - ans) <= Math.max(10, ans * 0.15)) msg = `So close — check your ${OPN[op]}: ${a} ${SYM[op]} ${b}.`;
+      else msg = "Read it again — are you using the right numbers?";
+      box.querySelector(`#${fbId}`).textContent = msg; talk(msg); return "clear";
+    } });
+  }
+
+  /* ---------- arrays: arrange n items in r rows ---------- */
+  const isPrime = (n) => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+  function arrHTML(n, r){
+    const c = Math.ceil(n / r), even = n % r === 0, line = r === 1 || r === n;
+    return `<div class="arr${!even ? " bad" : ""}${line ? " line" : ""}" style="grid-template-columns:repeat(${c},22px)">${Array.from({ length: n }, (_, i) => `<span class="d${!even && i >= (r - 1) * c ? " last" : ""}"></span>`).join("")}</div>`;
+  }
+  const arrNote = (n, r) => r === 1 ? `1 row of ${n} — one long line` : r === n ? `${n} rows of 1 — still just one line, standing up` : n % r === 0 ? `✓ ${r} rows of ${n / r} — a real rectangle!` : `${r} rows doesn't work — the last row is short`;
+  function arranger(box, n, onFound, opts = {}){
+    let r = 1, fired = false;   // a rectangle only counts once, even if he keeps stepping
+    const tried = new Set([1]), pairs = new Set([`1 × ${n}`]);
+    const draw = () => {
+      const isRect = n % r === 0 && r > 1 && r < n;
+      box.innerHTML = `<div class="center"><div style="margin-bottom:8px"><span class="stepper"><span style="min-width:60px">Rows</span><button data-d="-1" aria-label="fewer rows">−</button><span class="v">${r}</span><button data-d="1" aria-label="more rows">+</button></span></div>
+        ${arrHTML(n, r)}<div style="font-weight:800;margin-top:6px;color:${isRect ? "#127A4A" : "var(--sub)"}">${arrNote(n, r)}</div>
+        ${isRect ? `<div style="font-weight:800;color:#127A4A">${r} × ${n / r} = ${n}, so ${r} and ${n / r} are factors of ${n}</div>` : ""}
+        <div style="font-weight:700;color:var(--sub);margin-top:6px">Factor pairs found: <b style="color:var(--ink)">${[...pairs].join(" · ")}</b></div></div>`;
+      box.querySelectorAll(".stepper button").forEach(b => b.onclick = () => {
+        r = Math.max(1, Math.min(Math.min(n, 12), r + +b.dataset.d)); tried.add(r);
+        if (n % r === 0 && r <= n / r) pairs.add(`${r} × ${n / r}`); else if (n % r === 0) pairs.add(`${n / r} × ${r}`);
+        draw(); if (n % r === 0 && r > 1 && r < n && onFound && !fired) { fired = true; onFound(r); }
+      });
+    };
+    draw();
+    // "tried enough to call it prime" = every row count from 2 up to the square root
+    return { rows: () => r, pairs: () => [...pairs], triedEnough: () => { for (let k = 2; k * k <= n; k++) if (!tried.has(k)) return false; return true; }, mustTry: () => { const a = []; for (let k = 2; k * k <= n; k++) a.push(k); return a; } };
+  }
+
+  /* ---------- equations with a letter ---------- */
+  const isOpen = (t) => t === "(", isClose = (t) => t === ")";
+  function parse(T, letter){
+    let i = 0; const peek = () => T[i], eat = () => T[i++];
+    const prim = () => { const t = eat(); if (typeof t === "number") return () => t; if (t === letter) return (v) => v; if (t === "(") { const e = expr(); if (eat() !== ")") throw "m"; return e; } throw "bad"; };
+    const term = () => { let a = prim(); while (peek() === "*" || peek() === "/") { const op = eat(), l = a, r = prim(); a = op === "*" ? (v) => l(v) * r(v) : (v) => l(v) / r(v); } return a; };
+    const expr = () => { let a = term(); while (peek() === "+" || peek() === "-") { const op = eat(), l = a, r = term(); a = op === "+" ? (v) => l(v) + r(v) : (v) => l(v) - r(v); } return a; };
+    const f = expr(); if (i !== T.length) throw "extra"; return f;
+  }
+  // does the built equation say the same thing as the story? (left(p) − right(p) must match, for several p)
+  function sameEquation(T, letter, target){
+    const k = T.indexOf("="); if (k < 1 || k === T.length - 1 || T.indexOf("=", k + 1) >= 0) return false;
+    try { const L = parse(T.slice(0, k), letter), R = parse(T.slice(k + 1), letter); return [0, 7, 100, 325].every(v => Math.abs((L(v) - R(v)) - target(v)) < 1e-9 || Math.abs((R(v) - L(v)) - target(v)) < 1e-9); } catch (e) { return false; }
+  }
+  function eqBuilder(box, { letter, nums, ops, target, hint, onRight }){
+    let T = [], miss = 0;
+    const th = (t) => t === letter ? `<span class="v">${t}</span>` : t === "=" ? `<span class="o">=</span>` : typeof t === "number" ? `<span>${t}</span>` : `<span class="o">${SYM[t] || t}</span>`;
+    const draw = (msg, cls) => {
+      box.innerHTML = `<div class="build">${T.length ? T.map(th).join(" ") : '<span style="font-family:Nunito;font-size:16px;color:var(--sub)">tap tiles to write the equation</span>'}</div>
+        <div class="tiles"><button class="tile var" data-t="${letter}">${letter}</button>${nums.map(n => `<button class="tile" data-t="${n}">${n}</button>`).join("")}</div>
+        <div class="tiles">${ops.map(o => `<button class="tile op" data-t="${o}">${SYM[o]}</button>`).join("")}<button class="tile op" data-t="=">=</button></div>
+        <div class="row"><button class="btn ghost" id="bk">⌫ Undo</button><button class="btn ghost" id="cl">Clear</button><button class="btn go" id="ok" ${T.length ? "" : "disabled"}>✓ Check</button></div>
+        <div class="fb ${cls || ""}">${msg || ""}</div>`;
+      box.querySelectorAll(".tile").forEach(b => b.onclick = () => { const t = b.dataset.t; T.push(/^\d+$/.test(t) ? +t : t); draw(); });
+      box.querySelector("#bk").onclick = () => { T.pop(); draw(); }; box.querySelector("#cl").onclick = () => { T = []; draw(); };
+      box.querySelector("#ok").onclick = () => {
+        if (!T.includes("=")) { talk("An equation needs an equal sign — one side is what happened, the other side is how it ended."); return draw("Missing the = sign.", "no"); }
+        if (sameEquation(T, letter, target)) return onRight(T);
+        miss++; talk(miss < 2 ? hint[0] : hint[1]); draw("That doesn't match the story yet.", "no");
+      };
+    };
+    draw();
+  }
+
+  const JOBS = ["qa", "formation", "investigate", "special", "fixprime", "teamprime", "missing", "write", "solve", "ray", "teameq", "end"];
+  let j = 0, MYEQ = null;
+  const steps = () => { window.__job = JOBS[j]; $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = (ms = 2600) => { if (ms < 900 || (window.__lastBanner && Date.now() - window.__lastBanner < 500)) { j++; return setTimeout(render, ms < 900 ? ms : 0); } pause(ms, () => { j++; render(); }, true); };
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "qa") {
+      talk(`${V.title} is almost ready! Before any game launches, testers play it and report bugs. A good QA tester doesn't just say "it's broken" — they find WHY, then fix it. You have two bug reports on your desk.`);
+      S.innerHTML = `<div style="display:grid;gap:10px">
+          <div class="bugcard"><h3>🐞 Bug #1 · The Formation Bug</h3><div style="font-weight:700">"On some levels, the ${V.items} show up in one long, ugly line instead of a neat block." — playtester Ava</div></div>
+          <div class="bugcard"><h3>🐞 Bug #2 · The Missing Number</h3><div style="font-weight:700">"My save file lost my starting points! I know everything else that happened, just not how many I started with." — playtester Leo</div></div></div>
+        <div class="row"><button class="btn go" id="go">🔎 Start with Bug #1</button></div>`;
+      $("go").onclick = () => next(300); return;
+    }
+
+    if (job === "formation") {
+      let stage = 12, found12 = false;
+      talk(`Here's how our game works: it arranges the ${V.items} on each level in a neat rectangle — at least 2 rows, every row the same length. Try it. Use the Rows button to arrange 12 ${V.items} into a rectangle.`);
+      const go = () => {
+        S.innerHTML = `<div class="order"><span class="em">${V.item}</span><span class="big" style="font-size:20px">${stage} ${V.items}</span></div><div style="margin-top:12px" id="ar"></div><div id="after"></div>`;
+        arranger($("ar"), stage, (r) => {
+          if (stage === 12 && !found12) { found12 = true; talk(`${r} rows of ${12 / r} — a real rectangle! 12 has more than one way: try 2 rows, 3 rows, 4 rows, 6 rows. Now let's try 7.`); $("after").innerHTML = `<div class="row"><button class="btn go" id="n7">Try 7 ${V.items}</button></div>`; $("n7").onclick = () => { stage = 7; go(); talk(`Now 7 ${V.items}. Can you make a rectangle with 2 or more rows?`); setTimeout(() => { $("after").innerHTML = `<div class="row"><button class="btn ghost" id="give">I tried every number of rows — it won't work</button></div>`; $("give").onclick = explain; }, 500); }; }
+        });
+      };
+      const explain = () => {
+        talk("Exactly — 7 can only make one line. THAT's the bug! Here's the math: every rectangle is a factor pair. 12 has lots of them — 1 × 12, 2 × 6, 3 × 4 — so its factors are 1, 2, 3, 4, 6, and 12. That's more than two factors, so 12 is COMPOSITE. 7 only has 1 × 7 — exactly two factors, 1 and 7. That makes 7 PRIME.");
+        S.innerHTML = `<div class="stage2" style="margin-top:0"><div class="box center"><h3>🟩 Composite — 12</h3>${arrHTML(12, 3)}<div style="font-weight:700;color:var(--sub);margin-top:6px">Factor pairs: 1 × 12 · 2 × 6 · 3 × 4<br>Factors: 1, 2, 3, 4, 6, 12 — <b>more than two</b></div></div>
+          <div class="box center"><h3>🟦 Prime — 7</h3>${arrHTML(7, 1)}<div style="font-weight:700;color:var(--sub);margin-top:6px">Factor pairs: 1 × 7 only<br>Factors: 1 and 7 — <b>exactly two</b></div></div></div>
+          <div class="center" style="font-weight:800;margin-top:10px">So the Formation Bug happens on levels with a PRIME number of ${V.items}.</div>
+          <div class="row"><button class="btn go" id="go">Find the buggy levels</button></div>`;
+        $("go").onclick = () => next(300);
+      };
+      go(); return;
+    }
+
+    if (job === "investigate") {
+      const L = [[2, 9], [4, 13], [6, 15], [8, 21], [11, 23]]; let i = 0; const res = [];
+      const go = () => {
+        if (i >= L.length) { talk(`Investigation done: levels ${res.filter(r => r.p).map(r => r.lv).join(" and ")} have a prime number of ${V.items}. Those are the buggy ones.`); return next(3200); }
+        const [lv, n] = L[i], prime = isPrime(n);
+        talk(`Level ${lv} has ${n} ${V.items}. Try different numbers of rows to hunt for factor pairs. Then decide: prime or composite — and you'll need to prove it.`);
+        S.innerHTML = `<div style="display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start" class="plotwrap"><div><div class="order"><span class="big" style="font-size:20px">Level ${lv}: ${n} ${V.items}</span></div><div style="margin-top:10px" id="ar"></div><div id="c"></div><div class="fb no" id="pf"></div><div id="why"></div></div>
+          <div class="box" style="min-width:180px"><h3>🗂️ Case notes</h3>${L.map(([l, m], k) => `<div style="font-weight:800;margin:4px 0">Level ${l}: ${m} ${k < i ? `<span class="chip ${res[k].p ? "p" : "c"}">${res[k].p ? "prime" : "composite"}</span>` : k === i ? '<span class="chip u">checking…</span>' : ""}</div>`).join("")}</div></div>`;
+        const A = arranger($("ar"), n);
+        $("c").innerHTML = `<div class="row"><button class="choice" data-o="c">Composite</button><button class="choice" data-o="p">Prime</button></div>`;
+        $("c").querySelectorAll(".choice").forEach(btn => btn.onclick = () => {
+          const said = btn.dataset.o, pf = $("pf");
+          if (said === "c") {
+            if (prime) { btn.classList.add("wrong"); pf.textContent = `Can you show a factor pair besides 1 × ${n}?`; return talk(`To call ${n} composite, you need proof: a rectangle with 2 or more rows. Keep hunting — if you can't find one, it might be prime.`); }
+            if (A.pairs().length < 2) { pf.textContent = "Show your proof first — find a rectangle (a factor pair other than 1 × " + n + ")."; return talk(`You might be right — but prove it! Find a factor pair for ${n} besides 1 × ${n}.`); }
+          } else {
+            if (!prime) { btn.classList.add("wrong"); pf.textContent = `Keep hunting — try ${andList(A.mustTry())} rows.`; return talk(`Before calling it prime, make sure NO rectangle works. Try ${andList(A.mustTry())} rows.`); }
+            if (!A.triedEnough()) { pf.textContent = `Not so fast — try ${andList(A.mustTry())} rows first.`; return talk(`Prove it's prime: try ${andList(A.mustTry())} rows. If none of them make a rectangle, then ${n} only has 1 × ${n}.`); }
+          }
+          pf.textContent = ""; btn.classList.add("right"); $("c").querySelectorAll(".choice").forEach(x => x.disabled = true);
+          talk(`${prime ? "Prime" : "Composite"} — now finish the bug note. Why?`);
+          $("why").innerHTML = `<div class="q" style="font-size:17px">"${n} is ${prime ? "prime" : "composite"} because it has ___."</div><div id="w"></div>`;
+          const right = prime ? "exactly two factors" : "more than two factors";
+          choose($("w"), ["exactly two factors", "more than two factors", "no factors"], right,
+            (o) => o === "no factors" ? `Every number has factors — 1 and ${n} are always factors of ${n}.` : prime ? `Count them: ${n}'s only factor pair is 1 × ${n}. How many factors is that?` : `Count the factors in your pairs: ${A.pairs().join(", ")}. More than two?`,
+            () => { res.push({ lv, p: prime }); i++; pause(2100, go); },
+            prime ? `Yes — ${n} has exactly two factors, 1 and ${n}. Prime. Bug found!` : `Yes — ${n} has more than two factors (${A.pairs().join(", ")}). Composite. That level's fine.${n % 2 ? " Notice it's odd — odd numbers can still be composite!" : ""}`);
+        });
+      };
+      go(); return;
+    }
+
+    if (job === "special") {
+      let stage = 1;
+      const go = () => {
+        if (stage === 1) {
+          talk("Two tricky ones. The bonus level has just 2 items. 2 is even — so it's composite, right?");
+          S.innerHTML = `<div class="order"><span class="big">Bonus level: 2 items</span></div><div style="margin-top:10px" id="ar"></div><div class="q">Is 2 prime or composite?</div><div id="c"></div>`;
+          arranger($("ar"), 2);
+          choose($("c"), ["Composite — it's even", "Prime — its only factors are 1 and 2"], "Prime — its only factors are 1 and 2", "Try making a rectangle with 2 items and 2 or more rows. Can you? What are 2's factor pairs?", () => { stage = 2; pause(2300, go); }, "Prime! 2's only factor pair is 1 × 2 — exactly two factors. It's the only even prime number.");
+        } else {
+          talk("And the tutorial level has just 1 item. Is 1 prime or composite?");
+          S.innerHTML = `<div class="order"><span class="big">Tutorial level: 1 item</span></div><div class="center" style="margin-top:10px">${arrHTML(1, 1)}</div><div class="q">Is 1 prime or composite?</div><div id="c"></div>`;
+          choose($("c"), ["Prime", "Composite", "Neither"], "Neither", "Prime needs EXACTLY two factors. Composite needs MORE than two. How many factors does 1 have? Just one — 1 × 1.", () => next(3200), "Neither! 1 has only ONE factor. Prime needs exactly two, composite needs more than two — so 1 doesn't fit either group.");
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "fixprime") {
+      const L = [[4, 13], [11, 23]]; let i = 0;
+      const go = () => {
+        if (i >= L.length) { talk("Both buggy levels fixed! Every level now forms a real rectangle."); return next(2800); }
+        const [lv, n] = L[i]; let pick = null;
+        talk(`Fix level ${lv}: it has ${n} ${V.items} — prime, so it only has 1 × ${n}. Add one or remove one so the new number has more factors. Your call! Then prove it with a factor pair.`);
+        const draw = () => {
+          S.innerHTML = `<div class="order"><span class="big" style="font-size:20px">Level ${lv}: ${n} ${V.items} — prime 🐞</span></div>
+            <div class="row"><button class="btn ${pick === n - 1 ? "go" : "ghost"}" data-n="${n - 1}">➖ Remove one (${n - 1})</button><button class="btn ${pick === n + 1 ? "go" : "ghost"}" data-n="${n + 1}">➕ Add one (${n + 1})</button></div>
+            ${pick ? `<div class="q" style="font-size:17px">Prove it: find a factor pair for ${pick} (a rectangle with 2 or more rows).</div><div id="ar"></div>` : ""}`;
+          S.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { pick = +b.dataset.n; draw(); arranger($("ar"), pick, (r) => { talk(`${r} × ${pick / r} = ${pick} — a factor pair besides 1 × ${pick}, so ${pick} is composite. Level ${lv} fixed!`); i++; pause(2600, go); }); });
+        };
+        draw();
+      };
+      go(); return;
+    }
+
+    if (job === "teamprime") {
+      const C = [
+        { n: 9, claim: "prime", why: "it's odd", truth: false, rect: [3, 3], fix: "9 is composite — 3 × 3 is a factor pair, so 9 has more than two factors (1, 3, 9). Odd doesn't mean prime!" },
+        { n: 29, claim: "prime", why: "its only factors are 1 and 29", truth: true },
+        { n: 51, claim: "prime", why: "it looks weird", truth: false, rect: [3, 17], fix: "51 is composite — 3 × 17 = 51, so its factors are 1, 3, 17, and 51. Tricky one!" },
+        { n: 2, claim: "composite", why: "it's even", truth: false, fix: "2 is PRIME — its only factors are 1 and 2. Exactly two! It's the only even prime." },
+        { n: 27, claim: "composite", why: "3 × 9 = 27", truth: true, odd: true },
+      ];
+      const state = C.map(() => null);
+      talk("Ray labeled the item counts for the new levels, with a reason for each. Some are wrong. Agree or disagree — and if Ray called a composite number prime, prove him wrong with a factor pair.");
+      const draw = (msg, cls, fixing) => {
+        S.innerHTML = `<div class="order" style="flex-direction:column;gap:2px"><span class="big" style="font-size:20px">🧑🏽 Ray's labels</span><span style="font-weight:700;color:var(--sub)">Is each label right?</span></div>` + C.map((c, n) => `<div class="check${state[n] ? " ok" : fixing === n ? " fix" : ""}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-weight:800;font-size:18px">${c.n} → <span class="chip ${c.claim === "prime" ? "p" : "c"}">${c.claim}</span> <span style="font-weight:700;color:var(--sub);font-size:15px">"${c.why}"</span></span>
+            ${state[n] ? `<b style="color:#127A4A">✓ ${state[n]}</b>` : fixing === n ? "" : `<span><button class="btn ghost" data-a="${n}" style="padding:7px 12px">👍 Agree</button> <button class="btn ghost" data-d="${n}" style="padding:7px 12px">👎 Disagree</button></span>`}</div>
+            ${fixing === n ? `<div class="q" style="font-size:16px">Prove it: find a factor pair for ${c.n} (a rectangle with 2 or more rows).</div><div id="ar"></div>` : ""}</div>`).join("") + `<div class="fb ${cls || ""}">${msg || ""}</div>`;
+        S.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
+          const n = +b.dataset.a, c = C[n];
+          if (c.truth) { state[n] = "agreed"; talk(c.odd ? "Right — 27 IS composite: 3 × 9 is a factor pair, so it has more than two factors. It's odd, but still composite." : "Right — 29's only factors are 1 and 29. Exactly two — prime."); return done(); }
+          talk(`Check again — is ${c.n} really ${c.claim}? Try arranging it.`); draw(`Ray's label for ${c.n} isn't right.`, "no");
+        });
+        S.querySelectorAll("[data-d]").forEach(b => b.onclick = () => {
+          const n = +b.dataset.d, c = C[n];
+          if (c.truth) { talk(c.odd ? "Hold on — 3 × 9 = 27, so 27 has a factor pair besides 1 × 27. Ray's right: composite." : "Hold on — 29 has no factor pair except 1 × 29. Ray's right: prime."); return draw("Ray's actually right on that one.", "no"); }
+          if (c.n === 2) { state[n] = "fixed: prime"; talk(c.fix); return done(); }
+          talk(`Right — Ray's wrong. Prove ${c.n} is composite: find a factor pair besides 1 × ${c.n}.`); draw("", "", n);
+          arranger($("ar"), c.n, (r) => { state[n] = `fixed: composite (${r} × ${c.n / r})`; talk(c.fix); done(); });
+        });
+      };
+      const done = () => { if (state.every(Boolean)) { talk("Ray's list is fixed. Bug #1 is CLOSED! On to Bug #2."); draw("✓ Bug #1 closed!", "ok"); return next(3200); } draw(); };
+      draw(); return;
+    }
+
+    if (job === "missing") {
+      talk("Bug #2: Leo's save file lost his STARTING points — the points he had when he began. We know everything else that happened. When a number is missing, we use a letter to stand for it. We'll use p — p stands for Leo's starting points.");
+      S.innerHTML = `<div class="bugcard"><h3>🐞 Bug #2 · Leo's save file</h3><div style="font-weight:700">Here's what happened to Leo's points, in order:</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:10px;font-weight:800">
+            <span class="box center" style="padding:8px 12px;border-color:#6832F6"><div style="font-size:26px">❓</div>Started with<br><b style="color:var(--neb);font-size:22px">p</b> points</span><span style="font-size:22px">→</span>
+            <span class="box center" style="padding:8px 12px"><div style="font-size:26px">⭐⭐⭐</div>Earned 3 stars,<br>50 points each</span><span style="font-size:22px">→</span>
+            <span class="box center" style="padding:8px 12px"><div style="font-size:26px">💥</div>Lost 75 points<br>for crashing</span><span style="font-size:22px">→</span>
+            <span class="box center" style="padding:8px 12px"><div style="font-size:26px">🏁</div>Finished with<br>400 points</span></div></div>
+        <div class="box" style="margin-top:12px"><h3>🔤 p stands for Leo's starting points</h3><div style="font-weight:700;line-height:1.6">p is like a box with a number hidden inside — the number Leo started with. We don't know it yet. But we can write the whole story as an <b>equation</b>, using p in the spot where the starting points go, and then work out what's in the box.</div></div>
+        <div class="row"><button class="btn go" id="go">✍️ Write the equation</button></div>`;
+      $("go").onclick = () => next(300); return;
+    }
+
+    if (job === "write") {
+      talk("Write Leo's story as an equation. p stands for his starting points. Follow the story in order — what happened to his points? — then = how it ended.");
+      S.innerHTML = `<div class="bugcard" style="padding:10px 14px"><div style="font-weight:700;line-height:1.6">📖 Leo started with <b>p</b> points (p stands for his starting points). Then he earned 3 stars worth 50 points each. Then he lost 75 points for crashing. He finished with 400 points.</div></div><div class="box" style="margin-top:12px" id="b"></div>`;
+      eqBuilder($("b"), { letter: "p", nums: [3, 50, 75, 400], ops: ["+", "-", "*"], target: (p) => p + 150 - 75 - 400,
+        hint: ["Follow the story in order: start with p. He EARNED the stars — add 3 × 50. He LOST 75 — subtract it. And all of that EQUALS 400.", "p + 3 × 50 − 75 = 400"],
+        onRight: (T) => { MYEQ = T; talk("That's Leo's whole story in one equation. Now find p — his starting points."); S.querySelector(".build").style.borderStyle = "solid"; S.querySelector(".build").style.borderColor = "#2FB673"; next(2600); } });
+      return;
+    }
+
+    if (job === "solve") {
+      const hist = ["p + 3 × 50 − 75 = 400"];
+      let step = 0;
+      const show = (extra) => {
+        S.innerHTML = `<div class="hist" style="margin:0 0 6px">${hist.map((h, k) => `<div>${k ? "→ " : ""}${h}</div>`).join("")}</div>${extra}`;
+      };
+      const go = () => {
+        if (step === 0) {
+          talk("Step 1: the stars. Leo earned 3 stars worth 50 each. 3 × 50 = ?");
+          show(`<div class="q">Step 1 · The stars: 3 × 50 = ?</div><div id="p"></div>`);
+          smartPad($("p"), { a: 3, op: "*", b: 50, onRight: () => { hist.push("p + 150 − 75 = 400"); step = 1; setTimeout(go, 500); } });
+        } else if (step === 1) {
+          talk("Step 2: he earned 150, then lost 75. Altogether, how many points did he GAIN? 150 − 75 = ?");
+          show(`<div class="q">Step 2 · Earned 150, lost 75: 150 − 75 = ?</div><div id="p"></div>`);
+          smartPad($("p"), { a: 150, op: "-", b: 75, onRight: () => { hist.push("p + 75 = 400"); step = 2; setTimeout(go, 500); } });
+        } else if (step === 2) {
+          talk("Now it says p + 75 = 400. To find p, UNDO the + 75. Which operation undoes adding 75?");
+          show(`<div class="q">Step 3 · How do we undo + 75?</div><div id="c"></div>`);
+          choose($("c"), ["+ 75", "− 75", "× 75"], "− 75", (o) => o === "+ 75" ? "Adding 75 again would make it even bigger. What's the opposite of adding?" : "Multiplying isn't the opposite of adding. What undoes adding?", () => { hist.push("p = 400 − 75"); step = 3; pause(1600, go); }, "Subtracting undoes adding. So p = 400 − 75.");
+        } else if (step === 3) {
+          talk("p = 400 − 75. Work it out.");
+          show(`<div class="q">Step 4 · p = 400 − 75 = ?</div><div id="p"></div>`);
+          smartPad($("p"), { a: 400, op: "-", b: 75, undo: "adding 75", onRight: () => { hist.push("p = 325"); step = 4; setTimeout(go, 500); } });
+        } else {
+          talk("Leo started with 325 points! Good testers always check: put 325 back in for p. Does the story come out to 400?");
+          show(`<div class="box" style="margin-top:10px"><h3>✅ Check it: 325 + 3 × 50 − 75 = ?</h3><div style="font-weight:700;color:var(--sub)">Remember the order: 3 × 50 first.</div><div id="ck"></div></div>`);
+          let ckMiss = 0;
+          const fb = document.createElement("div"); fb.className = "fb no";
+          pad($("ck"), { onEnter: (v) => {
+            if (v === 400) { talk("400 — it checks out! Leo's save file is restored: he started with 325 points."); $("ck").innerHTML = `<div class="center"><div class="expr" style="display:inline-flex;background:#DDF6E8;border-color:#2FB673;font-size:24px">p = 325 ✓ restored</div></div>`; return next(3200); }
+            ckMiss++; const msg = v === 23700 || v === 24375 - 75 ? "Check the order — multiply 3 × 50 first, then add and subtract left to right." : v === 550 ? "You added the 75 — Leo LOST 75 points, so subtract it." : "Read it again — 325 + 150, then − 75.";
+            $("ck").appendChild(fb); fb.textContent = msg; talk(msg); return "clear";
+          } });
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "ray") {
+      let stage = 1;
+      const story = `<div class="bugcard" style="padding:10px 14px"><h3>🐞 Mia's save file</h3><div style="font-weight:700;line-height:1.7"><b style="color:var(--neb)">m</b> stands for Mia's starting points — missing!<br>💔 She lost 2 lives, 40 points each.<br>⭐ Then she earned 90 points.<br>🏁 She finished with 250 points.</div></div>`;
+      const go = () => {
+        if (stage === 1) {
+          talk("Ray fixed Mia's save file — but his equation doesn't match her story. Read both carefully.");
+          S.innerHTML = story + `<div class="box center" style="margin-top:10px"><h3>🧑🏽 Ray's equation</h3><div class="build" style="border-style:solid">m + 2 × 40 + 90 = 250</div></div><div class="q">What's wrong with Ray's equation?</div><div id="c"></div>`;
+          choose($("c"), ["He ADDED the lost lives — they should be subtracted", "He used the wrong numbers", "Nothing — it matches"], "He ADDED the lost lives — they should be subtracted", (o) => o.startsWith("Nothing") ? "Read the story: Mia LOST 2 lives. Does Ray's equation add or subtract them?" : "The numbers are right: 2, 40, 90, 250. Look at the + and − signs.", () => { stage = 2; pause(2100, go); }, "Yes — losing points means subtracting. Ray's equation gives her the points instead of taking them away.");
+        } else if (stage === 2) {
+          talk("Rewrite Mia's equation so it matches her story.");
+          S.innerHTML = story + `<div class="box" style="margin-top:10px" id="b"></div>`;
+          eqBuilder($("b"), { letter: "m", nums: [2, 40, 90, 250], ops: ["+", "-", "*"], target: (m) => m - 80 + 90 - 250, hint: ["Start with m. She LOST 2 × 40 — subtract it. Then she EARNED 90 — add it. All equals 250.", "m − 2 × 40 + 90 = 250"], onRight: () => { stage = 3; talk("Fixed! Now find m."); pause(1800, go); } });
+        } else {
+          const hist = ["m − 2 × 40 + 90 = 250"]; let st = 0;
+          const show = (x) => { S.innerHTML = story + `<div class="hist" style="margin:8px 0 6px">${hist.map((h, k) => `<div>${k ? "→ " : ""}${h}</div>`).join("")}</div>${x}`; };
+          const one = () => {
+            if (st === 0) { talk("Step 1: the lives she lost. 2 × 40 = ?"); show(`<div class="q">2 × 40 = ?</div><div id="p"></div>`); smartPad($("p"), { a: 2, op: "*", b: 40, onRight: () => { hist.push("m − 80 + 90 = 250"); st = 1; setTimeout(one, 500); } }); }
+            else if (st === 1) { talk("Step 2: she lost 80, then earned 90. Altogether she GAINED how many? 90 − 80 = ?"); show(`<div class="q">Lost 80, earned 90: 90 − 80 = ?</div><div id="p"></div>`); smartPad($("p"), { a: 90, op: "-", b: 80, onRight: () => { hist.push("m + 10 = 250"); st = 2; setTimeout(one, 500); } }); }
+            else if (st === 2) { talk("m + 10 = 250. Which operation undoes + 10?"); show(`<div class="q">How do we undo + 10?</div><div id="c"></div>`); choose($("c"), ["+ 10", "− 10", "÷ 10"], "− 10", "What's the opposite of adding?", () => { hist.push("m = 250 − 10"); st = 3; pause(1400, one); }, "Subtract! m = 250 − 10."); }
+            else if (st === 3) { talk("m = 250 − 10. Work it out."); show(`<div class="q">m = 250 − 10 = ?</div><div id="p"></div>`); smartPad($("p"), { a: 250, op: "-", b: 10, undo: "adding 10", onRight: () => { hist.push("m = 240"); st = 4; setTimeout(one, 500); } }); }
+            else { show(""); talk("Mia started with 240 points. Check: 240 − 80 + 90 = 250 ✓. Ray's equation would have said 80 — way off."); next(3600); }
+          };
+          one();
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "teameq") {
+      const C = [
+        { who: "👧🏻 Bee", story: "Sam had s stars (s stands for his starting stars). He found 6 more stars on each of 4 levels and ended up with 31 stars.", eq: "s + 4 × 6 = 31", match: true, ans: 7, wrongOp: [55], h: "4 × 6 = 24, so s + 24 = 31. Undo the + 24: s = 31 − 24." },
+        { who: "👦🏾 Cy", story: "Zoe had some points z (z stands for her points before), then lost 120 points, and now has 380.", eq: "z + 120 = 380", match: false, fixEq: "z − 120 = 380", ans: 500, wrongOp: [260], h: "The real equation is z − 120 = 380. Undo the − 120 by adding: z = 380 + 120." },
+        { who: "👩🏽 Eve", story: "A level has t trees (t stands for the total): 8 forests of 24 trees each, plus 16 extra trees.", eq: "t = 8 × 24 + 16", match: true, odd: true, ans: 208, wrongOp: [176], h: "The letter's already alone! Work out the right side: 8 × 24 first, then + 16." },
+      ];
+      let n = 0;
+      talk("Last job: check the team's equations for three more save files. Does each equation match its story? Then find the missing number.");
+      const go = () => {
+        if (n >= C.length) { talk("Every save file restored. Bug #2 is CLOSED — and so is the bug list! Next on the production board: LAUNCH DAY!"); return next(3400); }
+        const c = C[n];
+        S.innerHTML = `<div class="check"><div style="font-weight:800">${c.who}'s fix <span style="color:var(--sub);font-size:14px">(${n + 1} of ${C.length})</span></div>
+          <div style="font-weight:700;margin:6px 0">📖 "${c.story}"</div><div class="build" style="border-style:solid;min-height:50px;font-size:24px">${c.eq}</div>
+          <div class="q" style="font-size:17px">Does the equation match the story?</div><div id="c1"></div><div id="c2"></div></div>`;
+        choose($("c1"), ["Yes, it matches", "No, it doesn't"], c.match ? "Yes, it matches" : "No, it doesn't", c.odd ? "It looks backwards with t alone on the left — but read it: t equals 8 forests of 24, plus 16. Does that match?" : c.match ? "Check each part: started with s, ADDED 4 levels × 6 stars, ended with 31. Does the equation say that?" : "Zoe LOST 120 points. Does the equation add or subtract it?",
+          () => {
+            $("c2").innerHTML = `${c.fixEq ? `<div style="font-weight:800;text-align:center;margin-top:8px">Fixed: <span style="color:var(--neb)">${c.fixEq}</span></div>` : ""}<div class="q" style="font-size:17px">What's the missing number?</div><div id="p"></div>`;
+            const fbx = document.createElement("div"); fbx.className = "fb no";
+            pad($("c2").querySelector("#p"), { onEnter: (v) => {
+              if (v === c.ans) { talk(`${c.eq.split(" ")[0]} = ${c.ans}. Restored!`); n++; pause(1900, go); return; }
+              const msg = c.wrongOp && c.wrongOp.includes(v) ? "Check your operation — undo with the opposite operation." : Math.abs(v - c.ans) <= 15 ? "So close — check your math." : "Read it again — are you using the right numbers?";
+              $("c2").appendChild(fbx); fbx.textContent = `${msg} ${c.h}`; talk(`${msg} ${c.h}`); return "clear";
+            } });
+          }, c.match ? (c.odd ? "Yes! The letter can be on either side — t = 8 × 24 + 16 says the same thing." : "Yes — it matches the story.") : "Right — losing means subtracting. It should be z − 120 = 380.");
+      };
+      go(); return;
+    }
+
+    talk(`Both bugs fixed, every level works, and every save file is restored. ${V.title} is READY. Next on the production board: Launch Day! 🚀`);
+    S.innerHTML = `<div class="center" style="padding:20px"><div style="font-size:56px">🐞✅${V.em}</div><div style="font-family:'Baloo 2';font-weight:800;font-size:30px;color:var(--neb)">Bug list cleared!</div>
+      <div style="font-weight:700;color:var(--sub);margin-top:6px">Bug #1 · Formation Bug — closed · Bug #2 · Missing Number — closed</div></div>`;
+  }
+
+  talk("Opening the bug tracker…");
+  setTimeout(render, 1200);
+})();
+</script>
+</body>
+</html>

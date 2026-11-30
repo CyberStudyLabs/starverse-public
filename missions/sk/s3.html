@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Story Keepers — Station 3</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{ color-scheme:dark; --bg:#0B1026; --navy:#2D3B78; --neb:#6832F6; --star:#FFD93D; --mint:#7CFBB2; --cloud:#F5F8FF; --lilac:#EEF0FF; --ink:#141A33; --sub:#4B5580; --ok:#127A4A; --no:#B3281F;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+:root[data-theme="light"]{ color-scheme:light; }
+*{ box-sizing:border-box; } html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+body{ margin:0; min-height:100%; background:radial-gradient(1200px 600px at 20% -10%,#2D3B78 0%,#0B1026 55%,#050A1A 100%); color:#E8ECFF; font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:960px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:#fff; line-height:1.05; } h1 span{ color:var(--star); }
+.sub{ font-weight:800; color:#AEB8E8; margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.board{ background:rgba(255,255,255,.06); border:2px solid #2D3768; border-radius:16px; padding:10px 12px; margin:8px 0 12px; }
+.board .lst{ display:flex; gap:6px; flex-wrap:wrap; }
+.board .st{ padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; color:#AEB8E8; background:#141C40; }
+.board .st.done{ color:#7CFBB2; } .board .st.now{ background:var(--neb); color:#fff; }
+.board .what{ margin-top:8px; font-weight:700; font-size:15px; } .board .what b{ color:var(--star); }
+.steps{ display:flex; gap:6px; margin:0 0 12px; } .dot{ width:16px; height:16px; border-radius:50%; background:#2D3768; } .dot.now{ background:var(--star); outline:3px solid var(--neb); } .dot.done{ background:var(--mint); }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.talk > svg{ flex:none; background:#E8ECFF; border:2px solid #AEB8E8; border-radius:18px; padding:3px; }
+.bubble{ position:relative; flex:1; background:var(--cloud); color:var(--ink); border-radius:18px; padding:12px 16px; font-weight:700; font-size:18px; line-height:1.5; }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--cloud); transform:rotate(45deg); }
+.speak{ border:none; background:var(--lilac); color:#3B2BA0; border-radius:999px; padding:5px 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; margin-top:6px; }
+.panel{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:16px; }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--lilac); color:#3B2BA0; } .btn.dark{ background:#2D3768; color:#fff; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.box{ background:#fff; border:3px solid #D7DCF5; border-radius:18px; padding:12px 14px; }
+.box h3{ margin:0 0 6px; font-size:18px; }
+.doc{ background:#FFFDF6; border:3px solid #E5D8BC; border-radius:16px; padding:14px 16px; font-size:17px; line-height:1.6; font-weight:600; }
+.doc .lab{ font-size:13px; font-weight:800; color:#8A6A2A; letter-spacing:.5px; text-transform:uppercase; }
+.doc h3{ margin:2px 0 8px; font-family:'Baloo 2'; font-size:22px; }
+.doc p{ margin:0 0 8px; }
+.q{ font-weight:800; font-size:19px; margin:14px 0 8px; }
+.opts{ display:grid; gap:8px; }
+.opt{ text-align:left; border:3px solid #D7DCF5; background:#fff; border-radius:14px; padding:11px 14px; font-family:inherit; font-size:17px; font-weight:700; color:var(--ink); cursor:pointer; }
+.opt:hover{ border-color:#B9AEEA; } .opt.wrong{ border-color:var(--no); background:#FDE4E1; } .opt.right{ border-color:#2FB673; background:#DDF6E8; }
+.opt:disabled{ cursor:default; } .opt:focus-visible{ outline:4px solid var(--neb); }
+.coach{ margin-top:10px; background:#FFF4D6; border:2px solid #F1C84B; border-radius:14px; padding:10px 14px; font-weight:800; color:#6B4E00; }
+.why{ margin-top:10px; background:#E2F6EA; border:3px solid #2FB673; border-radius:14px; padding:12px 14px; font-weight:800; color:#0F5132; font-size:17px; line-height:1.5; }
+.why b{ font-family:'Baloo 2'; font-size:20px; }
+.two{ display:grid; grid-template-columns:1.05fr 1fr; gap:14px; align-items:start; } @media (max-width:820px){ .two{ grid-template-columns:1fr; } }
+.stamps{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; } @media (max-width:700px){ .stamps{ grid-template-columns:1fr; } }
+.stamp{ border-radius:16px; padding:12px; border:3px solid; background:#fff; }
+.stamp .t{ font-family:'Baloo 2'; font-weight:800; font-size:20px; letter-spacing:1px; }
+.stamp.imp{ border-color:#B3281F; } .stamp.imp .t{ color:#B3281F; }
+.stamp.exp{ border-color:#C77700; } .stamp.exp .t{ color:#A36000; }
+.stamp.pos{ border-color:#2D3B78; } .stamp.pos .t{ color:#2D3B78; }
+.chip{ display:inline-block; border-radius:8px; padding:3px 9px; font-weight:800; font-size:13px; letter-spacing:.5px; border:2px solid; transform:rotate(-2deg); }
+.chip.imp{ color:#B3281F; border-color:#B3281F; background:#FDE4E1; } .chip.exp{ color:#A36000; border-color:#C77700; background:#FFF1DA; } .chip.pos{ color:#2D3B78; border-color:#2D3B78; background:#E8ECFF; }
+.pieces{ display:grid; gap:8px; } .piece{ text-align:left; border:3px solid #D7DCF5; background:#fff; border-radius:12px; padding:10px 12px; font-family:inherit; font-size:16px; font-weight:700; color:var(--ink); cursor:pointer; }
+.piece.sel{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.18); } .piece.bad{ border-color:var(--no); background:#FDE4E1; }
+.bins{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; } @media (max-width:700px){ .bins{ grid-template-columns:1fr; } }
+.bin{ border:3px dashed #B9AEEA; border-radius:16px; padding:10px; min-height:110px; background:#F8F7FF; cursor:pointer; text-align:left; font-family:inherit; color:var(--ink); }
+.bin h4{ margin:0 0 6px; } .bin .in{ font-weight:700; font-size:14px; background:#fff; border:2px solid #D7DCF5; border-radius:10px; padding:6px 8px; margin-top:6px; }
+.toks{ display:grid; gap:8px; } .tok{ text-align:left; border:3px solid #E5D8BC; background:#FFFDF6; border-radius:12px; padding:10px 12px; font-family:inherit; font-size:17px; font-weight:700; color:var(--ink); cursor:pointer; }
+.tok.right{ border-color:#2FB673; background:#DDF6E8; } .tok.wrong{ border-color:var(--no); background:#FDE4E1; }
+.fact{ display:flex; gap:12px; align-items:flex-start; background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:10px 12px; margin-top:8px; font-weight:700; font-size:16px; }
+.fact .ic{ font-size:28px; } .fact.new{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.15); }
+.remind{ background:#EEE7FF; border:2px solid #C9B8FF; border-radius:14px; padding:8px 12px; font-weight:800; color:#3B2BA0; margin-top:10px; font-size:15px; }
+.wall{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+.card{ background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:8px 10px; font-weight:800; }
+.card small{ display:block; font-weight:700; color:var(--sub); }
+.help-card{ position:fixed; inset:0; background:rgba(5,10,26,.7); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:18px; max-width:580px; width:100%; }
+.line{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; min-height:60px; background:#fff; border:3px dashed #B9AEEA; border-radius:14px; padding:8px; }
+.lk{ display:inline-block; margin:2px; }
+.line .lk{ background:#EEE7FF; border:2px solid #C9B8FF; border-radius:10px; padding:6px 8px; font-weight:800; font-size:14px; }
+.park .lk{ border:2px solid #F1C84B; border-radius:10px; padding:6px 8px; font-weight:800; font-size:14px; }
+.park{ background:#FFF4D6; border:3px dashed #F1C84B; border-radius:14px; padding:8px; min-height:50px; }
+.cardbtns{ display:flex; gap:6px; margin-top:6px; }
+.cardbtns button{ border:none; border-radius:999px; padding:6px 10px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+
+.evbox{ background:#FFFBF0; border:3px solid #C9A36B; border-radius:14px; padding:10px 12px; margin-top:4px; }
+.evh{ font-weight:800; color:#8A6A2A; font-size:13px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:6px; }
+.evi{ background:#fff; border:2px solid #E5D3A8; border-radius:10px; padding:8px 10px; margin-top:6px; font-weight:600; font-size:15.5px; line-height:1.5; }
+.evl{ font-weight:800; font-size:13px; color:#6B5539; margin-bottom:2px; }
+.scale{ display:flex; align-items:center; gap:10px; font-weight:800; color:#5A3E10; margin-bottom:8px; } .scale .arr{ flex:1; height:6px; border-radius:99px; background:linear-gradient(90deg,#B3281F,#2D3B78,#C77700); position:relative; } .scale .arr::after{ content:""; position:absolute; right:-6px; top:-6px; border:9px solid transparent; border-left:12px solid #C77700; }
+.wallgrid{ grid-template-columns:minmax(240px,.75fr) 1.45fr !important; } @media (max-width:820px){ .wallgrid{ grid-template-columns:1fr !important; } }
+.wallgrid .bins{ gap:8px; } .wallgrid .in{ font-size:13.5px; }
+.speak.more{ background:var(--pin,#C0392B); color:#fff; }
+mark.hl{ background:#FFF1A8; padding:1px 3px; border-radius:4px; font-weight:800; color:inherit; }
+details.full{ margin-top:6px; font-size:14.5px; } details.full summary{ cursor:pointer; font-weight:800; color:#8A6A2A; }
+.evbox{ background:#FFFBF0; border:3px solid #C9A36B; border-radius:14px; padding:10px 12px; margin-top:4px; }
+.evh{ font-weight:800; color:#8A6A2A; font-size:13px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:6px; }
+.evi{ background:#fff; border:2px solid #E5D3A8; border-radius:10px; padding:8px 10px; margin-top:6px; font-weight:600; font-size:15.5px; line-height:1.5; }
+.evl{ font-weight:800; font-size:13px; color:#6B5539; margin-bottom:2px; }
+.eqn{ display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:8px; align-items:stretch; } @media (max-width:760px){ .eqn{ grid-template-columns:1fr; } .eqo{ text-align:center; } }
+.eqb{ background:var(--paper,#fff); border:3px solid #E5D3A8; border-radius:14px; padding:10px 12px; font-weight:800; font-size:17px; line-height:1.4; }
+.eqb.hot{ border-color:#2FB673; background:#E9F8EF; } .eql{ font-size:13px; letter-spacing:.5px; color:#8A6A2A; margin-bottom:4px; }
+.eqo{ font-family:"Baloo 2"; font-weight:800; font-size:34px; color:#C0392B; align-self:center; }
+.whyban{ position:fixed; inset:0; background:rgba(10,40,55,.55); display:flex; align-items:center; justify-content:center; padding:20px; z-index:40; }
+.whyban .card{ background:#E2F6EA; border:4px solid #2FB673; border-radius:22px; padding:20px 22px; max-width:620px; width:100%; box-shadow:0 14px 40px rgba(0,0,0,.3); animation:wbpop .2s ease-out; }
+.whyban .card .why{ margin:0; border:none; background:transparent; padding:0; font-size:19px; }
+@keyframes wbpop{ from{ transform:scale(.92); opacity:0 } to{ transform:scale(1); opacity:1 } }
+@media (prefers-reduced-motion: reduce){ .whyban .card{ animation:none; } }
+.faded{ position:relative; } .faded > .doc{ opacity:.18; filter:blur(1.5px); max-height:420px; overflow:hidden; transition:opacity .2s; }
+.faded.open > .doc{ opacity:1; filter:none; max-height:none; overflow:visible; }
+.showart{ position:sticky; top:10px; z-index:2; display:block; margin:0 auto 8px; }
+.nbk{ background:#FFFDF7; border:3px solid #E0B86B; border-radius:16px; padding:12px; } .nbkh{ font-family:"Baloo 2"; font-weight:800; font-size:19px; color:#8A6A2A; margin-bottom:8px; }
+.nbgrid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; } @media (max-width:760px){ .nbgrid{ grid-template-columns:1fr; } }
+.nbsec{ background:#fff; border:2px solid #E6D3A8; border-radius:12px; padding:8px 10px; } .nbsec.empty{ background:#FAF6EC; border-style:dashed; }
+.nbl{ font-weight:800; color:#0E5E7E; font-size:15px; margin-bottom:4px; } .nbsec.empty .nbl{ color:#A79570; }
+.nbe{ font-weight:700; font-size:14px; padding:3px 0; border-top:1px dashed #EFE3C8; } .nbe:first-of-type{ border-top:none; } .nbe.dim{ color:#B9A985; font-style:italic; } .nbs{ color:#8A6A2A; font-weight:700; font-size:12.5px; }
+.car{ background:#FCF5E8; border:2px solid #C9A877; border-radius:14px; padding:10px; } .cartabs{ display:flex; gap:6px; flex-wrap:wrap; } .ctab{ border:2px solid #C9A877; background:#fff; border-radius:10px; padding:6px 10px; font-family:inherit; font-weight:800; font-size:15px; color:#5B2A3C; cursor:pointer; } .ctab.seen{ background:#F6E7CF; } .ctab.on{ background:#1F6E54; color:#fff; border-color:#1F6E54; } .carnav{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.stanza{ margin:0 0 12px; } .pl{ font-weight:600; font-size:17px; line-height:1.55; padding-left:2px; } .pl.refrain{ padding-left:28px; font-style:italic; color:#1F6E54; font-weight:700; }
+/* ===== Story Keepers theme: saffron, terracotta, emerald, tile accent ===== */
+:root{ color-scheme:light; --terra:#B4532A; --saffron:#E9A23B; --emerald:#1F6E54; --plum:#5B2A3C; --paper:#FFF8EC; --ink:#2A1C14; --sub:#6B5444; --pin:#B4532A; }
+body{ background-color:#F6E7CF; background-image:radial-gradient(circle at 0 0, rgba(31,110,84,.10) 9px, transparent 10px), radial-gradient(circle at 18px 18px, rgba(180,83,42,.10) 9px, transparent 10px), linear-gradient(45deg, rgba(233,162,59,.08) 25%, transparent 25%, transparent 75%, rgba(233,162,59,.08) 75%); background-size:36px 36px, 36px 36px, 36px 36px; color:var(--ink); }
+.top{ background:linear-gradient(180deg,#C2602F,#9A4422); border-radius:16px; padding:10px 14px; box-shadow:0 4px 0 rgba(0,0,0,.18); border-bottom:5px solid var(--emerald); }
+h1{ color:#FFF6E4; } h1 span{ color:#FFD58A; } .sub{ color:#FBE3C8; }
+.btn.dark{ background:#5B2A3C; color:#fff; }
+.board{ background:var(--paper); border:2px solid #E7CFA6; color:var(--ink); box-shadow:0 3px 0 rgba(0,0,0,.08); }
+.board > div:first-child{ color:var(--emerald) !important; }
+.board .st{ background:#FBEFD9; color:var(--sub); border:2px solid #E7CFA6; } .board .st.done{ color:#1E7A45; border-color:#9ED8B4; } .board .st.now{ background:var(--emerald); color:#fff; border-color:var(--emerald); }
+.board .what{ color:var(--ink); } .board .what b{ color:var(--terra); }
+.dot{ background:#F2DFC0; border:2px solid #C9A877; } .dot.done{ background:#2FB673; border-color:#1E7A45; } .dot.now{ background:var(--saffron); outline:3px solid var(--terra); }
+.talk > svg{ background:#FBEFD9; border:2px solid #C9A877; }
+.bubble{ background:#FFFBF3; border-left:6px solid var(--saffron); box-shadow:0 3px 0 rgba(0,0,0,.08); }
+.bubble::before{ background:#FFFBF3; }
+.panel{ background:#FFFFFF; border:2px solid #E7CFA6; box-shadow:0 4px 0 rgba(0,0,0,.06); }
+.box{ background:var(--paper); border-color:#E7CFA6; }
+.remind{ background:#EAF4EF; border-color:#9CC9B5; color:#195A45; }
+.opt, .piece, .tok, .card, .fact{ background:#FFFFFF; border-color:#E7CFA6; }
+.bin{ background:#FCF5E8; border-color:#C9A877; }
+.doc{ background:#FFFDF7; border-color:#E7CFA6; }
+.btn.go{ background:var(--emerald); } .btn.ghost{ background:#EAF4EF; color:#195A45; }
+.speak{ background:#EAF4EF; color:#195A45; } .speak.more{ background:var(--terra); color:#fff; }
+.help-card .inner{ background:var(--paper); }
+.whyban{ background:rgba(45,25,15,.55) !important; }
+.nbk{ border-color:#C9A877 !important; } .nbkh{ color:#7A4A1E !important; } .nbl{ color:var(--emerald) !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>📜 The Story <span>Keepers</span></h1><div class="sub">Station 3 · Songs of the City</div></div>
+    <button class="btn dark help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="66" height="80" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M10 84 Q10 55 35 52 Q60 55 60 84 Z" fill="#9C6B3E"/>
+      <path d="M28 53 L35 63 L42 53 Z" fill="#F3EEE2"/>
+      <rect x="47" y="62" width="12" height="15" rx="2" fill="#2F7F79"/><line x1="49" y1="66" x2="57" y2="66" stroke="#F3EEE2" stroke-width="1.5"/>
+      <rect x="30" y="44" width="10" height="10" rx="3" fill="#6B4226"/>
+      <circle cx="35" cy="17" r="11" fill="#1F1712"/>
+      <ellipse cx="35" cy="34" rx="13" ry="14.5" fill="#6B4226"/>
+      <path d="M22 30 Q22 18 35 18 Q48 18 48 30 Q44 23 35 23 Q26 23 22 30 Z" fill="#1F1712"/>
+      <circle cx="29.5" cy="34" r="4.6" fill="none" stroke="#F2B544" stroke-width="1.8"/><circle cx="40.5" cy="34" r="4.6" fill="none" stroke="#F2B544" stroke-width="1.8"/><line x1="34.1" y1="34" x2="35.9" y2="34" stroke="#F2B544" stroke-width="1.8"/>
+      <circle cx="29.5" cy="34" r="1.8" fill="#1E1E1E"/><circle cx="40.5" cy="34" r="1.8" fill="#1E1E1E"/>
+      <path d="M30 42 Q35 46 40 42" stroke="#3A1F14" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="21.5" cy="38" r="1.6" fill="#F2B544"/><circle cx="48.5" cy="38" r="1.6" fill="#F2B544"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--neb)">Field notes: poetry</div>
+    <p style="font-weight:700;font-size:17px;line-height:1.6;margin:8px 0">✨ <b>Figurative language:</b> simile (like/as), metaphor (one thing IS another), personification (human actions for non-human things), hyperbole (exaggeration), imagery (senses).<br>🔊 <b>Sound devices:</b> rhyme, repetition and refrain, alliteration (same first sound), onomatopoeia (sounds like what it names), rhythm.<br>🗣️ The <b>poet</b> writes the poem. The <b>speaker</b> is the voice talking in it.<br>❓ Always ask: what does this make me see, hear, or feel — and why?</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+<script>try{var __h=location.hash.slice(1);window.SK=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.SK={};}</script><script>
+(function(){
+  window.skPost = function(m){ try { m.__sk = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var cur = null, miss = 0, seen = new WeakSet();
+  window.__setJob = function(v){ if (v === cur) return; if (cur) window.skPost({ type: "log", job: cur, ok: miss === 0 }); cur = v; miss = 0; };
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+      if (n.nodeType !== 1) return; var list = n.classList && n.classList.contains("coach") ? [n] : (n.querySelectorAll ? Array.prototype.slice.call(n.querySelectorAll(".coach")) : []);
+      list.forEach(function(c){ if (!seen.has(c)) { seen.add(c); miss++; } });
+    }); }); }).observe(document.documentElement, { subtree: true, childList: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.skPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const D = {"trainReps": [{"k": "🍃 The Wind", "match": ["wind", "rossetti"], "by": "Field training · by Christina Rossetti (1872)", "title": "Who Has Seen the Wind?", "stanzas": [["Who has seen the wind?", "Neither I nor you:", "But when the leaves hang trembling,", "The wind is passing through."], ["Who has seen the wind?", "Neither you nor I:", "But when the trees bow down their heads,", "The wind is passing by."]]}, {"k": "👤 My Shadow", "match": ["shadow", "stevenson"], "by": "Field training · by Robert Louis Stevenson (1885), first two stanzas", "title": "My Shadow", "stanzas": [["I have a little shadow that goes in and out with me,", "And what can be the use of him is more than I can see.", "He is very, very like me from the heels up to the head;", "And I see him jump before me, when I jump into my bed."], ["The funniest thing about him is the way he likes to grow —", "Not at all like proper children, which is always very slow;", "For he sometimes shoots up taller like an india-rubber ball,", "And he sometimes gets so little that there's none of him at all."]]}], "v1": {"q": "In “Who Has Seen the Wind?” the poet writes that “the trees bow down their heads.” What does this personification help the reader understand?", "fb": "Trees don't have heads, and they don't bow. Giving them a human action lets you see the wind's power — even though, as the poem says, no one can see the wind itself.", "opts": [{"x": "How strong the invisible wind is, by showing what it does to the trees", "c": 1}, {"x": "That the trees bend low to protect themselves from the wind", "co": "That takes the personification literally — trees don't decide to protect themselves. What is the poet showing about the WIND?"}, {"x": "That the wind can be seen as it moves through the trees", "co": "Reread the first lines: “Who has seen the wind? Neither I nor you.” Can it be seen?"}, {"x": "That the trees respect the wind, the way people bow to a king", "co": "That reads too much into “bow.” What does the bending really show about the wind?"}]}, "v2": {"q": "Stevenson writes that the shadow “sometimes shoots up taller like an india-rubber ball.” How does this simile help the reader picture the shadow?", "fb": "A rubber ball bounces up suddenly and high. The simile helps you picture the shadow stretching tall all at once — not slowly, the way children grow.", "opts": [{"x": "It shows the shadow suddenly stretching tall, the way a ball bounces up", "c": 1}, {"x": "It shows the shadow bouncing along behind the child as he walks", "co": "The line is about the shadow growing TALLER, not following him. Reread the whole line."}, {"x": "It shows the shadow growing a little bit taller every day", "co": "The poem says the shadow is NOT like children, who grow slowly. How fast does a ball bounce up?"}, {"x": "It shows the shadow is stretchy and can never be broken", "co": "Is the line about the shadow being unbreakable? Think about what a ball does when it bounces."}]}, "v3": {"q": "Which statement best describes the speaker of “My Shadow”?", "fb": "Stevenson was a grown man when he wrote it, but the voice in the poem is a young child who doesn't understand how shadows work — he even thinks his shadow grows on purpose.", "opts": [{"x": "A young child who is puzzled by how a shadow behaves", "c": 1}, {"x": "Robert Louis Stevenson, describing his own shadow as an adult", "co": "Stevenson is the POET. Who is talking in the poem? Listen to how the voice sounds."}, {"x": "A scientist explaining how light makes shadows", "co": "Does the speaker explain light? He says the shadow's use “is more than I can see.”"}, {"x": "The shadow itself, describing the child it follows", "co": "Reread the first line: “I have a little shadow.” Who is the “I”?"}]}, "reps": [{"k": "🌙 The Square", "match": ["square at dusk", "amina", "free verse", "drum"], "by": "A poem by Amina", "title": "The Square at Dusk", "stanzas": [["I am the square, and when the sun slips down,", "I wake.", "Lanterns blink open like a hundred sleepy eyes.", "Drums thump. Pans clang. Smoke curls into the sky.", "I am a drum that the whole city plays."], ["Here, a man sells oranges stacked like small suns.", "There, a crowd leans in to hear a story,", "so close and so quiet", "that even the wind stops to listen.", "I have heard ten thousand stories.", "I keep every one."], ["But lately, the circles are smaller,", "and the children hurry past,", "their faces glowing blue from their phones.", "Stay, I whisper. Stay.", "I still have stories left to tell."]], "intro": "In this poem, “the square” means Jemaa el-Fnaa, the great open plaza where people gather in the middle of Marrakech."}, {"k": "🔔 The Water Seller", "match": ["water seller", "karim", "song", "refrain"], "by": "A song sung by Karim, a water seller in the square", "title": "Song of the Water Seller", "intro": "Marrakech's water sellers wear red clothes and wide, tasseled hats, and they ring brass bells as they walk through the square.", "stanzas": [["In my red hat with its tassels wide,", "I carry cool water from the well with pride.", "My brass cups shine, my bells ring clear:", "Ting-a-ling, ting-a-ling, the water's here!", "  Cool water, clear water, come and drink!"], ["The sun beats down like a blacksmith's hammer;", "The square is full of heat and clamor.", "The storytellers' throats are dry —", "Ting-a-ling, ting-a-ling, I'm passing by!", "  Cool water, clear water, come and drink!"], ["When the lanterns glow and the night grows deep,", "The tired square begins to sleep.", "I count my coins and head for home —", "Ting-a-ling, ting-a-ling, my bells ring alone.", "  Cool water, clear water, come and drink!"]]}, {"k": "🏹 Gibran", "match": ["gibran", "bows", "arrows", "master hassan read"], "by": "From “On Children,” by Kahlil Gibran (1923), read aloud by Master Hassan", "title": "On Children", "intro": "Kahlil Gibran was a poet born in Lebanon, in the Middle East, who later lived in the United States. Master Hassan reads these lines to Amina before every lesson.", "stanzas": [["You are the bows from which your children", "as living arrows are sent forth."]]}], "q1": {"q": "Who is the speaker of “The Square at Dusk”?", "fb": "Amina is the poet who wrote it — but the voice in the poem says “I am the square.” The speaker is the square itself.", "opts": [{"x": "The square itself, speaking as if it were alive", "c": 1}, {"x": "Amina, describing her own evening in the square", "co": "Amina is the POET. Reread the first line. Who says “I”?"}, {"x": "A storyteller who performs in the square each night", "co": "Storytellers appear in the poem, but who is TALKING? Check the first line."}, {"x": "A child who walks past the square with a phone", "co": "The children are described by the speaker. Who is describing them?"}]}, "q2": {"q": "Amina writes, “I am a drum that the whole city plays.” What does this metaphor suggest about the square?", "fb": "A drum makes rhythm, and a whole city playing it means everyone adds to the sound. The metaphor shows the square is alive with rhythm and noise that everyone helps make.", "opts": [{"x": "It is full of rhythm and sound that everyone in the city helps create", "c": 1}, {"x": "It is shaped like a giant circle, the way a drum is", "co": "Remember, the square is a gathering place, not a shape. What does a drum DO, and who plays it?"}, {"x": "It is a place where musicians sell drums to tourists", "co": "Is the square literally selling drums? It's a metaphor. What does it suggest?"}, {"x": "It is so loud that people try to stay away from it", "co": "Do people stay away? Think about what it means that the WHOLE CITY plays it."}]}, "q2p": {"t": "tap", "q": "PROVE IT: Tap the line that best supports your answer.", "toks": ["“Drums thump. Pans clang. Smoke curls into the sky.”", "“I have heard ten thousand stories.”", "“Stay, I whisper. Stay.”", "“Lanterns blink open like a hundred sleepy eyes.”"], "ok": [{"set": [0]}], "co": "Which line is full of the SOUNDS of the city?", "fb": "Thumping drums and clanging pans — the sounds the whole city makes."}, "q3": {"q": "Why does the poet end “The Square at Dusk” with the lines “Stay, I whisper. Stay. / I still have stories left to tell”?", "fb": "The last stanza turns from celebration to worry: the circles are smaller and children hurry past. The square's whisper shows its fear of being forgotten and its hope that young people will stay and listen.", "opts": [{"x": "To show the square's fear of being forgotten and its hope that children will listen", "c": 1}, {"x": "To show that the square wants the children to put away their phones and go home", "co": "Does it want them to go home? What does “stay” ask them to do?"}, {"x": "To show that the square has finally run out of stories to tell", "co": "Reread the last line. Has it run out?"}, {"x": "To show that the storytellers are too tired to keep performing", "co": "Who is whispering? It's the speaker. What does the speaker want?"}]}, "q4": {"q": "Which TWO sound devices appear in “Song of the Water Seller”?", "opts": ["Onomatopoeia, as in “Ting-a-ling, ting-a-ling”", "A simile that compares the bells to stars", "A refrain repeated at the end of every stanza", "Alliteration in every single line of the song", "A metaphor that calls the water seller a river"], "right": [0, 2], "why": {"1": "Check the song: are the bells compared to stars? And is a simile a SOUND device?", "3": "Is there alliteration in EVERY line? Check a few lines. Which devices are definitely there?", "4": "Is Karim called a river anywhere? And is a metaphor a sound device?"}, "fb": "“Ting-a-ling” sounds like the bells it names — onomatopoeia. And “Cool water, clear water, come and drink!” repeats at the end of every stanza — a refrain."}, "q5": {"q": "The refrain “Cool water, clear water, come and drink!” repeats at the end of every stanza most likely because —", "fb": "Karim sings it as he walks through the square. Repeating the same call makes it catchy and easy to remember, and everyone knows exactly what he's selling.", "opts": [{"x": "the song is a call that customers can recognize and remember easily", "c": 1}, {"x": "Karim forgets the other words and has to start over", "co": "Is that a reason a poet would repeat a line? Think about what a SELLER needs."}, {"x": "each stanza takes place on a different day of the week", "co": "Do the stanzas happen on different days? Why repeat the SAME call?"}, {"x": "the water in the square changes from cool to warm", "co": "Does the refrain change? Why would a seller repeat the same words?"}]}, "q6": {"q": "Karim sings, “The sun beats down like a blacksmith's hammer.” What does this simile help the reader feel?", "fb": "A blacksmith's hammer strikes hard, again and again, with fiery heat. The simile makes you feel how hot and harsh the sun is in the square.", "opts": [{"x": "How hard and hot the sun feels as it strikes the square", "c": 1}, {"x": "How loud the square becomes when blacksmiths are working", "co": "Is it about real blacksmiths? What is being compared to the hammer?"}, {"x": "How quickly the afternoon passes in the square", "co": "Does a hammer show time passing? Think about what a hammer blow FEELS like."}, {"x": "How the sun is shaped like a round metal tool", "co": "Is the comparison about shape? What does a hammer DO?"}]}, "q7": {"q": "What does Gibran mean by calling parents “bows” and children “living arrows”?", "fb": "A bow doesn't travel with the arrow. It gives the arrow its start, then sends it forward. Gibran means parents and elders prepare children, then send them into a future of their own.", "opts": [{"x": "Parents prepare children and then send them forward into their own future", "c": 1}, {"x": "Parents should teach their children how to hunt with bows and arrows", "co": "Is this literal? It's a metaphor. What does a bow DO for an arrow?"}, {"x": "Children always move faster than the adults who raise them", "co": "Is the poem about speed? Think about where an arrow goes after it leaves the bow."}, {"x": "Parents and children should stay side by side for their whole lives", "co": "Does an arrow stay with the bow? Where does it go?"}]}, "q8": {"q": "Why might Master Hassan read Gibran's lines to Amina before every lesson?", "fb": "Master Hassan is the bow, and Amina is the arrow. He's preparing her with the stories so she can carry them into a future he won't see — which is exactly why the collection matters.", "opts": [{"x": "To remind them both that he is preparing her to carry the stories forward", "c": 1}, {"x": "To teach Amina that Gibran is the most important poet in Morocco", "co": "Gibran was born in Lebanon. Why would THESE lines matter to a teacher and his student?"}, {"x": "To warn Amina that she must never leave Marrakech", "co": "Does an arrow stay put? What do the lines say about where children go?"}, {"x": "To show Amina how to read a poem out loud correctly", "co": "Is it about reading aloud? Think about what the bow and arrow mean for the two of them."}]}};
+  const $ = (id) => document.getElementById(id);
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} };
+
+  /* Haddad talks in short pieces: tap ▸ for the next one */
+  function talkSeq(raw, onEnd){
+    /* short lines ride together in one bubble; only longer talk gets a Next ▸ */
+    const lines = []; raw.forEach(t => { const last = lines[lines.length - 1]; if (last !== undefined && (last + " " + t).length <= 210) lines[lines.length - 1] = last + " " + t; else lines.push(t); });
+    let i = 0;
+    const show = () => {
+      say = lines[i]; const el = $("say"); el.textContent = lines[i];
+      if (i < lines.length - 1) { const b = document.createElement("button"); b.className = "speak more"; b.textContent = "Next ▸"; b.style.marginLeft = "8px"; b.onclick = () => { i++; show(); }; el.appendChild(document.createTextNode(" ")); el.appendChild(b); }
+      else if (onEnd) onEnd();
+      /* the screen's main button waits until she's finished */
+      setTimeout(() => { const g = $("go"); if (g) { g.disabled = i < lines.length - 1; g.title = g.disabled ? "Tap Next ▸ in Detective Haddad's bubble first" : ""; } }, 0);
+    };
+    show();
+  }
+  /* evidence: just the line that matters, with the full statement one tap away */
+  const evi = (label, key, full) => `<div class="evi"><div class="evl">${label}</div><mark class="hl">${key}</mark>${full ? `<details class="full"><summary>Read the full statement</summary>${full}</details>` : ""}</div>`;
+  $("speak").onclick = () => read(say);
+  const HELP = "A simile compares using like or as. A metaphor says one thing is another. Personification gives human actions to something that is not human. Hyperbole exaggerates on purpose. Imagery appeals to the senses. Sound devices include rhyme, repetition, a refrain, alliteration, onomatopoeia, and rhythm. The poet writes the poem, and the speaker is the voice talking in it.";
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+
+  const BOARD = [["🗂️", "Get the facts", "Figure out what happened, in order — and which facts actually matter."], ["🎭", "Meet the people", "Learn who everyone is from what they DO."], ["🗺️", "Walk the scene", "Use WHERE and WHEN to see who could have been there."], ["🧪", "The clue lab", "Read between the lines of what people said."], ["💛", "Find the motive", "Figure out WHY it happened — and what the story means."], ["🏁", "Close the case", "Finish the story, start to end."]];
+  const board = (cur) => { $("board").innerHTML = `<div style="font-weight:800;font-size:13px;color:#AEB8E8;margin-bottom:6px">📌 THE CASE BOARD</div><div class="lst">${BOARD.map((b, i) => `<span class="st ${i < cur ? "done" : i === cur ? "now" : ""}">${i < cur ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div>${cur >= 0 ? `<div class="what">Today: <b>${BOARD[cur][1]}</b> — ${BOARD[cur][2]}</div>` : ""}`; };
+
+  /* ---------- question runners: the why stays up until he taps Next ---------- */
+  function mc(box, it, onDone){
+    let done = false;
+    const seed = [...it.q].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    window.__qn = (window.__qn || 0) + 1; const POS = [1, 3, 2, 1, 2, 3, 0, 3, 1, 2]; const ci = it.opts.findIndex(o => o.c); const ord = it.opts.map((o, i) => i).filter(i => i !== ci).sort((a, b) => ((Math.imul(a + 1, 2654435761) ^ seed) >>> 0) % 997 - ((Math.imul(b + 1, 2654435761) ^ seed) >>> 0) % 997); if (ci >= 0) ord.splice(Math.min(POS[window.__qn % POS.length], ord.length), 0, ci);
+    box.innerHTML = `${it.ev ? `<div class="evbox"><div class="evh">📎 Evidence for this question</div>${it.ev}</div>` : ""}<div class="q">${it.q}</div><div class="opts">${ord.map(i => `<button class="opt" data-i="${i}">${it.opts[i].x}</button>`).join("")}</div><div id="fbk"></div>`;
+    box.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      if (done) return;
+      const o = it.opts[+b.dataset.i];
+      if (o.c) { done = true; b.classList.add("right"); box.querySelectorAll(".opt").forEach(x => x.disabled = true);
+        box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Yes.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; }
+      else { b.classList.add("wrong"); b.disabled = true; const c = o.co || "Not this one. Reread the question — what is it really asking?"; box.querySelector("#fbk").innerHTML = `<div class="coach">🧭 ${c}</div>`; talk(c); }
+    });
+  }
+  function sortIt(box, it, onDone){
+    const where = {}; let sel = null, bad = [];
+    const cls = (k) => { const n = it.bins[k] || ""; return /IMPOSSIBLE/.test(n) ? "imp" : /NEEDS/.test(n) ? "exp" : /POSSIBLE/.test(n) ? "pos" : k === 0 ? "pos" : "exp"; };
+    const draw = (msg) => {
+      const left = it.pieces.map((p, i) => i).filter(i => !where[i]);
+      box.innerHTML = `<div class="q">${it.q}</div><div style="font-weight:700;color:var(--sub)">Tap a card, then tap 📌 Pin here under where it goes. Changed your mind? Tap ✕ to take a card back.</div>
+        <div class="pieces" style="margin-top:8px">${left.map(i => `<button class="piece${sel === i ? " sel" : ""}${bad.includes(i) ? " bad" : ""}" data-i="${i}">${it.pieces[i].x}</button>`).join("") || `<div style="font-weight:800;color:var(--ok)">All sorted.</div>`}</div>
+        <div class="bins" style="grid-template-columns:repeat(${it.bins.length > 3 ? 2 : it.bins.length},1fr)">${it.bins.map((bn, k) => `<div class="bin" style="cursor:default"><h4><span class="chip ${cls(k)}">${bn}</span></h4><button class="btn ${sel === null ? "ghost" : "go"} pinhere" data-b="${k}" style="width:100%;padding:8px 10px;font-size:14px" ${sel === null ? "disabled" : ""}>📌 Pin here</button>${it.pieces.map((p, i) => where[i] === bn ? `<div class="in" style="display:flex;gap:6px;align-items:flex-start;justify-content:space-between"><span>${p.x}</span><button data-r="${i}" aria-label="take this card back" title="Take it back" style="border:none;background:#FDE4E1;color:#B3281F;border-radius:8px;font-weight:800;cursor:pointer;padding:2px 7px;flex:none">✕</button></div>` : "").join("")}</div>`).join("")}</div>
+        ${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div class="row">${Object.keys(where).length ? '<button class="btn ghost" id="clr">↺ Clear the board</button>' : ""}${left.length ? "" : '<button class="btn go" id="chk">✓ Check</button>'}</div><div id="fbk"></div>`;
+      box.querySelectorAll(".piece").forEach(b => b.onclick = () => { sel = +b.dataset.i; draw(msg); });
+      box.querySelectorAll(".pinhere").forEach(b => b.onclick = () => { if (sel === null) return; where[sel] = it.bins[+b.dataset.b]; sel = null; bad = []; draw(); });
+      box.querySelectorAll("[data-r]").forEach(b => b.onclick = (e) => { e.stopPropagation(); delete where[+b.dataset.r]; draw(); });
+      const cl = box.querySelector("#clr"); if (cl) cl.onclick = () => { Object.keys(where).forEach(k => delete where[k]); sel = null; bad = []; draw(); };
+      const ck = box.querySelector("#chk"); if (ck) ck.onclick = () => {
+        const wrong = it.pieces.map((p, i) => i).filter(i => where[i] !== it.pieces[i].bin);
+        if (!wrong.length) { box.querySelectorAll(".row").forEach(r => r.remove()); box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Sorted.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; return; }
+        bad = wrong; wrong.forEach(i => delete where[i]); const c = it.pieces[wrong[0]].co || "Some cards came back. Use the cover-up test: hide the fact — does anything else in the story change?"; talk(c); draw(c);
+      };
+    };
+    draw();
+  }
+  function tapIt(box, it, onDone){
+    const okSets = it.ok.map(o => o.set[0]); let done = false;
+    window.__tn = (window.__tn || 0) + 1; const TP = [2, 1, 3, 0, 2, 3, 1, 3, 2, 1]; const tc = okSets[0]; const tord = it.toks.map((t, i) => i).filter(i => i !== tc); if (tc >= 0 && tc < it.toks.length) tord.splice(Math.min(TP[window.__tn % TP.length], tord.length), 0, tc);
+    box.innerHTML = `<div class="q">${it.q}</div><div class="toks">${tord.map(i => `<button class="tok" data-i="${i}">${it.toks[i]}</button>`).join("")}</div><div id="fbk"></div>`;
+    box.querySelectorAll(".tok").forEach(b => b.onclick = () => {
+      if (done) return;
+      const hit = okSets.indexOf(+b.dataset.i);
+      if (hit >= 0) { done = true; b.classList.add("right"); const msg = it.ok[hit].note || it.fb; box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ That's your proof.</b> ${msg}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(msg); box.querySelector("#nx").onclick = onDone; }
+      else { b.classList.add("wrong"); const c = it.co || "Look again."; box.querySelector("#fbk").innerHTML = `<div class="coach">🧭 ${c}</div>`; talk(c); }
+    });
+  }
+  /* order: put the driving events in order, park the noise */
+  function orderIt(box, it, onDone){
+    const line = [], parked = [], hist = []; let msg = "";
+    /* cards come out shuffled, so he has to use the report's times to put them in order */
+    const mixed = it.pieces.map((p, i) => i).sort((a, b) => ((a * 7 + 3) % 11) - ((b * 7 + 3) % 11));
+    const draw = () => {
+      const left = mixed.filter(i => !line.includes(i) && !parked.includes(i));
+      box.innerHTML = `<div class="q">${it.q}</div><div style="font-weight:700;color:var(--sub)">For each card: add it to the driving line (in order), or park it as "${it.stickerLabel.toLowerCase()}."</div>
+        <div style="font-weight:800;margin-top:10px">🔗 The driving line</div><div class="line">${line.map((i, n) => `${n ? "→" : ""}<span class="lk">${it.pieces[i].x}</span>`).join(" ") || '<span style="color:var(--sub);font-weight:700">empty — add the first event</span>'}</div>
+        <div style="font-weight:800;margin-top:10px">🅿️ ${it.stickerLabel}</div><div class="park">${parked.map(i => `<span class="lk" style="background:#fff;border-color:#F1C84B">${it.pieces[i].x}</span>`).join(" ") || '<span style="color:#8A6A2A;font-weight:700">nothing parked yet</span>'}</div>
+        <div class="pieces" style="margin-top:10px">${left.map(i => `<div class="piece" style="cursor:default">${it.pieces[i].x}<div class="cardbtns"><button data-a="${i}" style="background:#EEE7FF;color:#3B2BA0">🔗 Add to the line</button><button data-p="${i}" style="background:#FFF4D6;color:#6B4E00">🅿️ Not this story</button></div></div>`).join("")}</div>
+        <div class="row">${line.length || parked.length ? '<button class="btn ghost" id="undo">↩ Undo</button>' : ""}${left.length ? "" : '<button class="btn go" id="chk">✓ Check my line</button>'}</div>
+        ${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div id="fbk"></div>`;
+      box.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { line.push(+b.dataset.a); hist.push("l"); msg = ""; draw(); });
+      box.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { parked.push(+b.dataset.p); hist.push("p"); msg = ""; draw(); });
+      const u = box.querySelector("#undo"); if (u) u.onclick = () => { const h = hist.pop(); if (h === "p") parked.pop(); else line.pop(); draw(); };
+      const ck = box.querySelector("#chk"); if (ck) ck.onclick = () => {
+        const noiseIn = line.find(i => it.pieces[i].sticker), mattersOut = parked.find(i => !it.pieces[i].sticker);
+        if (noiseIn !== undefined || mattersOut !== undefined) { msg = noiseIn !== undefined ? it.stickerCo : it.co; line.length = 0; parked.length = 0; hist.length = 0; talk(msg); return draw(); }
+        if (line.join() !== it.correct.join()) { msg = "Right events — but check the ORDER. Which one happened first? Use the times in the report."; line.length = 0; parked.length = 0; hist.length = 0; talk(msg); return draw(); }
+        box.querySelector(".row").innerHTML = ""; box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Clean line.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone;
+      };
+    };
+    draw();
+  }
+  /* meter: for each event, does the tension rise or stay flat? */
+  function meterIt(box, it, onDone){
+    const pts = [20]; let k = 0;
+    const svg = () => { const W = 520, H = 170, dx = (W - 40) / it.cards.length; let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><rect width="${W}" height="${H}" rx="12" fill="#0F1636"/><text x="12" y="20" font-family="Nunito" font-weight="800" font-size="12" fill="#AEB8E8">TENSION</text>`;
+      s += `<polyline points="${pts.map((p, i) => `${20 + i * dx},${H - 20 - p}`).join(" ")}" fill="none" stroke="#FFD93D" stroke-width="4" stroke-linejoin="round"/>` + pts.map((p, i) => `<circle cx="${20 + i * dx}" cy="${H - 20 - p}" r="6" fill="#FF8A3D" stroke="#fff" stroke-width="2"/>`).join(""); return s + `</svg>`; };
+    const draw = (msg) => {
+      if (k >= it.cards.length) { box.innerHTML = `<div class="q">${it.q}</div>${svg()}<div class="why"><b>✓ Still climbing.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; return; }
+      const c = it.cards[k];
+      box.innerHTML = `<div class="q">${it.q}</div>${svg()}<div class="fact new" style="margin-top:10px"><span class="ic">🃏</span><span>${c.x}</span></div><div class="q" style="font-size:17px">Does this make the problem worse — or does the line stay flat?</div>
+        <div class="row" style="margin-top:4px"><button class="btn go" data-k="rise">📈 Tension rises</button><button class="btn ghost" data-k="flat">➖ Stays flat</button></div>${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}`;
+      box.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+        if (b.dataset.k !== c.kind) { const m = c.co || (c.kind === "rise" ? "Does this make the mystery harder or scarier? Then the line goes up." : "Does this tighten the problem at all? If not, the line stays flat."); talk(m); return draw(m); }
+        pts.push(c.kind === "rise" ? pts[pts.length - 1] + 30 : pts[pts.length - 1]); if (c.co) talk(c.co); k++; draw();
+      });
+    };
+    draw();
+  }
+  const run = (box, items, onDone) => { let k = 0; const one = () => { if (k >= items.length) return onDone(); const it = items[k++]; ({ sort: sortIt, tap: tapIt, order: orderIt, meter: meterIt }[it.t] || mc)(box, it, one); }; one(); };
+  const docHTML = (d) => `<div class="doc"><div class="lab">${d.label || ""}</div><h3>📄 ${d.title}</h3>${d.paras.map(p => `<p>${p}</p>`).join("")}</div>`;
+  const PEOPLE = { rivera: ["Ms. Rivera", "notices what others miss"], coachp: ["Coach Park", "carries the whole show"], priya: ["Priya Nair", "documents by instinct"], bell: ["Mr. Bell", "trusts the record"], dev: ["Dev Okafor", "explains before he's asked"] };
+  const wallHTML = (stamps) => `<div class="wall">${Object.keys(PEOPLE).map(k => `<div class="card">${PEOPLE[k][0]}<small>${PEOPLE[k][1]}</small>${stamps && stamps[k] ? `<div style="margin-top:6px"><span class="chip ${stamps[k][0]}">${stamps[k][1]}</span></div>` : ""}</div>`).join("")}</div>`;
+  function map(hi = []){
+    const H = (k) => hi.includes(k);
+    return `<svg viewBox="0 0 520 300" style="width:100%;max-width:520px;height:auto;display:block;margin:0 auto" role="img" aria-label="map of the school courtyard">
+      <rect x="0" y="0" width="520" height="300" rx="14" fill="#FFFBF0" stroke="#D9C08F" stroke-width="2"/>
+      <rect x="20" y="20" width="200" height="120" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="120" y="86" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#5B3A1E">GYM</text>
+      <rect x="300" y="20" width="200" height="70" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="400" y="52" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="17" fill="#5B3A1E">FRONT OFFICE</text><text x="400" y="72" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#6B5539">sign-in sheet</text>
+      <rect x="300" y="100" width="200" height="40" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="400" y="126" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="16" fill="#5B3A1E">B-HALL</text>
+      <rect x="20" y="160" width="300" height="120" rx="10" fill="#D8F0D0" stroke="#2E7D32" stroke-width="3"/><text x="170" y="196" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="18" fill="#1E5C24">COURTYARD</text>
+      <text x="170" y="240" text-anchor="middle" font-size="30">🐢</text><text x="170" y="266" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#1E5C24">Turbo's enclosure</text>
+      <rect x="95" y="144" width="60" height="16" rx="4" fill="${H("gymdoor") ? "#FFD27A" : "#8D6E4F"}" stroke="#5B3A1E"/><text x="125" y="156" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="10" fill="#1E1E1E">gym doors</text>
+      <rect x="320" y="200" width="14" height="44" rx="3" fill="${H("gate") ? "#FFD27A" : "#8D6E4F"}" stroke="#5B3A1E"/><text x="327" y="192" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#1E1E1E">side gate</text>
+      <rect x="360" y="170" width="140" height="110" rx="10" fill="#E5E1D8" stroke="#6B7285" stroke-width="2" stroke-dasharray="6 4"/><text x="430" y="196" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="15" fill="#3F4558">PARKING LOOP</text>
+      ${H("car") ? `<text x="430" y="248" text-anchor="middle" font-size="30">🚗</text>` : ""}
+      ${H("rain") ? `<text x="268" y="190" font-size="26">🌧️</text>` : ""}
+    </svg>`;
+  }
+
+  /* multi-pick: tap every one that fits, then check */
+  /* select-all options are shown in a shuffled order (fixed per question), so the right answers never sit in the same spots */
+  function __po(q, opts){ let h = [...String(q)].reduce((x, c) => (Math.imul(x, 31) + c.charCodeAt(0)) >>> 0, 2166136261); const rnd = () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; const a = opts.map((o, i) => [o, i]); for (let k = a.length - 1; k > 0; k--) { const r = Math.floor(rnd() * (k + 1)); [a[k], a[r]] = [a[r], a[k]]; } return a; }
+  function pickAll(box, { q, opts, right, hintMiss, hintExtra, fb, onDone, exact }){
+    const on = new Set();
+    const draw = (msg) => {
+      box.innerHTML = `<div class="q">${q}</div><div class="opts">${__po(q, opts).map(([o, i]) => `<button class="opt" data-i="${i}" style="${on.has(i) ? "border-color:#1F6E54;background:#E3F1EB" : ""}">${on.has(i) ? "☑" : "☐"} ${o}</button>`).join("")}</div>${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div class="row"><button class="btn go" id="chk" ${exact ? (on.size === exact ? "" : "disabled") : (on.size ? "" : "disabled")}>✓ Check</button></div><div id="fbk"></div>`;
+      box.querySelectorAll(".opt").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (on.has(i)) on.delete(i); else if (!exact || on.size < exact) on.add(i); draw(); });
+      box.querySelector("#chk").onclick = () => {
+        const extra = [...on].find(i => !right.includes(i)), miss = exact ? undefined : right.find(i => !on.has(i));
+        if (extra !== undefined) { on.delete(extra); const m = hintExtra(extra); talk(m); return draw(m); }
+        if (miss !== undefined) { const m = hintMiss(miss); talk(m); return draw(m); }
+        box.querySelectorAll(".opt").forEach(x => x.disabled = true); box.querySelector(".row").remove();
+        box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Yes.</b> ${fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(fb); box.querySelector("#nx").onclick = onDone;
+      };
+    };
+    draw();
+  }
+  /* right-answer feedback pops up as a banner over a dimmed screen; Next closes it */
+  new MutationObserver((ms) => ms.forEach(m => m.addedNodes.forEach(n => {
+    if (n.nodeType !== 1) return;
+    const w = n.classList && n.classList.contains("why") ? n : n.querySelector && n.querySelector(".why");
+    if (!w || w.closest(".whyban")) return;
+    const row = w.nextElementSibling && w.nextElementSibling.classList.contains("row") ? w.nextElementSibling : null;
+    const ov = document.createElement("div"); ov.className = "whyban"; const card = document.createElement("div"); card.className = "card"; ov.appendChild(card);
+    card.appendChild(w); if (row) { card.appendChild(row); row.querySelectorAll("button").forEach(b => b.addEventListener("click", () => ov.remove(), { capture: true })); }
+    document.body.appendChild(ov); const b0 = card.querySelector("button"); if (b0) b0.focus();
+  }))).observe(document.getElementById("stage"), { childList: true, subtree: true });
+  /* read the text first, then answer with it faded to the side (one tap brings it back) */
+  function readThenAsk(S, doc, start, label){
+    S.innerHTML = doc + `<div class="row"><button class="btn go" id="go">${label || "I've read it — start the questions"}</button></div>`;
+    $("go").onclick = () => {
+      S.innerHTML = `<div class="two"><div class="faded" id="fd"><button class="btn ghost showart" id="sa">📄 Show the article</button>${doc}</div><div id="qs"></div></div>`;
+      $("sa").onclick = () => { const f = $("fd"); f.classList.toggle("open"); $("sa").textContent = f.classList.contains("open") ? "📄 Hide the article" : "📄 Show the article"; };
+      start($("qs")); window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  }
+
+  /* the field notebook: the same headings as the report; he files each find under the right one */
+  const HEADS = [["story", "📜 The Story"], ["type", "🏷️ Type of Story"], ["lesson", "💡 The Lesson"], ["lang", "✨ Language That Stands Out"], ["told", "🎭 How It's Told"], ["conn", "🔗 Connections Between Stories"], ["intro", "✍️ My Introduction"]];
+  const HL = Object.fromEntries(HEADS);
+  function nbView(nb, title){
+    return `<div class="nbk"><div class="nbkh">${title || "📒 Field notebook — your report in progress"}</div><div class="nbgrid">${HEADS.map(([k, l]) => { const e = nb.filter(x => x.h === k);
+      return `<div class="nbsec${e.length ? "" : " empty"}"><div class="nbl">${e.length ? "✓ " : ""}${l}</div>${e.length ? e.map(x => `<div class="nbe">${x.t}${x.src ? ` <span class="nbs">— ${x.src}</span>` : ""}</div>`).join("") : '<div class="nbe dim">nothing yet</div>'}</div>`; }).join("")}</div></div>`;
+  }
+  function fileIt(box, cards, extra, onDone){
+    const bins = [...new Set(cards.map(c => HL[c.h]).concat(extra ? [HL[extra]] : []))].sort((a, b) => HEADS.findIndex(h => h[1] === a) - HEADS.findIndex(h => h[1] === b));
+    sortIt(box, { q: "File each find under the right heading in your notebook.", bins,
+      fb: "Filed. Every heading in your notebook becomes part of the story collection — you're building it as you go.",
+      pieces: cards.map(c => ({ x: c.t, bin: HL[c.h], co: c.co })) }, () => { cards.forEach(c => NB.push({ h: c.h, t: c.t, src: c.src })); onDone(); });
+  }
+  const STATIONS = [["📜", "The Oldest Story"], ["🦸", "Hero or Exaggeration?"], ["🎶", "Songs of the City"], ["🎭", "The Festival Play"], ["🔗", "Same Story, Three Ways"], ["📚", "The Story Collection"]];
+  $("board").innerHTML = `<div style="font-weight:800;font-size:13px;margin-bottom:6px">📜 THE FIELDWORK · 6 STATIONS</div><div class="lst">${STATIONS.map((b, i) => `<span class="st ${i < 2 ? "done" : i === 2 ? "now" : ""}">${i < 2 ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div><div class="what">Today: <b>Songs of the City</b> — how do poets make words look, sound, and feel?</div>`;
+  const NB = (window.SK && window.SK.nb) ? window.SK.nb : [{"h": "story", "t": "“Why the Storks Come Home” — the storks' promise brings them back to Marrakech every spring.", "src": "Master Hassan"}, {"h": "type", "t": "Myth: it explains why storks return each spring, and the Sun and the North Wind can speak.", "src": "Master Hassan"}, {"h": "lesson", "t": "Keeping a promise can bring lasting good to everyone it touches.", "src": "Master Hassan"}, {"h": "conn", "t": "Like the Greek myth of Persephone, it explains a pattern in nature that comes back every year.", "src": "Persephone myth"}, {"h": "story", "t": "“Antarah, Knight of the Desert” — a real poet who won his freedom through courage.", "src": "Master Hassan"}, {"h": "type", "t": "Legend: Antarah was a real person, and his deeds grew bigger as the story was retold.", "src": "Master Hassan"}, {"h": "type", "t": "Tall tale: Sindbad's island that swims and bird that carries elephants are impossible on purpose.", "src": "Youssef"}, {"h": "lesson", "t": "People should be valued for who they are, not for what they wear.", "src": "Amina"}, {"h": "conn", "t": "Antarah and Nasreddin are both judged unfairly at first — both stories say true worth matters more than appearances.", "src": "Antarah · Nasreddin"}];
+  const notebook = () => nbView(NB, "📓 Field notebook — your story collection in progress");
+  const poemHTML = (r) => `<div class="doc"><div class="lab">${r.by}</div><h3>🎶 ${r.title}</h3>${r.intro ? `<p style="font-style:italic">${r.intro}</p>` : ""}${r.stanzas.map(st => `<div class="stanza">${st.map(l => `<div class="pl${l.startsWith("  ") ? " refrain" : ""}">${l.trim()}</div>`).join("")}</div>`).join("")}</div>`;
+  function carousel(el, reps, { onAllSeen } = {}){
+    let i = 0; const seen = new Set([0]);
+    const draw = () => {
+      el.innerHTML = `<div class="car"><div class="cartabs">${reps.map((r, n) => `<button class="ctab${n === i ? " on" : ""}${seen.has(n) ? " seen" : ""}" data-n="${n}">${r.k}</button>`).join("")}</div>
+        ${poemHTML(reps[i])}<div class="carnav"><button class="btn ghost" id="cp" ${i === 0 ? "disabled" : ""}>◀ Back</button><span style="font-weight:800;color:#6B5444">${i + 1} of ${reps.length}</span><button class="btn ghost" id="cn" ${i === reps.length - 1 ? "disabled" : ""}>Next ▶</button></div></div>`;
+      el.querySelectorAll(".ctab").forEach(b => b.onclick = () => go(+b.dataset.n));
+      el.querySelector("#cp").onclick = () => go(i - 1); el.querySelector("#cn").onclick = () => go(i + 1);
+    };
+    const go = (n) => { i = Math.max(0, Math.min(reps.length - 1, n)); seen.add(i); draw(); if (seen.size === reps.length && onAllSeen) onAllSeen(); };
+    draw(); return { go, cur: () => i };
+  }
+  function readCarousel(S, reps, start, label){
+    S.innerHTML = `<div id="car"></div><div class="row"><button class="btn go" id="go" disabled>${label}</button></div><div class="center" id="hint" style="font-weight:700;color:#6B5444">Read every poem to unlock the questions.</div>`;
+    carousel($("car"), reps, { onAllSeen: () => { $("go").disabled = false; $("hint").textContent = ""; } });
+    $("go").onclick = () => {
+      S.innerHTML = `<div class="two"><div id="car2"></div><div id="qs"></div></div>`;
+      const c = carousel($("car2"), reps); let last = "";
+      new MutationObserver(() => { const q = $("qs").querySelector(".q"); if (!q || q.textContent === last) return; last = q.textContent; const n = reps.findIndex(r => (r.match || []).some(w => last.toLowerCase().includes(w))); if (n >= 0 && n !== c.cur()) c.go(n); }).observe($("qs"), { childList: true, subtree: true });
+      start($("qs")); window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  }
+  function toolbox(S, title, T, after){
+    const seen = new Set(); let pick = null;
+    const draw = () => {
+      S.innerHTML = `<div class="box" style="margin-bottom:10px"><h3>${title}</h3><div style="font-weight:700;color:#6B5444">Tap each one.</div></div><div class="row" style="margin-top:0">${T.map((t, i) => `<button class="btn ${pick === i ? "go" : "ghost"}" data-i="${i}">${t[0]}</button>`).join("")}</div>
+        ${pick !== null ? `<div class="box" style="margin-top:10px"><h3>${T[pick][0]}</h3><div style="font-weight:700;font-size:17px">${T[pick][1]}</div><div class="remind">Example: <b>${T[pick][2]}</b><br><span style="font-weight:700">What it means: ${T[pick][3]}</span></div></div>` : ""}
+        ${seen.size === T.length ? goBtn("Got it") : `<div class="center" style="font-weight:700;color:#6B5444;margin-top:8px">${seen.size} of ${T.length}</div>`}`;
+      S.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { pick = +b.dataset.i; seen.add(pick); talk(`${T[pick][1]} For example: ${T[pick][2]} ${T[pick][3]}`); draw(); });
+      const g = $("go"); if (g) g.onclick = after;
+    };
+    draw();
+  }
+
+  const JOBS = ["recap", "why", "figurative", "sound", "speaker", "trainIntro", "training", "files", "poems", "save", "wrap"];
+  let j = 0;
+  const steps = () => { window.__setJob && window.__setJob(JOBS[j]); if (j === JOBS.length - 1 && !window.__doneSent) { window.__doneSent = 1; setTimeout(() => { window.skPost && window.skPost({ type: "nb", nb: NB }); window.skPost && window.skPost({ type: "done" }); }, 0); } $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = () => { j++; render(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const head = (t, s) => `<div class="box" style="margin-bottom:12px"><h3>${t}</h3><div style="font-weight:700;line-height:1.6">${s}</div></div>`;
+  const goBtn = (t) => `<div class="row"><button class="btn go" id="go">${t}</button></div>`;
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "recap") {
+      talkSeq(["Welcome back. Your collection has four kinds of stories now.", "But the square isn't only stories. It's full of songs and poems, too."]);
+      S.innerHTML = notebook() + goBtn("Next");
+      $("go").onclick = next; return;
+    }
+    if (job === "why") {
+      talkSeq(["A poem uses just a few words to make you see, hear, and feel something.", "Poets do that with two kinds of tools: figurative language and sound."]);
+      S.innerHTML = head("🎶 Today's job", "Find the tools each poet uses — and figure out <b>why</b>. What does each one make you see, hear, or feel?") + goBtn("Show me the tools");
+      $("go").onclick = next; return;
+    }
+    if (job === "figurative") {
+      talk("First, figurative language: words that mean more than what they literally say.");
+      toolbox(S, "✨ Figurative language", [["Simile", "Compares two different things using like or as.", "The library was as quiet as a held breath.", "The library was so silent it felt like everyone was waiting, afraid to make a sound."], ["Metaphor", "Compares two different things by saying one IS the other.", "Grandpa's hands were maps of every job he'd ever had.", "The scars and calluses on his hands showed the story of all his hard work."], ["Personification", "Gives human actions or feelings to something that isn't human.", "The old house groaned every time the storm pushed against it.", "The house creaked loudly, as if it were struggling to stand up to the wind."], ["Hyperbole", "Exaggerates on purpose to make a point.", "My backpack weighs a thousand pounds.", "The backpack is very heavy — but not literally a thousand pounds."], ["Imagery", "Words that help you see, hear, smell, taste, or feel something.", "The warm bread smelled of honey and wood smoke.", "The words help you smell the bread and almost feel its warmth."]], next);
+      return;
+    }
+    if (job === "sound") {
+      talk("Next, sound devices: ways poets make words sound good out loud.");
+      toolbox(S, "🔊 Sound devices", [["Rhyme", "Words that end with the same sound.", "The night was deep; the town asleep.", "Deep and asleep end with the same sound, which links the two ideas and makes the line easy to remember."], ["Repetition", "Repeating a word, line, or phrase. A line repeated at the end of each stanza is a refrain.", "Wait for me, wait for me, wait for me, please.", "Saying it three times shows how badly the speaker wants someone to wait."], ["Alliteration", "Repeating the same beginning sound in words close together.", "Soft silver snowflakes settled on the street.", "The repeated S sounds are quiet and gentle, like snow falling."], ["Onomatopoeia", "A word that sounds like what it names.", "The fire crackled and hissed.", "Crackled and hissed sound like the noises a real fire makes."], ["Rhythm", "A beat you can feel when you read the lines aloud.", "Twinkle, twinkle, little star", "The steady da-DUM beat makes the line feel like a song."]], next);
+      return;
+    }
+    if (job === "speaker") {
+      talkSeq(["One more thing: the poet and the speaker are not always the same.", "The poet is the person who wrote the poem. The speaker is the voice talking in it."]);
+      S.innerHTML = `<div class="two"><div class="box"><h3>✍️ The poet</h3><div style="font-weight:700;line-height:1.6">The real person who wrote the poem.</div></div>
+        <div class="box"><h3>🗣️ The speaker</h3><div style="font-weight:700;line-height:1.6">The voice telling the poem. It might be a child, an animal — even a tree or a city.</div></div></div>
+        <div class="remind">A grown-up poet can write a poem in a child's voice. Ask: <b>who is talking in the poem?</b> That's the speaker.</div>` + goBtn("Got it");
+      $("go").onclick = next; return;
+    }
+    if (job === "trainIntro") {
+      talkSeq(["Field training first.", "Two famous poems from the 1800s, still read by kids around the world."]);
+      S.innerHTML = head("🎓 Field training", "<b>Who Has Seen the Wind?</b> by Christina Rossetti, and <b>My Shadow</b> by Robert Louis Stevenson.") + goBtn("🎶 Open the poems");
+      $("go").onclick = next; return;
+    }
+    if (job === "training") {
+      talk("Read both poems. Try reading them aloud.");
+      readCarousel(S, D.trainReps, (box) => { let n = 0; const Q = [D.v1, D.v2, D.v3]; const one = () => n < Q.length ? mc(box, Q[n++], one) : next(); one(); }, "I've read them — start the questions");
+      return;
+    }
+    if (job === "files") {
+      talkSeq(["Nice work. Now, three songs and poems from the square.", "Amina wrote one, a water seller named Karim sings one, and Master Hassan reads one aloud."]);
+      S.innerHTML = head("📂 The songs of the square", "Amina's poem about the square at night, the song Karim sings as he sells water, and a few lines from a famous poet that Master Hassan reads to Amina.") + goBtn("🎶 Open the poems");
+      $("go").onclick = next; return;
+    }
+    if (job === "poems") {
+      talk("Read all three first. Try reading the song aloud.");
+      readCarousel(S, D.reps, (box) => {
+        const Q = [
+          (k) => mc(box, D.q1, k), (k) => mc(box, D.q2, k), (k) => tapIt(box, D.q2p, k),
+          (k) => mc(box, D.q3, k),
+          (k) => pickAll(box, { ...D.q4, exact: 2, hintExtra: (i) => D.q4.why[i], hintMiss: () => "", onDone: k }),
+          (k) => mc(box, D.q5, k), (k) => mc(box, D.q6, k),
+          (k) => mc(box, D.q7, k), (k) => mc(box, D.q8, k),
+        ];
+        let n = 0; const one = () => n < Q.length ? Q[n++](one) : next(); one();
+      }, "I've read them — start the questions");
+      return;
+    }
+    if (job === "save") {
+      talkSeq(["Time to fill in your field notebook.", "Poems give you a lot for Language That Stands Out — and How It's Told."]);
+      S.innerHTML = notebook() + `<div class="box" style="margin-top:12px"><div id="qs"></div></div>`;
+      fileIt($("qs"), [
+        { h: "lang", t: "Metaphor: “I am a drum that the whole city plays” — the square is full of rhythm, and everyone adds to it.", src: "Amina", co: "Is this about who tells the poem — or a comparison that stands out?" },
+        { h: "told", t: "“The Square at Dusk” is free verse, and its speaker is the square itself.", src: "Amina", co: "Is this one comparison — or HOW the whole poem is told?" },
+        { h: "told", t: "“Song of the Water Seller” rhymes and repeats a refrain at the end of every stanza.", src: "Karim", co: "Is this one line that stands out — or how the whole song is built?" },
+        { h: "lang", t: "Metaphor: parents are “bows,” and children are “living arrows” sent into their own future.", src: "Kahlil Gibran", co: "Is this how a poem is built — or a comparison that stands out?" },
+        { h: "conn", t: "Gibran's arrows match Master Hassan's hope: Amina will carry the stories into her own future.", src: "Gibran · Master Hassan", co: "Does this describe one poem — or connect a poem to our project?" },
+      ], "lesson", next);
+      return;
+    }
+    $("board").querySelectorAll(".st")[2].classList.replace("now", "done");
+    talkSeq(["Your notebook is filling in — Language That Stands Out and How It's Told aren't empty anymore.", "Next station: The Festival Play. The square's oldest legend, performed as a shadow-puppet play."]);
+    S.innerHTML = notebook() + `<div class="box" style="margin-top:12px"><h3>🎭 Next: The Festival Play</h3><div style="font-weight:700">A play tells a story differently than a book does. Cast lists, scenes, and stage directions — and puppets made of shadows.</div></div>`;
+  }
+  talk("Walking into the great square…");
+  setTimeout(render, 900);
+})();
+</script>
+<script>
+/* __bannerfix__ inside the app, a page is shown at its full height, so a centered banner could land far from the question: put it next to the question and scroll there */
+(function(){
+  if (window.parent === window) return;
+  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+    if (n.nodeType !== 1 || !n.classList || !n.classList.contains("whyban")) return;
+    var qs = document.querySelectorAll("#qs, .q"); var a = qs.length ? qs[qs.length - 1] : null;
+    var y = a ? Math.max(0, a.getBoundingClientRect().top + window.scrollY - 20) : 0;
+    n.style.alignItems = "flex-start"; n.style.position = "absolute"; n.style.minHeight = document.documentElement.scrollHeight + "px";
+    var card = n.querySelector(".card"); if (card) card.style.marginTop = y + "px";
+    try { parent.postMessage({ type: "scrollY", y: y }, "*"); } catch (e) {}
+  }); }); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+})();
+</script></body>
+</html>

@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Animal Rescue — Open the Rescue</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#E6F6F2; --bg2:#F5F8FF; --card:#FFFFFF; --ink:#14302A; --sub:#4E6B63; --accent:#0E9F8A;
+  --neb:#6832F6; --mint:#2FB673; --ok:#127A4A; --no:#B3281F; --star:#FFD93D; --soft:#E3F4EF; --lilac:#EEF0FF;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ color-scheme:dark; --bg:#0E2420; --bg2:#141C33; --card:#FAFFFD; } }
+:root[data-theme="dark"]{ color-scheme:dark; --bg:#0E2420; --bg2:#141C33; --card:#FAFFFD; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+*{ box-sizing:border-box; }
+body{ margin:0; min-height:100%; background:linear-gradient(180deg,var(--bg),var(--bg2)); color:var(--ink); font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:960px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:var(--accent); line-height:1.05; }
+.sub{ font-weight:800; color:var(--sub); margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.board{ background:#fff; border:2px solid #CFE7E0; border-radius:16px; padding:10px 12px; margin:8px 0 10px; }
+.board .lst{ display:flex; gap:6px; flex-wrap:wrap; }
+.board .st{ display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; color:var(--sub); background:var(--soft); }
+.board .st.done{ color:var(--ok); } .board .st.now{ background:var(--accent); color:#fff; }
+.board .what{ margin-top:8px; font-weight:700; font-size:15px; } .board .what b{ color:var(--accent); }
+.steps{ display:flex; gap:6px; margin:4px 0 12px; }
+.dot{ width:16px; height:16px; border-radius:50%; background:#CFE7E0; } .dot.now{ background:var(--star); outline:3px solid var(--accent); } .dot.done{ background:var(--mint); }
+.talk > svg{ flex:0 0 auto; background:#FBF3DF; border:2px solid #E9CF8E; border-radius:18px; padding:4px 3px 0; box-sizing:content-box; }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.bubble{ position:relative; flex:1; background:var(--card); border-radius:18px; padding:12px 16px; font-weight:700; font-size:18px; line-height:1.45; box-shadow:0 4px 14px rgba(20,60,50,.12); }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--card); transform:rotate(45deg); }
+.speak{ border:none; background:var(--soft); color:#0B6B5D; border-radius:999px; padding:5px 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; margin-top:6px; }
+.panel{ background:var(--card); border-radius:22px; padding:16px; box-shadow:0 4px 14px rgba(20,60,50,.10); }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--soft); color:#0B6B5D; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.fb{ font-weight:800; font-size:16px; min-height:22px; margin-top:8px; text-align:center; } .fb.ok{ color:var(--ok); } .fb.no{ color:var(--no); }
+.center{ text-align:center; }
+.q{ font-weight:800; font-size:19px; text-align:center; margin-top:12px; }
+.instr{ font-weight:800; font-size:18px; text-align:center; color:#0B5E52; background:#DDF3EC; border:2px solid #A9DDCF; border-radius:14px; padding:10px 14px; margin:14px auto 0; max-width:680px; }
+.probline{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:30px; text-align:center; margin:14px 0 12px; display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; }
+.order{ display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap; background:#fff; border:3px solid #CFE7E0; border-radius:18px; padding:12px 16px; }
+.order .em{ font-size:40px; } .order .big{ font-family:'Baloo 2'; font-weight:800; font-size:24px; }
+.stage2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px; } @media (max-width:760px){ .stage2{ grid-template-columns:1fr; } }
+.box{ background:#fff; border:3px solid #CFE7E0; border-radius:18px; padding:12px; } .box h3{ margin:0 0 6px; font-size:17px; }
+.cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
+.rcard{ border:3px solid #CFE7E0; background:#fff; border-radius:16px; padding:14px; text-align:left; cursor:pointer; font-family:inherit; color:var(--ink); }
+.rcard.on{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.2); } .rcard .em{ font-size:38px; } .rcard b{ display:block; font-size:18px; margin-top:4px; }
+.rcard:focus-visible{ outline:4px solid var(--neb); }
+.tchip{ border:3px solid #CFE7E0; background:#fff; border-radius:999px; padding:8px 14px; font-family:inherit; font-weight:800; cursor:pointer; color:var(--ink); }
+.tchip.on{ border-color:var(--neb); background:#EEE7FF; }
+.choice{ border:3px solid #CFE7E0; background:#fff; border-radius:14px; padding:9px 16px; font-family:'Baloo 2','Nunito',sans-serif; font-size:19px; font-weight:800; color:var(--ink); cursor:pointer; }
+.choice.right{ border-color:#2FB673; background:#DDF6E8; } .choice.wrong{ border-color:var(--no); background:#FDE4E1; }
+.choice:focus-visible{ outline:4px solid var(--neb); outline-offset:2px; }
+/* stacked fractions */
+.fr{ display:inline-flex; flex-direction:column; align-items:center; line-height:1; vertical-align:middle; font-family:'Baloo 2'; font-weight:800; }
+.fr .n{ padding:0 3px 2px; border-bottom:3px solid currentColor; } .fr .d{ padding:2px 3px 0; }
+/* fraction bars */
+.bars{ display:flex; flex-direction:column; gap:8px; align-items:center; }
+.bar{ display:flex; width:min(560px,100%); height:54px; border:3px solid #14302A; border-radius:8px; overflow:hidden; background:#fff; }
+.bar .pc{ flex:1; border-right:2px solid #14302A; display:flex; align-items:center; justify-content:center; font-family:'Baloo 2'; font-weight:800; font-size:16px; color:#0B5E52; cursor:default; }
+.bar .pc:last-child{ border-right:none; } .bar .pc.on{ background:#8FE3CF; } .bar .pc.counted{ background:#FFD93D; } .bar .pc.sub{ background:#C9B8FF; }
+.bar.tap .pc{ cursor:pointer; }
+.barlab{ font-weight:800; color:var(--sub); font-size:14px; width:min(560px,100%); text-align:left; }
+.cutter{ display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:8px; }
+.cutter button{ min-width:46px; height:44px; border:none; border-radius:12px; background:var(--lilac); font-family:'Baloo 2'; font-weight:800; font-size:20px; cursor:pointer; color:var(--ink); }
+.cutter button.on{ background:var(--neb); color:#fff; }
+/* number pad */
+.screen{ font-family:'Baloo 2'; font-size:34px; font-weight:800; min-width:150px; height:58px; border-radius:14px; background:var(--lilac); border:3px solid #D7DCF5; display:inline-flex; align-items:center; justify-content:center; color:var(--neb); padding:0 12px; }
+.numpad{ display:inline-grid; grid-template-columns:repeat(5,50px); gap:6px; margin-top:8px; }
+.key{ height:46px; border:none; border-radius:12px; background:var(--lilac); font-family:'Baloo 2'; font-size:22px; font-weight:800; cursor:pointer; color:var(--ink); }
+.key.wide{ grid-column:span 2; } .key.go{ background:var(--neb); color:#fff; } .key:focus-visible{ outline:3px solid var(--neb); }
+/* equation builder */
+.eqrow{ display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+.eslot{ min-width:70px; height:76px; border:3px dashed #A9DDCF; border-radius:14px; background:#F3FBF8; display:flex; align-items:center; justify-content:center; font-size:28px; cursor:pointer; color:var(--ink); font-family:'Baloo 2'; font-weight:800; }
+.eslot.fill{ border-style:solid; border-color:var(--accent); background:#fff; } .eslot:focus-visible{ outline:3px solid var(--neb); }
+.eqsign{ font-family:'Baloo 2'; font-weight:800; font-size:32px; }
+.tilebank{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
+.etile{ min-width:62px; height:70px; border:none; border-radius:12px; background:#FFF4D6; font-family:'Baloo 2'; font-weight:800; font-size:26px; cursor:pointer; color:var(--ink); display:inline-flex; align-items:center; justify-content:center; padding:0 10px; }
+.etile.op{ background:#EDE7FF; color:var(--neb); } .etile.sel{ outline:4px solid var(--neb); transform:translateY(-3px); } .etile:disabled{ opacity:.3; }
+.check{ border:3px solid #CFE7E0; background:#fff; border-radius:16px; padding:12px; margin-top:10px; }
+.check.ok{ border-color:#2FB673; background:#F1FBF5; } .check.fix{ border-color:#FF8A3D; background:#FFF4EA; }
+.help-card{ position:fixed; inset:0; background:rgba(10,30,25,.55); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--card); border-radius:22px; padding:18px; max-width:600px; width:100%; }
+.okbanner{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(10,40,30,.25); z-index:30; }
+.okbanner .card{ background:#127A4A; color:#fff; border-radius:24px; padding:22px 36px; text-align:center; box-shadow:0 12px 40px rgba(0,0,0,.25); animation:pop .25s ease-out; min-width:260px; }
+.okbanner .card .t{ font-family:'Baloo 2'; font-weight:800; font-size:40px; line-height:1; }
+.okbanner .card .s{ font-weight:800; font-size:16px; margin-top:4px; opacity:.9; }
+.okbanner .bar2{ height:8px; background:rgba(255,255,255,.3); border-radius:99px; margin-top:12px; overflow:hidden; }
+.okbanner .bar2 i{ display:block; height:100%; width:0; background:#7CFBB2; animation:fill linear forwards; }
+@keyframes pop{ from{ transform:scale(.8); opacity:0; } to{ transform:scale(1); opacity:1; } }
+@keyframes fill{ to{ width:100%; } }
+.scratch{ display:flex; gap:10px; align-items:center; background:#FFF7DB; border:2px solid #FFD93D; border-radius:14px; padding:10px 14px; font-weight:800; margin-top:12px; color:#6B5000; }
+.nameinput{ font-family:'Baloo 2'; font-weight:800; font-size:26px; padding:10px 16px; border:3px solid #CFE7E0; border-radius:14px; width:min(360px,100%); text-align:center; color:#14302A; background:#FFFFFF; color-scheme:light; caret-color:#6832F6; }
+.nameinput::placeholder{ color:#7A8C86; }
+.nameinput:focus{ outline:none; border-color:var(--neb); }
+@media (prefers-reduced-motion: reduce){ .okbanner .card{ animation:none; } .okbanner .bar2 i{ animation:none; width:100%; } }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>🏠 Open the <span style="color:#6832F6">Rescue</span></h1><div class="sub" id="subt">Animal Rescue · your first week</div></div>
+    <button class="btn ghost help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="66" height="80" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M11 82 Q11 55 35 52 Q59 55 59 82 Z" fill="#FFFFFF" stroke="#CFE7E0" stroke-width="2"/>
+      <path d="M27 54 L35 70 L43 54 Z" fill="#14B8A6"/>
+      <path d="M22 60 Q15 72 25 77" stroke="#4B5563" stroke-width="2.5" fill="none"/><circle cx="26" cy="78" r="3" fill="#4B5563"/>
+      <rect x="30" y="44" width="10" height="10" rx="3" fill="#C68863"/>
+      <circle cx="35" cy="17" r="8" fill="#3B2416"/>
+      <ellipse cx="35" cy="34" rx="14.5" ry="16" fill="#C68863"/>
+      <path d="M20 34 Q19 15 35 15 Q51 15 50 34 Q47 23 38 22 Q30 24 24 30 Q21 32 20 34Z" fill="#3B2416"/>
+      <circle cx="20.5" cy="37" r="2" fill="#FFD93D"/><circle cx="49.5" cy="37" r="2" fill="#FFD93D"/>
+      <path d="M26 32 Q29 30 32 32" stroke="#3B2416" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M38 32 Q41 30 44 32" stroke="#3B2416" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <circle cx="29.5" cy="36" r="2.2" fill="#2A1A10"/><circle cx="40.5" cy="36" r="2.2" fill="#2A1A10"/>
+      <path d="M30 42.5 Q35 46.5 40 42.5" stroke="#8C3B2B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="25.5" cy="40.5" r="2.4" fill="#E79B8A" opacity=".45"/><circle cx="44.5" cy="40.5" r="2.4" fill="#E79B8A" opacity=".45"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--accent)">Field briefing</div>
+    <p style="font-weight:700;font-size:17px;line-height:1.55;margin:8px 0">📏 The <b>bottom number</b> (denominator) = how many equal pieces it takes to make <b>one whole</b>.<br>✋ The <b>top number</b> (numerator) = how many of those pieces you're <b>using</b>.<br>🔪 More pieces in the whole → each piece is <b>smaller</b>. ⅓ is bigger than ⅛.</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+<script>try{var __h=location.hash.slice(1);window.RESCUE=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.RESCUE={};}</script><script>
+(function(){
+  var D = window.RESCUE || {};
+  window.rescuePost = function(m){ try { m.__rescue = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var cur = null, miss = 0, seen = new WeakMap();
+  Object.defineProperty(window, "__job", { configurable: true, get: function(){ return cur; }, set: function(v){
+    if (v === cur) return;
+    if (cur) window.rescuePost({ type: "log", job: cur, ok: miss === 0 });
+    cur = v; miss = 0;
+  } });
+  function check(el){
+    if (!el || !el.classList || !el.classList.contains("fb")) return;
+    var txt = (el.textContent || "").trim(), sig = el.className + "|" + txt;
+    if (!txt || seen.get(el) === sig) return; seen.set(el, sig);
+    if (el.classList.contains("no")) miss++;
+  }
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){
+      if (m.type === "attributes") check(m.target);
+      else if (m.type === "characterData") check(m.target.parentElement);
+      m.addedNodes && m.addedNodes.forEach(function(n){ if (n.nodeType === 1) { check(n); n.querySelectorAll && n.querySelectorAll(".fb").forEach(check); } else check(n.parentElement); });
+    }); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"], characterData: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.rescuePost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const HELP = "The denominator, the bottom number, is how many equal pieces it takes to make one whole. The numerator, the top number, is how many of those pieces you're using. The more pieces you cut a whole into, the smaller each piece is. One third is bigger than one eighth.";
+  const $ = (id) => document.getElementById(id);
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} };
+  $("speak").onclick = () => read(say);
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+  const BOARD = [["🏠", "Open the rescue"], ["🥕", "Feeding time"], ["🧪", "The mixing station"], ["💊", "The vet room"], ["🏞️", "Build the habitats"], ["🐾", "The new arrival"]];
+  const showBoard = (cur, why) => { $("board").innerHTML = `<div style="font-weight:800;font-size:13px;color:var(--sub);margin-bottom:6px">📋 THIS WEEK AT THE RESCUE</div><div class="lst">${BOARD.map((b, i) => `<span class="st ${i < cur ? "done" : i === cur ? "now" : ""}">${i < cur ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div><div class="what">Today: <b>${BOARD[cur][1]}</b> — ${why}</div>`; };
+  /* specialties: same math, sizes that make sense for the animal */
+  const SPEC = {
+    dogs:     { name: "Dogs & cats", em: "🐶", baby: "puppies", babyOne: "puppy", food: "kibble", unit: "cups", unitOne: "cup", meal: "bowl", portions: [[1, 2], [1, 3]], bin: 4, share: [[1, 3], 2], names: ["Paws & Whiskers", "Second Chance Pets", "Happy Tails Rescue"] },
+    reptiles: { name: "Reptiles", em: "🦎", baby: "baby geckos", babyOne: "baby gecko", food: "chopped greens", unit: "cups", unitOne: "cup", meal: "dish", portions: [[1, 8], [1, 6]], bin: 2, share: [[1, 6], 2], names: ["Scales & Tails", "Cold-Blooded Care", "The Reptile Den"] },
+    birds:    { name: "Exotic birds", em: "🦜", baby: "chicks", babyOne: "chick", food: "seed mix", unit: "cups", unitOne: "cup", meal: "feeder", portions: [[1, 5], [1, 6]], bin: 3, share: [[1, 5], 2], names: ["Feather Haven", "Wings of Hope", "The Parrot Perch"] },
+    horses:   { name: "Horses", em: "🐴", baby: "foals", babyOne: "foal", food: "hay", unit: "bales", unitOne: "bale", meal: "meal", portions: [[1, 4], [1, 3]], bin: 6, share: [[1, 4], 2], names: ["Hoof Haven", "Second Wind Stables", "Gentle Giants Rescue"] },
+  };
+  const fr = (n, d, cls = "") => d === 1 ? `<span class="${cls}">${n}</span>` : `<span class="fr ${cls}"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+  const frTxt = (n, d) => d === 1 ? `${n}` : `${n}/${d}`;
+  const frSay = (n, d) => { const W = { 2: "half", 3: "third", 4: "fourth", 5: "fifth", 6: "sixth", 8: "eighth", 10: "tenth", 12: "twelfth", 16: "sixteenth", 24: "twenty-fourth" }; return `${n === 1 ? "one" : n} ${W[d] || d + "th"}${n === 1 ? "" : "s"}`; };
+  function pad(box, { max = 4, onEnter, label = "" }){
+    let v = "";
+    const draw = () => {
+      box.innerHTML = `<div class="center"><div class="screen" aria-live="polite">${v || "&nbsp;"}${label && v ? `<span style="font-size:18px;margin-left:6px">${label}</span>` : ""}</div></div>
+        <div class="center"><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button class="key" data-d="${d}">${d}</button>`).join("")}<button class="key" data-d="del" aria-label="erase">⌫</button><button class="key wide go" data-d="ok">✓ Check</button></div></div><div class="fb no pf"></div>`;
+      box.querySelectorAll(".key").forEach(k => k.onclick = () => {
+        const d = k.dataset.d;
+        if (d === "del") { v = v.slice(0, -1); return draw(); }
+        if (d === "ok") { if (!v) return; const r = onEnter(+v); if (typeof r === "string") { v = ""; draw(); box.querySelector(".pf").textContent = r; talk(r); } return; }
+        if (v.length < max) { v = (v + d).replace(/^0+(\d)/, "$1"); draw(); }
+      });
+    };
+    draw();
+  }
+  function choose(box, opts, right, hint, onRight, yay){
+    box.innerHTML = `<div class="row">${opts.map((o, i) => `<button class="choice" data-i="${i}">${o.html || o}</button>`).join("")}</div><div class="fb fbP"></div>`;
+    const fb = box.querySelector(".fbP"), key = (o) => o.key || o;
+    box.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+      const o = opts[+b.dataset.i];
+      if (key(o) === right) { b.classList.add("right"); fb.className = "fb fbP ok"; fb.textContent = "✓"; box.querySelectorAll(".choice").forEach(x => x.disabled = true); talk(yay); onRight(); }
+      else { b.classList.add("wrong"); fb.className = "fb fbP no"; fb.textContent = typeof hint === "function" ? hint(key(o)) : hint; talk(fb.textContent); }
+    });
+  }
+  /* fraction bars: wholes cut into pieces */
+  function barsHTML(wholes, cut, { on = 0, counted = 0, tap = false, labels = true, sub = 0 } = {}){
+    let k = 0, out = "";
+    for (let w = 0; w < wholes; w++) {
+      out += `${labels ? `<div class="barlab">${wholes > 1 ? `whole ${w + 1}` : "1 whole"}</div>` : ""}<div class="bar${tap ? " tap" : ""}">`;
+      for (let p = 0; p < cut; p++, k++) out += `<div class="pc${k < counted ? " counted" : k < on ? " on" : ""}" data-k="${k}">${k < counted ? k + 1 : ""}</div>`;
+      out += `</div>`;
+    }
+    return `<div class="bars">${out}</div>`;
+  }
+  /* build-the-equation: tap a tile, then tap a slot */
+  function eqBuild(box, { slots, tiles, check, hint, onRight }){
+    // slots: array of "slot" | text between ; tiles: [{k, html}]
+    const fill = {}; let sel = null, miss = 0;
+    const draw = (msg) => {
+      box.innerHTML = `<div class="eqrow">${slots.map((s, i) => s === "slot" ? `<button class="eslot${fill[i] ? " fill" : ""}" data-i="${i}" aria-label="empty spot">${fill[i] ? tiles.find(t => t.k === fill[i]).html : ""}</button>` : `<span class="eqsign">${s}</span>`).join("")}</div>
+        <div class="tilebank">${tiles.map(t => `<button class="etile${t.op ? " op" : ""}${sel === t.k ? " sel" : ""}" data-k="${t.k}" ${Object.values(fill).includes(t.k) ? "disabled" : ""}>${t.html}</button>`).join("")}</div>
+        <div class="row"><button class="btn ghost" id="eqc">Clear</button><button class="btn go" id="eqk" ${slots.every((s, i) => s !== "slot" || fill[i]) ? "" : "disabled"}>✓ Check my equation</button></div><div class="fb no">${msg || ""}</div>`;
+      box.querySelectorAll(".etile").forEach(b => b.onclick = () => { sel = sel === b.dataset.k ? null : b.dataset.k; draw(); });
+      box.querySelectorAll(".eslot").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (sel) { fill[i] = sel; sel = null; } else delete fill[i]; draw(); });
+      box.querySelector("#eqc").onclick = () => { for (const k in fill) delete fill[k]; draw(); };
+      box.querySelector("#eqk").onclick = () => {
+        const seq = slots.map((s, i) => s === "slot" ? fill[i] : null).filter(Boolean);
+        if (check(seq)) return onRight(seq);
+        miss++; const m = hint(seq, miss); talk(m); draw(m);
+      };
+    };
+    draw();
+  }
+  /* big "correct" banner during every pause; blocks taps so double-clicks can't skip ahead */
+  function pause(ms, cb, big){
+    const said = ($("say") && $("say").textContent || "").trim();
+    const msg = said && !/…$/.test(said) ? said : (big ? "Next step coming up…" : "Nice work — moving on…");
+    const t = Math.max(ms, Math.min(6000, 1400 + msg.length * 38));
+    const el = document.createElement("div"); el.className = "okbanner";
+    el.innerHTML = `<div class="card"><div class="t">${big ? "✓ Step complete!" : "✓ Correct!"}</div><div class="s" style="font-size:19px;max-width:520px;line-height:1.4;margin:8px auto 0">${msg}</div><div class="bar2"><i style="animation-duration:${t - 150}ms"></i></div></div>`;
+    document.body.appendChild(el);
+    setTimeout(() => { el.remove(); window.__lastBanner = Date.now(); cb(); }, t);
+  }
+
+  const SCRATCH = `<div class="scratch"><span style="font-size:26px">📝</span>Grab a pencil and scratch paper — you'll want them for the math.</div>`;
+  const BAD = ["poop", "butt", "stupid", "dumb", "hate", "kill", "fart", "damn", "hell", "crap"];
+  function nameBox(box, { label, ideas, onDone }){
+    box.innerHTML = `<div class="q" style="margin-top:0">${label}</div><div class="center" style="margin-top:8px"><input class="nameinput" id="nm" maxlength="20" placeholder="Type a name" autocomplete="off" aria-label="${label}"></div>
+      <div class="center" style="font-weight:700;color:var(--sub);margin-top:8px">Need an idea? Tap one:</div><div class="row" style="margin-top:4px">${ideas.map(n => `<button class="tchip" data-n="${n}">${n}</button>`).join("")}</div>
+      <div class="row"><button class="btn go" id="nok" disabled>✔ That's the name</button></div><div class="fb no" id="nf"></div>`;
+    const inp = box.querySelector("#nm"), okb = box.querySelector("#nok");
+    const clean = () => { inp.value = inp.value.replace(/[^A-Za-z '&-]/g, "").replace(/\s{2,}/g, " ").slice(0, 20); okb.disabled = inp.value.trim().length < 2; };
+    inp.oninput = () => { clean(); box.querySelector("#nf").textContent = ""; };
+    box.querySelectorAll(".tchip").forEach(b => b.onclick = () => { inp.value = b.dataset.n; clean(); });
+    okb.onclick = () => {
+      const v = inp.value.trim().replace(/\b\w/g, c => c.toUpperCase());
+      if (BAD.some(w => v.toLowerCase().includes(w))) { box.querySelector("#nf").textContent = "Let's pick a different name."; return; }
+      onDone(v);
+    };
+    inp.focus();
+  }
+
+
+  showBoard(0, "Set up your rescue: what animals you'll care for, and the tool every rescue worker uses all day — the fraction.");
+  function fracEntry(box, { n, d, onRight, hint }){
+    let v = ["", ""], f = 0;
+    const draw = (msg) => {
+      box.innerHTML = `<div class="center"><span class="fr" style="font-size:30px"><button class="eslot${f === 0 ? " fill" : ""}" data-f="0" style="height:56px">${v[0]}</button><span style="display:block;border-top:4px solid #14302A;margin:4px 0;width:76px"></span><button class="eslot${f === 1 ? " fill" : ""}" data-f="1" style="height:56px">${v[1]}</button></span></div>
+        <div class="center"><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(x => `<button class="key" data-d="${x}">${x}</button>`).join("")}<button class="key" data-d="del">⌫</button><button class="key wide go" data-d="ok">✓ Check</button></div></div><div class="fb no">${msg || ""}</div>`;
+      box.querySelectorAll(".eslot").forEach(b => b.onclick = () => { f = +b.dataset.f; draw(); });
+      box.querySelectorAll(".key").forEach(k => k.onclick = () => {
+        const x = k.dataset.d;
+        if (x === "del") { v[f] = v[f].slice(0, -1); return draw(); }
+        if (x === "ok") { if (!v[0] || !v[1]) return draw("Fill in the top and the bottom."); if (+v[0] === n && +v[1] === d) return onRight(); const m = hint(+v[0], +v[1]); v = ["", ""]; f = 0; talk(m); return draw(m); }
+        if (v[f].length < 2) { v[f] += x; if (f === 0) f = 1; draw(); }
+      });
+    };
+    draw();
+  }
+  const JOBS = ["why", "pick", "bar", "compare", "read", "end"];
+  let j = 0, S0 = null, NAME = null;
+  const steps = () => { window.__job = JOBS[j]; $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = (ms = 2400) => { if (ms < 900 || (window.__lastBanner && Date.now() - window.__lastBanner < 500)) { j++; return setTimeout(render, ms < 900 ? ms : 0); } pause(ms, () => { j++; render(); }, true); };
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "why") {
+      talk("Hi, I'm Dr. Reyes, the vet here. Welcome to your first week running an animal rescue! Here's a secret about this job: it runs on fractions. Every meal is a fraction of a cup. Every dose is part of a tablet. Every day we figure out how much of a bag is left. Let's get your rescue set up.");
+      S.innerHTML = `<div class="stage2" style="margin-top:0"><div class="box"><h3>🐾 This week at the rescue</h3><div style="font-weight:700;line-height:1.8">🥕 Feed every animal the right amount<br>🧪 Mix food and bedding<br>💊 Measure medicine doses<br>🏞️ Build habitats to the right size<br>🐾 Take in a brand-new animal</div></div>
+        <div class="box"><h3>🍽️ Fractions everywhere</h3><div style="font-weight:700;line-height:1.7">A kitten eats ${fr(1, 3)} cup. A baby gecko gets ${fr(1, 8)} cup of greens. Half a tablet. Three-quarters of a bale of hay. If you can read fractions, you can run a rescue.</div></div></div>
+        ${SCRATCH}<div class="row"><button class="btn go" id="go">🏠 Set up my rescue</button></div>`;
+      $("go").onclick = () => next(300); return;
+    }
+
+    if (job === "pick") {
+      let k = null;
+      talk("First: what kind of animals will your rescue take in? Pick one.");
+      const draw = () => {
+        S.innerHTML = `<div class="cards">${Object.entries(SPEC).map(([key, sp]) => `<button class="rcard${k === key ? " on" : ""}" data-k="${key}"><span class="em">${sp.em}</span><b>${sp.name}</b><span style="font-weight:700;color:var(--sub)">meals of ${sp.portions.map(p => frTxt(...p)).join(" or ")} ${sp.unitOne}</span></button>`).join("")}</div>
+          <div class="row"><button class="btn go" id="ok" ${k ? "" : "disabled"}>Next: name your rescue</button></div>`;
+        S.querySelectorAll(".rcard").forEach(b => b.onclick = () => { k = b.dataset.k; draw(); });
+        $("ok").onclick = () => {
+          S0 = SPEC[k]; talk(`${S0.name} it is! Now give your rescue a name — make it yours.`);
+          S.innerHTML = `<div class="center" style="font-size:56px">${S0.em}</div><div id="nb"></div>`;
+          nameBox($("nb"), { label: "Name your rescue:", ideas: S0.names, onDone: (v) => { NAME = v; window.rescuePost && window.rescuePost({ type: "spec", spec: k, name: NAME }); $("subt").textContent = `Animal Rescue · ${NAME} ${S0.em}`; talk(`${NAME} is open! Now let's meet the tool you'll use every day: the fraction bar.`); next(2400); } });
+        };
+      };
+      draw(); return;
+    }
+
+    if (job === "bar") {
+      let idx = 0, cut = 1, on = new Set();
+      const go = () => {
+        const [n, d] = S0.portions[idx];
+        talk(idx === 0 ? `This bar is one whole ${S0.unitOne} of ${S0.food}. Your ${S0.name.toLowerCase()} eat ${frSay(n, d)} of a ${S0.unitOne} per meal. To show that, first cut the bar into equal pieces — how many pieces make one whole? Then tap the pieces you're using.` : `Now the other meal size: ${frSay(n, d)} of a ${S0.unitOne}. Cut the bar, then shade it.`);
+        const draw = (msg, cls) => {
+          S.innerHTML = `<div class="order"><span class="em">${S0.em}</span><span class="big">One meal = ${fr(n, d)} ${S0.unitOne}</span></div>
+            <div class="instr">The <b>bottom number</b> (denominator) = how many equal pieces make <b>one whole</b>. The <b>top number</b> (numerator) = how many pieces you're <b>using</b>.</div>
+            <div style="margin-top:14px">${barsHTML(1, cut, { tap: true })}</div>
+            <div class="center" style="font-weight:800;margin-top:6px">Cut into: </div><div class="cutter">${[2, 3, 4, 5, 6, 8].map(c => `<button class="${cut === c ? "on" : ""}" data-c="${c}">${c}</button>`).join("")}</div>
+            <div class="row"><button class="btn go" id="ck">✓ That's ${frTxt(n, d)} ${S0.unitOne}</button></div><div class="fb ${cls || ""}">${msg || ""}</div>`;
+          S.querySelectorAll(".bar .pc").forEach(p => { if (on.has(+p.dataset.k)) p.classList.add("on"); p.onclick = () => { const k = +p.dataset.k; on.has(k) ? on.delete(k) : on.add(k); draw(); }; });
+          S.querySelectorAll(".cutter button").forEach(b => b.onclick = () => { cut = +b.dataset.c; on = new Set(); draw(); });
+          $("ck").onclick = () => {
+            if (cut !== d) { const m = cut === 1 ? `Cut the bar first. The bottom number says how many pieces make one whole: ${d}.` : `You cut it into ${cut} pieces. The bottom number is ${d} — it takes ${d} pieces to make one whole ${S0.unitOne}.`; talk(m); return draw(m, "no"); }
+            if (on.size !== n) { const m = `The top number is ${n} — shade ${n} piece${n > 1 ? "s" : ""}.`; talk(m); return draw(m, "no"); }
+            talk(`That's ${frSay(n, d)}: ${d} pieces make the whole, and you're using ${n}.`);
+            idx++; cut = 1; on = new Set();
+            if (idx < S0.portions.length) return pause(2000, go);
+            next(2400);
+          };
+        };
+        draw();
+      };
+      go(); return;
+    }
+
+    if (job === "compare") {
+      const [[a1, b1], [a2, b2]] = S0.portions, big = b1 < b2 ? 0 : 1;
+      talk(`Here are both meal sizes side by side. Which one is the BIGGER meal?`);
+      S.innerHTML = `<div style="display:grid;gap:10px">
+          <div><div class="barlab">${frTxt(a1, b1)} ${S0.unitOne}</div>${barsHTML(1, b1, { on: a1, labels: false })}</div>
+          <div><div class="barlab">${frTxt(a2, b2)} ${S0.unitOne}</div>${barsHTML(1, b2, { on: a2, labels: false })}</div></div>
+        <div class="q">Which meal is bigger?</div><div id="c"></div><div id="d"></div>`;
+      choose($("c"), [{ key: "0", html: fr(a1, b1) }, { key: "1", html: fr(a2, b2) }], String(big), `Look at the shaded parts. Which takes up more of the bar?`, () => {
+        $("d").innerHTML = `<div class="q">Why is ${frTxt(...S0.portions[big])} bigger?</div><div id="e"></div>`;
+        choose($("d").querySelector("#e"), ["Fewer pieces in the whole means each piece is bigger", "The bigger the bottom number, the bigger the piece"], "Fewer pieces in the whole means each piece is bigger", "Think about cutting a cake into more pieces. Do the pieces get bigger or smaller?", () => next(3000), `Right — cut a whole into fewer pieces and each piece is bigger. That's why ${frTxt(...S0.portions[big])} beats ${frTxt(...S0.portions[1 - big])}.`);
+      }, "Yes!");
+      return;
+    }
+
+    if (job === "read") {
+      const d = S0.portions[1][1], n = Math.min(d - 1, 3);
+      talk(`Dr. Reyes scooped some ${S0.food} into a bowl. Read the bar: what fraction of a ${S0.unitOne} is it?`);
+      S.innerHTML = `<div class="order"><span class="em">🥣</span><span class="big">How much ${S0.food} is this?</span></div><div style="margin-top:14px">${barsHTML(1, d, { on: n })}</div>
+        <div class="q">What fraction of a ${S0.unitOne}?</div><div id="fe"></div>`;
+      fracEntry($("fe"), { n, d, onRight: () => { talk(`${frSay(n, d)} of a ${S0.unitOne}! ${d} pieces make the whole, and ${n} are shaded.`); next(2800); }, hint: (a, b) => a === d && b === n ? "Flipped! The bottom is how many pieces make the whole. The top is how many are shaded." : b !== d ? `Count ALL the pieces in the bar — that's the bottom number.` : `Count the shaded pieces — that's the top number.` });
+      return;
+    }
+
+    window.rescuePost && window.rescuePost({ type: "done" });
+    talk(`${NAME} is open for business! Next up: feeding time.`);
+    S.innerHTML = `<div class="center" style="padding:20px"><div style="font-size:60px">🏠${S0.em}</div><div style="font-family:'Baloo 2';font-weight:800;font-size:30px;color:var(--accent)">${NAME} is open!</div><div style="font-weight:700;color:var(--sub);margin-top:6px">Meal sizes: ${S0.portions.map(p => frTxt(...p)).join(" or ")} ${S0.unitOne}</div></div>`;
+  }
+  talk("Unlocking the front door…");
+  setTimeout(render, 1100);
+})();
+</script>
+</body>
+</html>

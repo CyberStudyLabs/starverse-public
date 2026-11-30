@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Story Keepers — Station 6</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{ color-scheme:dark; --bg:#0B1026; --navy:#2D3B78; --neb:#6832F6; --star:#FFD93D; --mint:#7CFBB2; --cloud:#F5F8FF; --lilac:#EEF0FF; --ink:#141A33; --sub:#4B5580; --ok:#127A4A; --no:#B3281F;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+:root[data-theme="light"]{ color-scheme:light; }
+*{ box-sizing:border-box; } html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+body{ margin:0; min-height:100%; background:radial-gradient(1200px 600px at 20% -10%,#2D3B78 0%,#0B1026 55%,#050A1A 100%); color:#E8ECFF; font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:960px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:#fff; line-height:1.05; } h1 span{ color:var(--star); }
+.sub{ font-weight:800; color:#AEB8E8; margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.board{ background:rgba(255,255,255,.06); border:2px solid #2D3768; border-radius:16px; padding:10px 12px; margin:8px 0 12px; }
+.board .lst{ display:flex; gap:6px; flex-wrap:wrap; }
+.board .st{ padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; color:#AEB8E8; background:#141C40; }
+.board .st.done{ color:#7CFBB2; } .board .st.now{ background:var(--neb); color:#fff; }
+.board .what{ margin-top:8px; font-weight:700; font-size:15px; } .board .what b{ color:var(--star); }
+.steps{ display:flex; gap:6px; margin:0 0 12px; } .dot{ width:16px; height:16px; border-radius:50%; background:#2D3768; } .dot.now{ background:var(--star); outline:3px solid var(--neb); } .dot.done{ background:var(--mint); }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.talk > svg{ flex:none; background:#E8ECFF; border:2px solid #AEB8E8; border-radius:18px; padding:3px; }
+.bubble{ position:relative; flex:1; background:var(--cloud); color:var(--ink); border-radius:18px; padding:12px 16px; font-weight:700; font-size:18px; line-height:1.5; }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--cloud); transform:rotate(45deg); }
+.speak{ border:none; background:var(--lilac); color:#3B2BA0; border-radius:999px; padding:5px 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; margin-top:6px; }
+.panel{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:16px; }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--lilac); color:#3B2BA0; } .btn.dark{ background:#2D3768; color:#fff; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.box{ background:#fff; border:3px solid #D7DCF5; border-radius:18px; padding:12px 14px; }
+.box h3{ margin:0 0 6px; font-size:18px; }
+.doc{ background:#FFFDF6; border:3px solid #E5D8BC; border-radius:16px; padding:14px 16px; font-size:17px; line-height:1.6; font-weight:600; }
+.doc .lab{ font-size:13px; font-weight:800; color:#8A6A2A; letter-spacing:.5px; text-transform:uppercase; }
+.doc h3{ margin:2px 0 8px; font-family:'Baloo 2'; font-size:22px; }
+.doc p{ margin:0 0 8px; }
+.q{ font-weight:800; font-size:19px; margin:14px 0 8px; }
+.opts{ display:grid; gap:8px; }
+.opt{ text-align:left; border:3px solid #D7DCF5; background:#fff; border-radius:14px; padding:11px 14px; font-family:inherit; font-size:17px; font-weight:700; color:var(--ink); cursor:pointer; }
+.opt:hover{ border-color:#B9AEEA; } .opt.wrong{ border-color:var(--no); background:#FDE4E1; } .opt.right{ border-color:#2FB673; background:#DDF6E8; }
+.opt:disabled{ cursor:default; } .opt:focus-visible{ outline:4px solid var(--neb); }
+.coach{ margin-top:10px; background:#FFF4D6; border:2px solid #F1C84B; border-radius:14px; padding:10px 14px; font-weight:800; color:#6B4E00; }
+.why{ margin-top:10px; background:#E2F6EA; border:3px solid #2FB673; border-radius:14px; padding:12px 14px; font-weight:800; color:#0F5132; font-size:17px; line-height:1.5; }
+.why b{ font-family:'Baloo 2'; font-size:20px; }
+.two{ display:grid; grid-template-columns:1.05fr 1fr; gap:14px; align-items:start; } @media (max-width:820px){ .two{ grid-template-columns:1fr; } }
+.stamps{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; } @media (max-width:700px){ .stamps{ grid-template-columns:1fr; } }
+.stamp{ border-radius:16px; padding:12px; border:3px solid; background:#fff; }
+.stamp .t{ font-family:'Baloo 2'; font-weight:800; font-size:20px; letter-spacing:1px; }
+.stamp.imp{ border-color:#B3281F; } .stamp.imp .t{ color:#B3281F; }
+.stamp.exp{ border-color:#C77700; } .stamp.exp .t{ color:#A36000; }
+.stamp.pos{ border-color:#2D3B78; } .stamp.pos .t{ color:#2D3B78; }
+.chip{ display:inline-block; border-radius:8px; padding:3px 9px; font-weight:800; font-size:13px; letter-spacing:.5px; border:2px solid; transform:rotate(-2deg); }
+.chip.imp{ color:#B3281F; border-color:#B3281F; background:#FDE4E1; } .chip.exp{ color:#A36000; border-color:#C77700; background:#FFF1DA; } .chip.pos{ color:#2D3B78; border-color:#2D3B78; background:#E8ECFF; }
+.pieces{ display:grid; gap:8px; } .piece{ text-align:left; border:3px solid #D7DCF5; background:#fff; border-radius:12px; padding:10px 12px; font-family:inherit; font-size:16px; font-weight:700; color:var(--ink); cursor:pointer; }
+.piece.sel{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.18); } .piece.bad{ border-color:var(--no); background:#FDE4E1; }
+.bins{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; } @media (max-width:700px){ .bins{ grid-template-columns:1fr; } }
+.bin{ border:3px dashed #B9AEEA; border-radius:16px; padding:10px; min-height:110px; background:#F8F7FF; cursor:pointer; text-align:left; font-family:inherit; color:var(--ink); }
+.bin h4{ margin:0 0 6px; } .bin .in{ font-weight:700; font-size:14px; background:#fff; border:2px solid #D7DCF5; border-radius:10px; padding:6px 8px; margin-top:6px; }
+.toks{ display:grid; gap:8px; } .tok{ text-align:left; border:3px solid #E5D8BC; background:#FFFDF6; border-radius:12px; padding:10px 12px; font-family:inherit; font-size:17px; font-weight:700; color:var(--ink); cursor:pointer; }
+.tok.right{ border-color:#2FB673; background:#DDF6E8; } .tok.wrong{ border-color:var(--no); background:#FDE4E1; }
+.fact{ display:flex; gap:12px; align-items:flex-start; background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:10px 12px; margin-top:8px; font-weight:700; font-size:16px; }
+.fact .ic{ font-size:28px; } .fact.new{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.15); }
+.remind{ background:#EEE7FF; border:2px solid #C9B8FF; border-radius:14px; padding:8px 12px; font-weight:800; color:#3B2BA0; margin-top:10px; font-size:15px; }
+.wall{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+.card{ background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:8px 10px; font-weight:800; }
+.card small{ display:block; font-weight:700; color:var(--sub); }
+.help-card{ position:fixed; inset:0; background:rgba(5,10,26,.7); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:18px; max-width:580px; width:100%; }
+.line{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; min-height:60px; background:#fff; border:3px dashed #B9AEEA; border-radius:14px; padding:8px; }
+.lk{ display:inline-block; margin:2px; }
+.line .lk{ background:#EEE7FF; border:2px solid #C9B8FF; border-radius:10px; padding:6px 8px; font-weight:800; font-size:14px; }
+.park .lk{ border:2px solid #F1C84B; border-radius:10px; padding:6px 8px; font-weight:800; font-size:14px; }
+.park{ background:#FFF4D6; border:3px dashed #F1C84B; border-radius:14px; padding:8px; min-height:50px; }
+.cardbtns{ display:flex; gap:6px; margin-top:6px; }
+.cardbtns button{ border:none; border-radius:999px; padding:6px 10px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+
+.evbox{ background:#FFFBF0; border:3px solid #C9A36B; border-radius:14px; padding:10px 12px; margin-top:4px; }
+.evh{ font-weight:800; color:#8A6A2A; font-size:13px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:6px; }
+.evi{ background:#fff; border:2px solid #E5D3A8; border-radius:10px; padding:8px 10px; margin-top:6px; font-weight:600; font-size:15.5px; line-height:1.5; }
+.evl{ font-weight:800; font-size:13px; color:#6B5539; margin-bottom:2px; }
+.scale{ display:flex; align-items:center; gap:10px; font-weight:800; color:#5A3E10; margin-bottom:8px; } .scale .arr{ flex:1; height:6px; border-radius:99px; background:linear-gradient(90deg,#B3281F,#2D3B78,#C77700); position:relative; } .scale .arr::after{ content:""; position:absolute; right:-6px; top:-6px; border:9px solid transparent; border-left:12px solid #C77700; }
+.wallgrid{ grid-template-columns:minmax(240px,.75fr) 1.45fr !important; } @media (max-width:820px){ .wallgrid{ grid-template-columns:1fr !important; } }
+.wallgrid .bins{ gap:8px; } .wallgrid .in{ font-size:13.5px; }
+.speak.more{ background:var(--pin,#C0392B); color:#fff; }
+mark.hl{ background:#FFF1A8; padding:1px 3px; border-radius:4px; font-weight:800; color:inherit; }
+details.full{ margin-top:6px; font-size:14.5px; } details.full summary{ cursor:pointer; font-weight:800; color:#8A6A2A; }
+.evbox{ background:#FFFBF0; border:3px solid #C9A36B; border-radius:14px; padding:10px 12px; margin-top:4px; }
+.evh{ font-weight:800; color:#8A6A2A; font-size:13px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:6px; }
+.evi{ background:#fff; border:2px solid #E5D3A8; border-radius:10px; padding:8px 10px; margin-top:6px; font-weight:600; font-size:15.5px; line-height:1.5; }
+.evl{ font-weight:800; font-size:13px; color:#6B5539; margin-bottom:2px; }
+.eqn{ display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:8px; align-items:stretch; } @media (max-width:760px){ .eqn{ grid-template-columns:1fr; } .eqo{ text-align:center; } }
+.eqb{ background:var(--paper,#fff); border:3px solid #E5D3A8; border-radius:14px; padding:10px 12px; font-weight:800; font-size:17px; line-height:1.4; }
+.eqb.hot{ border-color:#2FB673; background:#E9F8EF; } .eql{ font-size:13px; letter-spacing:.5px; color:#8A6A2A; margin-bottom:4px; }
+.eqo{ font-family:"Baloo 2"; font-weight:800; font-size:34px; color:#C0392B; align-self:center; }
+.whyban{ position:fixed; inset:0; background:rgba(10,40,55,.55); display:flex; align-items:center; justify-content:center; padding:20px; z-index:40; }
+.whyban .card{ background:#E2F6EA; border:4px solid #2FB673; border-radius:22px; padding:20px 22px; max-width:620px; width:100%; box-shadow:0 14px 40px rgba(0,0,0,.3); animation:wbpop .2s ease-out; }
+.whyban .card .why{ margin:0; border:none; background:transparent; padding:0; font-size:19px; }
+@keyframes wbpop{ from{ transform:scale(.92); opacity:0 } to{ transform:scale(1); opacity:1 } }
+@media (prefers-reduced-motion: reduce){ .whyban .card{ animation:none; } }
+.faded{ position:relative; } .faded > .doc{ opacity:.18; filter:blur(1.5px); max-height:420px; overflow:hidden; transition:opacity .2s; }
+.faded.open > .doc{ opacity:1; filter:none; max-height:none; overflow:visible; }
+.showart{ position:sticky; top:10px; z-index:2; display:block; margin:0 auto 8px; }
+.nbk{ background:#FFFDF7; border:3px solid #E0B86B; border-radius:16px; padding:12px; } .nbkh{ font-family:"Baloo 2"; font-weight:800; font-size:19px; color:#8A6A2A; margin-bottom:8px; }
+.nbgrid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; } @media (max-width:760px){ .nbgrid{ grid-template-columns:1fr; } }
+.nbsec{ background:#fff; border:2px solid #E6D3A8; border-radius:12px; padding:8px 10px; } .nbsec.empty{ background:#FAF6EC; border-style:dashed; }
+.nbl{ font-weight:800; color:#0E5E7E; font-size:15px; margin-bottom:4px; } .nbsec.empty .nbl{ color:#A79570; }
+.nbe{ font-weight:700; font-size:14px; padding:3px 0; border-top:1px dashed #EFE3C8; } .nbe:first-of-type{ border-top:none; } .nbe.dim{ color:#B9A985; font-style:italic; } .nbs{ color:#8A6A2A; font-weight:700; font-size:12.5px; }
+.car{ background:#FCF5E8; border:2px solid #C9A877; border-radius:14px; padding:10px; } .cartabs{ display:flex; gap:6px; flex-wrap:wrap; } .ctab{ border:2px solid #C9A877; background:#fff; border-radius:10px; padding:6px 10px; font-family:inherit; font-weight:800; font-size:15px; color:#5B2A3C; cursor:pointer; } .ctab.seen{ background:#F6E7CF; } .ctab.on{ background:#1F6E54; color:#fff; border-color:#1F6E54; } .carnav{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.stanza{ margin:0 0 12px; } .pl{ font-weight:600; font-size:17px; line-height:1.55; padding-left:2px; } .pl.refrain{ padding-left:28px; font-style:italic; color:#1F6E54; font-weight:700; }
+.script .cast{ background:#FBEFD9; border:2px solid #E7CFA6; border-radius:10px; padding:8px 12px; margin:6px 0 12px; font-size:15.5px; } .casth{ font-weight:800; letter-spacing:1px; color:#7A4A1E; font-size:13px; margin-bottom:4px; }
+.script .scn{ font-family:"Baloo 2"; font-weight:800; color:#1F6E54; font-size:17px; margin:12px 0 4px; border-bottom:2px dashed #E7CFA6; }
+.script .sd{ font-style:italic; color:#6B5444; margin:6px 0 6px 18px; font-size:16px; } .script .ln{ margin:6px 0; font-size:17px; line-height:1.5; } .tag{ font-weight:800; letter-spacing:.5px; color:#5B2A3C; } .sdi{ font-style:italic; color:#6B5444; }
+mark.m1{ background:#F6DFC0; } mark.m2{ background:#E3F1EB; } mark.m3{ background:#FFF1A8; } mark.m4{ background:#F3D6DF; } .legend{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; } .legend span{ border-radius:8px; padding:4px 8px; font-weight:800; font-size:13.5px; } .legend .m1{ background:#F6DFC0; } .legend .m2{ background:#E3F1EB; } .legend .m3{ background:#FFF1A8; } .legend .m4{ background:#F3D6DF; }
+.report{ background:#fff; border:2px solid #E7CFA6; border-radius:12px; padding:16px 18px; } .check{ background:#FFF4E6; border:3px dashed #E0A86B; border-radius:14px; padding:12px 14px; margin-top:10px; } .choicegrid{ display:grid; gap:6px; margin-top:6px; }
+.book{ border-radius:16px; overflow:hidden; box-shadow:0 8px 24px rgba(90,40,20,.18); border:2px solid #C9A877; } .bookcover{ background:linear-gradient(135deg,#9A4422,#5B2A3C); padding:20px 22px; border-bottom:6px solid #1F6E54; } .bookpage{ background:#FFFDF7; padding:16px 22px; } .bookpage h4{ color:#B4532A; letter-spacing:.5px; text-transform:uppercase; font-size:13px; margin:14px 0 4px; }
+/* ===== Story Keepers theme: saffron, terracotta, emerald, tile accent ===== */
+:root{ color-scheme:light; --terra:#B4532A; --saffron:#E9A23B; --emerald:#1F6E54; --plum:#5B2A3C; --paper:#FFF8EC; --ink:#2A1C14; --sub:#6B5444; --pin:#B4532A; }
+body{ background-color:#F6E7CF; background-image:radial-gradient(circle at 0 0, rgba(31,110,84,.10) 9px, transparent 10px), radial-gradient(circle at 18px 18px, rgba(180,83,42,.10) 9px, transparent 10px), linear-gradient(45deg, rgba(233,162,59,.08) 25%, transparent 25%, transparent 75%, rgba(233,162,59,.08) 75%); background-size:36px 36px, 36px 36px, 36px 36px; color:var(--ink); }
+.top{ background:linear-gradient(180deg,#C2602F,#9A4422); border-radius:16px; padding:10px 14px; box-shadow:0 4px 0 rgba(0,0,0,.18); border-bottom:5px solid var(--emerald); }
+h1{ color:#FFF6E4; } h1 span{ color:#FFD58A; } .sub{ color:#FBE3C8; }
+.btn.dark{ background:#5B2A3C; color:#fff; }
+.board{ background:var(--paper); border:2px solid #E7CFA6; color:var(--ink); box-shadow:0 3px 0 rgba(0,0,0,.08); }
+.board > div:first-child{ color:var(--emerald) !important; }
+.board .st{ background:#FBEFD9; color:var(--sub); border:2px solid #E7CFA6; } .board .st.done{ color:#1E7A45; border-color:#9ED8B4; } .board .st.now{ background:var(--emerald); color:#fff; border-color:var(--emerald); }
+.board .what{ color:var(--ink); } .board .what b{ color:var(--terra); }
+.dot{ background:#F2DFC0; border:2px solid #C9A877; } .dot.done{ background:#2FB673; border-color:#1E7A45; } .dot.now{ background:var(--saffron); outline:3px solid var(--terra); }
+.talk > svg{ background:#FBEFD9; border:2px solid #C9A877; }
+.bubble{ background:#FFFBF3; border-left:6px solid var(--saffron); box-shadow:0 3px 0 rgba(0,0,0,.08); }
+.bubble::before{ background:#FFFBF3; }
+.panel{ background:#FFFFFF; border:2px solid #E7CFA6; box-shadow:0 4px 0 rgba(0,0,0,.06); }
+.box{ background:var(--paper); border-color:#E7CFA6; }
+.remind{ background:#EAF4EF; border-color:#9CC9B5; color:#195A45; }
+.opt, .piece, .tok, .card, .fact{ background:#FFFFFF; border-color:#E7CFA6; }
+.bin{ background:#FCF5E8; border-color:#C9A877; }
+.doc{ background:#FFFDF7; border-color:#E7CFA6; }
+.btn.go{ background:var(--emerald); } .btn.ghost{ background:#EAF4EF; color:#195A45; }
+.speak{ background:#EAF4EF; color:#195A45; } .speak.more{ background:var(--terra); color:#fff; }
+.help-card .inner{ background:var(--paper); }
+.whyban{ background:rgba(45,25,15,.55) !important; }
+.nbk{ border-color:#C9A877 !important; } .nbkh{ color:#7A4A1E !important; } .nbl{ color:var(--emerald) !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>📜 The Story <span>Keepers</span></h1><div class="sub">Station 6 · The Story Collection</div></div>
+    <button class="btn dark help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="66" height="80" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M10 84 Q10 55 35 52 Q60 55 60 84 Z" fill="#9C6B3E"/>
+      <path d="M28 53 L35 63 L42 53 Z" fill="#F3EEE2"/>
+      <rect x="47" y="62" width="12" height="15" rx="2" fill="#2F7F79"/><line x1="49" y1="66" x2="57" y2="66" stroke="#F3EEE2" stroke-width="1.5"/>
+      <rect x="30" y="44" width="10" height="10" rx="3" fill="#6B4226"/>
+      <circle cx="35" cy="17" r="11" fill="#1F1712"/>
+      <ellipse cx="35" cy="34" rx="13" ry="14.5" fill="#6B4226"/>
+      <path d="M22 30 Q22 18 35 18 Q48 18 48 30 Q44 23 35 23 Q26 23 22 30 Z" fill="#1F1712"/>
+      <circle cx="29.5" cy="34" r="4.6" fill="none" stroke="#F2B544" stroke-width="1.8"/><circle cx="40.5" cy="34" r="4.6" fill="none" stroke="#F2B544" stroke-width="1.8"/><line x1="34.1" y1="34" x2="35.9" y2="34" stroke="#F2B544" stroke-width="1.8"/>
+      <circle cx="29.5" cy="34" r="1.8" fill="#1E1E1E"/><circle cx="40.5" cy="34" r="1.8" fill="#1E1E1E"/>
+      <path d="M30 42 Q35 46 40 42" stroke="#3A1F14" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="21.5" cy="38" r="1.6" fill="#F2B544"/><circle cx="48.5" cy="38" r="1.6" fill="#F2B544"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--neb)">Field notes: a strong introduction</div>
+    <p style="font-weight:700;font-size:17px;line-height:1.6;margin:8px 0">A strong introduction has four parts:<br>① <b>What kind of story</b> it is.<br>② <b>What happens</b>, in a sentence.<br>③ <b>What it teaches.</b><br>④ <b>Why it's worth keeping.</b></p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+<script>try{var __h=location.hash.slice(1);window.SK=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.SK={};}</script><script>
+(function(){
+  window.skPost = function(m){ try { m.__sk = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var cur = null, miss = 0, seen = new WeakSet();
+  window.__setJob = function(v){ if (v === cur) return; if (cur) window.skPost({ type: "log", job: cur, ok: miss === 0 }); cur = v; miss = 0; };
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+      if (n.nodeType !== 1) return; var list = n.classList && n.classList.contains("coach") ? [n] : (n.querySelectorAll ? Array.prototype.slice.call(n.querySelectorAll(".coach")) : []);
+      list.forEach(function(c){ if (!seen.has(c)) { seen.add(c); miss++; } });
+    }); }); }).observe(document.documentElement, { subtree: true, childList: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.skPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const D = {"trainReps": [{"k": "🐦 The fable", "match": ["fable"], "by": "Field training · a fable from ancient Greece, by Aesop, retold", "title": "The Crow and the Pitcher", "paras": ["A crow, almost dying of thirst, found a pitcher with a little water at the very bottom. She pushed her beak inside, but the water was too low to reach.", "She tried to tip the pitcher over, but it was too heavy. Then she had an idea. One by one, she dropped small pebbles into the pitcher. Slowly, the water rose higher and higher, until at last she could drink.", "<i>Moral: Patience and clever thinking can solve problems that strength cannot.</i>"]}, {"by": "Field training · Aesop's fable, rewritten as a play", "title": "The Crow and the Pitcher: A Play in One Scene", "lines": [["cast", [["CROW", "a very thirsty bird"], ["SPARROW", "her friend"]]], ["scene", "SCENE 1 — A dusty garden on the hottest day of summer."], ["sd", "A clay pitcher sits on a stone wall. CROW flutters down, wings drooping."], ["CROW", "Water! I can smell it.", "peering into the pitcher"], ["CROW", "But it's so far down. My beak can't reach.", "stretching her neck, then shaking her head"], ["SPARROW", "Push it over! Then the water will spill out.", "landing beside her"], ["sd", "CROW pushes with both wings. The pitcher doesn't move."], ["CROW", "Too heavy. There must be another way.", "panting"], ["sd", "CROW looks at the pebbles on the ground. She picks one up and drops it into the pitcher. Plink."], ["SPARROW", "What are you doing? Rocks won't help you drink!", "confused"], ["CROW", "Watch. One pebble at a time.", "dropping in more pebbles, slowly"], ["sd", "The water rises. CROW drinks deeply as SPARROW stares."], ["SPARROW", "Patience and a clever idea. I'll remember that.", "laughing"]], "k": "🎭 The play", "match": ["play"]}, {"k": "🎶 The poem", "match": ["poem", "rhyme"], "by": "Field training · a short poem retelling Aesop's fable", "title": "The Thirsty Crow", "stanzas": [["A crow found a pitcher; the water sat low,", "too deep for her beak and too heavy to throw."], ["So one little pebble, then two, then a score,", "she dropped in the pitcher, then dropped in some more."], ["The water climbed slowly; the crow drank her fill —", "not by strength, but by patience, and wisdom, and will."]]}], "v1": {"q": "Which version lets the audience HEAR the crow's thoughts in her own words?", "fb": "In the play, Crow speaks her thinking out loud — “There must be another way” and “Watch. One pebble at a time.” The fable and the poem describe her from the outside.", "opts": [{"x": "The play, because the crow says her thoughts aloud as dialogue", "c": 1}, {"x": "The fable, because a narrator explains exactly what the crow thinks", "co": "A narrator describes her — but do we hear her OWN words? Which version has dialogue?"}, {"x": "The poem, because it rhymes and has a strong rhythm", "co": "Rhyme is about sound, not who is speaking. Does the crow say anything in the poem?"}, {"x": "All three equally, because the crow is the main character in each", "co": "She's the main character in all three — but in which one does SHE do the talking?"}]}, "v2": {"q": "What stays the SAME in all three versions of the crow story?", "fb": "The form changes — prose, script, rhyme — but every version ends the same way: patience and a clever idea solve what strength can't.", "opts": [{"x": "The lesson that patience and clever thinking can solve a problem", "c": 1}, {"x": "The character Sparrow, who doubts the crow's idea", "co": "Is Sparrow in the fable or the poem? Look for something in ALL three."}, {"x": "The stage directions that describe the garden", "co": "Do the fable and poem have stage directions? What do all three share?"}, {"x": "The rhyming words at the end of each line", "co": "Only the poem rhymes. What do all three versions teach?"}]}, "v3": {"q": "Why might a storyteller retell a fable as a rhyming poem?", "fb": "Rhythm and rhyme make words easier to remember and repeat, which is exactly how stories survived for centuries before books — passed from voice to voice.", "opts": [{"x": "Rhyme and rhythm make the lesson easier to remember and pass on", "c": 1}, {"x": "Poems are always shorter than fables, so they take less time to read", "co": "The poem isn't much shorter. What do rhyme and rhythm help people DO?"}, {"x": "A poem can add new characters that a fable cannot include", "co": "Does the poem add any characters? What does rhyme help with?"}, {"x": "Fables are not allowed to teach lessons, but poems are", "co": "The fable states a moral right at the end. Why might rhyme help a lesson travel?"}]}, "reps": [{"k": "📜 The legend", "match": ["legend", "master hassan", "narrator outside"], "by": "As told by Master Hassan", "title": "Antarah, Knight of the Desert", "paras": ["Nearly fifteen hundred years ago, in the deserts of Arabia, a boy named Antarah was born. His father was a powerful leader of their tribe. His mother, Zabiba, had been brought from Ethiopia as an enslaved woman. Because of this, Antarah's father refused to call Antarah his son. The boy grew up tending the tribe's camels, treated as a servant instead of a member of the family.", "Zabiba loved her son fiercely. She sang him the songs of her homeland and told him he was born for great things. Antarah adored her, and he promised himself he would make her proud.", "Antarah grew up strong, quick, and fearless, and he had a gift for words. He made up poems while he watched the herds under the stars.", "One day, raiders swept down on the tribe. As the tribe's fighters fell back, Antarah's father shouted at him to join the battle. Shaking his head, Antarah answered, “A servant is not asked to fight. A servant only tends camels.” His father understood what his son was asking for. “Fight,” he promised, “and you are free.”", "Inspired, Antarah leapt onto his horse and charged into battle, driving the raiders away. His father kept his word. From that day on, Antarah was free, and he was finally welcomed as his father's son. His <b>valor</b> in battle became famous across Arabia; no warrior faced danger more bravely. His poems are still read today.", "As the years passed, the stories about Antarah grew. Some storytellers say he could defeat a hundred riders at once, or leap his horse across a canyon in a single bound."]}, {"by": "Written by Master Hassan and Amina for the festival", "title": "Antarah: A Shadow-Puppet Play in Two Scenes", "lines": [["cast", [["NARRATOR", "played by Amina"], ["ANTARAH", "a young camel herder"], ["ZABIBA", "Antarah's mother"], ["SHADDAD", "Antarah's father, leader of the tribe"], ["RAIDERS", "shadow puppets only"]]], ["scene", "SCENE 1 — A desert camp, at night."], ["sd", "A string of lanterns glows behind the white screen. The shadow of a camel walks slowly across."], ["NARRATOR", "Long ago, in the deserts of Arabia, a boy tended his father's camels. His father was a great leader, but he would not call the boy his son."], ["ZABIBA", "Sleep, my son. One day the whole desert will know your name.", "softly, tucking a blanket around Antarah"], ["ANTARAH", "Will Father ever call me his son?", "looking up at the stars"], ["ZABIBA", "Make him proud with your courage and your words. Then he will see what I already see.", "after a pause"], ["ANTARAH", "The stars are my audience; the wind turns my pages.", "raising his hands to the sky"], ["scene", "SCENE 2 — The same camp, the next morning."], ["sd", "Drums beat fast offstage. The shadows of riders swarm across the screen."], ["NARRATOR", "Raiders! And the tribe's fighters are falling back."], ["SHADDAD", "Antarah! Take up a sword and fight!", "shouting"], ["ANTARAH", "A servant is not asked to fight. A servant only tends camels.", "shaking his head, arms crossed"], ["SHADDAD", "Fight … and you are free. My son.", "after a long silence, quietly"], ["sd", "Antarah's shadow leaps onto a horse. The drums thunder. The raiders' shadows scatter and vanish off the edge of the screen."], ["SHADDAD", "The whole tribe saw your valor today.", "placing a hand on Antarah's shoulder"], ["ZABIBA", "I told you the desert would know his name.", "turning to the audience, smiling"], ["sd", "The lanterns dim. The screen goes dark."]], "k": "🎭 The play", "match": ["play", "stage direction", "dialogue"]}, {"k": "🎶 Zabiba's Song", "match": ["zabiba's song", "poem", "first person", "stanza", "shade", "speaker"], "by": "A poem by Amina, written in the voice of Antarah's mother", "title": "Zabiba's Song", "stanzas": [["They brought me here from far away,", "from green hills I will not see again.", "But every night I sing their songs", "to the son I love more than the rain."], ["His father looks right past my boy", "as if he were a stone, a shade.", "He sends him out to tend the herd;", "my son goes quiet, unafraid."], ["At night he whispers poems to me", "of stars and wind and distant flame.", "I tell him what I always say:", "“One day, the desert will know your name.”"], ["Today I heard the drums of war.", "I watched him ride into the sun.", "And when the dust began to clear,", "his father turned and called him “son.”"], ["They tell his story near and far,", "of how he fought and how he won.", "But I knew who he was before —", "I was the first to call him son."]]}], "q1": {"q": "How is the point of view in “Zabiba's Song” different from the point of view in Master Hassan's legend?", "fb": "The poem is told in first person by Zabiba — “my boy,” “I watched him.” The legend is told in third person by a narrator outside the story, who uses he and she.", "opts": [{"x": "The poem is told by Zabiba in first person, while the legend has a third-person narrator", "c": 1}, {"x": "The poem is told by Antarah in first person, while the legend is told by Zabiba", "co": "Who says “my boy” and “my son” in the poem? And does Zabiba tell the legend?"}, {"x": "Both are told by a narrator outside the story who uses he and she", "co": "Reread the poem's first line: “They brought ME here.” Who is the I?"}, {"x": "The poem is told through dialogue, while the legend uses stage directions", "co": "That describes the PLAY. Who is speaking in the poem — and who tells the legend?"}]}, "q2": {"q": "What can the reader learn from “Zabiba's Song” that is NOT shown in the legend?", "fb": "The legend says Zabiba loved her son. The poem lets you feel it from inside her: her lost homeland, her pain watching him ignored, and her pride when he's finally called “son.”", "opts": [{"x": "How Zabiba felt as she watched her son be ignored and then honored", "c": 1}, {"x": "That Antarah's father was a powerful leader of the tribe", "co": "The legend tells you that, too. What does the poem show that the legend doesn't?"}, {"x": "That Antarah rode into battle and drove away the raiders", "co": "That's in all three versions. What is NEW in the poem?"}, {"x": "That some storytellers say Antarah could leap across a canyon", "co": "That's only in the legend. What does the POEM add?"}]}, "q3": {"q": "Which TWO events appear in ALL THREE versions of Antarah's story?", "opts": ["Antarah rides into battle against the raiders", "Antarah leaps his horse across a canyon", "Zabiba turns and speaks directly to the audience", "Antarah's father finally accepts him as his son", "Zabiba remembers the green hills of her homeland"], "right": [0, 3], "why": {"1": "That's only in the legend — and even there, it's what “some storytellers say.”", "2": "Only the play has Zabiba speak to the audience. Which events happen in every version?", "4": "Only the poem mentions her homeland's green hills. Look for events in all three."}, "fb": "The battle and the father's acceptance are the backbone of every version. The other details belong to just one version each — which shows what each form chose to add."}, "q4": {"q": "How does the play show Antarah's courage differently than the legend does?", "fb": "The legend's narrator tells you Antarah charged into battle. The play SHOWS it: the drums thunder, his shadow leaps onto a horse, and the raiders' shadows scatter across the screen.", "opts": [{"x": "Through stage directions and sound the audience sees and hears, not a narrator's description", "c": 1}, {"x": "Through a long speech where Antarah lists all of his brave deeds", "co": "Does Antarah give a long speech about his deeds? How does the audience SEE his courage?"}, {"x": "Through Zabiba's memories of her son as a small child", "co": "That's closer to the poem. What does the play use to show the battle?"}, {"x": "Through a narrator who explains what Antarah is thinking during the battle", "co": "Does the narrator explain his thoughts in Scene 2? Check the stage directions."}]}, "q5": {"q": "Which theme do all three versions share?", "fb": "In every version, Antarah is treated as less because of his birth, and his courage and character prove his true worth. The form changes; the theme holds.", "opts": [{"x": "A person's true worth shows in their courage and character, not where they come from", "c": 1}, {"x": "Children should always do exactly what their parents tell them", "co": "Antarah refuses at first! Is that the lesson? Think about what he proves."}, {"x": "Battles are the best way for people to settle their problems", "co": "Is the story praising war — or showing something about Antarah's worth?"}, {"x": "Poems are more powerful than stories that are told aloud", "co": "That's not a lesson any of the three versions teaches. What does Antarah prove?"}]}, "q6": {"q": "Why does the poet end “Zabiba's Song” with the line “I was the first to call him son”?", "fb": "Everyone else needed a battle to see Antarah's worth. Zabiba saw it all along. The last line shows her love and belief came first, long before his father's.", "opts": [{"x": "To show that Zabiba believed in Antarah's worth long before anyone else did", "c": 1}, {"x": "To show that Zabiba is angry that Shaddad took credit for raising Antarah", "co": "Does the poem sound angry? What does “first” tell you?"}, {"x": "To show that Zabiba never told anyone else that Antarah was her son", "co": "Is she keeping it secret? Think about what “first” means compared to his father."}, {"x": "To show that Antarah forgot his mother after he became famous", "co": "Does the poem say that? What is Zabiba proud of?"}]}, "q6p": {"t": "tap", "q": "PROVE IT: Tap the line that shows Zabiba believed in Antarah before the battle.", "toks": ["“One day, the desert will know your name.”", "“Today I heard the drums of war.”", "“They tell his story near and far,”", "“from green hills I will not see again.”"], "ok": [{"set": [0]}], "co": "Which line is something she told him BEFORE he fought?", "fb": "She told him every night that the desert would know his name — before anyone else believed it."}, "q7": {"q": "Zabiba says Antarah's father looks past him “as if he were a stone, a shade.” What does shade mean in this line?", "fb": "Here a shade is a shadow — something people look right through. Paired with “a stone,” it shows Shaddad treated his son as if he barely existed.", "opts": [{"x": "A shadow, something so faint that people barely notice it", "c": 1}, {"x": "A cool place where people rest out of the sun", "co": "That's a real meaning of shade — but does it fit “looks right past my boy”? Think about what you look THROUGH."}, {"x": "A color that is a little lighter or darker than another", "co": "That's another meaning. How does Shaddad treat Antarah in this line?"}, {"x": "A cover that blocks light from coming through a window", "co": "Does that fit how a father looks at his son? What is easy to look past?"}]}, "q8": {"q": "Why is it valuable for the story collection to include all three versions of Antarah's story?", "fb": "Each form shows a different side: the legend gives the history, the play makes it come alive, and the poem shows a mother's heart. Together they give a fuller picture than any one alone.", "opts": [{"x": "Each form shows the story from a different angle, so together they give a fuller picture", "c": 1}, {"x": "Readers might forget the story if it is only written down once", "co": "Repetition helps — but why THREE DIFFERENT forms? What does each add?"}, {"x": "The three versions tell completely different stories about Antarah", "co": "Do they? Which events appear in all three?"}, {"x": "Each version was written by a different famous author", "co": "Who wrote them? Think about what each FORM adds."}]}};
+  const $ = (id) => document.getElementById(id);
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} };
+
+  /* Haddad talks in short pieces: tap ▸ for the next one */
+  function talkSeq(raw, onEnd){
+    /* short lines ride together in one bubble; only longer talk gets a Next ▸ */
+    const lines = []; raw.forEach(t => { const last = lines[lines.length - 1]; if (last !== undefined && (last + " " + t).length <= 210) lines[lines.length - 1] = last + " " + t; else lines.push(t); });
+    let i = 0;
+    const show = () => {
+      say = lines[i]; const el = $("say"); el.textContent = lines[i];
+      if (i < lines.length - 1) { const b = document.createElement("button"); b.className = "speak more"; b.textContent = "Next ▸"; b.style.marginLeft = "8px"; b.onclick = () => { i++; show(); }; el.appendChild(document.createTextNode(" ")); el.appendChild(b); }
+      else if (onEnd) onEnd();
+      /* the screen's main button waits until she's finished */
+      setTimeout(() => { const g = $("go"); if (g) { g.disabled = i < lines.length - 1; g.title = g.disabled ? "Tap Next ▸ in Detective Haddad's bubble first" : ""; } }, 0);
+    };
+    show();
+  }
+  /* evidence: just the line that matters, with the full statement one tap away */
+  const evi = (label, key, full) => `<div class="evi"><div class="evl">${label}</div><mark class="hl">${key}</mark>${full ? `<details class="full"><summary>Read the full statement</summary>${full}</details>` : ""}</div>`;
+  $("speak").onclick = () => read(say);
+  const HELP = "A strong introduction has four parts. What kind of story it is. What happens, in a sentence. What it teaches. And why it is worth keeping.";
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+
+  const BOARD = [["🗂️", "Get the facts", "Figure out what happened, in order — and which facts actually matter."], ["🎭", "Meet the people", "Learn who everyone is from what they DO."], ["🗺️", "Walk the scene", "Use WHERE and WHEN to see who could have been there."], ["🧪", "The clue lab", "Read between the lines of what people said."], ["💛", "Find the motive", "Figure out WHY it happened — and what the story means."], ["🏁", "Close the case", "Finish the story, start to end."]];
+  const board = (cur) => { $("board").innerHTML = `<div style="font-weight:800;font-size:13px;color:#AEB8E8;margin-bottom:6px">📌 THE CASE BOARD</div><div class="lst">${BOARD.map((b, i) => `<span class="st ${i < cur ? "done" : i === cur ? "now" : ""}">${i < cur ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div>${cur >= 0 ? `<div class="what">Today: <b>${BOARD[cur][1]}</b> — ${BOARD[cur][2]}</div>` : ""}`; };
+
+  /* ---------- question runners: the why stays up until he taps Next ---------- */
+  function mc(box, it, onDone){
+    let done = false;
+    const seed = [...it.q].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    window.__qn = (window.__qn || 0) + 1; const POS = [1, 3, 2, 1, 2, 3, 0, 3, 1, 2]; const ci = it.opts.findIndex(o => o.c); const ord = it.opts.map((o, i) => i).filter(i => i !== ci).sort((a, b) => ((Math.imul(a + 1, 2654435761) ^ seed) >>> 0) % 997 - ((Math.imul(b + 1, 2654435761) ^ seed) >>> 0) % 997); if (ci >= 0) ord.splice(Math.min(POS[window.__qn % POS.length], ord.length), 0, ci);
+    box.innerHTML = `${it.ev ? `<div class="evbox"><div class="evh">📎 Evidence for this question</div>${it.ev}</div>` : ""}<div class="q">${it.q}</div><div class="opts">${ord.map(i => `<button class="opt" data-i="${i}">${it.opts[i].x}</button>`).join("")}</div><div id="fbk"></div>`;
+    box.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      if (done) return;
+      const o = it.opts[+b.dataset.i];
+      if (o.c) { done = true; b.classList.add("right"); box.querySelectorAll(".opt").forEach(x => x.disabled = true);
+        box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Yes.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; }
+      else { b.classList.add("wrong"); b.disabled = true; const c = o.co || "Not this one. Reread the question — what is it really asking?"; box.querySelector("#fbk").innerHTML = `<div class="coach">🧭 ${c}</div>`; talk(c); }
+    });
+  }
+  function sortIt(box, it, onDone){
+    const where = {}; let sel = null, bad = [];
+    const cls = (k) => { const n = it.bins[k] || ""; return /IMPOSSIBLE/.test(n) ? "imp" : /NEEDS/.test(n) ? "exp" : /POSSIBLE/.test(n) ? "pos" : k === 0 ? "pos" : "exp"; };
+    const draw = (msg) => {
+      const left = it.pieces.map((p, i) => i).filter(i => !where[i]);
+      box.innerHTML = `<div class="q">${it.q}</div><div style="font-weight:700;color:var(--sub)">Tap a card, then tap 📌 Pin here under where it goes. Changed your mind? Tap ✕ to take a card back.</div>
+        <div class="pieces" style="margin-top:8px">${left.map(i => `<button class="piece${sel === i ? " sel" : ""}${bad.includes(i) ? " bad" : ""}" data-i="${i}">${it.pieces[i].x}</button>`).join("") || `<div style="font-weight:800;color:var(--ok)">All sorted.</div>`}</div>
+        <div class="bins" style="grid-template-columns:repeat(${it.bins.length > 3 ? 2 : it.bins.length},1fr)">${it.bins.map((bn, k) => `<div class="bin" style="cursor:default"><h4><span class="chip ${cls(k)}">${bn}</span></h4><button class="btn ${sel === null ? "ghost" : "go"} pinhere" data-b="${k}" style="width:100%;padding:8px 10px;font-size:14px" ${sel === null ? "disabled" : ""}>📌 Pin here</button>${it.pieces.map((p, i) => where[i] === bn ? `<div class="in" style="display:flex;gap:6px;align-items:flex-start;justify-content:space-between"><span>${p.x}</span><button data-r="${i}" aria-label="take this card back" title="Take it back" style="border:none;background:#FDE4E1;color:#B3281F;border-radius:8px;font-weight:800;cursor:pointer;padding:2px 7px;flex:none">✕</button></div>` : "").join("")}</div>`).join("")}</div>
+        ${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div class="row">${Object.keys(where).length ? '<button class="btn ghost" id="clr">↺ Clear the board</button>' : ""}${left.length ? "" : '<button class="btn go" id="chk">✓ Check</button>'}</div><div id="fbk"></div>`;
+      box.querySelectorAll(".piece").forEach(b => b.onclick = () => { sel = +b.dataset.i; draw(msg); });
+      box.querySelectorAll(".pinhere").forEach(b => b.onclick = () => { if (sel === null) return; where[sel] = it.bins[+b.dataset.b]; sel = null; bad = []; draw(); });
+      box.querySelectorAll("[data-r]").forEach(b => b.onclick = (e) => { e.stopPropagation(); delete where[+b.dataset.r]; draw(); });
+      const cl = box.querySelector("#clr"); if (cl) cl.onclick = () => { Object.keys(where).forEach(k => delete where[k]); sel = null; bad = []; draw(); };
+      const ck = box.querySelector("#chk"); if (ck) ck.onclick = () => {
+        const wrong = it.pieces.map((p, i) => i).filter(i => where[i] !== it.pieces[i].bin);
+        if (!wrong.length) { box.querySelectorAll(".row").forEach(r => r.remove()); box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Sorted.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; return; }
+        bad = wrong; wrong.forEach(i => delete where[i]); const c = it.pieces[wrong[0]].co || "Some cards came back. Use the cover-up test: hide the fact — does anything else in the story change?"; talk(c); draw(c);
+      };
+    };
+    draw();
+  }
+  function tapIt(box, it, onDone){
+    const okSets = it.ok.map(o => o.set[0]); let done = false;
+    window.__tn = (window.__tn || 0) + 1; const TP = [2, 1, 3, 0, 2, 3, 1, 3, 2, 1]; const tc = okSets[0]; const tord = it.toks.map((t, i) => i).filter(i => i !== tc); if (tc >= 0 && tc < it.toks.length) tord.splice(Math.min(TP[window.__tn % TP.length], tord.length), 0, tc);
+    box.innerHTML = `<div class="q">${it.q}</div><div class="toks">${tord.map(i => `<button class="tok" data-i="${i}">${it.toks[i]}</button>`).join("")}</div><div id="fbk"></div>`;
+    box.querySelectorAll(".tok").forEach(b => b.onclick = () => {
+      if (done) return;
+      const hit = okSets.indexOf(+b.dataset.i);
+      if (hit >= 0) { done = true; b.classList.add("right"); const msg = it.ok[hit].note || it.fb; box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ That's your proof.</b> ${msg}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(msg); box.querySelector("#nx").onclick = onDone; }
+      else { b.classList.add("wrong"); const c = it.co || "Look again."; box.querySelector("#fbk").innerHTML = `<div class="coach">🧭 ${c}</div>`; talk(c); }
+    });
+  }
+  /* order: put the driving events in order, park the noise */
+  function orderIt(box, it, onDone){
+    const line = [], parked = [], hist = []; let msg = "";
+    /* cards come out shuffled, so he has to use the report's times to put them in order */
+    const mixed = it.pieces.map((p, i) => i).sort((a, b) => ((a * 7 + 3) % 11) - ((b * 7 + 3) % 11));
+    const draw = () => {
+      const left = mixed.filter(i => !line.includes(i) && !parked.includes(i));
+      box.innerHTML = `<div class="q">${it.q}</div><div style="font-weight:700;color:var(--sub)">For each card: add it to the driving line (in order), or park it as "${it.stickerLabel.toLowerCase()}."</div>
+        <div style="font-weight:800;margin-top:10px">🔗 The driving line</div><div class="line">${line.map((i, n) => `${n ? "→" : ""}<span class="lk">${it.pieces[i].x}</span>`).join(" ") || '<span style="color:var(--sub);font-weight:700">empty — add the first event</span>'}</div>
+        <div style="font-weight:800;margin-top:10px">🅿️ ${it.stickerLabel}</div><div class="park">${parked.map(i => `<span class="lk" style="background:#fff;border-color:#F1C84B">${it.pieces[i].x}</span>`).join(" ") || '<span style="color:#8A6A2A;font-weight:700">nothing parked yet</span>'}</div>
+        <div class="pieces" style="margin-top:10px">${left.map(i => `<div class="piece" style="cursor:default">${it.pieces[i].x}<div class="cardbtns"><button data-a="${i}" style="background:#EEE7FF;color:#3B2BA0">🔗 Add to the line</button><button data-p="${i}" style="background:#FFF4D6;color:#6B4E00">🅿️ Not this story</button></div></div>`).join("")}</div>
+        <div class="row">${line.length || parked.length ? '<button class="btn ghost" id="undo">↩ Undo</button>' : ""}${left.length ? "" : '<button class="btn go" id="chk">✓ Check my line</button>'}</div>
+        ${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div id="fbk"></div>`;
+      box.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { line.push(+b.dataset.a); hist.push("l"); msg = ""; draw(); });
+      box.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { parked.push(+b.dataset.p); hist.push("p"); msg = ""; draw(); });
+      const u = box.querySelector("#undo"); if (u) u.onclick = () => { const h = hist.pop(); if (h === "p") parked.pop(); else line.pop(); draw(); };
+      const ck = box.querySelector("#chk"); if (ck) ck.onclick = () => {
+        const noiseIn = line.find(i => it.pieces[i].sticker), mattersOut = parked.find(i => !it.pieces[i].sticker);
+        if (noiseIn !== undefined || mattersOut !== undefined) { msg = noiseIn !== undefined ? it.stickerCo : it.co; line.length = 0; parked.length = 0; hist.length = 0; talk(msg); return draw(); }
+        if (line.join() !== it.correct.join()) { msg = "Right events — but check the ORDER. Which one happened first? Use the times in the report."; line.length = 0; parked.length = 0; hist.length = 0; talk(msg); return draw(); }
+        box.querySelector(".row").innerHTML = ""; box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Clean line.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone;
+      };
+    };
+    draw();
+  }
+  /* meter: for each event, does the tension rise or stay flat? */
+  function meterIt(box, it, onDone){
+    const pts = [20]; let k = 0;
+    const svg = () => { const W = 520, H = 170, dx = (W - 40) / it.cards.length; let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><rect width="${W}" height="${H}" rx="12" fill="#0F1636"/><text x="12" y="20" font-family="Nunito" font-weight="800" font-size="12" fill="#AEB8E8">TENSION</text>`;
+      s += `<polyline points="${pts.map((p, i) => `${20 + i * dx},${H - 20 - p}`).join(" ")}" fill="none" stroke="#FFD93D" stroke-width="4" stroke-linejoin="round"/>` + pts.map((p, i) => `<circle cx="${20 + i * dx}" cy="${H - 20 - p}" r="6" fill="#FF8A3D" stroke="#fff" stroke-width="2"/>`).join(""); return s + `</svg>`; };
+    const draw = (msg) => {
+      if (k >= it.cards.length) { box.innerHTML = `<div class="q">${it.q}</div>${svg()}<div class="why"><b>✓ Still climbing.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; return; }
+      const c = it.cards[k];
+      box.innerHTML = `<div class="q">${it.q}</div>${svg()}<div class="fact new" style="margin-top:10px"><span class="ic">🃏</span><span>${c.x}</span></div><div class="q" style="font-size:17px">Does this make the problem worse — or does the line stay flat?</div>
+        <div class="row" style="margin-top:4px"><button class="btn go" data-k="rise">📈 Tension rises</button><button class="btn ghost" data-k="flat">➖ Stays flat</button></div>${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}`;
+      box.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+        if (b.dataset.k !== c.kind) { const m = c.co || (c.kind === "rise" ? "Does this make the mystery harder or scarier? Then the line goes up." : "Does this tighten the problem at all? If not, the line stays flat."); talk(m); return draw(m); }
+        pts.push(c.kind === "rise" ? pts[pts.length - 1] + 30 : pts[pts.length - 1]); if (c.co) talk(c.co); k++; draw();
+      });
+    };
+    draw();
+  }
+  const run = (box, items, onDone) => { let k = 0; const one = () => { if (k >= items.length) return onDone(); const it = items[k++]; ({ sort: sortIt, tap: tapIt, order: orderIt, meter: meterIt }[it.t] || mc)(box, it, one); }; one(); };
+  const docHTML = (d) => `<div class="doc"><div class="lab">${d.label || ""}</div><h3>📄 ${d.title}</h3>${d.paras.map(p => `<p>${p}</p>`).join("")}</div>`;
+  const PEOPLE = { rivera: ["Ms. Rivera", "notices what others miss"], coachp: ["Coach Park", "carries the whole show"], priya: ["Priya Nair", "documents by instinct"], bell: ["Mr. Bell", "trusts the record"], dev: ["Dev Okafor", "explains before he's asked"] };
+  const wallHTML = (stamps) => `<div class="wall">${Object.keys(PEOPLE).map(k => `<div class="card">${PEOPLE[k][0]}<small>${PEOPLE[k][1]}</small>${stamps && stamps[k] ? `<div style="margin-top:6px"><span class="chip ${stamps[k][0]}">${stamps[k][1]}</span></div>` : ""}</div>`).join("")}</div>`;
+  function map(hi = []){
+    const H = (k) => hi.includes(k);
+    return `<svg viewBox="0 0 520 300" style="width:100%;max-width:520px;height:auto;display:block;margin:0 auto" role="img" aria-label="map of the school courtyard">
+      <rect x="0" y="0" width="520" height="300" rx="14" fill="#FFFBF0" stroke="#D9C08F" stroke-width="2"/>
+      <rect x="20" y="20" width="200" height="120" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="120" y="86" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#5B3A1E">GYM</text>
+      <rect x="300" y="20" width="200" height="70" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="400" y="52" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="17" fill="#5B3A1E">FRONT OFFICE</text><text x="400" y="72" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#6B5539">sign-in sheet</text>
+      <rect x="300" y="100" width="200" height="40" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="400" y="126" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="16" fill="#5B3A1E">B-HALL</text>
+      <rect x="20" y="160" width="300" height="120" rx="10" fill="#D8F0D0" stroke="#2E7D32" stroke-width="3"/><text x="170" y="196" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="18" fill="#1E5C24">COURTYARD</text>
+      <text x="170" y="240" text-anchor="middle" font-size="30">🐢</text><text x="170" y="266" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#1E5C24">Turbo's enclosure</text>
+      <rect x="95" y="144" width="60" height="16" rx="4" fill="${H("gymdoor") ? "#FFD27A" : "#8D6E4F"}" stroke="#5B3A1E"/><text x="125" y="156" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="10" fill="#1E1E1E">gym doors</text>
+      <rect x="320" y="200" width="14" height="44" rx="3" fill="${H("gate") ? "#FFD27A" : "#8D6E4F"}" stroke="#5B3A1E"/><text x="327" y="192" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#1E1E1E">side gate</text>
+      <rect x="360" y="170" width="140" height="110" rx="10" fill="#E5E1D8" stroke="#6B7285" stroke-width="2" stroke-dasharray="6 4"/><text x="430" y="196" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="15" fill="#3F4558">PARKING LOOP</text>
+      ${H("car") ? `<text x="430" y="248" text-anchor="middle" font-size="30">🚗</text>` : ""}
+      ${H("rain") ? `<text x="268" y="190" font-size="26">🌧️</text>` : ""}
+    </svg>`;
+  }
+
+  /* multi-pick: tap every one that fits, then check */
+  /* select-all options are shown in a shuffled order (fixed per question), so the right answers never sit in the same spots */
+  function __po(q, opts){ let h = [...String(q)].reduce((x, c) => (Math.imul(x, 31) + c.charCodeAt(0)) >>> 0, 2166136261); const rnd = () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; const a = opts.map((o, i) => [o, i]); for (let k = a.length - 1; k > 0; k--) { const r = Math.floor(rnd() * (k + 1)); [a[k], a[r]] = [a[r], a[k]]; } return a; }
+  function pickAll(box, { q, opts, right, hintMiss, hintExtra, fb, onDone, exact }){
+    const on = new Set();
+    const draw = (msg) => {
+      box.innerHTML = `<div class="q">${q}</div><div class="opts">${__po(q, opts).map(([o, i]) => `<button class="opt" data-i="${i}" style="${on.has(i) ? "border-color:#1F6E54;background:#E3F1EB" : ""}">${on.has(i) ? "☑" : "☐"} ${o}</button>`).join("")}</div>${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div class="row"><button class="btn go" id="chk" ${exact ? (on.size === exact ? "" : "disabled") : (on.size ? "" : "disabled")}>✓ Check</button></div><div id="fbk"></div>`;
+      box.querySelectorAll(".opt").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (on.has(i)) on.delete(i); else if (!exact || on.size < exact) on.add(i); draw(); });
+      box.querySelector("#chk").onclick = () => {
+        const extra = [...on].find(i => !right.includes(i)), miss = exact ? undefined : right.find(i => !on.has(i));
+        if (extra !== undefined) { on.delete(extra); const m = hintExtra(extra); talk(m); return draw(m); }
+        if (miss !== undefined) { const m = hintMiss(miss); talk(m); return draw(m); }
+        box.querySelectorAll(".opt").forEach(x => x.disabled = true); box.querySelector(".row").remove();
+        box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Yes.</b> ${fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(fb); box.querySelector("#nx").onclick = onDone;
+      };
+    };
+    draw();
+  }
+  /* right-answer feedback pops up as a banner over a dimmed screen; Next closes it */
+  new MutationObserver((ms) => ms.forEach(m => m.addedNodes.forEach(n => {
+    if (n.nodeType !== 1) return;
+    const w = n.classList && n.classList.contains("why") ? n : n.querySelector && n.querySelector(".why");
+    if (!w || w.closest(".whyban")) return;
+    const row = w.nextElementSibling && w.nextElementSibling.classList.contains("row") ? w.nextElementSibling : null;
+    const ov = document.createElement("div"); ov.className = "whyban"; const card = document.createElement("div"); card.className = "card"; ov.appendChild(card);
+    card.appendChild(w); if (row) { card.appendChild(row); row.querySelectorAll("button").forEach(b => b.addEventListener("click", () => ov.remove(), { capture: true })); }
+    document.body.appendChild(ov); const b0 = card.querySelector("button"); if (b0) b0.focus();
+  }))).observe(document.getElementById("stage"), { childList: true, subtree: true });
+  /* read the text first, then answer with it faded to the side (one tap brings it back) */
+  function readThenAsk(S, doc, start, label){
+    S.innerHTML = doc + `<div class="row"><button class="btn go" id="go">${label || "I've read it — start the questions"}</button></div>`;
+    $("go").onclick = () => {
+      S.innerHTML = `<div class="two"><div class="faded" id="fd"><button class="btn ghost showart" id="sa">📄 Show the article</button>${doc}</div><div id="qs"></div></div>`;
+      $("sa").onclick = () => { const f = $("fd"); f.classList.toggle("open"); $("sa").textContent = f.classList.contains("open") ? "📄 Hide the article" : "📄 Show the article"; };
+      start($("qs")); window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  }
+
+  /* the field notebook: the same headings as the report; he files each find under the right one */
+  const HEADS = [["story", "📜 The Story"], ["type", "🏷️ Type of Story"], ["lesson", "💡 The Lesson"], ["lang", "✨ Language That Stands Out"], ["told", "🎭 How It's Told"], ["conn", "🔗 Connections Between Stories"], ["intro", "✍️ My Introduction"]];
+  const HL = Object.fromEntries(HEADS);
+  function nbView(nb, title){
+    return `<div class="nbk"><div class="nbkh">${title || "📒 Field notebook — your report in progress"}</div><div class="nbgrid">${HEADS.map(([k, l]) => { const e = nb.filter(x => x.h === k);
+      return `<div class="nbsec${e.length ? "" : " empty"}"><div class="nbl">${e.length ? "✓ " : ""}${l}</div>${e.length ? e.map(x => `<div class="nbe">${x.t}${x.src ? ` <span class="nbs">— ${x.src}</span>` : ""}</div>`).join("") : '<div class="nbe dim">nothing yet</div>'}</div>`; }).join("")}</div></div>`;
+  }
+  function fileIt(box, cards, extra, onDone){
+    const bins = [...new Set(cards.map(c => HL[c.h]).concat(extra ? [HL[extra]] : []))].sort((a, b) => HEADS.findIndex(h => h[1] === a) - HEADS.findIndex(h => h[1] === b));
+    sortIt(box, { q: "File each find under the right heading in your notebook.", bins,
+      fb: "Filed. Every heading in your notebook becomes part of the story collection — you're building it as you go.",
+      pieces: cards.map(c => ({ x: c.t, bin: HL[c.h], co: c.co })) }, () => { cards.forEach(c => NB.push({ h: c.h, t: c.t, src: c.src })); onDone(); });
+  }
+  const STATIONS = [["📜", "The Oldest Story"], ["🦸", "Hero or Exaggeration?"], ["🎶", "Songs of the City"], ["🎭", "The Festival Play"], ["🔗", "Same Story, Three Ways"], ["📚", "The Story Collection"]];
+  $("board").innerHTML = `<div style="font-weight:800;font-size:13px;margin-bottom:6px">📜 THE FIELDWORK · 6 STATIONS</div><div class="lst">${STATIONS.map((b, i) => `<span class="st ${i < 5 ? "done" : "now"}">${i < 5 ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div><div class="what">Today: <b>The Story Collection</b> — build it, and write the introduction that welcomes new readers.</div>`;
+  const NB = (window.SK && window.SK.nb) ? window.SK.nb : [{"h": "story", "t": "“Why the Storks Come Home” — the storks' promise brings them back to Marrakech every spring.", "src": "Master Hassan"}, {"h": "type", "t": "Myth: it explains why storks return each spring, and the Sun and the North Wind can speak.", "src": "Master Hassan"}, {"h": "lesson", "t": "Keeping a promise can bring lasting good to everyone it touches.", "src": "Master Hassan"}, {"h": "conn", "t": "Like the Greek myth of Persephone, it explains a pattern in nature that comes back every year.", "src": "Persephone myth"}, {"h": "story", "t": "“Antarah, Knight of the Desert” — a real poet who won his freedom through courage.", "src": "Master Hassan"}, {"h": "type", "t": "Legend: Antarah was a real person, and his deeds grew bigger as the story was retold.", "src": "Master Hassan"}, {"h": "type", "t": "Tall tale: Sindbad's island that swims and bird that carries elephants are impossible on purpose.", "src": "Youssef"}, {"h": "lesson", "t": "People should be valued for who they are, not for what they wear.", "src": "Amina"}, {"h": "conn", "t": "Antarah and Nasreddin are both judged unfairly at first — both stories say true worth matters more than appearances.", "src": "Antarah · Nasreddin"}, {"h": "lang", "t": "Metaphor: “I am a drum that the whole city plays” — the square is full of rhythm, and everyone adds to it.", "src": "Amina"}, {"h": "told", "t": "“The Square at Dusk” is free verse, and its speaker is the square itself.", "src": "Amina"}, {"h": "told", "t": "“Song of the Water Seller” rhymes and repeats a refrain at the end of every stanza.", "src": "Karim"}, {"h": "lang", "t": "Metaphor: parents are “bows,” and children are “living arrows” sent into their own future.", "src": "Kahlil Gibran"}, {"h": "conn", "t": "Gibran's arrows match Master Hassan's hope: Amina will carry the stories into her own future.", "src": "Gibran · Master Hassan"}, {"h": "story", "t": "“Antarah: A Shadow-Puppet Play” — the legend, performed for the festival.", "src": "Master Hassan & Amina"}, {"h": "told", "t": "A play in two scenes, told through dialogue, with stage directions for the shadows, lanterns, and drums.", "src": "Master Hassan & Amina"}, {"h": "lang", "t": "“The stars are my audience; the wind turns my pages” — Antarah's metaphor shows he is a poet at heart.", "src": "the play"}, {"h": "conn", "t": "Same legend as Master Hassan's version, but the play gives Zabiba a bigger role and shows feelings through dialogue.", "src": "legend · play"}, {"h": "story", "t": "“Zabiba's Song” — the legend of Antarah, told through his mother's eyes.", "src": "Amina"}, {"h": "told", "t": "First person: Zabiba is the speaker, so we hear what she felt watching her son.", "src": "Amina"}, {"h": "lang", "t": "Simile: Shaddad looks past Antarah “as if he were a stone, a shade” — as if he barely existed.", "src": "Amina"}, {"h": "lesson", "t": "A person's true worth shows in their courage and character, not in where they come from.", "src": "all three versions"}, {"h": "conn", "t": "The legend, the play, and the poem tell the same events — but each shows a different side: the narrator's, the characters', and Zabiba's.", "src": "legend · play · poem"}];
+  const notebook = () => nbView(NB, "📓 Field notebook — your story collection in progress");
+  function pickPair(S, { q1, q2, items, onDone }){
+    let a = null, b = null;
+    const draw = (msg) => {
+      S.innerHTML = `<div class="two"><div><div class="q">${q1}</div><div class="choicegrid">${items.map((x, i) => `<button class="opt" data-a="${i}" style="${a === i ? "border-color:#1F6E54;background:#E3F1EB" : ""}">${x[0]}</button>`).join("")}</div></div>
+        <div><div class="q">${q2}</div><div class="choicegrid">${items.map((x, i) => `<button class="opt" data-b="${i}" style="${b === i ? "border-color:#1F6E54;background:#E3F1EB" : ""}">${x[1]}</button>`).join("")}</div></div></div>
+        ${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div class="row"><button class="btn go" id="chk" ${a === null || b === null ? "disabled" : ""}>✓ That's my choice</button></div>`;
+      S.querySelectorAll("[data-a]").forEach(x => x.onclick = () => { a = +x.dataset.a; draw(); });
+      S.querySelectorAll("[data-b]").forEach(x => x.onclick = () => { b = +x.dataset.b; draw(); });
+      $("chk").onclick = () => { if (a !== b) { const m = `That reason describes ${items[b][0]}, not ${items[a][0]}. Your reason has to fit the poem you chose.`; talk(m); return draw(m); } onDone(a); };
+    };
+    draw();
+  }
+  const STORIES = [
+    { name: "“Why the Storks Come Home”", type: "myth", blocks: ["a myth", "the oldest stork bargains with the Sun so the storks can come home each spring", "keeping a promise can bring lasting good to everyone it touches", "it explains why Marrakech welcomes the storks every spring"] },
+    { name: "“Antarah, Knight of the Desert”", type: "legend", blocks: ["a legend", "a boy treated as a servant wins his freedom and his father's respect through courage", "a person's true worth shows in their courage and character, not where they come from", "it honors a real poet whose words are still read today"] },
+    { name: "“Feed My Coat”", type: "fable", blocks: ["a fable, or wisdom tale", "Nasreddin is ignored in old clothes and honored in a fine coat, so he feeds the coat his soup", "people should be valued for who they are, not for what they wear", "it makes people laugh while it teaches them to see each other fairly"] },
+    { name: "“Zabiba's Song”", type: "poem", blocks: ["a poem", "Antarah's mother tells his story in her own voice", "someone who believes in you can see your worth before anyone else does", "it gives Zabiba, who was left out of many tellings, her own voice"] },
+  ];
+  let OPEN = null, INTRO = null, TEXT = "";
+  const MODEL = `<div class="report"><div style="font-size:13px;font-weight:800;color:#6B5444">FROM THE STORY COLLECTION · introduction by Dr. Simone Carter</div><h3 style="margin:4px 0">“Why the Storks Come Home”</h3>
+    <div style="font-weight:700;line-height:1.8"><mark class="m1">This myth from Marrakech</mark> <mark class="m2">tells how a mother stork named Saida made a bargain with the Sun, so that the storks could leave each winter and return each spring.</mark> <mark class="m3">It teaches that keeping a promise can bring lasting good to everyone it touches.</mark> <mark class="m4">Every spring, when the first stork lands on the city walls, families still celebrate — and this story is the reason why.</mark></div></div>
+    <div class="legend"><span class="m1">① what kind of story</span><span class="m2">② what happens</span><span class="m3">③ what it teaches</span><span class="m4">④ why it's worth keeping</span></div>`;
+
+  const JOBS = ["recap", "intro", "model", "youssef", "contents", "opening", "choose", "write", "done"];
+  let j = 0;
+  const steps = () => { window.__setJob && window.__setJob(JOBS[j]); if (j === JOBS.length - 1 && !window.__doneSent) { window.__doneSent = 1; setTimeout(() => { window.skPost && window.skPost({ type: "nb", nb: NB }); window.skPost && window.skPost({ type: "done" }); window.skPost && window.skPost({ type: "gallery", intro: (NB.filter(x => x.h === "intro").pop() || {}).t || "" }); }, 0); } $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = () => { j++; render(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const head = (t, s) => `<div class="box" style="margin-bottom:12px"><h3>${t}</h3><div style="font-weight:700;line-height:1.6">${s}</div></div>`;
+  const goBtn = (t) => `<div class="row"><button class="btn go" id="go">${t}</button></div>`;
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "recap") {
+      talkSeq(["This is it. The festival is tomorrow.", "Your notebook is full — except for one heading: My Introduction."]);
+      S.innerHTML = notebook() + goBtn("Next");
+      $("go").onclick = next; return;
+    }
+    if (job === "intro") {
+      talkSeq(["Every story in a collection gets a short introduction.", "It's the first thing a new reader sees, so it has to make them want to keep reading."]);
+      S.innerHTML = head("📚 Today's job", "Build the story collection: sort the stories, choose the poem that will open the festival, and write an introduction for one story — in your own words.") + goBtn("What goes in an introduction?");
+      $("go").onclick = next; return;
+    }
+    if (job === "model") {
+      talkSeq(["Here's the introduction I wrote for the stork myth.", "It has four parts, each one a different color."]);
+      S.innerHTML = MODEL + goBtn("Got it");
+      $("go").onclick = next; return;
+    }
+    if (job === "youssef") {
+      talkSeq(["Youssef tried writing an introduction for Antarah's legend.", "He's a great storyteller, but his introduction is missing some things. Find every one."]);
+      S.innerHTML = `<div class="check" style="margin-top:0"><div style="font-weight:800">🧑🏽 Youssef's draft:</div><div style="font-weight:700;font-size:18px;line-height:1.6;margin-top:6px">"This story is about Antarah. It is a really cool story with a big battle in it. You should definitely read it."</div></div><div id="qs"></div>`;
+      pickAll($("qs"), { q: "What is Youssef's introduction missing? Pick every one.",
+        opts: ["What kind of story it is", "The name of the story's main character", "What the story teaches", "Why the story is worth keeping", "What actually happens to Antarah"], right: [0, 2, 3, 4],
+        hintExtra: () => "Reread his first sentence. Does he name the main character?", hintMiss: (i) => ["Does he say whether it's a legend, a myth, or a poem?", "", "Does he say what lesson the story teaches?", "Does he say why the story matters or should be kept?", "\u201cA big battle\u201d — but what does Antarah DO, and what does he win?"][i],
+        fb: "Youssef names Antarah, but that's all. A reader still doesn't know it's a legend, what Antarah does, what the story teaches, or why it's worth keeping. \u201cReally cool\u201d tells how Youssef feels, not what the story is.", onDone: next });
+      return;
+    }
+    if (job === "contents") {
+      talkSeq(["Now build the table of contents.", "Sort every story and poem you collected under the right heading."]);
+      S.innerHTML = `<div id="qs"></div>`;
+      sortIt($("qs"), { q: "Sort the collection.", bins: ["🌍 Myth", "⭐ Legend", "🌪️ Tall Tale", "🐢 Fable", "🎶 Poem or Song", "🎭 Play"],
+        fb: "Six kinds of stories, all from one square. That's what Master Hassan wanted the world to see: not one story, but a whole tradition.",
+        pieces: [
+          { x: "“Why the Storks Come Home”", bin: "🌍 Myth", co: "The Sun and the North Wind speak, and it explains why storks return. What kind of story is that?" },
+          { x: "“Antarah, Knight of the Desert”", bin: "⭐ Legend", co: "Antarah was a real person whose deeds grew with each retelling. What kind of story is that?" },
+          { x: "“Sindbad and the Island That Swam”", bin: "🌪️ Tall Tale", co: "A whale with trees on its back is impossible on purpose. What kind of story is that?" },
+          { x: "“Feed My Coat”", bin: "🐢 Fable", co: "It's short and ends with a lesson about how to treat people. What kind of story is that?" },
+          { x: "“The Square at Dusk”", bin: "🎶 Poem or Song", co: "It's written in lines and stanzas, in the square's own voice. What is it?" },
+          { x: "“Song of the Water Seller”", bin: "🎶 Poem or Song", co: "It rhymes and has a refrain. What is it?" },
+          { x: "“Antarah: A Shadow-Puppet Play”", bin: "🎭 Play", co: "It has a cast list, scenes, and stage directions. What is it?" },
+          { x: "“Zabiba's Song”", bin: "🎶 Poem or Song", co: "It's written in stanzas, in Zabiba's voice. What is it?" },
+        ] }, next);
+      return;
+    }
+    if (job === "opening") {
+      talkSeq(["The festival opens with one poem, read aloud to the crowd.", "Master Hassan wants you to choose it — and to give a reason that fits."]);
+      pickPair(S, { q1: "Which poem should open the festival?", q2: "Why?", items: [
+        ["“The Square at Dusk”", "In the square's own voice, it asks the crowd to stay and listen to the stories."],
+        ["“Song of the Water Seller”", "Its rhyme and refrain make it easy for the whole crowd to sing along."],
+        ["“Zabiba's Song”", "It shows that someone believed in Antarah first, the way the elders believe in the young."]],
+        onDone: (i) => { OPEN = ["“The Square at Dusk”", "“Song of the Water Seller”", "“Zabiba's Song”"][i]; talk("Good choice — there's no single right poem. What matters is that your reason fits the poem you picked."); next(); } });
+      return;
+    }
+    if (job === "choose") {
+      talkSeq(["Last step: your introduction.", "Pick the story you'd most like to introduce to new readers."]);
+      S.innerHTML = `<div class="box"><h3>✍️ Which story will you introduce?</h3><div class="choicegrid">${STORIES.map((x, i) => `<button class="opt" data-i="${i}">${x.name}</button>`).join("")}</div></div>`;
+      S.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { INTRO = STORIES[+b.dataset.i]; next(); });
+      return;
+    }
+    if (job === "write") {
+      let frames = true;
+      talkSeq([`You chose ${INTRO.name}.`, "Write two or three sentences. Use your building blocks — but put them in your own words."]);
+      const draw = (msg) => {
+        S.innerHTML = `<div class="two"><div class="box"><h3>🧰 Your building blocks</h3><div style="font-weight:700;line-height:1.7">① <b>What kind:</b> ${INTRO.blocks[0]}<br>② <b>What happens:</b> ${INTRO.blocks[1]}<br>③ <b>What it teaches:</b> ${INTRO.blocks[2]}<br>④ <b>Why keep it:</b> ${INTRO.blocks[3]}</div></div>
+          <div class="box"><h3>✍️ My Introduction: ${INTRO.name}</h3>${frames ? `<div class="remind" style="margin-top:0">Sentence starters: <b>This ___ from Marrakech tells how ___.</b> · <b>It teaches that ___.</b> · <b>This story is worth keeping because ___.</b></div>` : ""}
+          <textarea id="tx" rows="6" style="width:100%;box-sizing:border-box;margin-top:8px;font-family:inherit;font-size:17px;font-weight:600;border:3px solid #9CC9B5;border-radius:12px;padding:10px;background:#fff;color:#2A1C14">${TEXT}</textarea>
+          <div class="row" style="justify-content:space-between"><button class="btn ghost" id="fr">${frames ? "✍️ Write it my way (hide starters)" : "💡 Show sentence starters"}</button><button class="btn go" id="sub">📚 Add to the collection</button></div>${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}</div></div>`;
+        $("fr").onclick = () => { TEXT = $("tx").value; frames = !frames; draw(); };
+        $("sub").onclick = () => {
+          const t = ($("tx").value || "").trim(); TEXT = t;
+          const sentences = t.split(/[.!?]+/).filter(x => x.trim().split(/\s+/).length >= 3).length;
+          const miss = !new RegExp("\\b(" + INTRO.type + "|tale|story|poem|legend|myth|fable)\\b", "i").test(t) ? `Tell the reader what kind of story it is — is it a ${INTRO.type}?` : !/\b(teach|teaches|lesson|shows|learn)\b/i.test(t) ? "Tell the reader what the story teaches. Try \"It teaches that…\"" : sentences < 2 ? "Write at least two sentences." : "";
+          if (miss) { talk(miss); return draw(miss); }
+          next();
+        };
+      };
+      draw(); return;
+    }
+    NB.push({ h: "intro", t: `${INTRO.name}: ${TEXT}`, src: "your introduction" });
+    talkSeq(["The collection is finished — and it's beautiful.", "Tomorrow night, Amina will read your introduction to the crowd in the great square."]);
+    const byType = [["🌍 Myth", ["“Why the Storks Come Home”"]], ["⭐ Legend", ["“Antarah, Knight of the Desert”"]], ["🌪️ Tall Tale", ["“Sindbad and the Island That Swam”"]], ["🐢 Fable", ["“Feed My Coat”"]], ["🎶 Poems and Songs", ["“The Square at Dusk”", "“Song of the Water Seller”", "“Zabiba's Song”"]], ["🎭 Play", ["“Antarah: A Shadow-Puppet Play”"]]];
+    S.innerHTML = `<div class="book"><div class="bookcover"><div style="font-size:13px;letter-spacing:2px;font-weight:800;color:#FFD58A">A STORY COLLECTION</div><div style="font-family:'Baloo 2';font-weight:800;font-size:34px;line-height:1.05;color:#FFF6E4">The Story Keepers</div><div style="font-weight:800;color:#FBE3C8">Stories of the Great Square · Marrakech</div><div style="font-weight:700;color:#FBE3C8;margin-top:6px;font-size:14px">Collected with Master Hassan and Amina · for the young storytellers who will keep them</div></div>
+      <div class="bookpage"><h4>✍️ Introduction to ${INTRO.name}</h4><div style="font-weight:700;font-size:17px;line-height:1.7">${TEXT.replace(/</g, "&lt;")}</div>
+        <h4>🎶 Opening the festival</h4><div style="font-weight:700">${OPEN}</div>
+        <h4>📚 Contents</h4>${byType.map(([t, list]) => `<div style="font-weight:800;margin-top:6px">${t}</div>${list.map(x => `<div style="font-weight:700;padding-left:16px">${x}</div>`).join("")}`).join("")}</div></div>
+      <div class="row"><span style="display:inline-block;background:#2FB673;color:#fff;border-radius:999px;padding:8px 16px;font-weight:800">✓ Story collection saved to your Gallery</span></div>`;
+  }
+  talk("Walking into the great square…");
+  setTimeout(render, 900);
+})();
+</script>
+<script>
+/* __bannerfix__ inside the app, a page is shown at its full height, so a centered banner could land far from the question: put it next to the question and scroll there */
+(function(){
+  if (window.parent === window) return;
+  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+    if (n.nodeType !== 1 || !n.classList || !n.classList.contains("whyban")) return;
+    var qs = document.querySelectorAll("#qs, .q"); var a = qs.length ? qs[qs.length - 1] : null;
+    var y = a ? Math.max(0, a.getBoundingClientRect().top + window.scrollY - 20) : 0;
+    n.style.alignItems = "flex-start"; n.style.position = "absolute"; n.style.minHeight = document.documentElement.scrollHeight + "px";
+    var card = n.querySelector(".card"); if (card) card.style.marginTop = y + "px";
+    try { parent.postMessage({ type: "scrollY", y: y }, "*"); } catch (e) {}
+  }); }); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+})();
+</script></body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Backyard Fort — The Vote</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#EAF7E8; --bg2:#FFF6E0; --card:#FFFFFF; --ink:#23301C; --sub:#5B6B4E; --accent:#2E7D32;
+  --neb:#6832F6; --mint:#2FB673; --ok:#1D7A4C; --no:#B3281F; --star:#FFD93D; --soft:#EEF6E9;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ color-scheme:dark; --bg:#14241A; --bg2:#2A2416; --card:#FCFFFA; } }
+:root[data-theme="dark"]{ color-scheme:dark; --bg:#14241A; --bg2:#2A2416; --card:#FCFFFA; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+*{ box-sizing:border-box; }
+body{ margin:0; min-height:100%; background:linear-gradient(180deg,var(--bg),var(--bg2)); color:var(--ink); font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:920px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:var(--accent); line-height:1.05; }
+.sub{ font-weight:800; color:var(--sub); margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.steps{ display:flex; gap:6px; margin:8px 0 12px; }
+.dot{ width:18px; height:18px; border-radius:50%; background:#D3E3CC; } .dot.now{ background:var(--star); outline:3px solid var(--accent); } .dot.done{ background:var(--mint); }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.bubble{ position:relative; flex:1; background:var(--card); border-radius:20px; padding:14px 16px; font-weight:800; font-size:19px; line-height:1.45; box-shadow:0 4px 14px rgba(40,70,30,.14); }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--card); transform:rotate(45deg); }
+.speak{ border:none; background:var(--soft); color:#2E5E22; border-radius:999px; padding:6px 12px; font-family:inherit; font-weight:800; font-size:14px; cursor:pointer; margin-top:8px; }
+.panel{ background:var(--card); border-radius:22px; padding:16px; box-shadow:0 4px 14px rgba(40,70,30,.12); }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:17px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--soft); color:#2E5E22; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.fb{ font-weight:800; font-size:17px; min-height:24px; margin-top:10px; text-align:center; } .fb.ok{ color:var(--ok); } .fb.no{ color:var(--no); }
+.center{ text-align:center; }
+.q{ font-weight:800; font-size:20px; text-align:center; margin-top:14px; }
+.work{ display:grid; grid-template-columns:1fr auto; gap:18px; align-items:start; } @media (max-width:760px){ .work{ grid-template-columns:1fr; } }
+.ballot{ display:inline-flex; align-items:center; gap:12px; background:#FFF7DB; border:3px solid #FFD93D; border-radius:16px; padding:10px 16px; font-weight:800; font-size:20px; }
+.ballot .who{ font-size:36px; }
+.picto{ background:#FCFFFA; border:3px solid #D3E3CC; border-radius:16px; padding:10px; }
+.picto h3{ margin:0 0 8px; text-align:center; font-size:18px; }
+.prow{ display:grid; grid-template-columns:130px 1fr; align-items:center; border-top:2px solid #E3EEDD; min-height:52px; }
+.prow:first-of-type{ border-top:none; }
+.plab{ border:none; background:transparent; font-family:inherit; font-weight:800; font-size:17px; text-align:left; padding:8px; border-radius:12px; cursor:pointer; color:var(--ink); }
+.plab.tap{ background:var(--soft); box-shadow:0 2px 0 rgba(40,70,30,.2); }
+.plab:focus-visible{ outline:3px solid var(--neb); }
+.picons{ display:flex; gap:6px; flex-wrap:wrap; font-size:30px; padding:4px; }
+.it.new{ display:inline-block; animation:pop .45s ease; } @keyframes pop{ 0%{ transform:scale(.3) } 70%{ transform:scale(1.2) } 100%{ transform:scale(1) } }
+.key{ height:56px; border:none; border-radius:16px; background:var(--soft); font-family:'Baloo 2'; font-size:28px; font-weight:800; cursor:pointer; color:var(--ink); box-shadow:0 3px 0 rgba(40,70,30,.2); }
+.numpad{ display:inline-grid; grid-template-columns:repeat(3,64px); gap:8px; }
+.key:focus-visible{ outline:4px solid var(--neb); }
+.screen{ font-family:'Baloo 2'; font-size:42px; font-weight:800; width:180px; height:66px; border-radius:16px; background:#FCFFFA; border:3px solid #D3E3CC; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; color:var(--accent); letter-spacing:3px; }
+.choice{ border:3px solid #D3E3CC; background:#FCFFFA; border-radius:16px; padding:10px 18px; font-family:'Baloo 2','Nunito',sans-serif; font-size:20px; font-weight:800; color:var(--ink); cursor:pointer; }
+.choice:focus-visible{ outline:4px solid var(--neb); outline-offset:2px; }
+.choice.right{ border-color:var(--ok); background:#DDF6E8; } .choice.wrong{ border-color:var(--no); background:#FDE4E1; }
+.tally{ display:inline-grid; grid-template-columns:auto auto; gap:6px 18px; background:#FCFFFA; border:3px solid #D3E3CC; border-radius:16px; padding:10px 16px; font-weight:800; font-size:18px; text-align:left; }
+.tally .marks{ font-family:'Baloo 2'; font-size:26px; letter-spacing:2px; }
+.bars svg{ display:block; max-width:100%; height:auto; }
+.bars .slot{ cursor:pointer; } .bars .slot:hover rect{ fill:rgba(104,50,246,.12); }
+.eq{ display:inline-block; font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:26px; background:#FCFFFA; border:3px solid #D3E3CC; border-radius:16px; padding:6px 16px; margin-top:12px; }
+.eq .g{ color:var(--ok); }
+.help-card{ position:fixed; inset:0; background:rgba(20,40,15,.5); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--card); border-radius:22px; padding:18px; max-width:560px; width:100%; }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>🗳️ The Vote</h1><div class="sub">The Backyard Fort · your castle fort 🏰</div></div>
+    <button class="btn ghost help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="70" height="84" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M14 82 Q12 56 35 54 Q58 56 56 82 Z" fill="#F2A541"/><path d="M22 60 h26 v22 h-26z" fill="#4A6FA5"/><rect x="29" y="46" width="12" height="10" fill="#E0AC7E"/>
+      <circle cx="35" cy="36" r="16" fill="#E0AC7E"/><path d="M17 30 Q18 10 35 10 Q52 10 53 30 L53 26 Q35 20 17 26 Z" fill="#FFD93D" stroke="#D4A400" stroke-width="1.5"/><rect x="14" y="27" width="42" height="5" rx="2.5" fill="#FFD93D" stroke="#D4A400" stroke-width="1.2"/>
+      <circle cx="29" cy="38" r="2.4" fill="#23301C"/><circle cx="41" cy="38" r="2.4" fill="#23301C"/><path d="M29 44 Q35 49 41 44" stroke="#7A3E2A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--accent)">Reading graphs</div>
+    <p style="font-weight:800;font-size:18px;line-height:1.55;margin:8px 0">🖼️ <b>Pictograph:</b> each picture is a vote. More pictures = more votes. Check the <b>key</b> — sometimes one picture means 2 votes!<br>📊 <b>Bar graph:</b> the taller the bar, the more votes. Read across from the top of the bar to the numbers.<br>➖ <b>How many more?</b> Take the smaller number away from the bigger one.</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it!</button></div>
+  </div></div>
+</main>
+
+<script>try{var __h=location.hash.slice(1);window.FORTDATA=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.FORTDATA={};}</script><script>
+(function(){
+  var css = document.createElement("style"); css.textContent = ".okbanner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,30,40,.3);z-index:30}.okbanner .card{background:#127A4A;color:#fff;border-radius:24px;padding:22px 36px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25);animation:okpop .25s ease-out;min-width:260px;font-family:Nunito,system-ui,sans-serif}.okbanner .t{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:40px;line-height:1}.okbanner .s{font-weight:800;font-size:19px;max-width:520px;line-height:1.4;margin:8px auto 0;opacity:.95}.okbanner .b2{height:8px;background:rgba(255,255,255,.3);border-radius:99px;margin-top:12px;overflow:hidden}.okbanner .b2 i{display:block;height:100%;width:0;background:#7CFBB2;animation:okfill linear forwards}@keyframes okpop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}@keyframes okfill{to{width:100%}}@media (prefers-reduced-motion: reduce){.okbanner .card{animation:none}.okbanner .b2 i{animation:none;width:100%}}.talk > svg{flex:none;background:#FFFFFF;border:2px solid #D7DCF5;border-radius:18px;padding:3px}"; (document.head || document.documentElement).appendChild(css);
+  window.pause = function(ms, cb, big){ var sy = document.getElementById("say"); var said = (sy && sy.textContent || "").trim(); var msg = said && !/…$/.test(said) ? said : (big ? "Next step coming up…" : "Nice work — moving on…"); var t = Math.max(ms, Math.min(6000, 1400 + msg.length * 38)); var el = document.createElement("div"); el.className = "okbanner"; el.innerHTML = '<div class="card"><div class="t">' + (big ? "✓ Step complete!" : "✓ Correct!") + '</div><div class="s">' + msg + '</div><div class="b2"><i style="animation-duration:' + (t - 150) + 'ms"></i></div></div>'; document.body.appendChild(el); setTimeout(function(){ el.remove(); window.__lastBanner = Date.now(); cb(); }, t); };
+})();
+</script>
+<script>
+(function(){
+  var D = window.FORTDATA || {};
+  var FORTS = { tree: ["Treehouse", "🌳"], castle: ["Castle fort", "🏰"], rocket: ["Rocket fort", "🚀"], cabin: ["Log cabin", "🛖"] };
+  var FLAGS = ["#E53935", "#1E88E5", "#8E24AA", "#FB8C00", "#43A047"];
+  var f = FORTS[D.fort] || FORTS.castle;
+  window.fortTheme = { kind: f[0], em: f[1], flag: FLAGS[D.flag != null ? D.flag : 2], door: "#1E88E5", name: "Fort Awesome" };
+  window.fortPost = function(m){ try { m.__fort = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var miss = 0, seen = new WeakMap();
+  function check(el){
+    if (!el || !el.classList || !el.classList.contains("fb")) return;
+    var st = el.classList.contains("ok") ? "ok" : el.classList.contains("no") ? "no" : "", txt = (el.textContent || "").trim(), sig = st + "|" + txt;
+    if (!st || !txt || seen.get(el) === sig) return; seen.set(el, sig);
+    if (st === "no") miss++; else { window.fortPost({ type: "log", job: window.__job || "", ok: miss === 0 }); miss = 0; }
+  }
+  function start(){
+    if (D.fort) document.querySelectorAll(".sub").forEach(function(e){ e.textContent = e.textContent.replace("your castle fort 🏰", "your " + window.fortTheme.kind.toLowerCase() + " " + window.fortTheme.em); });
+    new MutationObserver(function(ms){ ms.forEach(function(m){
+      if (m.type === "attributes") check(m.target);
+      else if (m.type === "characterData") check(m.target.parentElement);
+      m.addedNodes && m.addedNodes.forEach(function(n){ if (n.nodeType === 1) { check(n); n.querySelectorAll && n.querySelectorAll(".fb").forEach(check); } else check(n.parentElement); });
+    }); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"], characterData: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.fortPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {} };
+  $("speak").onclick = () => read(say);
+  const HELP = "Pictograph: each picture is a vote. More pictures means more votes. Check the key — sometimes one picture means 2 votes! Bar graph: the taller the bar, the more votes. Read across from the top of the bar to the numbers. How many more? Take the smaller number away from the bigger one.";
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+
+  function numpad(box, ans, hints, onRight, yay){
+    let v = "", miss = 0;
+    const draw = () => {
+      box.innerHTML = `<div class="center"><div class="screen" aria-live="polite">${v || "&nbsp;"}</div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="key" data-d="${d}">${d}</button>`).join("")}<button class="key" data-d="del" aria-label="erase">⌫</button><button class="key" data-d="0">0</button><button class="key" data-d="ok" style="background:#6832F6;color:#fff" aria-label="check">✓</button></div></div><div class="fb" id="fbA"></div>`;
+      box.querySelectorAll(".key").forEach(k => k.onclick = () => {
+        const d = k.dataset.d;
+        if (d === "del") { v = v.slice(0, -1); return draw(); }
+        if (d === "ok") { if (!v) return; if (+v === ans) { draw(); $("fbA").className = "fb ok"; $("fbA").textContent = "✓ " + ans + "!"; talk(yay); box.querySelectorAll(".key").forEach(x => x.disabled = true); return onRight(); } miss++; v = ""; draw(); $("fbA").className = "fb no"; $("fbA").textContent = "Not quite — try again."; talk(hints[Math.min(miss, hints.length) - 1]); return; }
+        if (v.length < 2) { v += d; draw(); }
+      });
+    };
+    draw();
+  }
+  function choose(box, opts, right, hint, onRight, yay){
+    box.innerHTML = `<div class="row">${opts.map(o => `<button class="choice" data-o="${o}">${o}</button>`).join("")}</div><div class="fb" id="fbP"></div>`;
+    box.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+      if (b.dataset.o === right) { b.classList.add("right"); $("fbP").className = "fb ok"; $("fbP").textContent = "✓ " + right; talk(yay); onRight(); }
+      else { b.classList.add("wrong"); $("fbP").className = "fb no"; $("fbP").textContent = "Try again."; talk(hint); }
+    });
+  }
+  /* ask a short series of questions, one after another */
+  function series(box, qs, done){
+    let i = 0;
+    const one = () => {
+      if (i >= qs.length) return done();
+      const q = qs[i];
+      box.innerHTML = `${q.eq ? `<div class="center"><div class="eq" id="qeq">${q.eq}</div></div>` : ""}<div class="q">${q.ask}</div><div id="qa"></div><div id="qafter"></div>`;
+      talk(q.say || q.ask);
+      const fin = () => {
+        if (q.eqDone && q.eq) $("qeq").innerHTML = q.eqDone;
+        else if (q.eqDone) $("qafter").innerHTML = `<div class="center"><div class="eq">${q.eqDone}</div></div>`;
+        i++; pause(q.eqDone && !q.eq ? 2800 : 2000, one);
+      };
+      if (q.opts) choose($("qa"), q.opts, q.right, q.hint, fin, q.yay);
+      else numpad($("qa"), q.ans, q.hints, fin, q.yay);
+    };
+    one();
+  }
+
+  /* ---------- data ---------- */
+  const FRIENDS = [["🧒🏻", "Ava"], ["👦🏾", "Leo"], ["👧🏽", "Mia"], ["🧒🏿", "Sam"], ["👧🏼", "Noor"], ["👦🏻", "Eli"], ["👧🏾", "Zoe"], ["🧒🏽", "Max"], ["👦🏼", "Ben"], ["👧🏻", "Ivy"], ["🧒🏾", "Kai"]];
+  const FLAG = [{ k: "Blue", em: "🔵" }, { k: "Purple", em: "🟣" }, { k: "Red", em: "🔴" }, { k: "Green", em: "🟢" }];
+  const FLAG_VOTES = ["Blue", "Purple", "Blue", "Red", "Blue", "Green", "Purple", "Blue", "Red", "Purple", "Blue"]; // Blue 5, Purple 3, Red 2, Green 1
+
+  const JOBS = ["picto", "why", "bars", "key", "predict", "end"];
+  let j = 0;
+  const steps = () => { window.__job = JOBS[j]; $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = (ms = 2600) => { if (ms < 900 || (window.__lastBanner && Date.now() - window.__lastBanner < 500)) { j++; return setTimeout(render, ms < 900 ? ms : 0); } pause(ms, () => { j++; render(); }, true); };
+
+  function picto(rows, counts, opts = {}){
+    return `<div class="picto"><h3>${opts.title || ""}</h3>${rows.map(r => `<div class="prow"><button class="plab${opts.tap ? " tap" : ""}" data-k="${r.k}" ${opts.tap ? "" : "tabindex=\"-1\""}>${r.em} ${r.k}</button><div class="picons">${Array.from({ length: counts[r.k] || 0 }, (_, i) => `<span class="${opts.newK === r.k && i === counts[r.k] - 1 ? "it new" : ""}">${opts.icon ? opts.icon : r.em}</span>`).join("")}</div></div>`).join("")}${opts.key ? `<div style="text-align:right;font-weight:800;margin-top:6px;color:var(--sub)">${opts.key}</div>` : ""}</div>`;
+  }
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "picto") {
+      const counts = {}; let vi = 0, newK = null;
+      talk("Your friends are voting on what color to paint the fort DOOR! Each friend tells you their vote. Tap the color they picked to add their vote to the pictograph.");
+      const draw = (msg, cls) => {
+        const done = vi === FLAG_VOTES.length;
+        S.innerHTML = `<div class="center">${done ? '<div class="ballot">🗳️ All 11 votes are in!</div>' : `<div class="ballot"><span class="who">${FRIENDS[vi][0]}</span>${FRIENDS[vi][1]} votes for <span>${FLAG.find(f => f.k === FLAG_VOTES[vi]).em} ${FLAG_VOTES[vi]}</span></div>`}<div style="font-weight:800;color:var(--sub);margin-top:6px">${done ? "" : `Vote ${vi + 1} of ${FLAG_VOTES.length} · tap the matching row`}</div></div>
+          <div style="margin-top:12px">${picto(FLAG, counts, { title: "🚪 Door Color Vote", tap: !done, newK, key: "Each picture = 1 vote" })}</div>
+          <div class="fb ${cls || ""}" id="fb">${msg || ""}</div><div id="qs"></div>`;
+        newK = null;
+        if (!done) S.querySelectorAll(".plab").forEach(b => b.onclick = () => {
+          if (b.dataset.k !== FLAG_VOTES[vi]) { talk(`Listen again — ${FRIENDS[vi][1]} picked ${FLAG_VOTES[vi]}.`); return draw(`That's not ${FRIENDS[vi][1]}'s color.`, "no"); }
+          counts[b.dataset.k] = (counts[b.dataset.k] || 0) + 1; newK = b.dataset.k; vi++;
+          if (vi === FLAG_VOTES.length) talk("All the votes are in! Let's read your pictograph.");
+          draw();
+        });
+        else series($("qs"), [
+          { ask: "Which door color won?", opts: ["Blue", "Purple", "Red", "Green"], right: "Blue", hint: "Which row has the MOST pictures?", yay: "Blue wins! The fort door will be blue." },
+          { ask: "How many friends voted in all?", eqDone: "5 + 3 + 2 + 1 = <span class='g'>11</span>", ans: 11, hints: ["Count the pictures in every row, then add them all up.", "Blue 5, Purple 3, Red 2, Green 1. 5 + 3 + 2 + 1 = 11."], yay: "11 votes — one for each friend!" },
+          { ask: "Let's compare Blue and Red. First — how many votes did Blue get?", ans: 5, hints: ["Count the pictures in the Blue row.", "The Blue row has 5 pictures."], yay: "Blue got 5." },
+          { ask: "How many votes did Red get?", ans: 2, hints: ["Count the pictures in the Red row.", "The Red row has 2 pictures."], yay: "Red got 2." },
+          { ask: "So how many MORE friends picked Blue than Red?", eq: "5 − 2 = <span class='g'>?</span>", eqDone: "5 − 2 = <span class='g'>3</span>", ans: 3, hints: ["Blue 5, Red 2. Take away the smaller number.", "5 − 2 = 3. Three more for Blue."], yay: "3 more! Blue has 3 more votes than Red." },
+        ], () => next());
+      };
+      draw(); return;
+    }
+
+    if (job === "why") {
+      talk("Leo looks at the door color pictograph and asks, 'Why is the Blue row so much longer than the Green row?' What do you tell him?");
+      S.innerHTML = `${picto(FLAG, { Blue: 5, Purple: 3, Red: 2, Green: 1 }, { title: "🚪 Door Color Vote", key: "Each picture = 1 vote" })}
+        <div class="q">Why is the Blue row longer than the Green row?</div><div id="a"></div>`;
+      choose($("a"), ["More friends voted for Blue", "Blue pictures are bigger", "Blue is a longer word"], "More friends voted for Blue",
+        "Each picture is one friend's vote. What does a longer row mean?", () => next(), "Right! Every picture is a vote, so a longer row means more votes.");
+      return;
+    }
+
+    if (job === "bars") {
+      const NAMES = [{ k: "The Hideout", n: 5, c: "#43A047" }, { k: "Fort Awesome", n: 7, c: "#6832F6" }, { k: "Sky Base", n: 3, c: "#1E88E5" }];
+      const h = { "The Hideout": 0, "Fort Awesome": 0, "Sky Base": 0 }; let checked = false;
+      talk("Now the fort needs a NAME! Sky counted the votes with tally marks. Build a bar graph: tap a column at the right number to make each bar the right height.");
+      const tallyMarks = (n) => {
+        const bundle = (k, five) => `<svg width="${five ? 38 : k * 8 + 4}" height="30" viewBox="0 0 ${five ? 38 : k * 8 + 4} 30" aria-hidden="true" style="vertical-align:middle;margin-right:6px">${Array.from({ length: five ? 4 : k }, (_, i) => `<line x1="${4 + i * 8}" y1="3" x2="${4 + i * 8}" y2="27" stroke="#23301C" stroke-width="2.6" stroke-linecap="round"/>`).join("")}${five ? `<line x1="1" y1="24" x2="34" y2="6" stroke="#23301C" stroke-width="2.6" stroke-linecap="round"/>` : ""}</svg>`;
+        let out = ""; for (let g = 0; g < Math.floor(n / 5); g++) out += bundle(5, true); if (n % 5) out += bundle(n % 5, false); return `<span aria-label="${n} tally marks">${out}</span>`;
+      };
+      const MAX = 8, CW = 110, RH = 34, L = 50, T = 14;
+      const svg = () => {
+        let out = `<svg width="${L + NAMES.length * CW + 20}" height="${T + MAX * RH + 60}" viewBox="0 0 ${L + NAMES.length * CW + 20} ${T + MAX * RH + 60}" role="img" aria-label="bar graph of fort name votes">`;
+        for (let v = 0; v <= MAX; v++) { const y = T + (MAX - v) * RH; out += `<line x1="${L}" y1="${y}" x2="${L + NAMES.length * CW}" y2="${y}" stroke="${v ? "#E3EEDD" : "#23301C"}" stroke-width="${v ? 1.5 : 3}"/><text x="${L - 10}" y="${y + 6}" text-anchor="end" font-family="Baloo 2" font-weight="800" font-size="17" fill="#23301C">${v}</text>`; }
+        out += `<line x1="${L}" y1="${T}" x2="${L}" y2="${T + MAX * RH}" stroke="#23301C" stroke-width="3"/>`;
+        NAMES.forEach((nm, i) => {
+          const x = L + i * CW + 18, w = CW - 36, hh = h[nm.k];
+          if (hh) out += `<rect x="${x}" y="${T + (MAX - hh) * RH}" width="${w}" height="${hh * RH}" fill="${nm.c}" rx="4"/>`;
+          for (let v = 1; v <= MAX; v++) out += `<g class="slot" data-k="${nm.k}" data-v="${v}" tabindex="0" role="button" aria-label="${nm.k}: ${v}"><rect x="${L + i * CW + 2}" y="${T + (MAX - v) * RH}" width="${CW - 4}" height="${RH}" fill="transparent"/></g>`;
+          out += `<text x="${L + i * CW + CW / 2}" y="${T + MAX * RH + 26}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="15" fill="#23301C">${nm.k}</text>`;
+        });
+        out += `<text x="${L + NAMES.length * CW / 2}" y="${T + MAX * RH + 52}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="13" fill="#5B6B4E">Fort name</text>`;
+        return out + `</svg>`;
+      };
+      const draw = (msg, cls) => {
+        S.innerHTML = `<div class="work"><div class="center bars"><div style="font-weight:800;margin-bottom:6px">📊 Fort Name Vote</div>${svg()}</div>
+            <div class="center"><div style="font-weight:800;margin-bottom:6px">📝 Sky's tally chart</div><div class="tally">${NAMES.map(nm => `<span>${nm.k}</span><span class="marks">${tallyMarks(nm.n)}</span>`).join("")}</div>
+            ${checked ? "" : `<div class="row"><button class="btn go" id="chk">Check my graph</button></div>`}</div></div>
+          <div class="fb ${cls || ""}" id="fb">${msg || ""}</div><div id="qs"></div>`;
+        if (!checked) {
+          S.querySelectorAll(".slot").forEach(g => { const set = () => { h[g.dataset.k] = +g.dataset.v; draw(); }; g.addEventListener("click", set); g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); set(); } }); });
+          $("chk").onclick = () => {
+            const wrong = NAMES.filter(nm => h[nm.k] !== nm.n);
+            if (wrong.length) { talk(`Count the tally marks for ${wrong[0].k} again. A bundle with a line through it is 5.`); return draw(`${wrong.map(w => w.k).join(" and ")} ${wrong.length > 1 ? "aren't" : "isn't"} right yet.`, "no"); }
+            checked = true; talk("Your bar graph matches the tally chart! Let's read it."); draw("✓ Your graph is right!", "ok");
+            series($("qs"), [
+              { ask: "Which name got the MOST votes?", opts: NAMES.map(n => n.k), right: "Fort Awesome", hint: "Which bar is the tallest?", yay: "Fort Awesome! That's the tallest bar." },
+              { ask: "Read the graph: how many votes did Fort Awesome get?", ans: 7, hints: ["Find the top of the Fort Awesome bar. Look straight across to the numbers.", "The Fort Awesome bar stops at 7."], yay: "Fort Awesome got 7." },
+              { ask: "How many votes did The Hideout get?", ans: 5, hints: ["Find the top of The Hideout bar and look across.", "The Hideout bar stops at 5."], yay: "The Hideout got 5." },
+              { ask: "So how many MORE votes did Fort Awesome get than The Hideout?", eq: "7 − 5 = <span class='g'>?</span>", eqDone: "7 − 5 = <span class='g'>2</span>", ans: 2, hints: ["Fort Awesome 7, The Hideout 5. Take away the smaller number.", "7 − 5 = 2."], yay: "2 more votes!" },
+              { ask: "How many votes did Sky Base get?", ans: 3, hints: ["Find the top of the Sky Base bar and look across.", "The Sky Base bar stops at 3."], yay: "Sky Base got 3." },
+              { ask: "How many FEWER votes did Sky Base get than Fort Awesome?", eq: "7 − 3 = <span class='g'>?</span>", eqDone: "7 − 3 = <span class='g'>4</span>", ans: 4, hints: ["Fort Awesome 7, Sky Base 3. Fewer means take away.", "7 − 3 = 4 fewer."], yay: "4 fewer! So the fort's name is… FORT AWESOME! 🎉" },
+            ], () => next(3000));
+          };
+        }
+      };
+      draw(); return;
+    }
+
+    if (job === "key") {
+      const SN = [{ k: "Popcorn", em: "🍿", n: 6 }, { k: "Fruit cups", em: "🍓", n: 8 }, { k: "Pretzels", em: "🥨", n: 4 }];
+      talk("Last vote — snacks for the Grand Opening! Look closely at the KEY. In this pictograph, each picture means 2 votes.");
+      const counts = {}; SN.forEach(s => counts[s.k] = s.n / 2);
+      S.innerHTML = `${picto(SN.map(s => ({ k: s.k, em: s.em })), counts, { title: "🍽️ Snack Vote" }).replace("</div></div></div>", "</div></div></div>")}
+        <div style="text-align:right;margin-top:6px"><span style="display:inline-block;background:#FFF7DB;border:3px solid #FFD93D;border-radius:12px;padding:6px 12px;font-weight:800;font-size:18px">🔑 Key: each picture = 2 votes</span></div><div id="qs"></div>`;
+      series($("qs"), [
+        { ask: "How many friends voted for Fruit cups?", say: "How many friends voted for Fruit cups? Remember — each picture is 2 votes. Count by 2s!", ans: 8, hints: ["There are 4 pictures, and each one is 2 votes. Count by 2s: 2, 4, …", "2, 4, 6, 8. Fruit cups got 8 votes."], yay: "8 votes! 4 pictures, counted by 2s." },
+        { ask: "How many voted for Pretzels?", ans: 4, hints: ["2 pictures, counted by 2s.", "2, 4. Pretzels got 4 votes."], yay: "4 votes!" },
+        { ask: "How many MORE votes did Fruit cups get than Pretzels?", eq: "8 − 4 = <span class='g'>?</span>", eqDone: "8 − 4 = <span class='g'>4</span>", ans: 4, hints: ["Fruit cups: 8. Pretzels: 4.", "8 − 4 = 4."], yay: "4 more votes!" },
+      ], () => next());
+      return;
+    }
+
+    if (job === "predict") {
+      talk("18 kids are coming to the Grand Opening! Sky has to buy snacks before anyone gets there. Use the snack vote to decide.");
+      S.innerHTML = `${picto([{ k: "Popcorn", em: "🍿" }, { k: "Fruit cups", em: "🍓" }, { k: "Pretzels", em: "🥨" }], { Popcorn: 3, "Fruit cups": 4, Pretzels: 2 }, { title: "🍽️ Snack Vote" })}
+        <div style="text-align:right;margin-top:6px"><span style="display:inline-block;background:#FFF7DB;border:3px solid #FFD93D;border-radius:12px;padding:6px 12px;font-weight:800">🔑 each picture = 2 votes</span></div>
+        <div class="q">Which snack should Sky buy the MOST of?</div><div id="a"></div><div id="b"></div>`;
+      choose($("a"), ["Popcorn", "Fruit cups", "Pretzels"], "Fruit cups", "Which snack did the most friends vote for? More kids will probably want that one too.", () => {
+        $("b").innerHTML = `<div class="q">Which snack should Sky buy the LEAST of?</div><div id="c"></div>`;
+        choose($("c"), ["Popcorn", "Fruit cups", "Pretzels"], "Pretzels", "Which row is shortest?", () => next(), "Pretzels! Fewest votes, so we probably need fewer. That's using a graph to make a smart guess!");
+      }, "Fruit cups — most friends picked them, so most kids at the party will probably want them too!");
+      return;
+    }
+
+    talk("Votes counted, graphs made, and the fort has a name — FORT AWESOME! Next: the Grand Opening!");
+    S.innerHTML = `<div class="center" style="padding:20px"><div style="font-size:60px">🗳️📊🏰</div><div style="font-family:'Baloo 2';font-weight:800;font-size:32px;color:var(--accent)">The Vote done!</div><div style="font-weight:800;font-size:20px;margin-top:6px">Welcome to Fort Awesome — with a blue door 🔵🚪</div></div><div class="row"><button class="btn go" onclick="fortPost({type:'back'})">🏠 Back to the fort</button></div>`; fortPost({ type: "done" });
+  }
+
+  talk("Time to ask your friends!");
+  setTimeout(render, 1500);
+})();
+</script>
+</body>
+</html>

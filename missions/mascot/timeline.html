@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Case of the Missing Mascot — The Timeline Board</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{ color-scheme:dark; --bg:#0B1026; --navy:#2D3B78; --neb:#6832F6; --star:#FFD93D; --mint:#7CFBB2; --cloud:#F5F8FF; --lilac:#EEF0FF; --ink:#141A33; --sub:#4B5580; --ok:#127A4A; --no:#B3281F;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+:root[data-theme="light"]{ color-scheme:light; }
+*{ box-sizing:border-box; } html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+body{ margin:0; min-height:100%; background:radial-gradient(1200px 600px at 20% -10%,#2D3B78 0%,#0B1026 55%,#050A1A 100%); color:#E8ECFF; font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:960px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:#fff; line-height:1.05; } h1 span{ color:var(--star); }
+.sub{ font-weight:800; color:#AEB8E8; margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.board{ background:rgba(255,255,255,.06); border:2px solid #2D3768; border-radius:16px; padding:10px 12px; margin:8px 0 12px; }
+.board .lst{ display:flex; gap:6px; flex-wrap:wrap; }
+.board .st{ padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; color:#AEB8E8; background:#141C40; }
+.board .st.done{ color:#7CFBB2; } .board .st.now{ background:var(--neb); color:#fff; }
+.board .what{ margin-top:8px; font-weight:700; font-size:15px; } .board .what b{ color:var(--star); }
+.steps{ display:flex; gap:6px; margin:0 0 12px; } .dot{ width:16px; height:16px; border-radius:50%; background:#2D3768; } .dot.now{ background:var(--star); outline:3px solid var(--neb); } .dot.done{ background:var(--mint); }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.talk > svg{ flex:none; background:#E8ECFF; border:2px solid #AEB8E8; border-radius:18px; padding:3px; }
+.bubble{ position:relative; flex:1; background:var(--cloud); color:var(--ink); border-radius:18px; padding:12px 16px; font-weight:700; font-size:18px; line-height:1.5; }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--cloud); transform:rotate(45deg); }
+.speak{ border:none; background:var(--lilac); color:#3B2BA0; border-radius:999px; padding:5px 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; margin-top:6px; }
+.panel{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:16px; }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--lilac); color:#3B2BA0; } .btn.dark{ background:#2D3768; color:#fff; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.box{ background:#fff; border:3px solid #D7DCF5; border-radius:18px; padding:12px 14px; }
+.box h3{ margin:0 0 6px; font-size:18px; }
+.doc{ background:#FFFDF6; border:3px solid #E5D8BC; border-radius:16px; padding:14px 16px; font-size:17px; line-height:1.6; font-weight:600; }
+.doc .lab{ font-size:13px; font-weight:800; color:#8A6A2A; letter-spacing:.5px; text-transform:uppercase; }
+.doc h3{ margin:2px 0 8px; font-family:'Baloo 2'; font-size:22px; }
+.doc p{ margin:0 0 8px; }
+.q{ font-weight:800; font-size:19px; margin:14px 0 8px; }
+.opts{ display:grid; gap:8px; }
+.opt{ text-align:left; border:3px solid #D7DCF5; background:#fff; border-radius:14px; padding:11px 14px; font-family:inherit; font-size:17px; font-weight:700; color:var(--ink); cursor:pointer; }
+.opt:hover{ border-color:#B9AEEA; } .opt.wrong{ border-color:var(--no); background:#FDE4E1; } .opt.right{ border-color:#2FB673; background:#DDF6E8; }
+.opt:disabled{ cursor:default; } .opt:focus-visible{ outline:4px solid var(--neb); }
+.coach{ margin-top:10px; background:#FFF4D6; border:2px solid #F1C84B; border-radius:14px; padding:10px 14px; font-weight:800; color:#6B4E00; }
+.why{ margin-top:10px; background:#E2F6EA; border:3px solid #2FB673; border-radius:14px; padding:12px 14px; font-weight:800; color:#0F5132; font-size:17px; line-height:1.5; }
+.why b{ font-family:'Baloo 2'; font-size:20px; }
+.two{ display:grid; grid-template-columns:1.05fr 1fr; gap:14px; align-items:start; } @media (max-width:820px){ .two{ grid-template-columns:1fr; } }
+.stamps{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; } @media (max-width:700px){ .stamps{ grid-template-columns:1fr; } }
+.stamp{ border-radius:16px; padding:12px; border:3px solid; background:#fff; }
+.stamp .t{ font-family:'Baloo 2'; font-weight:800; font-size:20px; letter-spacing:1px; }
+.stamp.imp{ border-color:#B3281F; } .stamp.imp .t{ color:#B3281F; }
+.stamp.exp{ border-color:#C77700; } .stamp.exp .t{ color:#A36000; }
+.stamp.pos{ border-color:#2D3B78; } .stamp.pos .t{ color:#2D3B78; }
+.chip{ display:inline-block; border-radius:8px; padding:3px 9px; font-weight:800; font-size:13px; letter-spacing:.5px; border:2px solid; transform:rotate(-2deg); }
+.chip.imp{ color:#B3281F; border-color:#B3281F; background:#FDE4E1; } .chip.exp{ color:#A36000; border-color:#C77700; background:#FFF1DA; } .chip.pos{ color:#2D3B78; border-color:#2D3B78; background:#E8ECFF; }
+.pieces{ display:grid; gap:8px; } .piece{ text-align:left; border:3px solid #D7DCF5; background:#fff; border-radius:12px; padding:10px 12px; font-family:inherit; font-size:16px; font-weight:700; color:var(--ink); cursor:pointer; }
+.piece.sel{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.18); } .piece.bad{ border-color:var(--no); background:#FDE4E1; }
+.bins{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; } @media (max-width:700px){ .bins{ grid-template-columns:1fr; } }
+.bin{ border:3px dashed #B9AEEA; border-radius:16px; padding:10px; min-height:110px; background:#F8F7FF; cursor:pointer; text-align:left; font-family:inherit; color:var(--ink); }
+.bin h4{ margin:0 0 6px; } .bin .in{ font-weight:700; font-size:14px; background:#fff; border:2px solid #D7DCF5; border-radius:10px; padding:6px 8px; margin-top:6px; }
+.toks{ display:grid; gap:8px; } .tok{ text-align:left; border:3px solid #E5D8BC; background:#FFFDF6; border-radius:12px; padding:10px 12px; font-family:inherit; font-size:17px; font-weight:700; color:var(--ink); cursor:pointer; }
+.tok.right{ border-color:#2FB673; background:#DDF6E8; } .tok.wrong{ border-color:var(--no); background:#FDE4E1; }
+.fact{ display:flex; gap:12px; align-items:flex-start; background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:10px 12px; margin-top:8px; font-weight:700; font-size:16px; }
+.fact .ic{ font-size:28px; } .fact.new{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.15); }
+.remind{ background:#EEE7FF; border:2px solid #C9B8FF; border-radius:14px; padding:8px 12px; font-weight:800; color:#3B2BA0; margin-top:10px; font-size:15px; }
+.wall{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+.card{ background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:8px 10px; font-weight:800; }
+.card small{ display:block; font-weight:700; color:var(--sub); }
+.help-card{ position:fixed; inset:0; background:rgba(5,10,26,.7); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:18px; max-width:580px; width:100%; }
+.line{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; min-height:60px; background:#fff; border:3px dashed #B9AEEA; border-radius:14px; padding:8px; }
+.lk{ display:inline-block; margin:2px; }
+.line .lk{ background:#EEE7FF; border:2px solid #C9B8FF; border-radius:10px; padding:6px 8px; font-weight:800; font-size:14px; }
+.park .lk{ border:2px solid #F1C84B; border-radius:10px; padding:6px 8px; font-weight:800; font-size:14px; }
+.park{ background:#FFF4D6; border:3px dashed #F1C84B; border-radius:14px; padding:8px; min-height:50px; }
+.cardbtns{ display:flex; gap:6px; margin-top:6px; }
+.cardbtns button{ border:none; border-radius:999px; padding:6px 10px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+
+.speak.more{ background:var(--pin,#C0392B); color:#fff; }
+mark.hl{ background:#FFF1A8; padding:1px 3px; border-radius:4px; font-weight:800; color:inherit; }
+details.full{ margin-top:6px; font-size:14.5px; } details.full summary{ cursor:pointer; font-weight:800; color:#8A6A2A; }
+.evbox{ background:#FFFBF0; border:3px solid #C9A36B; border-radius:14px; padding:10px 12px; margin-top:4px; }
+.evh{ font-weight:800; color:#8A6A2A; font-size:13px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:6px; }
+.evi{ background:#fff; border:2px solid #E5D3A8; border-radius:10px; padding:8px 10px; margin-top:6px; font-weight:600; font-size:15.5px; line-height:1.5; }
+.evl{ font-weight:800; font-size:13px; color:#6B5539; margin-bottom:2px; }
+.whyban{ position:fixed; inset:0; background:rgba(40,25,10,.55); display:flex; align-items:center; justify-content:center; padding:20px; z-index:40; }
+.whyban .card{ background:#E2F6EA; border:4px solid #2FB673; border-radius:22px; padding:20px 22px; max-width:620px; width:100%; box-shadow:0 14px 40px rgba(0,0,0,.3); }
+.whyban .card .why{ margin:0; border:none; background:transparent; padding:0; font-size:19px; }
+.faded{ position:relative; } .faded > .doc{ opacity:.18; filter:blur(1.5px); max-height:420px; overflow:hidden; } .faded.open > .doc{ opacity:1; filter:none; max-height:none; overflow:visible; } .showart{ position:sticky; top:10px; z-index:2; display:block; margin:0 auto 8px; }
+/* ===== detective-board theme: corkboard, wood frame, manila folders, red pins ===== */
+:root{ color-scheme:light; --cork:#C9A36B; --wood:#5B3A1E; --wood2:#7A5230; --manila:#F6E7C8; --paper:#FFFBF0; --pin:#C0392B; --ink:#2A1E12; --sub:#6B5539; }
+body{ background-color:var(--cork); background-image:radial-gradient(rgba(90,60,25,.22) 1.2px, transparent 1.6px), radial-gradient(rgba(255,240,210,.18) 1px, transparent 1.6px); background-size:14px 14px, 22px 22px; background-position:0 0, 7px 9px; color:var(--ink); }
+main{ background:transparent; }
+.top{ background:linear-gradient(180deg,var(--wood2),var(--wood)); border-radius:16px; padding:10px 14px; box-shadow:0 4px 0 rgba(0,0,0,.25); }
+h1{ color:#FFF3DA; } h1 span{ color:#FFD27A; } .sub{ color:#F0D9B0; }
+.btn.dark{ background:#3E2612; color:#FFF3DA; }
+.board{ background:var(--manila); border:2px solid #D9C08F; color:var(--ink); position:relative; box-shadow:0 3px 0 rgba(0,0,0,.18); }
+.board::before{ content:""; position:absolute; top:-7px; left:22px; width:14px; height:14px; border-radius:50%; background:var(--pin); box-shadow:inset -2px -2px 0 rgba(0,0,0,.25); }
+.board > div:first-child{ color:#8A6A2A !important; }
+.board .st{ background:#FFF8E6; color:#6B5539; border:2px solid #E5D3A8; } .board .st.done{ color:#1E7A45; border-color:#9ED8B4; } .board .st.now{ background:var(--pin); color:#fff; border-color:var(--pin); }
+.board .what{ color:var(--ink); } .board .what b{ color:var(--pin); }
+.dot{ background:#E9D6AE; border:2px solid #B08A55; } .dot.done{ background:#2FB673; border-color:#1E7A45; } .dot.now{ background:var(--pin); outline:3px solid #FFD27A; }
+.talk > svg{ background:var(--paper); border:2px solid #D9C08F; }
+.bubble{ background:var(--paper); background-image:repeating-linear-gradient(180deg, transparent 0 27px, rgba(80,120,200,.18) 27px 28px); border-top:5px solid #E26A6A; box-shadow:0 3px 0 rgba(0,0,0,.15); }
+.bubble::before{ background:var(--paper); }
+.panel{ background:var(--manila); border:2px solid #D9C08F; box-shadow:0 4px 0 rgba(0,0,0,.18); position:relative; }
+.panel::before{ content:""; position:absolute; top:-9px; left:28px; width:120px; height:18px; background:var(--manila); border:2px solid #D9C08F; border-bottom:none; border-radius:10px 10px 0 0; }
+.box{ background:var(--paper); border-color:#E5D3A8; }
+.remind{ background:#FFF1D0; border-color:#E8C77A; color:#5A3E10; }
+.opt, .piece, .tok, .card, .fact{ background:var(--paper); border-color:#E5D3A8; }
+.bin{ background:#FFF6E0; border-color:#C9A36B; }
+.btn.go{ background:var(--pin); } .btn.ghost{ background:#FFF1D0; color:#5A3E10; }
+.speak{ background:#FFF1D0; color:#5A3E10; }
+.help-card .inner{ background:var(--paper); }
+.whyban{ position:fixed; inset:0; background:rgba(40,25,10,.55); display:flex; align-items:center; justify-content:center; padding:20px; z-index:40; }
+.whyban .card{ background:#E2F6EA; border:4px solid #2FB673; border-radius:22px; padding:20px 22px; max-width:620px; width:100%; box-shadow:0 14px 40px rgba(0,0,0,.3); }
+.whyban .card .why{ margin:0; border:none; background:transparent; padding:0; font-size:19px; }
+.faded{ position:relative; } .faded .doc{ opacity:.18; filter:blur(1.5px); max-height:420px; overflow:hidden; } .faded.open .doc{ opacity:1; filter:none; max-height:none; overflow:visible; }
+.showart{ position:sticky; top:10px; z-index:2; display:block; margin:0 auto 8px; } .two.solo{ grid-template-columns:1fr !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>🗂️ The Timeline <span>Board</span></h1><div class="sub">The Case of the Missing Mascot 🐢</div></div>
+    <button class="btn dark help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="66" height="80" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M10 84 Q10 54 35 51 Q60 54 60 84 Z" fill="#7A5A3A"/>
+      <path d="M27 52 L35 70 L43 52 Z" fill="#F5F8FF"/>
+      <path d="M17 60 L29 53 L33 84 L20 84 Z" fill="#6A4C30"/><path d="M53 60 L41 53 L37 84 L50 84 Z" fill="#6A4C30"/>
+      <path d="M17 38 Q15 12 35 11 Q55 12 53 38 Q54 52 35 55 Q16 52 17 38 Z" fill="#1F6F78"/>
+      <ellipse cx="35" cy="35" rx="12.5" ry="14" fill="#D9A77E"/>
+      <path d="M22 30 Q24 19 35 19 Q46 19 48 30 Q42 24 35 24 Q28 24 22 30 Z" fill="#1F6F78"/>
+      <circle cx="30" cy="35" r="1.9" fill="#1E1E1E"/><circle cx="40" cy="35" r="1.9" fill="#1E1E1E"/>
+      <path d="M27 31 Q30 29.5 32.5 31" stroke="#2A1C14" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M37.5 31 Q40 29.5 43 31" stroke="#2A1C14" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M31 42 Q35 45 39 42" stroke="#8A3E2E" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="55" cy="66" r="6" fill="none" stroke="#FFD93D" stroke-width="2.4"/><line x1="59" y1="70" x2="64" y2="76" stroke="#FFD93D" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--neb)">Detective's notes: the story chain</div>
+    <p style="font-weight:700;font-size:17px;line-height:1.6;margin:8px 0">🔗 A <b>driving event</b> is a link in the chain — take it away and everything after it falls apart.<br>✨ A <b>detail</b> is decoration — take it away and the story doesn't change.<br>🔍 The <b>source</b> is the event that started a problem. Trace backwards: what made this happen? What made THAT happen?<br>⛰️ Every story climbs: <b>exposition → inciting event → rising action → climax → resolution</b>.</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+<script>
+(function(){
+  window.casePost = function(m){ try { m.__mascot = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var cur = null, miss = 0, seen = new WeakSet();
+  window.__setJob = function(v){ if (v === cur) return; if (cur) window.casePost({ type: "log", job: cur, ok: miss === 0 }); cur = v; miss = 0; };
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+      if (n.nodeType !== 1) return; var list = n.classList && n.classList.contains("coach") ? [n] : (n.querySelectorAll ? Array.prototype.slice.call(n.querySelectorAll(".coach")) : []);
+      list.forEach(function(c){ if (!seen.has(c)) { seen.add(c); miss++; } });
+    }); }); }).observe(document.documentElement, { subtree: true, childList: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.casePost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const D = {"prequel": {"title": "How Turbo Came to Maple Hollow", "label": "The Case File begins thirty years ago…", "paras": ["Thirty years ago, Maple Hollow Elementary was getting a new gym. The courtyard was all mud and machines. On the last day of digging, a fourth grader named Rosa Delgado spotted something moving near the fence — a tortoise, dusty and patient, walking slowly away from the noise like he had somewhere better to be.", "The construction crew wanted to call animal control. The principal, Mr. Whitfield, agreed. “A school is no place for a tortoise,” he said. Rosa disagreed — loudly, and then determinedly. She wrote a petition. She researched what tortoises eat, how long they live, and what they need to be safe. By Friday she had four hundred and twelve signatures, including three teachers and the crossing guard.", "Mr. Whitfield read the petition twice. Then he made Rosa a deal she wasn't expecting: the tortoise could stay, but he would belong to the students — which meant the students would do the work. A care roster. Feeding, cleaning, checking the heat lamp in winter. Earn a shift by keeping your grades up and your word good.", "The students named him Turbo, because he was the slowest animal any of them had ever seen, and fifth graders think that kind of thing is funny. They were right.", "Rosa Delgado is a veterinarian now. Her photo hangs by the front office, next to a photo of Turbo wearing a tiny party hat. Every year since, students have earned their spot on Turbo's care roster, and every year at the fall pep rally, Turbo rides across the gym floor in a wagon painted like a race car, while the whole school chants his name. Slow and steady. Maple Hollow's one and only."]}, "incident": {"title": "Incident Report — Pep Rally Morning", "label": "Filed by the front office, 8:20 AM Friday · includes ALL logged notes from the last 24 hours", "paras": ["THURSDAY, 3:45 PM — Turbo is seen in his enclosure by the courtyard doors at the end of the day's care shift. Fresh water, lettuce set out for morning, heat lamp ON. All normal.", "THURSDAY, 4:10 PM — Facilities note: gym floor was waxed Tuesday; cones removed today.", "THURSDAY, 5:30 PM — Front office posts Friday's cafeteria menu (rally-day nachos) — posted late due to a printer jam.", "FRIDAY, 6:05 AM — Custodian Ms. Rivera unlocks the building and walks the halls. She reports the courtyard “quiet, nothing unusual,” but is certain about one detail: the heat lamp over Turbo's enclosure was OFF, which it never is on a cold morning.", "FRIDAY, 6:30 AM — A student jacket is logged into lost-and-found, found on the courtyard bench.", "FRIDAY, 7:40 AM — Students arrive for pep rally setup. The race-car wagon is ready by the gym doors. A reminder about next week's fire drill is posted by the office.", "FRIDAY, 8:05 AM — Dev Okafor, this week's care-roster student, arrives at the enclosure and calls for a teacher. The enclosure is EMPTY. The gate is latched from the outside. The morning lettuce is untouched. A folded piece of paper sits inside the enclosure — but it rained overnight through the courtyard screen, and the ink is smudged beyond reading.", "FRIDAY, 8:20 AM — The pep rally is postponed to Monday. The school announces: nobody leaves this mystery unsolved. Detective assigned: YOU."]}, "brief": [{"h": "Driving events pull the story", "svg": "mountain", "text": ["A story is a chain. A DRIVING EVENT is a link — remove it, and everything after it falls apart. A DETAIL is a decoration hanging on the chain — remove it, and the story doesn't even notice.", "Detectives live on this difference. A case is full of true facts, and most of them don't matter. Your job is finding the links."]}, {"h": "The source test", "text": ["Every problem has a SOURCE — the event that started the chain. The source is not always the loudest moment, and it's not always the closest one. Trace backwards: what made this happen? And what made THAT happen?", "Ready to train?"]}], "sets": [{"name": "The What-If Machine", "doc": null, "intro": "You know Turbo's origin story. The What-If Machine changes ONE event — you say what breaks.", "items": [{"t": "mc", "q": "WHAT IF: Rosa had gotten only 12 signatures instead of 412. Which later event breaks FIRST?", "fb": "The deal breaks first. Mr. Whitfield changed his mind because 412 signatures proved the whole school wanted this — twelve names is a club, not a school. And with no deal, there's no roster, no tradition, no Turbo.", "opts": [{"x": "Mr. Whitfield offering the deal", "c": 1}, {"x": "The students naming him Turbo", "g": "downstream, not first", "co": "That breaks too — but LATER. Which event leans directly on the signatures?"}, {"x": "Rosa spotting the tortoise", "g": "happens before the change", "co": "The What-If Machine can't reach backwards. Rosa already found him — what happens AFTER the signatures?"}, {"x": "The construction crew digging the courtyard", "g": "unrelated"}]}, {"t": "mc", "q": "WHAT IF: the construction crew had found the tortoise before Rosa did. What does the story lose?", "fb": "The crew wanted animal control from the start — no Rosa at the fence means the call gets made, and there's no one to fight it. The whole story dies at the first link. That's what a driving event is.", "opts": [{"x": "Everything — animal control gets called and no one fights it", "c": 1}, {"x": "Only the name Turbo — the crew would have picked a different one", "g": "detail-level thinking", "co": "Bigger than that. Who was the only person who pushed back? Remove her from the fence — who pushes?"}, {"x": "Nothing — the principal would have stepped in and saved him anyway", "g": "contradicts the text", "co": "Check the file. Whose side was Mr. Whitfield on at the start?"}, {"x": "Only the famous party hat photo — the rest stays the same", "g": "decoration"}]}, {"t": "mc", "q": "WHAT IF: everything happens the same, but the students name him “Speedy” instead of “Turbo.” What breaks?", "fb": "Nothing breaks. The name is a decoration on the chain — a great one, but the roster, the tradition, the rally ride all survive. THAT'S how you spot a detail: change it and the chain holds.", "opts": [{"x": "Nothing — the chain of events holds exactly the same", "c": 1}, {"x": "The care roster ends, because the roster depended on his name", "g": "chain confusion", "co": "Does the roster depend on the NAME? Trace it: the roster came from the deal, and the deal came from…?"}, {"x": "The pep rally tradition never starts, since it was built around him", "g": "chain confusion"}, {"x": "Rosa never becomes a veterinarian, because her story changes", "g": "unrelated"}]}]}, {"name": "Driving Events vs. Shiny Details", "doc": {"title": "A Tuesday with Turbo", "label": "Training file · an ordinary care shift, last spring", "paras": ["On Tuesdays, the care shift belonged to two fourth graders, and they had a routine. Water first, then lettuce, then the logbook. Turbo's shell has a pattern like spilled honey, gold running into brown, and new students always stopped to stare at it.", "The gate latch stuck that afternoon, the way it always did — you had to lift it and jiggle it twice before it would open, a trick every care-roster kid learned in their first week. One of the fourth graders held the gate while the other set down the lettuce. Turbo took one bite, decided it was acceptable, and took another.", "Before they left, they checked the heat lamp, marked the logbook, and jiggled the latch shut behind them. Turbo watched them go, then went back to his lettuce. He was in no hurry. He is never in any hurry."]}, "intro": "Read the training file, then sort: which facts DRIVE a story, and which are just color?", "items": [{"t": "sort", "q": "Sort each fact from the file.", "fb": "The latch trick and the routine drive things — they're the kind of facts that other events lean on. The honey-gold shell and Turbo's no-hurry attitude are pure color. Gorgeous, and removable. (Detective's note: file that latch trick away. Facts that DRIVE have a way of coming back.)", "bins": ["DRIVES the story", "Just color"], "pieces": [{"x": "The gate latch sticks — you have to lift and jiggle it twice", "bin": "DRIVES the story", "co": "Try the cover-up test: if the latch worked normally, would other events change? A gate that needs a trick is a gate not everyone can open — or close."}, {"x": "Every care-roster kid learns the latch trick in week one", "bin": "DRIVES the story"}, {"x": "Turbo's shell looks like spilled honey", "bin": "Just color", "co": "Beautiful — and if his shell were gray, what changes? Nothing pulls on this fact."}, {"x": "The shift routine: water, lettuce, logbook", "bin": "DRIVES the story"}, {"x": "Turbo took one bite, then decided it was acceptable", "bin": "Just color"}, {"x": "Turbo is never in any hurry", "bin": "Just color"}]}]}, {"name": "Find Every Source", "doc": {"title": "The Night Everything Went Wrong", "label": "Training file · Coach Park's FIRST pep rally, nineteen years ago", "paras": ["Nobody remembers this now, but Coach Park's first pep rally nearly didn't happen. He was so nervous that morning he skipped breakfast entirely, and by evening setup he was running on nothing but nerves and fruit punch.", "He rushed everything. He rushed the banner — and kept taping more and more decorations onto it, streamers and stars and a glitter T-U-R-B-O, until the tape line was carrying twice what it could hold. He rushed the wagon's practice run, and when the front wheel gave a little wobble, he waved it off and moved to the next thing.", "Around eight, hungry and frazzled, he snapped at two student helpers over a crooked sign. He felt terrible immediately. He spent ten minutes in the bathroom calming down and being ashamed of himself — ten minutes he had saved for his final walkthrough.", "The next morning, the banner tore loose in the middle of the fight song, the wagon wheel cracked on the gym floor, and there had been no final walkthrough to catch either one. Turbo, for the record, was fine. Coach Park apologized to the helpers with donuts. He has eaten breakfast on rally day for nineteen years since."]}, "intro": "This story has MULTIPLE problems — and each one has its own source. Trace every chain.", "items": [{"t": "mc", "q": "The banner tore loose. What is the SOURCE of that problem?", "fb": "The banner fell because he kept adding weight past what the tape could carry — his own separate decision. Notice it does NOT trace back to skipped breakfast. Different problem, different chain.", "opts": [{"x": "He kept taping on decorations until the tape carried double its limit", "c": 1}, {"x": "He skipped breakfast, so by evening he was too tired to tape it well", "g": "wrong chain", "co": "Tempting — but walk it: does hunger hang decorations? Which decision put the weight on that tape line?"}, {"x": "The fight song was so loud the vibrations shook the tape loose", "g": "not in the text"}, {"x": "He snapped at the helpers, so they hung the banner in a hurry", "g": "wrong chain"}]}, {"t": "mc", "q": "The wagon wheel cracked. Trace its source — go as far back as the chain reaches.", "fb": "The wobble was the warning, but the SOURCE is that he waved it off — and he waved it off because he was rushing. Two links deep. Sources hide behind symptoms.", "opts": [{"x": "He waved off the wobble because he was rushing", "c": 1}, {"x": "The wheel wobbled during the practice run", "g": "symptom, not source", "co": "The wobble is the WARNING. The problem is what he did with the warning. Why did he wave it off?"}, {"x": "The gym floor was slippery from being waxed that morning", "g": "not in the text"}, {"x": "The wagon was old and its wheels were already worn out", "g": "not in the text"}]}, {"t": "mc", "q": "There was no final walkthrough. Trace THAT chain to its start.", "fb": "Guilt sent him to the bathroom, snapping caused the guilt, rushing-on-empty caused the snapping. The walkthrough time was spent being ashamed — a chain four links long, starting at an empty stomach.", "opts": [{"x": "Snapping at the helpers → guilt → ten minutes calming down → the walkthrough time was gone", "c": 1}, {"x": "He forgot the walkthrough was scheduled → no reminder → the time slipped past", "g": "not in the text"}, {"x": "The bathroom was far away → a long walk there and back → the walkthrough time was gone", "g": "detail"}, {"x": "The helpers hung the sign crooked → he got upset → the walkthrough time was gone", "g": "trigger, not chain", "co": "The crooked sign lit the fuse — but whose state made the fuse that short? Trace the snap backwards."}]}, {"t": "mc", "q": "“He was so hungry by evening.” What is hunger's role in this story?", "fb": "Hunger is a CONDITION, not a cause — it made every bad decision easier but directly caused none of the disasters. Detectives separate the weather from the events. (The banner didn't care how hungry he was.)", "opts": [{"x": "A condition that made the real causes worse — but the source of nothing by itself", "c": 1}, {"x": "The source of every problem that night — it caused all of them on its own", "g": "condition mistaken for cause", "co": "Did hunger tape the decorations? Check each problem's chain — does hunger appear as a LINK, or as background?"}, {"x": "A shiny detail with no role at all — it's only there to add color", "g": "underweights it", "co": "It's more than color — it's pushing on him all night. It's just not a LINK in any chain. What would you call that?"}, {"x": "The reason the banner fell, because he was too weak to tape it well", "g": "wrong chain"}]}, {"t": "mc", "q": "CAPSTONE: You can undo ONE early event. Which undo prevents the MOST problems?", "fb": "Eating breakfast defuses the whole rushing chain — the waved-off wobble, the snap, the guilt, the lost walkthrough. The banner still falls (its own chain), which is exactly the point: one undo can't fix independent chains. That's root-cause thinking, detective.", "opts": [{"x": "He eats breakfast — no running on empty, no rushing chain", "c": 1}, {"x": "He hangs fewer decorations — the tape holds and the banner stays up", "g": "fixes one chain only", "co": "That saves the banner — and ONLY the banner. Count what the other undo saves."}, {"x": "The helpers hang the sign straight — so he never snaps at them", "g": "removes a trigger, not the chain", "co": "With no crooked sign, he's still rushing on empty — something else lights the fuse. Which undo removes the fuse's shortness itself?"}, {"x": "The bathroom is closer to the gym, so he wastes less time walking", "g": "absurd-literal"}]}]}], "acts": [{"name": "Build the Driving Line", "setup": ["The incident report logs EVERYTHING from the last 24 hours — including plenty that has nothing to do with Turbo.", "First job: decide which events belong on the driving line at all. Then put the ones that do in order. Park the rest in the ‘true, but not this story’ pile."], "remind": "A driving event pulls the next event. If you can remove it and the case doesn't change, it's noise — true, but not this story.", "items": [{"t": "order", "q": "Build the case's driving line from the report. Not everything belongs on it!", "stickerLabel": "TRUE, BUT NOT THIS STORY", "fb": "Four links: normal Thursday → dark lamp → empty enclosure with a latched gate → the smudged note. Nachos, fire drills, floor wax — all true, all noise. Your line is clean, detective.", "pieces": [{"x": "Thursday 3:45 — Turbo fed and settled, lamp ON, all normal"}, {"x": "Friday 6:05 — Ms. Rivera finds the heat lamp OFF"}, {"x": "Friday 8:05 — enclosure empty, gate latched from outside, lettuce untouched"}, {"x": "A smudged, unreadable note sits inside the enclosure"}, {"x": "The cafeteria posts rally-day nachos late", "sticker": 1}, {"x": "A fire-drill reminder goes up for next week", "sticker": 1}, {"x": "The gym floor was waxed Tuesday", "sticker": 1}], "correct": [0, 1, 2, 3], "co": "Which events pull on each other? Ask of every card: if this hadn't happened, would the CASE change?", "stickerCo": "True fact — but cover it up. Does the mystery change at all? Then it's noise. Park it."}]}, {"name": "The Tension Line", "setup": ["Run the driving line on the meter. Remember: this case has no climax yet — your line should still be CLIMBING when the cards run out."], "remind": "The line climbs while the problem tightens. A case with no turn yet is a story with no climax yet — forcing the turn is the detective's job.", "items": [{"t": "meter", "q": "The case, one event at a time.", "fb": "Still climbing when the cards ran out — no peak, no comedown. Two slots on your storyboard stay locked until YOU force the turn.", "cards": [{"x": "Thursday afternoon: Turbo settled, lamp on — an ordinary day", "kind": "flat", "co": "The case's exposition — life before anything goes wrong."}, {"x": "A jacket is logged into lost-and-found off the courtyard bench", "kind": "flat", "co": "True — and does it tighten the problem? Watch the line. Noise stays flat."}, {"x": "The heat lamp is off on a cold morning — which it never is", "kind": "rise"}, {"x": "The enclosure is empty, but the gate is latched from outside", "kind": "rise"}, {"x": "The only note is smudged beyond reading", "kind": "rise"}]}]}, {"name": "The Conflict Itself", "setup": ["Last job on this board: pin the conflict — the problem every other event orbits."], "remind": "The conflict is the thing that makes everything after it necessary — not a reaction to it, not background around it.", "items": [{"t": "tap", "q": "Tap the sentence that IS the case's central conflict.", "fb": "Empty enclosure, latched gate, untouched breakfast — the impossible part is the problem. Postponements and wagons and menus all orbit around that one sentence.", "toks": ["Students arrive for pep rally setup and a fire-drill reminder is posted.", "The enclosure is EMPTY. The gate is latched from the outside. The morning lettuce is untouched.", "The pep rally is postponed to Monday.", "The cafeteria menu is rally-day nachos.", "Custodian Ms. Rivera unlocks the building at six as always."], "ok": [{"set": [1]}], "co": "Several of those are true and none of them matter except one. Which sentence makes every OTHER sentence necessary?"}]}]};
+  const $ = (id) => document.getElementById(id);
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} };
+
+  /* Haddad talks in short pieces: tap ▸ for the next one */
+  function talkSeq(raw, onEnd){
+    /* short lines ride together in one bubble; only longer talk gets a Next ▸ */
+    const lines = []; raw.forEach(t => { const last = lines[lines.length - 1]; if (last !== undefined && (last + " " + t).length <= 210) lines[lines.length - 1] = last + " " + t; else lines.push(t); });
+    let i = 0;
+    const show = () => {
+      say = lines[i]; const el = $("say"); el.textContent = lines[i];
+      if (i < lines.length - 1) { const b = document.createElement("button"); b.className = "speak more"; b.textContent = "Next ▸"; b.style.marginLeft = "8px"; b.onclick = () => { i++; show(); }; el.appendChild(document.createTextNode(" ")); el.appendChild(b); }
+      else if (onEnd) onEnd();
+      /* the screen's main button waits until she's finished */
+      setTimeout(() => { const g = $("go"); if (g) { g.disabled = i < lines.length - 1; g.title = g.disabled ? "Tap Next ▸ in Detective Haddad's bubble first" : ""; } }, 0);
+    };
+    show();
+  }
+  /* evidence: just the line that matters, with the full statement one tap away */
+  const evi = (label, key, full) => `<div class="evi"><div class="evl">${label}</div><mark class="hl">${key}</mark>${full ? `<details class="full"><summary>Read the full statement</summary>${full}</details>` : ""}</div>`;
+  $("speak").onclick = () => read(say);
+  const HELP = "A driving event is a link in the chain. Take it away and everything after it falls apart. A detail is decoration. Take it away and the story doesn't change. The source is the event that started a problem. Trace backwards: what made this happen? What made that happen? Every story climbs: exposition, inciting event, rising action, climax, resolution.";
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+
+  const BOARD = [["🗂️", "Get the facts", "Figure out what happened, in order — and which facts actually matter."], ["🎭", "Meet the people", "Learn who everyone is from what they DO."], ["🗺️", "Walk the scene", "Use WHERE and WHEN to see who could have been there."], ["🧪", "The clue lab", "Read between the lines of what people said."], ["💛", "Find the motive", "Figure out WHY it happened — and what the story means."], ["🏁", "Close the case", "Finish the story, start to end."]];
+  const board = (cur) => { $("board").innerHTML = `<div style="font-weight:800;font-size:13px;color:#AEB8E8;margin-bottom:6px">📌 THE CASE BOARD</div><div class="lst">${BOARD.map((b, i) => `<span class="st ${i < cur ? "done" : i === cur ? "now" : ""}">${i < cur ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div>${cur >= 0 ? `<div class="what">Today: <b>${BOARD[cur][1]}</b> — ${BOARD[cur][2]}</div>` : ""}`; };
+  board(-1);
+
+  /* ---------- question runners: the why stays up until he taps Next ---------- */
+  function mc(box, it, onDone){
+    let done = false;
+    const seed = [...it.q].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    window.__qn = (window.__qn || 0) + 1; const POS = [1, 3, 2, 1, 2, 3, 0, 3, 1, 2]; const ci = it.opts.findIndex(o => o.c); const ord = it.opts.map((o, i) => i).filter(i => i !== ci).sort((a, b) => ((Math.imul(a + 1, 2654435761) ^ seed) >>> 0) % 997 - ((Math.imul(b + 1, 2654435761) ^ seed) >>> 0) % 997); if (ci >= 0) ord.splice(Math.min(POS[window.__qn % POS.length], ord.length), 0, ci);
+    box.innerHTML = `<div class="q">${it.q}</div><div class="opts">${ord.map(i => `<button class="opt" data-i="${i}">${it.opts[i].x}</button>`).join("")}</div><div id="fbk"></div>`;
+    box.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      if (done) return;
+      const o = it.opts[+b.dataset.i];
+      if (o.c) { done = true; b.classList.add("right"); box.querySelectorAll(".opt").forEach(x => x.disabled = true);
+        box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Yes.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; }
+      else { b.classList.add("wrong"); b.disabled = true; const c = o.co || "Not this one. Reread the question — what is it really asking?"; box.querySelector("#fbk").innerHTML = `<div class="coach">🧭 ${c}</div>`; talk(c); }
+    });
+  }
+  function sortIt(box, it, onDone){
+    const where = {}; let sel = null, bad = [];
+    const cls = (k) => k === 0 ? "pos" : "exp";
+    const draw = (msg) => {
+      const left = it.pieces.map((p, i) => i).filter(i => !where[i]);
+      box.innerHTML = `<div class="q">${it.q}</div><div style="font-weight:700;color:var(--sub)">Tap a card, then tap 📌 Pin here under where it goes. Changed your mind? Tap ✕ to take a card back.</div>
+        <div class="pieces" style="margin-top:8px">${left.map(i => `<button class="piece${sel === i ? " sel" : ""}${bad.includes(i) ? " bad" : ""}" data-i="${i}">${it.pieces[i].x}</button>`).join("") || `<div style="font-weight:800;color:var(--ok)">All sorted.</div>`}</div>
+        <div class="bins" style="grid-template-columns:repeat(${it.bins.length},1fr)">${it.bins.map((bn, k) => `<div class="bin" style="cursor:default"><h4><span class="chip ${cls(k)}">${bn}</span></h4><button class="btn ${sel === null ? "ghost" : "go"} pinhere" data-b="${k}" style="width:100%;padding:8px 10px;font-size:14px" ${sel === null ? "disabled" : ""}>📌 Pin here</button>${it.pieces.map((p, i) => where[i] === bn ? `<div class="in" style="display:flex;gap:6px;align-items:flex-start;justify-content:space-between"><span>${p.x}</span><button data-r="${i}" aria-label="take this card back" title="Take it back" style="border:none;background:#FDE4E1;color:#B3281F;border-radius:8px;font-weight:800;cursor:pointer;padding:2px 7px;flex:none">✕</button></div>` : "").join("")}</div>`).join("")}</div>
+        ${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div class="row">${Object.keys(where).length ? '<button class="btn ghost" id="clr">↺ Clear the board</button>' : ""}${left.length ? "" : '<button class="btn go" id="chk">✓ Check</button>'}</div><div id="fbk"></div>`;
+      box.querySelectorAll(".piece").forEach(b => b.onclick = () => { sel = +b.dataset.i; draw(msg); });
+      box.querySelectorAll(".pinhere").forEach(b => b.onclick = () => { if (sel === null) return; where[sel] = it.bins[+b.dataset.b]; sel = null; bad = []; draw(); });
+      box.querySelectorAll("[data-r]").forEach(b => b.onclick = (e) => { e.stopPropagation(); delete where[+b.dataset.r]; draw(); });
+      const cl = box.querySelector("#clr"); if (cl) cl.onclick = () => { Object.keys(where).forEach(k => delete where[k]); sel = null; bad = []; draw(); };
+      const ck = box.querySelector("#chk"); if (ck) ck.onclick = () => {
+        const wrong = it.pieces.map((p, i) => i).filter(i => where[i] !== it.pieces[i].bin);
+        if (!wrong.length) { box.querySelectorAll(".row").forEach(r => r.remove()); box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Sorted.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; return; }
+        bad = wrong; wrong.forEach(i => delete where[i]); const c = it.pieces[wrong[0]].co || "Some cards came back. Use the cover-up test: hide the fact — does anything else in the story change?"; talk(c); draw(c);
+      };
+    };
+    draw();
+  }
+  function tapIt(box, it, onDone){
+    const right = it.ok[0].set; let done = false;
+    window.__tn = (window.__tn || 0) + 1; const TP = [2, 1, 3, 0, 2, 3, 1, 3, 2, 1]; const tc = okSets[0]; const tord = it.toks.map((t, i) => i).filter(i => i !== tc); if (tc >= 0 && tc < it.toks.length) tord.splice(Math.min(TP[window.__tn % TP.length], tord.length), 0, tc);
+    box.innerHTML = `<div class="q">${it.q}</div><div class="toks">${tord.map(i => `<button class="tok" data-i="${i}">${it.toks[i]}</button>`).join("")}</div><div id="fbk"></div>`;
+    box.querySelectorAll(".tok").forEach(b => b.onclick = () => {
+      if (done) return;
+      if (right.includes(+b.dataset.i)) { done = true; b.classList.add("right"); box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ That's it.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; }
+      else { b.classList.add("wrong"); const c = it.co || "Look again."; box.querySelector("#fbk").innerHTML = `<div class="coach">🧭 ${c}</div>`; talk(c); }
+    });
+  }
+  /* order: put the driving events in order, park the noise */
+  function orderIt(box, it, onDone){
+    const line = [], parked = [], hist = []; let msg = "";
+    /* cards come out shuffled, so he has to use the report's times to put them in order */
+    const mixed = it.pieces.map((p, i) => i).sort((a, b) => ((a * 7 + 3) % 11) - ((b * 7 + 3) % 11));
+    const draw = () => {
+      const left = mixed.filter(i => !line.includes(i) && !parked.includes(i));
+      box.innerHTML = `<div class="q">${it.q}</div><div style="font-weight:700;color:var(--sub)">For each card: add it to the driving line (in order), or park it as "${it.stickerLabel.toLowerCase()}."</div>
+        <div style="font-weight:800;margin-top:10px">🔗 The driving line</div><div class="line">${line.map((i, n) => `${n ? "→" : ""}<span class="lk">${it.pieces[i].x}</span>`).join(" ") || '<span style="color:var(--sub);font-weight:700">empty — add the first event</span>'}</div>
+        <div style="font-weight:800;margin-top:10px">🅿️ ${it.stickerLabel}</div><div class="park">${parked.map(i => `<span class="lk" style="background:#fff;border-color:#F1C84B">${it.pieces[i].x}</span>`).join(" ") || '<span style="color:#8A6A2A;font-weight:700">nothing parked yet</span>'}</div>
+        <div class="pieces" style="margin-top:10px">${left.map(i => `<div class="piece" style="cursor:default">${it.pieces[i].x}<div class="cardbtns"><button data-a="${i}" style="background:#EEE7FF;color:#3B2BA0">🔗 Add to the line</button><button data-p="${i}" style="background:#FFF4D6;color:#6B4E00">🅿️ Not this story</button></div></div>`).join("")}</div>
+        <div class="row">${line.length || parked.length ? '<button class="btn ghost" id="undo">↩ Undo</button>' : ""}${left.length ? "" : '<button class="btn go" id="chk">✓ Check my line</button>'}</div>
+        ${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div id="fbk"></div>`;
+      box.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { line.push(+b.dataset.a); hist.push("l"); msg = ""; draw(); });
+      box.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { parked.push(+b.dataset.p); hist.push("p"); msg = ""; draw(); });
+      const u = box.querySelector("#undo"); if (u) u.onclick = () => { const h = hist.pop(); if (h === "p") parked.pop(); else line.pop(); draw(); };
+      const ck = box.querySelector("#chk"); if (ck) ck.onclick = () => {
+        const noiseIn = line.find(i => it.pieces[i].sticker), mattersOut = parked.find(i => !it.pieces[i].sticker);
+        if (noiseIn !== undefined || mattersOut !== undefined) { msg = noiseIn !== undefined ? it.stickerCo : it.co; line.length = 0; parked.length = 0; hist.length = 0; talk(msg); return draw(); }
+        if (line.join() !== it.correct.join()) { msg = "Right events — but check the ORDER. Which one happened first? Use the times in the report."; line.length = 0; parked.length = 0; hist.length = 0; talk(msg); return draw(); }
+        box.querySelector(".row").innerHTML = ""; box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Clean line.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone;
+      };
+    };
+    draw();
+  }
+  /* meter: for each event, does the tension rise or stay flat? */
+  function meterIt(box, it, onDone){
+    const pts = [20]; let k = 0;
+    const svg = () => { const W = 520, H = 170, dx = (W - 40) / it.cards.length; let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><rect width="${W}" height="${H}" rx="12" fill="#0F1636"/><text x="12" y="20" font-family="Nunito" font-weight="800" font-size="12" fill="#AEB8E8">TENSION</text>`;
+      s += `<polyline points="${pts.map((p, i) => `${20 + i * dx},${H - 20 - p}`).join(" ")}" fill="none" stroke="#FFD93D" stroke-width="4" stroke-linejoin="round"/>` + pts.map((p, i) => `<circle cx="${20 + i * dx}" cy="${H - 20 - p}" r="6" fill="#FF8A3D" stroke="#fff" stroke-width="2"/>`).join(""); return s + `</svg>`; };
+    const draw = (msg) => {
+      if (k >= it.cards.length) { box.innerHTML = `<div class="q">${it.q}</div>${svg()}<div class="why"><b>✓ Still climbing.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; return; }
+      const c = it.cards[k];
+      box.innerHTML = `<div class="q">${it.q}</div>${svg()}<div class="fact new" style="margin-top:10px"><span class="ic">🃏</span><span>${c.x}</span></div><div class="q" style="font-size:17px">Does this make the problem worse — or does the line stay flat?</div>
+        <div class="row" style="margin-top:4px"><button class="btn go" data-k="rise">📈 Tension rises</button><button class="btn ghost" data-k="flat">➖ Stays flat</button></div>${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}`;
+      box.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+        if (b.dataset.k !== c.kind) { const m = c.co || (c.kind === "rise" ? "Does this make the mystery harder or scarier? Then the line goes up." : "Does this tighten the problem at all? If not, the line stays flat."); talk(m); return draw(m); }
+        pts.push(c.kind === "rise" ? pts[pts.length - 1] + 30 : pts[pts.length - 1]); if (c.co) talk(c.co); k++; draw();
+      });
+    };
+    draw();
+  }
+
+  /* read first: the questions wait until he's read the text; then the text fades to the side with a show/hide button */
+  function gate(box, start){
+    const two = box.closest(".two"); if (!two || box.dataset.gated) return start();
+    const cols = [...two.children], qcol = cols.find(c => c.contains(box)), dcol = cols.find(c => c !== qcol);
+    if (!dcol || !dcol.querySelector(".doc")) return start();
+    box.dataset.gated = 1; qcol.style.display = "none"; two.classList.add("solo");
+    const row = document.createElement("div"); row.className = "row"; row.innerHTML = '<button class="btn go">I\'ve read it — start the questions</button>'; two.after(row);
+    row.querySelector("button").onclick = () => {
+      row.remove(); qcol.style.display = ""; two.classList.remove("solo"); dcol.classList.add("faded");
+      const t = document.createElement("button"); t.className = "btn ghost showart"; t.textContent = "📄 Show the text"; dcol.prepend(t);
+      t.onclick = () => { dcol.classList.toggle("open"); t.textContent = dcol.classList.contains("open") ? "📄 Hide the text" : "📄 Show the text"; };
+      start(); window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  }
+  /* right-answer feedback pops up as a banner over a dimmed screen; Next closes it */
+  new MutationObserver((ms) => ms.forEach(m => m.addedNodes.forEach(n => {
+    if (n.nodeType !== 1) return;
+    const w = n.classList && n.classList.contains("why") ? n : n.querySelector && n.querySelector(".why");
+    if (!w || w.closest(".whyban")) return;
+    const row = w.nextElementSibling && w.nextElementSibling.classList.contains("row") ? w.nextElementSibling : null;
+    const ov = document.createElement("div"); ov.className = "whyban"; const card = document.createElement("div"); card.className = "card"; ov.appendChild(card);
+    card.appendChild(w); if (row) { card.appendChild(row); row.querySelectorAll("button").forEach(b => b.addEventListener("click", () => ov.remove(), { capture: true })); }
+    document.body.appendChild(ov); const b0 = card.querySelector("button"); if (b0) b0.focus();
+  }))).observe(document.getElementById("stage"), { childList: true, subtree: true });
+  const run = (box, items, onDone) => gate(box, () => runInner(box, items, onDone));
+  const runInner = (box, items, onDone) => { let k = 0; const one = () => { if (k >= items.length) return onDone(); const it = items[k++]; ({ sort: sortIt, tap: tapIt, order: orderIt, meter: meterIt }[it.t] || mc)(box, it, one); }; one(); };
+
+  new MutationObserver((ms) => ms.forEach(m => m.addedNodes.forEach(n => {
+    if (n.nodeType !== 1) return;
+    const w = n.classList && n.classList.contains("why") ? n : n.querySelector && n.querySelector(".why");
+    if (!w || w.closest(".whyban")) return;
+    const row = w.nextElementSibling && w.nextElementSibling.classList.contains("row") ? w.nextElementSibling : null;
+    const ov = document.createElement("div"); ov.className = "whyban"; const card = document.createElement("div"); card.className = "card"; ov.appendChild(card);
+    card.appendChild(w); if (row) { card.appendChild(row); row.querySelectorAll("button").forEach(b => b.addEventListener("click", () => ov.remove(), { capture: true })); }
+    document.body.appendChild(ov); const b0 = card.querySelector("button"); if (b0) b0.focus();
+  }))).observe(document.getElementById("stage"), { childList: true, subtree: true });
+  function readThenAsk(S, doc, start){
+    S.innerHTML = doc + `<div class="row"><button class="btn go" id="go">I've read it — start the questions</button></div>`;
+    $("go").onclick = () => {
+      S.innerHTML = `<div class="two"><div class="faded" id="fd"><button class="btn ghost showart" id="sa">📄 Show the file</button>${doc}</div><div id="qs"></div></div>`;
+      $("sa").onclick = () => { const f = $("fd"); f.classList.toggle("open"); $("sa").textContent = f.classList.contains("open") ? "📄 Hide the file" : "📄 Show the file"; };
+      start($("qs")); window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  }
+  const docHTML = (d) => `<div class="doc"><div class="lab">${d.label || ""}</div><h3>📄 ${d.title}</h3>${d.paras.map(p => `<p>${p}</p>`).join("")}</div>`;
+
+  /* the story mountain, with the background story's events */
+  const MT = [["Exposition", "Thirty years ago, the school is building a new gym. Rosa spots a tortoise by the fence.", 300, 200], ["Inciting event", "The crew and the principal want to call animal control.", 155, 168], ["Rising action", "Rosa fights back — a petition, research, 412 signatures.", 240, 112], ["Climax", "Mr. Whitfield reads the petition and makes Rosa a deal.", 330, 40], ["Resolution", "Turbo stays. The students run the care roster — and a tradition begins.", 440, 150]];
+  function mountain(n){
+    let s = `<svg viewBox="0 0 560 240" style="width:100%;max-width:620px;height:auto;display:block;margin:0 auto" role="img" aria-label="story mountain"><rect width="560" height="240" rx="14" fill="#EEF0FF"/>
+      <polyline points="40,210 155,180 240,124 330,52 440,162 520,200" fill="none" stroke="#2D3B78" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const at = [[40, 210], [155, 180], [240, 124], [330, 52], [440, 162]];
+    MT.forEach((m, i) => { const [x, y] = at[i]; const on = i < n; s += `<circle cx="${x}" cy="${y}" r="9" fill="${on ? "#FFD93D" : "#C9CFE8"}" stroke="#2D3B78" stroke-width="2"/>${on ? `<text x="${x + [0, 0, -78, 0, 62][i]}" y="${y + [26, 26, -6, -16, 30][i]}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="14" fill="#2D3B78">${m[0]}</text>` : ""}`; });
+    return s + `</svg>`;
+  }
+
+  const JOBS = ["meet", "plan", "background", "mountain", "report", "chain", "source", "trainIntro", "t1", "t2", "t3", "files", "a1", "a2", "a3", "wrap1", "wrap2"];
+  let j = 0;
+  const steps = () => { window.__setJob && window.__setJob(JOBS[j]); if (j === JOBS.length - 1 && !window.__doneSent) { window.__doneSent = 1; window.casePost && window.casePost({ type: "done" }); if ("timeline" === "close") window.casePost && window.casePost({ type: "gallery" }); } $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = () => { j++; render(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const head = (t, s) => `<div class="box" style="margin-bottom:12px"><h3>${t}</h3><div style="font-weight:700;line-height:1.6">${s}</div></div>`;
+  const goBtn = (t) => `<div class="row"><button class="btn go" id="go">${t}</button></div>`;
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "meet") {
+      talkSeq(["Hi, detective. I'm Detective Haddad.", "Turbo, the school's tortoise for thirty years, vanished the morning of the pep rally.", "I need a detective to work this case with me — and that's you."]);
+      S.innerHTML = head("🐢 The Case of the Missing Mascot", "Turbo vanished the morning of the pep rally. The rally is postponed until Monday.") + goBtn("🕵️ Take the case");
+      $("go").onclick = () => { board(0); next(); }; return;
+    }
+    if (job === "plan") {
+      talk("Every case gets solved in steps. Here are ours.");
+      S.innerHTML = `<div class="box"><h3>📌 How we'll solve it</h3><div style="display:grid;gap:8px">${BOARD.map((b, i) => `<div style="display:flex;gap:10px;align-items:flex-start;font-weight:700"><span style="font-size:22px">${b[0]}</span><span><b>${b[1]}</b> — ${b[2]}</span></div>`).join("")}</div></div>` + goBtn("Start step 1");
+      $("go").onclick = next; return;
+    }
+    if (job === "background") {
+      talkSeq(["Every case starts with background.", "Read Turbo's story — who he is, and why a whole school cares."]);
+      S.innerHTML = docHTML(D.prequel) + goBtn("I've read it");
+      $("go").onclick = next; return;
+    }
+    if (job === "mountain") {
+      let n = 0;
+      const msgs = ["That background file is a complete story. Every story has the same shape — a mountain.", "EXPOSITION: the beginning. Life before the problem.", "INCITING EVENT: the problem shows up.", "RISING ACTION: the problem gets bigger.", "CLIMAX: the turn. It decides how things end.", "RESOLUTION: the new normal after."];
+      const draw = () => {
+        talk(msgs[n]);
+        S.innerHTML = `${mountain(n)}<div style="display:grid;gap:6px;margin-top:10px">${MT.slice(0, n).map(m => `<div class="fact" style="margin:0"><b style="min-width:120px">${m[0]}</b><span>${m[1]}</span></div>`).join("")}</div>` + goBtn(n < 5 ? `⛰️ Next: ${MT[n][0]}` : "Got it");
+        $("go").onclick = () => { if (n < 5) { n++; draw(); } else { talkSeq(["Our case is a story too.", "But right now, it only has a beginning. Finding the rest is our job."]); S.querySelector("#go").textContent = "Show me the case"; S.querySelector("#go").onclick = next; } };
+      };
+      draw(); return;
+    }
+    if (job === "report") {
+      talkSeq(["Here's the incident report from Friday morning.", "Real reports are messy — they log EVERYTHING, even things that don't matter."]);
+      S.innerHTML = docHTML(D.incident) + goBtn("I've read it");
+      $("go").onclick = next; return;
+    }
+    if (job === "chain") {
+      talkSeq(["So which facts matter? Think of a story as a chain.", "A driving event is a link. A detail is decoration."]);
+      S.innerHTML = `<div class="two"><div class="box"><h3>🔗 Driving event</h3><div style="font-weight:700;line-height:1.6">Take it away, and everything after it falls apart.</div><div class="remind">Rosa's 412 signatures → no signatures, no deal, no Turbo.</div></div>
+        <div class="box"><h3>✨ Detail</h3><div style="font-weight:700;line-height:1.6">Take it away, and the story doesn't change.</div><div class="remind">Named "Speedy" instead of "Turbo" → nothing changes.</div></div></div>` + goBtn("Got it");
+      $("go").onclick = next; return;
+    }
+    if (job === "source") {
+      talkSeq(["Every problem has a SOURCE — the event that started it.", "To find it, trace backwards: what made this happen? And what made THAT happen?"]);
+      S.innerHTML = `<div class="box"><h3>🔍 The source test</h3><div style="font-weight:700;line-height:1.6">The source isn't always the loudest moment, or the closest one.<br>Keep asking <b>"what made that happen?"</b> until you reach the start.</div></div>` + goBtn("Got it");
+      $("go").onclick = next; return;
+    }
+    if (job === "trainIntro") {
+      talkSeq(["Before I hand you Turbo's real case file, some detective training.", "Three quick drills. Pass them, and the real file is yours."]);
+      S.innerHTML = head("🎓 Detective training", "1 · <b>The What-If Machine</b> — change one event. What breaks?<br>2 · <b>Drivers vs. details</b> — sort the facts.<br>3 · <b>Find every source</b> — trace each problem back.") + goBtn("Start drill 1");
+      $("go").onclick = next; return;
+    }
+    if (job === "t1") {
+      talkSeq(["Drill 1: the What-If Machine.", "Change one event in Turbo's story. Does the chain break, or hold?"]);
+      S.innerHTML = `<div class="remind" style="margin-top:0">🔗 Driving event: remove it and the story falls apart · ✨ Detail: remove it and nothing changes</div><div id="qs"></div>`;
+      run($("qs"), D.sets[0].items, next); return;
+    }
+    if (job === "t2") {
+      talkSeq(["Drill 2: read the file, then sort.", "Tip: cover a fact with your hand. Does anything else change?"]);
+      readThenAsk(S, `${docHTML(D.sets[1].doc)}`, (box) => run(box, D.sets[1].items, next)); return;
+    }
+    if (job === "t3") {
+      talkSeq(["Last drill: Coach Park's very first pep rally.", "It has several problems. Trace each one back to its source."]);
+      readThenAsk(S, `${docHTML(D.sets[2].doc)}`, (box) => run(box, D.sets[2].items, next)); return;
+    }
+    if (job === "files") {
+      talkSeq(["Training complete — you're ready.", "Three jobs with the real report."]);
+      S.innerHTML = head("📂 The real case file", "1 · <b>Build the driving line</b> — which events matter, in order?<br>2 · <b>The tension line</b> — watch the problem get worse.<br>3 · <b>The conflict</b> — the one problem the whole case is about.") + goBtn("Start job 1");
+      $("go").onclick = next; return;
+    }
+    if (["a1", "a2", "a3"].includes(job)) {
+      const act = D.acts[+job[1] - 1];
+      talkSeq(act.setup);
+      S.innerHTML = `<div class="two"><div>${docHTML(D.incident)}</div><div><div class="remind" style="margin-top:0">${act.remind}</div><div id="qs"></div></div></div>`;
+      run($("qs"), act.items, next); return;
+    }
+    if (job === "wrap1") {
+      talkSeq(["Great work, detective. Here's our case so far.", "The climax and resolution stay locked until we solve it."]);
+      S.innerHTML = `<div class="box"><h3>⛰️ Our case so far</h3>${mountain(3)}<div style="display:grid;gap:6px;margin-top:10px">
+          <div class="fact" style="margin:0"><b style="min-width:120px">Exposition</b><span>Thursday: an ordinary day, lamp on.</span></div>
+          <div class="fact" style="margin:0"><b style="min-width:120px">Inciting event</b><span>The heat lamp goes dark.</span></div>
+          <div class="fact" style="margin:0"><b style="min-width:120px">Rising action</b><span>Friday: empty enclosure, latched gate, ruined note.</span></div>
+          <div class="fact" style="margin:0;opacity:.6"><b style="min-width:120px">🔒 Climax</b><span>Locked</span></div>
+          <div class="fact" style="margin:0;opacity:.6"><b style="min-width:120px">🔒 Resolution</b><span>Locked</span></div></div></div>` + goBtn("What's next?");
+      $("go").onclick = next; return;
+    }
+    board(1);
+    talkSeq(["Next step: meet the people.", "Before we figure out who did what, we need to know who they ARE."]);
+    S.innerHTML = head("🎭 Next: meet the people", "Five people were close to Turbo that night.");
+  }
+  talk("Opening the case file…");
+  setTimeout(render, 900);
+})();
+</script>
+<script>
+/* __bannerfix__ inside the app, a page is shown at its full height, so a centered banner could land far from the question: put it next to the question and scroll there */
+(function(){
+  if (window.parent === window) return;
+  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+    if (n.nodeType !== 1 || !n.classList || !n.classList.contains("whyban")) return;
+    var qs = document.querySelectorAll("#qs, .q"); var a = qs.length ? qs[qs.length - 1] : null;
+    var y = a ? Math.max(0, a.getBoundingClientRect().top + window.scrollY - 20) : 0;
+    n.style.alignItems = "flex-start"; n.style.position = "absolute"; n.style.minHeight = document.documentElement.scrollHeight + "px";
+    var card = n.querySelector(".card"); if (card) card.style.marginTop = y + "px";
+    try { parent.postMessage({ type: "scrollY", y: y }, "*"); } catch (e) {}
+  }); }); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+})();
+</script></body>
+</html>

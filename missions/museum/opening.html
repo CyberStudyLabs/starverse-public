@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Museum Wing — Opening Night</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F6F0E4; --bg2:#F5F8FF; --card:#FFFFFF; --ink:#1E2340; --sub:#5A5F7A; --accent:#9A6B12;
+  --neb:#6832F6; --mint:#2FB673; --ok:#127A4A; --no:#B3281F; --star:#FFD93D; --soft:#F1E8D4; --lilac:#EEF0FF;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ color-scheme:dark; --bg:#1B1A24; --bg2:#141C33; --card:#FFFDF8; } }
+:root[data-theme="dark"]{ color-scheme:dark; --bg:#1B1A24; --bg2:#141C33; --card:#FFFDF8; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+*{ box-sizing:border-box; }
+body{ margin:0; min-height:100%; background:linear-gradient(180deg,var(--bg),var(--bg2)); color:var(--ink); font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:960px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:var(--accent); line-height:1.05; }
+.sub{ font-weight:800; color:var(--sub); margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.board{ background:#fff; border:2px solid #E5D8BC; border-radius:16px; padding:10px 12px; margin:8px 0 10px; }
+.board .lst{ display:flex; gap:6px; flex-wrap:wrap; }
+.board .st{ display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; color:var(--sub); background:var(--soft); }
+.board .st.done{ color:var(--ok); } .board .st.now{ background:var(--accent); color:#fff; }
+.board .what{ margin-top:8px; font-weight:700; font-size:15px; } .board .what b{ color:var(--accent); }
+.steps{ display:flex; gap:6px; margin:4px 0 12px; }
+.dot{ width:16px; height:16px; border-radius:50%; background:#E5D8BC; } .dot.now{ background:var(--star); outline:3px solid var(--accent); } .dot.done{ background:var(--mint); }
+.talk > svg{ flex:0 0 auto; background:#FBF3DF; border:2px solid #E9CF8E; border-radius:18px; padding:4px 3px 0; box-sizing:content-box; }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.bubble{ position:relative; flex:1; background:var(--card); border-radius:18px; padding:12px 16px; font-weight:700; font-size:18px; line-height:1.45; box-shadow:0 4px 14px rgba(40,30,10,.12); }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--card); transform:rotate(45deg); }
+.speak{ border:none; background:var(--soft); color:#7A520A; border-radius:999px; padding:5px 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; margin-top:6px; }
+.panel{ background:var(--card); border-radius:22px; padding:16px; box-shadow:0 4px 14px rgba(40,30,10,.10); }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--soft); color:#7A520A; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.fb{ font-weight:800; font-size:16px; min-height:22px; margin-top:8px; text-align:center; } .fb.ok{ color:var(--ok); } .fb.no{ color:var(--no); }
+.center{ text-align:center; }
+.q{ font-weight:800; font-size:19px; text-align:center; margin-top:12px; }
+.instr{ font-weight:800; font-size:18px; text-align:center; color:#6B4A0C; background:#FBF3DF; border:2px solid #E9CF8E; border-radius:14px; padding:10px 14px; margin:14px auto 0; max-width:680px; }
+.probline{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:30px; text-align:center; margin:14px 0 12px; display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; }
+.order{ display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap; background:#fff; border:3px solid #E5D8BC; border-radius:18px; padding:12px 16px; }
+.order .em{ font-size:40px; } .order .big{ font-family:'Baloo 2'; font-weight:800; font-size:24px; }
+.stage2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px; } @media (max-width:760px){ .stage2{ grid-template-columns:1fr; } }
+.box{ background:#fff; border:3px solid #E5D8BC; border-radius:18px; padding:12px; } .box h3{ margin:0 0 6px; font-size:17px; }
+.cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
+.rcard{ border:3px solid #E5D8BC; background:#fff; border-radius:16px; padding:14px; text-align:left; cursor:pointer; font-family:inherit; color:var(--ink); }
+.rcard.on{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.2); } .rcard .em{ font-size:38px; } .rcard b{ display:block; font-size:18px; margin-top:4px; }
+.rcard:focus-visible{ outline:4px solid var(--neb); }
+.tchip{ border:3px solid #E5D8BC; background:#fff; border-radius:999px; padding:8px 14px; font-family:inherit; font-weight:800; cursor:pointer; color:var(--ink); }
+.tchip.on{ border-color:var(--neb); background:#EEE7FF; }
+.choice{ border:3px solid #E5D8BC; background:#fff; border-radius:14px; padding:9px 16px; font-family:'Baloo 2','Nunito',sans-serif; font-size:19px; font-weight:800; color:var(--ink); cursor:pointer; }
+.choice.right{ border-color:#2FB673; background:#DDF6E8; } .choice.wrong{ border-color:var(--no); background:#FDE4E1; }
+.choice:focus-visible{ outline:4px solid var(--neb); outline-offset:2px; }
+/* stacked fractions */
+.fr{ display:inline-flex; flex-direction:column; align-items:center; line-height:1; vertical-align:middle; font-family:'Baloo 2'; font-weight:800; }
+.fr .n{ padding:0 3px 2px; border-bottom:3px solid currentColor; } .fr .d{ padding:2px 3px 0; }
+/* fraction bars */
+.bars{ display:flex; flex-direction:column; gap:8px; align-items:center; }
+.bar{ display:flex; width:min(560px,100%); height:54px; border:3px solid #14302A; border-radius:8px; overflow:hidden; background:#fff; }
+.bar .pc{ flex:1; border-right:2px solid #14302A; display:flex; align-items:center; justify-content:center; font-family:'Baloo 2'; font-weight:800; font-size:16px; color:#6B4A0C; cursor:default; }
+.bar .pc:last-child{ border-right:none; } .bar .pc.on{ background:#8FE3CF; } .bar .pc.counted{ background:#FFD93D; } .bar .pc.sub{ background:#C9B8FF; }
+.bar.tap .pc{ cursor:pointer; }
+.barlab{ font-weight:800; color:var(--sub); font-size:14px; width:min(560px,100%); text-align:left; }
+.cutter{ display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:8px; }
+.cutter button{ min-width:46px; height:44px; border:none; border-radius:12px; background:var(--lilac); font-family:'Baloo 2'; font-weight:800; font-size:20px; cursor:pointer; color:var(--ink); }
+.cutter button.on{ background:var(--neb); color:#fff; }
+/* number pad */
+.screen{ font-family:'Baloo 2'; font-size:34px; font-weight:800; min-width:150px; height:58px; border-radius:14px; background:var(--lilac); border:3px solid #D7DCF5; display:inline-flex; align-items:center; justify-content:center; color:var(--neb); padding:0 12px; }
+.numpad{ display:inline-grid; grid-template-columns:repeat(5,50px); gap:6px; margin-top:8px; }
+.key{ height:46px; border:none; border-radius:12px; background:var(--lilac); font-family:'Baloo 2'; font-size:22px; font-weight:800; cursor:pointer; color:var(--ink); }
+.key.wide{ grid-column:span 2; } .key.go{ background:var(--neb); color:#fff; } .key:focus-visible{ outline:3px solid var(--neb); }
+/* equation builder */
+.eqrow{ display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+.eslot{ min-width:70px; height:76px; border:3px dashed #E9CF8E; border-radius:14px; background:#FFFBF1; display:flex; align-items:center; justify-content:center; font-size:28px; cursor:pointer; color:var(--ink); font-family:'Baloo 2'; font-weight:800; }
+.eslot.fill{ border-style:solid; border-color:var(--accent); background:#fff; } .eslot:focus-visible{ outline:3px solid var(--neb); }
+.eqsign{ font-family:'Baloo 2'; font-weight:800; font-size:32px; }
+.tilebank{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
+.etile{ min-width:62px; height:70px; border:none; border-radius:12px; background:#FFF4D6; font-family:'Baloo 2'; font-weight:800; font-size:26px; cursor:pointer; color:var(--ink); display:inline-flex; align-items:center; justify-content:center; padding:0 10px; }
+.etile.op{ background:#EDE7FF; color:var(--neb); } .etile.sel{ outline:4px solid var(--neb); transform:translateY(-3px); } .etile:disabled{ opacity:.3; }
+.check{ border:3px solid #E5D8BC; background:#fff; border-radius:16px; padding:12px; margin-top:10px; }
+.check.ok{ border-color:#2FB673; background:#F1FBF5; } .check.fix{ border-color:#FF8A3D; background:#FFF4EA; }
+.help-card{ position:fixed; inset:0; background:rgba(10,30,25,.55); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--card); border-radius:22px; padding:18px; max-width:600px; width:100%; }
+.okbanner{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(10,40,30,.25); z-index:30; }
+.okbanner .card{ background:#127A4A; color:#fff; border-radius:24px; padding:22px 36px; text-align:center; box-shadow:0 12px 40px rgba(0,0,0,.25); animation:pop .25s ease-out; min-width:260px; }
+.okbanner .card .t{ font-family:'Baloo 2'; font-weight:800; font-size:40px; line-height:1; }
+.okbanner .card .s{ font-weight:800; font-size:16px; margin-top:4px; opacity:.9; }
+.okbanner .bar2{ height:8px; background:rgba(255,255,255,.3); border-radius:99px; margin-top:12px; overflow:hidden; }
+.okbanner .bar2 i{ display:block; height:100%; width:0; background:#7CFBB2; animation:fill linear forwards; }
+@keyframes pop{ from{ transform:scale(.8); opacity:0; } to{ transform:scale(1); opacity:1; } }
+@keyframes fill{ to{ width:100%; } }
+.scratch{ display:flex; gap:10px; align-items:center; background:#FFF7DB; border:2px solid #FFD93D; border-radius:14px; padding:10px 14px; font-weight:800; margin-top:12px; color:#6B5000; }
+.nameinput{ font-family:'Baloo 2'; font-weight:800; font-size:26px; padding:10px 16px; border:3px solid #CFE7E0; border-radius:14px; width:min(360px,100%); text-align:center; color:#14302A; background:#FFFFFF; color-scheme:light; caret-color:#6832F6; }
+.nameinput::placeholder{ color:#7A8C86; }
+.nameinput:focus{ outline:none; border-color:var(--neb); }
+@media (prefers-reduced-motion: reduce){ .okbanner .card{ animation:none; } .okbanner .bar2 i{ animation:none; width:100%; } }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>🎟️ Opening <span style="color:#6832F6">Night</span></h1><div class="sub" id="subt">Museum Wing · opening night</div></div>
+    <button class="btn ghost help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="66" height="80" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M11 82 Q11 55 35 52 Q59 55 59 82 Z" fill="#2D3B78"/>
+      <path d="M29 53 L35 66 L41 53 Z" fill="#FFFFFF"/><path d="M33.5 56 L35 70 L36.5 56 Z" fill="#9A6B12"/>
+      <rect x="30" y="44" width="10" height="10" rx="3" fill="#EAC59E"/>
+      <ellipse cx="35" cy="34" rx="14" ry="15.5" fill="#EAC59E"/>
+      <path d="M20 31 Q20 15 36 15 Q51 16 50 31 Q46 22 36 23 Q27 22 20 31Z" fill="#141414"/>
+      <rect x="23.5" y="31" width="10" height="7.5" rx="2.5" fill="none" stroke="#1E2340" stroke-width="1.8"/><rect x="36.5" y="31" width="10" height="7.5" rx="2.5" fill="none" stroke="#1E2340" stroke-width="1.8"/><line x1="33.5" y1="34" x2="36.5" y2="34" stroke="#1E2340" stroke-width="1.8"/>
+      <circle cx="28.5" cy="35" r="1.9" fill="#1E1E1E"/><circle cx="41.5" cy="35" r="1.9" fill="#1E1E1E"/>
+      <path d="M30 42.5 Q35 46 40 42.5" stroke="#8A4A36" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--accent)">Field briefing</div>
+    <p style="font-weight:700;font-size:17px;line-height:1.55;margin:8px 0">🪢 <b>Perimeter</b> goes around → feet. 🟥 <b>Area</b> covers → square feet. 📦 <b>Volume</b> fills → cubic units (l × w × h).<br>🔷 A shape belongs to <b>every</b> family whose card it matches.<br>📒 A ledger <b>adds</b> money in and <b>subtracts</b> money out.</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+<script>try{var __h=location.hash.slice(1);window.MUSEUM=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.MUSEUM={};}</script><script>
+(function(){
+  window.museumPost = function(m){ try { m.__museum = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var cur = null, miss = 0, seen = new WeakMap();
+  Object.defineProperty(window, "__job", { configurable: true, get: function(){ return cur; }, set: function(v){
+    if (v === cur) return;
+    if (cur) window.museumPost({ type: "log", job: cur, ok: miss === 0 });
+    cur = v; miss = 0;
+  } });
+  function check(el){
+    if (!el || !el.classList || !el.classList.contains("fb")) return;
+    var txt = (el.textContent || "").trim(), sig = el.className + "|" + txt;
+    if (!txt || seen.get(el) === sig) return; seen.set(el, sig);
+    if (el.classList.contains("no")) miss++;
+  }
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){
+      if (m.type === "attributes") check(m.target);
+      else if (m.type === "characterData") check(m.target.parentElement);
+      m.addedNodes && m.addedNodes.forEach(function(n){ if (n.nodeType === 1) { check(n); n.querySelectorAll && n.querySelectorAll(".fb").forEach(check); } else check(n.parentElement); });
+    }); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"], characterData: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.museumPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const HELP = "Perimeter goes around — feet. Area covers — square feet. Volume fills — cubic units: length × width × height. A shape belongs to every family whose card it matches. A ledger adds money in and subtracts money out.";
+  const $ = (id) => document.getElementById(id);
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} };
+  $("speak").onclick = () => read(say);
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+  const BOARD = [["📐", "The floor plan"], ["🔷", "The shape hall"], ["📦", "The display cases"], ["💵", "Payday"], ["🛍️", "Gift shop & budget"], ["🎟️", "Opening night"]];
+  const showBoard = (cur, why) => { $("board").innerHTML = `<div style="font-weight:800;font-size:13px;color:var(--sub);margin-bottom:6px">🏛️ BUILDING THE NEW WING</div><div class="lst">${BOARD.map((b, i) => `<span class="st ${i < cur ? "done" : i === cur ? "now" : ""}">${i < cur ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div><div class="what">Today: <b>${BOARD[cur][1]}</b> — ${why}</div>`; };
+  /* exhibit themes: same math, different wing */
+  const THEMES = {
+    egypt:    { name: "Ancient Egypt", em: "🏺", room: "Tomb Gallery", star: "golden mask", starEm: "👑", names: ["Secrets of the Nile", "The Pharaoh's Treasures", "Sands of Time"] },
+    space:    { name: "Space", em: "🚀", room: "Rocket Hall", star: "moon rock", starEm: "🌑", names: ["Journey to the Stars", "Beyond the Moon", "Mission: Galaxy"] },
+    ocean:    { name: "Ocean", em: "🐙", room: "Deep Sea Room", star: "giant pearl", starEm: "🦪", names: ["Into the Deep", "Secrets of the Sea", "The Coral Kingdom"] },
+    dinos:    { name: "Dinosaurs", em: "🦖", room: "Fossil Hall", star: "T. rex tooth", starEm: "🦷", names: ["Age of Giants", "Dino Discovery", "The Fossil Files"] },
+  };
+  const fr = (n, d, cls = "") => d === 1 ? `<span class="${cls}">${n}</span>` : `<span class="fr ${cls}"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+  const frTxt = (n, d) => d === 1 ? `${n}` : `${n}/${d}`;
+  const frSay = (n, d) => { const W = { 2: "half", 3: "third", 4: "fourth", 5: "fifth", 6: "sixth", 8: "eighth", 10: "tenth", 12: "twelfth", 16: "sixteenth", 24: "twenty-fourth" }; return `${n === 1 ? "one" : n} ${W[d] || d + "th"}${n === 1 ? "" : "s"}`; };
+  function pad(box, { max = 4, onEnter, label = "" }){
+    let v = "";
+    const draw = () => {
+      box.innerHTML = `<div class="center"><div class="screen" aria-live="polite">${v || "&nbsp;"}${label && v ? `<span style="font-size:18px;margin-left:6px">${label}</span>` : ""}</div></div>
+        <div class="center"><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button class="key" data-d="${d}">${d}</button>`).join("")}<button class="key" data-d="del" aria-label="erase">⌫</button><button class="key wide go" data-d="ok">✓ Check</button></div></div><div class="fb no pf"></div>`;
+      box.querySelectorAll(".key").forEach(k => k.onclick = () => {
+        const d = k.dataset.d;
+        if (d === "del") { v = v.slice(0, -1); return draw(); }
+        if (d === "ok") { if (!v) return; const r = onEnter(+v); if (typeof r === "string") { v = ""; draw(); box.querySelector(".pf").textContent = r; talk(r); } return; }
+        if (v.length < max) { v = (v + d).replace(/^0+(\d)/, "$1"); draw(); }
+      });
+    };
+    draw();
+  }
+  function choose(box, opts, right, hint, onRight, yay){
+    box.innerHTML = `<div class="row">${opts.map((o, i) => `<button class="choice" data-i="${i}">${o.html || o}</button>`).join("")}</div><div class="fb fbP"></div>`;
+    const fb = box.querySelector(".fbP"), key = (o) => o.key || o;
+    box.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+      const o = opts[+b.dataset.i];
+      if (key(o) === right) { b.classList.add("right"); fb.className = "fb fbP ok"; fb.textContent = "✓"; box.querySelectorAll(".choice").forEach(x => x.disabled = true); talk(yay); onRight(); }
+      else { b.classList.add("wrong"); fb.className = "fb fbP no"; fb.textContent = typeof hint === "function" ? hint(key(o)) : hint; talk(fb.textContent); }
+    });
+  }
+  /* fraction bars: wholes cut into pieces */
+  function barsHTML(wholes, cut, { on = 0, counted = 0, tap = false, labels = true, sub = 0 } = {}){
+    let k = 0, out = "";
+    for (let w = 0; w < wholes; w++) {
+      out += `${labels ? `<div class="barlab">${wholes > 1 ? `whole ${w + 1}` : "1 whole"}</div>` : ""}<div class="bar${tap ? " tap" : ""}">`;
+      for (let p = 0; p < cut; p++, k++) out += `<div class="pc${k < counted ? " counted" : k < on ? " on" : ""}" data-k="${k}">${k < counted ? k + 1 : ""}</div>`;
+      out += `</div>`;
+    }
+    return `<div class="bars">${out}</div>`;
+  }
+  /* build-the-equation: tap a tile, then tap a slot */
+  function eqBuild(box, { slots, tiles, check, hint, onRight }){
+    // slots: array of "slot" | text between ; tiles: [{k, html}]
+    const fill = {}; let sel = null, miss = 0;
+    const draw = (msg) => {
+      box.innerHTML = `<div class="eqrow">${slots.map((s, i) => s === "slot" ? `<button class="eslot${fill[i] ? " fill" : ""}" data-i="${i}" aria-label="empty spot">${fill[i] ? tiles.find(t => t.k === fill[i]).html : ""}</button>` : `<span class="eqsign">${s}</span>`).join("")}</div>
+        <div class="tilebank">${tiles.map(t => `<button class="etile${t.op ? " op" : ""}${sel === t.k ? " sel" : ""}" data-k="${t.k}" ${Object.values(fill).includes(t.k) ? "disabled" : ""}>${t.html}</button>`).join("")}</div>
+        <div class="row"><button class="btn ghost" id="eqc">Clear</button><button class="btn go" id="eqk" ${slots.every((s, i) => s !== "slot" || fill[i]) ? "" : "disabled"}>✓ Check my equation</button></div><div class="fb no">${msg || ""}</div>`;
+      box.querySelectorAll(".etile").forEach(b => b.onclick = () => { sel = sel === b.dataset.k ? null : b.dataset.k; draw(); });
+      box.querySelectorAll(".eslot").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (sel) { fill[i] = sel; sel = null; } else delete fill[i]; draw(); });
+      box.querySelector("#eqc").onclick = () => { for (const k in fill) delete fill[k]; draw(); };
+      box.querySelector("#eqk").onclick = () => {
+        const seq = slots.map((s, i) => s === "slot" ? fill[i] : null).filter(Boolean);
+        if (check(seq)) return onRight(seq);
+        miss++; const m = hint(seq, miss); talk(m); draw(m);
+      };
+    };
+    draw();
+  }
+  /* big "correct" banner during every pause; blocks taps so double-clicks can't skip ahead */
+  function pause(ms, cb, big){
+    const said = ($("say") && $("say").textContent || "").trim();
+    const msg = said && !/…$/.test(said) ? said : (big ? "Next step coming up…" : "Nice work — moving on…");
+    const t = Math.max(ms, Math.min(6000, 1400 + msg.length * 38));
+    const el = document.createElement("div"); el.className = "okbanner";
+    el.innerHTML = `<div class="card"><div class="t">${big ? "✓ Step complete!" : "✓ Correct!"}</div><div class="s" style="font-size:19px;max-width:520px;line-height:1.4;margin:8px auto 0">${msg}</div><div class="bar2"><i style="animation-duration:${t - 150}ms"></i></div></div>`;
+    document.body.appendChild(el);
+    setTimeout(() => { el.remove(); window.__lastBanner = Date.now(); cb(); }, t);
+  }
+
+  const SCRATCH = `<div class="scratch"><span style="font-size:26px">📝</span>Grab a pencil and scratch paper — you'll want them for the math.</div>`;
+  const BAD = ["poop", "butt", "stupid", "dumb", "hate", "kill", "fart", "damn", "hell", "crap"];
+  function nameBox(box, { label, ideas, onDone }){
+    box.innerHTML = `<div class="q" style="margin-top:0">${label}</div><div class="center" style="margin-top:8px"><input class="nameinput" id="nm" maxlength="20" placeholder="Type a name" autocomplete="off" aria-label="${label}"></div>
+      <div class="center" style="font-weight:700;color:var(--sub);margin-top:8px">Need an idea? Tap one:</div><div class="row" style="margin-top:4px">${ideas.map(n => `<button class="tchip" data-n="${n}">${n}</button>`).join("")}</div>
+      <div class="row"><button class="btn go" id="nok" disabled>✔ That's the name</button></div><div class="fb no" id="nf"></div>`;
+    const inp = box.querySelector("#nm"), okb = box.querySelector("#nok");
+    const clean = () => { inp.value = inp.value.replace(/[^A-Za-z '&-]/g, "").replace(/\s{2,}/g, " ").slice(0, 20); okb.disabled = inp.value.trim().length < 2; };
+    inp.oninput = () => { clean(); box.querySelector("#nf").textContent = ""; };
+    box.querySelectorAll(".tchip").forEach(b => b.onclick = () => { inp.value = b.dataset.n; clean(); });
+    okb.onclick = () => {
+      const SMALL = ["of", "the", "and", "a", "an", "in", "on", "to", "at", "for"];
+      const v = inp.value.trim().split(" ").map((w, i) => i && SMALL.includes(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+      if (BAD.some(w => v.toLowerCase().includes(w))) { box.querySelector("#nf").textContent = "Let's pick a different name."; return; }
+      onDone(v);
+    };
+    inp.focus();
+  }
+  showBoard(5, "Tonight the new wing opens! Do one last walk-through to check everything — then cut the ribbon.");
+  const TKEY = (window.MUSEUM && window.MUSEUM.theme) || "egypt", TH = THEMES[TKEY], EXH = (window.MUSEUM && window.MUSEUM.name) || TH.names[0];
+  $("subt").textContent = `Museum Wing · ${EXH} ${TH.em}`;
+  const money = (n) => "$" + n.toLocaleString("en-US");
+  const AN = (w) => (/^[AEIOU]/i.test(w) ? "An " : "A ") + w;
+  function room(L, W, { rope = false, carpet = 0, sides = null, tap = false } = {}){
+    const C = Math.min(40, Math.floor(420 / Math.max(L, W))), P = 56, w = L * C, h = W * C;
+    let s = `<svg viewBox="0 0 ${w + P * 2} ${h + P * 2}" style="width:min(${w + P * 2}px,100%);height:auto;display:block;margin:0 auto" role="img" aria-label="room ${L} by ${W} feet">`;
+    s += `<rect x="${P}" y="${P}" width="${w}" height="${h}" fill="#FFFDF8" stroke="none"/>`;
+    for (let i = 0; i < L * W; i++) { const x = i % L, y = Math.floor(i / L); s += `<rect x="${P + x * C}" y="${P + y * C}" width="${C}" height="${C}" fill="${i < carpet ? "#C9B8FF" : "transparent"}" stroke="${i < carpet ? "#4B2FB0" : "#D9CBAA"}" stroke-width="${i < carpet ? 1.8 : 1}"/>`; }
+    if (rope) s += `<rect x="${P}" y="${P}" width="${w}" height="${h}" fill="none" stroke="#B3281F" stroke-width="6" stroke-linejoin="round"/>`;
+    const SIDES = [[P, P - 6, P + w, P - 6, "top", L, P + w / 2, P - 14], [P + w + 6, P, P + w + 6, P + h, "right", W, P + w + 32, P + h / 2 + 6], [P, P + h + 6, P + w, P + h + 6, "bottom", L, P + w / 2, P + h + 26], [P - 6, P, P - 6, P + h, "left", W, P - 32, P + h / 2 + 6]];
+    if (sides) SIDES.forEach(([x1, y1, x2, y2, k, len, tx, ty]) => {
+      const on = sides.has(k);
+      s += `<g class="side" data-k="${k}" style="cursor:${tap ? "pointer" : "default"}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on ? "#B3281F" : "#E9CF8E"}" stroke-width="${on ? 8 : 10}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="26"/>${on ? `<text x="${tx}" y="${ty}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="18" fill="#B3281F">${len} ft</text>` : ""}</g>`;
+    });
+    return s + `</svg>`;
+  }
+  const SH = {
+    square:   { pts: [[50, 30], [150, 30], [150, 130], [50, 130]], fam: ["quadrilateral", "parallelogram", "rectangle", "rhombus", "square"], eq: true, right: 4, par: 2 },
+    tilted:   { pts: [[100, 18], [162, 80], [100, 142], [38, 80]], fam: ["quadrilateral", "parallelogram", "rectangle", "rhombus", "square"], eq: true, right: 4, par: 2 },
+    rectangle:{ pts: [[25, 40], [175, 40], [175, 120], [25, 120]], fam: ["quadrilateral", "parallelogram", "rectangle"], eq: false, right: 4, par: 2 },
+    rhombus:  { pts: [[100, 18], [178, 80], [100, 142], [22, 80]], fam: ["quadrilateral", "parallelogram", "rhombus"], eq: true, right: 0, par: 2 },
+    parallelogram: { pts: [[55, 40], [185, 40], [145, 120], [15, 120]], fam: ["quadrilateral", "parallelogram"], eq: false, right: 0, par: 2 },
+    trapezoid:{ pts: [[60, 40], [140, 40], [182, 120], [18, 120]], fam: ["quadrilateral", "trapezoid"], eq: false, right: 0, par: 1 },
+  };
+  function shapeSVG(key, { sides = false, angles = false, par = false, size = 300 } = {}){
+    const P = SH[key].pts, n = P.length; let s = `<svg viewBox="0 0 200 160" style="width:${size}px;max-width:100%;height:auto;display:block;margin:0 auto" role="img" aria-label="a four-sided shape">`;
+    s += `<polygon points="${P.map(p => p.join(",")).join(" ")}" fill="#FBF3DF" stroke="#1E2340" stroke-width="3" stroke-linejoin="round"/>`;
+    const L = (i) => Math.hypot(P[(i + 1) % n][0] - P[i][0], P[(i + 1) % n][1] - P[i][1]);
+    if (sides) {
+      const lens = [0, 1, 2, 3].map(L), groups = []; lens.forEach(l => { if (!groups.some(g => Math.abs(g - l) < 2)) groups.push(l); });
+      lens.forEach((l, i) => { const t = groups.findIndex(g => Math.abs(g - l) < 2) + 1, a = P[i], b = P[(i + 1) % n], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, ang = Math.atan2(b[1] - a[1], b[0] - a[0]), nx = -Math.sin(ang), ny = Math.cos(ang), dx = Math.cos(ang), dy = Math.sin(ang);
+        for (let k = 0; k < t; k++) { const o = (k - (t - 1) / 2) * 6; s += `<line x1="${mx + dx * o - nx * 8}" y1="${my + dy * o - ny * 8}" x2="${mx + dx * o + nx * 8}" y2="${my + dy * o + ny * 8}" stroke="#B3281F" stroke-width="3"/>`; } });
+    }
+    if (angles) for (let i = 0; i < n; i++) {
+      const v = P[i], a = P[(i + n - 1) % n], b = P[(i + 1) % n], u1 = [a[0] - v[0], a[1] - v[1]], u2 = [b[0] - v[0], b[1] - v[1]];
+      const dot = u1[0] * u2[0] + u1[1] * u2[1], l1 = Math.hypot(...u1), l2 = Math.hypot(...u2), e1 = [u1[0] / l1 * 14, u1[1] / l1 * 14], e2 = [u2[0] / l2 * 14, u2[1] / l2 * 14];
+      if (Math.abs(dot / (l1 * l2)) < 0.03) s += `<polyline points="${v[0] + e1[0]},${v[1] + e1[1]} ${v[0] + e1[0] + e2[0]},${v[1] + e1[1] + e2[1]} ${v[0] + e2[0]},${v[1] + e2[1]}" fill="none" stroke="#127A4A" stroke-width="3"/>`;
+      else s += `<circle cx="${v[0] + (e1[0] + e2[0]) * .45}" cy="${v[1] + (e1[1] + e2[1]) * .45}" r="4" fill="#9AA0B5"/>`;
+    }
+    if (par) {
+      const dir = (i) => { const a = P[i], b = P[(i + 1) % n]; return Math.atan2(b[1] - a[1], b[0] - a[0]); };
+      const isPar = (i, k) => { const d = Math.abs(Math.sin(dir(i) - dir(k))); return d < 0.02; };
+      [[0, 2], [1, 3]].forEach(([i, k], c) => { if (!isPar(i, k)) return; const col = c ? "#6832F6" : "#0E9F8A";
+        [i, k].forEach(m => { const flip = m === k; const a = flip ? P[(m + 1) % n] : P[m], b = flip ? P[m] : P[(m + 1) % n]; s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col}" stroke-width="7" stroke-opacity=".55" stroke-linecap="round"/>`; const mx = a[0] + (b[0] - a[0]) * .25, my = a[1] + (b[1] - a[1]) * .25, ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; s += `<g transform="translate(${mx},${my}) rotate(${ang})">${Array.from({ length: c + 1 }, (_, q) => `<polyline points="${-4 + q * 7},-6 ${2 + q * 7},0 ${-4 + q * 7},6" fill="none" stroke="${col}" stroke-width="3"/>`).join("")}</g>`; }); });
+    }
+    return s + `</svg>`;
+  }
+  function iso(l, w, h, n = l * w * h, { ghost = true, size = 26, rot = 0, nums = false, hl = 0, start = 0 } = {}){
+    // cubes are numbered in fill order (bottom layer first); rot turns the case a quarter-turn at a time
+    const r = ((rot % 4) + 4) % 4, VL = r % 2 ? w : l, VW = r % 2 ? l : w;
+    const view = (x, y) => r === 0 ? [x, y] : r === 1 ? [w - 1 - y, x] : r === 2 ? [l - 1 - x, w - 1 - y] : [y, l - 1 - x];
+    const hd = start ? Math.ceil((n - start) / (l * w)) : h, cx = size * .87, cy = size * .5, W = (VL + VW) * cx + 20, H = (VL + VW) * cy + hd * size + 20, ox = VW * cx + 10, oy = 10 + hd * size;
+    const P = (x, y, z) => [ox + (x - y) * cx, oy + (x + y) * cy - z * size];
+    let s = `<svg viewBox="0 0 ${W} ${H}" style="width:${Math.min(W * 1.4, 420)}px;max-width:100%;height:auto;display:block;margin:0 auto" role="img" aria-label="${l} by ${w} by ${h} case">`;
+    if (ghost) { const c = [P(0, 0, 0), P(VL, 0, 0), P(VL, VW, 0), P(0, VW, 0)].map(p => p.join(",")).join(" "), t = [P(0, 0, h), P(VL, 0, h), P(VL, VW, h), P(0, VW, h)].map(p => p.join(",")).join(" ");
+      s += `<polygon points="${c}" fill="#F1E8D4" stroke="#C9B48A"/><polygon points="${t}" fill="none" stroke="#9AB8D8" stroke-dasharray="4 3"/>`;
+      [[0, 0], [VL, 0], [VL, VW], [0, VW]].forEach(([x, y]) => { const a2 = P(x, y, 0), b2 = P(x, y, h); s += `<line x1="${a2[0]}" y1="${a2[1]}" x2="${b2[0]}" y2="${b2[1]}" stroke="#9AB8D8" stroke-dasharray="4 3"/>`; }); }
+    const cubes = []; for (let z = 0; z < h; z++) for (let y = 0; y < w; y++) for (let x = 0; x < l; x++) cubes.push([x, y, z, cubes.length + 1]);
+    const drop = Math.floor(start / (l * w)); const shown = cubes.slice(start, n).map(([x, y, z, id]) => { const [vx, vy] = view(x, y); return [vx, vy, z - drop, id]; }).sort((a2, b2) => a2[2] - b2[2] || (a2[0] + a2[1]) - (b2[0] + b2[1]));
+    const poly = (pts, f) => `<polygon points="${pts.map(p => p.join(",")).join(" ")}" fill="${f}" stroke="#2D3B78" stroke-width="1"/>`;
+    const lab = (pts, id) => { const mx = pts.reduce((a2, p) => a2 + p[0], 0) / 4, my = pts.reduce((a2, p) => a2 + p[1], 0) / 4; return `<text x="${mx}" y="${my + size * .17}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="${size * .46}" fill="#1E2340">${id}</text>`; };
+    shown.forEach(([x, y, z, id]) => {
+      const top = [P(x, y, z + 1), P(x + 1, y, z + 1), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)], left = [P(x, y + 1, z), P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)], right = [P(x + 1, y, z), P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x + 1, y, z + 1)];
+      const base = z === 0 && hl;
+      s += poly(left, base ? "#A98BFF" : "#7FA6E0") + poly(right, base ? "#8B6BEF" : "#5C86C9") + poly(top, base ? "#CDBBFF" : "#B9D2F5");
+      if (nums) s += lab(left, id) + lab(right, id) + lab(top, id);
+    });
+    return s + `</svg>`;
+  }
+
+  const FAM = ["quadrilateral", "trapezoid", "parallelogram", "rectangle", "rhombus", "square"];
+  const CHECKS = [["🪢", "The VIP area"], ["🔷", "The pedestal label"], ["📦", "The star's case"], ["🎟️", "Ticket money"], ["📋", "Ollie's checklist"]];
+  const card = (cur) => `<div style="display:grid;gap:6px">${CHECKS.map((c, i) => `<div style="display:flex;align-items:center;gap:10px;background:#fff;border:3px solid ${i < cur ? "#2FB673" : i === cur ? "#6832F6" : "#E5D8BC"};border-radius:14px;padding:8px 12px;font-weight:800"><span style="font-size:22px">${c[0]}</span>${c[1]}<span style="margin-left:auto;font-size:14px">${i < cur ? "✅ passed" : i === cur ? "🔎 checking…" : "⏳"}</span></div>`).join("")}</div>`;
+  const frame = (cur, main) => `<div style="display:grid;grid-template-columns:1fr minmax(220px,280px);gap:14px;align-items:start" class="plotwrap"><div>${main}</div><div>${card(cur)}</div></div>`;
+
+  const JOBS = ["why", "vip", "pedestal", "case", "tickets", "ollie", "ribbon"];
+  let j = 0; const DONE = {};
+  const steps = () => { window.__job = JOBS[j]; $("steps").innerHTML = JOBS.map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = (ms = 2600) => { if (ms < 900 || (window.__lastBanner && Date.now() - window.__lastBanner < 500)) { j++; return setTimeout(render, ms < 900 ? ms : 0); } pause(ms, () => { j++; render(); }, true); };
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "why") {
+      talk(`It's OPENING NIGHT for "${EXH}"! Visitors are lining up outside. Before Mr. Chen cuts the ribbon, there's one last walk-through: five checks, one for every part of the wing you built. Pass all five, and the doors open.`);
+      S.innerHTML = frame(-1, `<div class="center" style="font-size:72px">${TH.em}</div><div class="center" style="font-family:'Baloo 2';font-weight:800;font-size:28px;color:var(--accent)">"${EXH}" opens tonight!</div>${SCRATCH}<div class="row"><button class="btn go" id="go">🔎 Start the walk-through</button></div>`);
+      $("go").onclick = () => next(300); return;
+    }
+
+    if (job === "vip") {
+      const L = 6, W = 4; let stage = 0;
+      const go = () => {
+        if (stage === 0) {
+          talk("Check 1: the VIP area, where the special guests stand. It's 6 feet long and 4 feet wide, and it needs a gold rope around it. Which measurement do you need for the rope?");
+          S.innerHTML = frame(0, `<div class="order"><span class="big" style="font-size:19px">🪢 Gold rope AROUND the 6 ft × 4 ft VIP area</span></div><div style="margin-top:8px">${room(L, W, {})}</div><div class="q">Which measurement?</div><div id="c"></div>`);
+          choose($("c"), ["Perimeter", "Area", "Volume"], "Perimeter", "Does the rope go AROUND the edge, cover the floor, or fill the space?", () => { stage = 1; pause(1800, go); }, "Perimeter — the rope goes around the edge.");
+        } else if (stage === 1) {
+          S.innerHTML = frame(0, `<div class="order"><span class="big" style="font-size:19px">🪢 Gold rope around the 6 ft × 4 ft VIP area</span></div><div style="margin-top:8px">${room(L, W, { rope: true })}</div><div class="probline">rope = ? feet</div><div id="p"></div>`);
+          pad($("p"), { onEnter: (v) => { if (v === 20) { talk("Yes! 6 + 4 + 6 + 4 = 20 feet of gold rope."); stage = 2; return pause(2200, go); } return v === 24 ? "That's the space INSIDE. The rope goes around — add the sides." : "Add all four sides: 6 + 4 + 6 + 4."; } });
+        } else if (stage === 2) {
+          talk("The VIP area also gets a red carpet that covers the whole floor. Which measurement now?");
+          S.innerHTML = frame(0, `<div class="order"><span class="big" style="font-size:19px">🟥 Red carpet COVERING the 6 ft × 4 ft floor</span></div><div style="margin-top:8px">${room(L, W, { rope: true })}</div><div class="q">Which measurement?</div><div id="c"></div>`);
+          choose($("c"), ["Perimeter", "Area", "Volume"], "Area", "Does the carpet go around, cover the floor, or fill the space?", () => { stage = 3; pause(1800, go); }, "Area — the carpet covers the floor.");
+        } else {
+          S.innerHTML = frame(0, `<div class="order"><span class="big" style="font-size:19px">🟥 Red carpet covering the 6 ft × 4 ft floor</span></div><div style="margin-top:8px">${room(L, W, { rope: true, carpet: 24 })}</div><div class="probline">carpet = ? square feet</div><div id="p"></div>`);
+          pad($("p"), { onEnter: (v) => { if (v === 24) { DONE.vip = "20 ft of rope · 24 sq ft of carpet"; talk("Yes! 6 × 4 = 24 square feet of red carpet. Check 1 passed!"); return next(2600); } return v === 20 ? "That's the rope. The carpet covers the inside — length × width." : "Length × width: 6 × 4."; } });
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "pedestal") {
+      const pick = new Set(), right = SH.rectangle.fam;
+      talk(`Check 2: the top of the ${TH.star}'s pedestal is a shape, and its label has to be complete. The tools are already on — read them, then select EVERY family it belongs to.`);
+      const draw = (msg) => {
+        S.innerHTML = frame(1, `<div class="order"><span class="big" style="font-size:19px">${TH.starEm} The top of the ${TH.star}'s pedestal</span></div>
+          <div class="box center" style="margin-top:8px">${shapeSVG("rectangle", { sides: true, angles: true, par: true, size: 260 })}<div style="font-weight:700;color:var(--sub);font-size:15px">Red marks = equal sides · green box = right angle · matching arrows = parallel</div></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:center">${FAM.map(f => `<button class="tchip${pick.has(f) ? " on" : ""}" data-f="${f}" style="font-size:17px">${f}</button>`).join("")}</div>
+          <div class="row"><button class="btn go" id="ok" ${pick.size ? "" : "disabled"}>🏷️ Print the label</button></div><div class="fb no">${msg || ""}</div>`);
+        S.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { const f = b.dataset.f; pick.has(f) ? pick.delete(f) : pick.add(f); draw(); });
+        $("ok").onclick = () => {
+          const miss = right.filter(f => !pick.has(f)), extra = [...pick].filter(f => !right.includes(f));
+          if (!miss.length && !extra.length) { DONE.ped = right.join(" · "); talk("Yes! It's a rectangle, a parallelogram, and a quadrilateral — 4 right angles, 2 pairs of parallel sides, 4 sides. Check 2 passed!"); return next(2800); }
+          const m = extra.length ? (extra[0] === "square" || extra[0] === "rhombus" ? "Look at the red marks — are ALL four sides equal?" : "Count the parallel pairs — a trapezoid has exactly 1.") : `It also matches the ${miss[0]} card.`;
+          talk(m); draw(m);
+        };
+      };
+      draw(); return;
+    }
+
+    if (job === "case") {
+      talk(`Check 3: the ${TH.star}'s final case arrived. The label on the box says it holds exactly 36 cubic inches, and its base is 3 inches by 3 inches. But the box doesn't say how TALL the case is. Work it out.`);
+      let stage = 0;
+      const go = () => {
+        if (stage === 0) {
+          S.innerHTML = frame(2, `<div class="order" style="flex-direction:column;gap:4px"><span class="big" style="font-size:19px">📦 Volume = 36 cubic inches · base = 3 in × 3 in</span><span style="font-weight:800">How tall is the case?</span></div><div style="margin-top:8px">${iso(3, 3, 4, 9)}</div><div class="instr">3 × 3 × ? = 36</div><div class="probline">height = ? inches</div><div id="p"></div>`);
+          pad($("p"), { onEnter: (v) => { if (v === 4) { talk("Yes! The base is 3 × 3 = 9 cubes, and 9 × 4 = 36. The case is 4 inches tall."); stage = 1; return pause(2400, () => { talk(`Now measure the ${TH.star}: it's 3½ inches tall. Will it fit inside the case?`); go(); }); } return v === 30 ? "That subtracted. Find the base first (3 × 3), then: base × ? = 36." : "Base first: 3 × 3 = 9. Then 9 × what = 36?"; } });
+        } else {
+          S.innerHTML = frame(2, `<div class="order" style="flex-direction:column;gap:4px"><span class="big" style="font-size:19px">📦 The case is 4 inches tall.</span><span style="font-weight:800">The ${TH.star} is 3½ inches tall. Will it fit?</span></div><div style="margin-top:4px">${iso(3, 3, 4, 36)}</div><div id="c"></div>`);
+          choose($("c"), ["Yes — it fits, with a little room", "No — the case is too short"], "Yes — it fits, with a little room", "Compare the heights: is 3½ inches more or less than 4 inches?", () => { DONE.case = "3 × 3 × 4 = 36 cubic inches"; next(2600); }, `Yes! 3½ inches is less than 4 inches, so the ${TH.star} fits with half an inch to spare. Check 3 passed!`);
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "tickets") {
+      let stage = 0;
+      const go = () => {
+        if (stage === 0) {
+          talk("Check 4: the ticket booth! On opening night, 48 visitors bought tickets at $5 each. How much money came in from tickets?");
+          S.innerHTML = frame(3, `<div class="order"><span class="big" style="font-size:19px">🎟️ 48 tickets × $5 each</span></div><div class="probline">48 × $5 = $?</div><div id="p"></div>`);
+          pad($("p"), { onEnter: (v) => { if (v === 240) { talk("Yes! 48 × $5 = $240 in ticket money."); stage = 1; return pause(2200, go); } return v === 53 ? "That added. 48 tickets at $5 EACH — multiply." : "48 tickets, $5 each: 48 × 5."; } });
+        } else {
+          talk("Now update the ledger. The register had $214 before the doors opened. Write the new balance.");
+          S.innerHTML = frame(3, `<div class="order"><span class="big" style="font-size:19px">📒 Ledger: $214 + ticket money $240</span></div><div class="probline">$214 + $240 = $?</div><div id="p"></div>`);
+          pad($("p"), { onEnter: (v) => { if (v === 454) { DONE.money = "$240 in tickets · register $454"; talk("Yes! $214 + $240 = $454. Money IN makes the balance go up. Check 4 passed!"); return next(2600); } return v === 26 ? "Money came IN — the balance goes up. Add." : "Add the ticket money to the balance: 214 + 240."; } });
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "ollie") {
+      const L = [["Gold rope", "6 + 4 + 6 + 4 = 20 feet", true], ["Red carpet", "6 × 4 = 24 square feet", true], [`${TH.star.charAt(0).toUpperCase() + TH.star.slice(1)} case`, "3 + 3 + 4 = 10 cubic inches", false], ["Tickets", "48 × $5 = $240", true]];
+      let fixing = false;
+      talk("Check 5: Ollie wrote up the final walk-through card for the museum's records. One line has a mistake. Tap that line, then fix it.");
+      const draw = (msg) => {
+        S.innerHTML = frame(4, `<div class="check" style="margin-top:0"><div style="font-weight:800">🧑🏼 Ollie's walk-through card:</div><div style="font-weight:800;color:#6832F6;font-size:18px;margin-top:4px">👆 ${fixing ? "Now fix it below." : "Tap the line with the mistake."}</div>${L.map((l, i) => `<button class="choice" data-i="${i}" style="display:flex;gap:10px;width:100%;text-align:left;margin-top:8px;font-size:20px" ${fixing ? "disabled" : ""}><b style="min-width:150px;font-family:Nunito;font-size:17px">${l[0]}:</b>${l[1]}</button>`).join("")}</div><div class="fb no">${msg || ""}</div><div id="fx"></div>`);
+        if (!fixing) S.querySelectorAll(".choice").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!L[i][2]) { fixing = true; draw(); return fix(); } const m = "That line checks out. Look at the others."; talk(m); draw(m); });
+      };
+      const fix = () => {
+        talk("Good catch — Ollie ADDED the case's measurements. What's the real volume?");
+        $("fx").innerHTML = `<div class="probline">3 × 3 × 4 = ? cubic inches</div><div id="p"></div>`;
+        pad($("p"), { onEnter: (v) => { if (v === 36) { talk("Yes! 3 × 3 × 4 = 36 cubic inches — not 10. Ollie's card is fixed. Check 5 passed — the wing is READY!"); return next(3000); } return v === 10 ? "That's Ollie's mistake — volume multiplies." : "Volume = length × width × height: 3 × 3 × 4."; } });
+      };
+      draw(); return;
+    }
+
+    // ribbon cutting + poster
+    let cut = false;
+    const draw = () => {
+      S.innerHTML = cut ? `<div style="border-radius:22px;padding:24px;color:#fff;text-align:center;background:linear-gradient(150deg,#1E2340,#2D3B78 50%,#9A6B12)">
+            <div style="font-size:64px">${TH.em}${TH.starEm}</div><div style="font-weight:800;letter-spacing:3px;opacity:.85">NOW OPEN</div><div style="font-family:'Baloo 2';font-weight:800;font-size:42px;line-height:1.05;margin:6px 0">${EXH}</div>
+            <div style="font-weight:800;opacity:.9">${AN(TH.name)} exhibit · featuring the ${TH.star}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px">${[`🪢 ${DONE.vip}`, `📦 ${DONE.case}`, `🎟️ ${DONE.money}`].map(t => `<span style="background:rgba(255,255,255,.14);border-radius:12px;padding:6px 12px;font-weight:800">${t}</span>`).join("")}</div>
+            <div style="margin-top:14px;font-weight:800">Built by: you · The Museum Wing team</div></div>
+          <div class="center" style="margin-top:12px"><span style="display:inline-block;background:#7CFBB2;color:#0B3D27;border-radius:999px;padding:6px 14px;font-weight:800">✓ Poster saved to your Gallery</span></div>`
+        : frame(5, `<div class="center" style="font-size:64px">🎀</div><div class="center" style="font-family:'Baloo 2';font-weight:800;font-size:26px">All five checks passed!</div><div class="row"><button class="btn go" id="cutb" style="font-family:'Baloo 2';font-size:28px;padding:16px 36px;background:linear-gradient(90deg,#9A6B12,#FF8A3D)">✂️ Cut the ribbon</button></div>`);
+      const b = $("cutb"); if (b) b.onclick = () => {
+        cut = true;
+        window.museumPost && window.museumPost({ type: "gallery", item: { kind: "exhibit", title: EXH, line: `${AN(TH.name)} exhibit · featuring the ${TH.star}`, em: TH.em } });
+        window.museumPost && window.museumPost({ type: "done" });
+        talk(`✂️ The ribbon is cut — "${EXH}" is OPEN! You planned the rooms, labeled every shape, built the cases, paid the team, ran the gift shop, and balanced the budget. That's a whole museum wing — and you built it.`);
+        draw();
+      };
+    };
+    talk("All five checks passed. Mr. Chen hands you the giant scissors…");
+    draw();
+  }
+  talk("The crowd is gathering outside…");
+  setTimeout(render, 1100);
+})();
+</script>
+</body>
+</html>

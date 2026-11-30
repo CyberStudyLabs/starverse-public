@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Studio — Design Leveling Up</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: dark;
+  --neb:#6832F6; --orbit:#22D3EE; --star:#FFD93D; --solar:#FF8A3D; --mag:#FF5ACD; --mint:#7CFBB2;
+  --cloud:#F5F8FF; --lilac:#EEF0FF; --ink:#141A33; --sub:#4B5580; --ok:#127A4A; --no:#B3281F; --accent:#FF8A3D;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ color-scheme:light; } }
+:root[data-theme="light"]{ color-scheme:light; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+*{ box-sizing:border-box; }
+body{ margin:0; min-height:100%; background:radial-gradient(1200px 600px at 20% -10%,#2D3B78 0%,#0B1026 55%,#050A1A 100%); color:#E8ECFF; font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:960px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:#fff; line-height:1.05; }
+h1 span{ color:var(--accent); }
+.sub{ font-weight:800; color:#AEB8E8; margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.steps{ display:flex; gap:6px; margin:8px 0 12px; }
+.dot{ width:16px; height:16px; border-radius:50%; background:#2D3768; } .dot.now{ background:var(--star); outline:3px solid var(--accent); } .dot.done{ background:var(--mint); }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.bubble{ position:relative; flex:1; background:var(--cloud); color:var(--ink); border-radius:18px; padding:12px 16px; font-weight:700; font-size:18px; line-height:1.45; }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--cloud); transform:rotate(45deg); }
+.speak{ border:none; background:var(--lilac); color:#3B2BA0; border-radius:999px; padding:5px 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; margin-top:6px; }
+.panel{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:16px; }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--lilac); color:#3B2BA0; } .btn.dark{ background:#2D3768; color:#fff; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.fb{ font-weight:800; font-size:16px; min-height:22px; margin-top:8px; text-align:center; } .fb.ok{ color:var(--ok); } .fb.no{ color:var(--no); }
+.center{ text-align:center; }
+.q{ font-weight:800; font-size:19px; text-align:center; margin-top:12px; }
+.order{ display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap; background:#fff; border:3px solid #D7DCF5; border-radius:18px; padding:12px 16px; }
+.order .em{ font-size:44px; } .order .big{ font-family:'Baloo 2'; font-weight:800; font-size:30px; }
+.stage2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px; } @media (max-width:760px){ .stage2{ grid-template-columns:1fr; } }
+.box{ background:#fff; border:3px solid #D7DCF5; border-radius:18px; padding:12px; }
+.box h3{ margin:0 0 6px; font-size:17px; } .box.locked{ opacity:.45; }
+.entry{ display:flex; align-items:center; justify-content:center; gap:8px; }
+.screen{ font-family:'Baloo 2'; font-size:34px; font-weight:800; min-width:170px; height:58px; border-radius:14px; background:var(--lilac); border:3px solid #D7DCF5; display:flex; align-items:center; justify-content:center; color:var(--neb); padding:0 12px; }
+.numpad{ display:inline-grid; grid-template-columns:repeat(5,50px); gap:6px; margin-top:8px; }
+.key{ height:46px; border:none; border-radius:12px; background:var(--lilac); font-family:'Baloo 2'; font-size:22px; font-weight:800; cursor:pointer; color:var(--ink); }
+.key.wide{ grid-column:span 2; } .key.go{ background:var(--neb); color:#fff; }
+.key:focus-visible{ outline:3px solid var(--neb); }
+.area{ border-collapse:collapse; margin:0 auto; }
+.area th{ font-family:'Baloo 2'; font-weight:800; font-size:22px; color:var(--sub); padding:4px 10px; }
+.area td{ border:3px solid #6832F6; padding:0; }
+.cellbtn{ display:block; min-width:110px; height:64px; border:none; background:#F4F0FF; font-family:'Baloo 2'; font-weight:800; font-size:24px; color:var(--neb); cursor:pointer; }
+.cellbtn.sel{ background:#FFF7DB; outline:3px solid var(--star); outline-offset:-3px; } .cellbtn.done{ background:#DDF6E8; color:var(--ok); }
+.cellbtn:focus-visible{ outline:3px solid var(--neb); outline-offset:-3px; }
+.work3{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; } @media (max-width:760px){ .work3{ grid-template-columns:1fr; } }
+.wcard{ background:#fff; border:3px solid #D7DCF5; border-radius:16px; padding:10px; cursor:pointer; font-family:inherit; color:var(--ink); text-align:center; }
+.wcard.sel{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.2); } .wcard.right{ border-color:#2FB673; background:#F1FBF5; } .wcard.wrong{ border-color:var(--no); background:#FFF3F1; }
+.wcard:focus-visible{ outline:4px solid var(--neb); }
+.mono{ font-family:'Baloo 2'; font-weight:800; font-size:22px; line-height:1.15; text-align:right; display:inline-block; }
+.mono .ln{ border-top:3px solid var(--ink); }
+.chunks{ display:grid; grid-template-columns:auto auto auto; gap:4px 16px; font-family:'Baloo 2'; font-weight:800; font-size:22px; justify-content:center; }
+.chunks .neg{ color:var(--no); } .chunks .grp{ color:var(--neb); }
+.choice{ border:3px solid #D7DCF5; background:#fff; border-radius:14px; padding:9px 16px; font-family:'Baloo 2','Nunito',sans-serif; font-size:20px; font-weight:800; color:var(--ink); cursor:pointer; }
+.choice:focus-visible{ outline:4px solid var(--neb); outline-offset:2px; }
+.choice.right{ border-color:#2FB673; background:#DDF6E8; } .choice.wrong{ border-color:var(--no); background:#FDE4E1; }
+.choice.sel{ border-color:var(--neb); background:#EEE7FF; }
+.help-card{ position:fixed; inset:0; background:rgba(5,10,26,.7); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:18px; max-width:600px; width:100%; }
+.board{ background:rgba(255,255,255,.06); border:2px solid #2D3768; border-radius:16px; padding:10px 12px; margin-bottom:12px; }
+.board .lst{ display:flex; gap:6px; flex-wrap:wrap; }
+.board .st{ display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; color:#AEB8E8; background:#141C40; }
+.board .st.done{ color:#7CFBB2; } .board .st.now{ background:var(--neb); color:#fff; }
+.board .what{ margin-top:8px; font-weight:700; font-size:15px; color:#E8ECFF; }
+.board .what b{ color:var(--star); }
+.expr{ display:flex; flex-wrap:wrap; gap:4px; justify-content:center; align-items:center; font-family:'Baloo 2'; font-weight:800; font-size:34px; background:#fff; border:3px solid #D7DCF5; border-radius:18px; padding:12px; min-height:76px; }
+.tok{ padding:0 4px; } .tok.grp{ color:#B65B12; } .tok.brk{ color:#C2185B; }
+.opbtn{ border:none; background:var(--lilac); color:var(--neb); border-radius:12px; font-family:'Baloo 2'; font-weight:800; font-size:30px; min-width:46px; height:52px; cursor:pointer; }
+.opbtn:hover{ background:#E2D9FF; } .opbtn.bad{ background:#FDE4E1; color:var(--no); } .opbtn:focus-visible{ outline:3px solid var(--neb); }
+.hist{ font-family:'Baloo 2'; font-weight:800; font-size:20px; color:var(--sub); text-align:center; line-height:1.5; margin-top:8px; }
+.slotp{ border:2px dashed #B9AEEA; background:#F7F4FF; border-radius:10px; min-width:26px; height:46px; cursor:pointer; font-family:'Baloo 2'; font-size:30px; font-weight:800; color:#B65B12; }
+.slotp.on{ border-style:solid; border-color:#B65B12; background:#FFF4EA; }
+.tiles{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:10px; }
+.tile{ border:none; border-radius:12px; min-width:48px; height:50px; padding:0 12px; font-family:'Baloo 2'; font-weight:800; font-size:24px; cursor:pointer; background:var(--lilac); color:var(--ink); }
+.tile.var{ background:#FFF4D6; color:#8A5A00; } .tile.grp{ background:#FFE9DA; color:#B65B12; } .tile.op{ background:#EDE7FF; color:var(--neb); }
+.tile:focus-visible{ outline:3px solid var(--neb); }
+.build{ display:flex; flex-wrap:wrap; gap:4px; justify-content:center; align-items:center; min-height:70px; font-family:'Baloo 2'; font-weight:800; font-size:30px; background:#fff; border:3px dashed #B9AEEA; border-radius:16px; padding:10px; }
+.build .v{ color:#8A5A00; } .build .g{ color:#B65B12; } .build .o{ color:var(--neb); }
+.rcard{ border:3px solid #D7DCF5; background:#fff; border-radius:16px; padding:12px 14px; text-align:left; cursor:pointer; font-family:inherit; color:var(--ink); }
+.rcard.on{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.2); } .rcard b{ font-size:17px; } .rcard:focus-visible{ outline:4px solid var(--neb); }
+.demo{ display:grid; grid-template-columns:1fr 1fr; gap:14px; } @media (max-width:700px){ .demo{ grid-template-columns:1fr; } }
+.check{ border:3px solid #D7DCF5; background:#fff; border-radius:16px; padding:12px; margin-top:10px; }
+.check.ok{ border-color:#2FB673; background:#F1FBF5; } .check.fix{ border-color:var(--solar); background:#FFF4EA; }
+.tbl{ border-collapse:collapse; margin:0 auto; font-weight:800; font-size:18px; }
+.tbl th, .tbl td{ border:2px solid #D7DCF5; padding:6px 12px; text-align:center; background:#fff; min-width:54px; }
+.tbl th{ background:var(--lilac); } .tbl td.done{ background:#DDF6E8; color:#127A4A; } .tbl td.cur{ background:#FFF7DB; outline:3px solid var(--star); outline-offset:-3px; }
+.gbox{ background:#0F1636; border-radius:16px; padding:8px; display:inline-block; }
+.gbox svg{ display:block; max-width:100%; height:auto; touch-action:none; }
+.nudge{ display:flex; flex-direction:column; gap:6px; }
+.nudge button{ width:54px; height:44px; border:none; border-radius:12px; background:var(--lilac); font-size:22px; font-weight:800; cursor:pointer; color:var(--ink); }
+.talk > svg{ flex:none; background:#E8ECFF; border:2px solid #AEB8E8; border-radius:18px; padding:3px; }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>📈 Design <span>Leveling Up</span></h1><div class="sub">Game Studio · Turbo Rush 🏎️</div></div>
+    <button class="btn dark help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="66" height="80" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M14 82 Q12 56 35 54 Q58 56 56 82 Z" fill="#6832F6"/><rect x="29" y="46" width="12" height="10" fill="#B07A57"/>
+      <circle cx="35" cy="36" r="16" fill="#B07A57"/><path d="M18 34 Q16 12 35 12 Q54 12 52 34 Q48 22 35 22 Q22 22 18 34Z" fill="#1C2444"/>
+      <rect x="15" y="30" width="6" height="12" rx="3" fill="#22D3EE"/><rect x="49" y="30" width="6" height="12" rx="3" fill="#22D3EE"/><path d="M18 30 Q35 4 52 30" stroke="#22D3EE" stroke-width="3" fill="none"/>
+      <circle cx="29" cy="38" r="2.4" fill="#141A33"/><circle cx="41" cy="38" r="2.4" fill="#141A33"/><path d="M29 44 Q35 49 41 44" stroke="#5A2E1E" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--neb)">Field briefing: growth rules</div>
+    <p style="font-weight:700;font-size:17px;line-height:1.55;margin:8px 0">📥 <b>x</b> is the input — the player's level. 📤 <b>y</b> is the output — the stat.<br>➕ <b>Adding rule</b> (y = x + 6): the output is always <b>6 more</b> than the input. Each level, it grows by just 1.<br>✖️ <b>Multiplying rule</b> (y = 6x): the output is <b>6 times</b> the input. <b>6x</b> means 6 × x — a number right next to x means multiply. Each level, it grows by 6. Its line points straight back to (0, 0).<br>🔎 To find a rule from a table, compare each output to its input: always a few more? Or always a few times as much?</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+
+<script>try{var __h=location.hash.slice(1);window.STUDIO=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.STUDIO={};}</script><script>
+(function(){
+  var D = window.STUDIO || {};
+  var GEN = {
+    racing:  { genre: "Racing game", em: "🏎️", title: "Turbo Rush", stat: "top speed", icon: "⚡", item: "⚡", items: "boost pads", tree: "trackside trees", prize: ["trophy podium", "🏆", 5, 5] },
+    farm:    { genre: "Cozy farm game", em: "🌻", title: "Harvest Hollow", stat: "harvest size", icon: "🥕", item: "🥕", items: "carrot patches", tree: "apple trees", prize: ["golden egg", "🥚", 9, 9] },
+    mystery: { genre: "Mystery adventure", em: "🕵️", title: "The Clocktower Case", stat: "flashlight power", icon: "🔦", item: "🔎", items: "clues", tree: "garden hedges", prize: ["secret map", "🗺️", 8, 9] },
+    rhythm:  { genre: "Rhythm game", em: "🎵", title: "Beat Blast", stat: "combo meter", icon: "🎵", item: "💡", items: "spotlights", tree: "potted palms", prize: ["gold record", "📀", 5, 9] },
+  };
+  var g = GEN[D.genre] || GEN.racing, title = D.title || g.title;
+  window.studioV = { title: title, em: g.em, genre: g.genre, stat: g.stat, Stat: g.stat[0].toUpperCase() + g.stat.slice(1), icon: g.icon, item: g.item, items: g.items, tree: g.tree };
+  var SCORE = {
+    A: { words: "Triple the coins, then add a 20-point starter bonus.", T: [3, "*", "c", "+", 20] },
+    B: { words: "Add a 20-point starter bonus to the coins, then split it evenly between 2 teammates.", T: ["(", "c", "+", 20, ")", "/", 2] },
+    C: { words: "Add the coins and stars, triple that, add a 20-point starter — and double everything if you finished without crashing.", T: [2, "*", "[", 3, "*", "(", "c", "+", "s", ")", "+", 20, "]"] },
+  };
+  var sc = SCORE[D.scoreK] || SCORE.C, T = D.scoreT || sc.T;
+  var SYMS = { "*": "×", "/": "÷", "+": "+", "-": "−", c: "coins", s: "stars" };
+  var GROW = { A: ["adding", 6, "y = x + 6"], B: ["multiplying", 6, "y = 6x"], C: ["multiplying", 3, "y = 3x"] }, gr = GROW[D.growK] || GROW.B;
+  window.studioME = { title: title, em: g.em, genre: g.genre, stat: g.stat, prize: g.prize[0], trophyEm: g.prize[1], trophy: [g.prize[2], g.prize[3]],
+    scoreWords: sc.words, scoreT: T, scoreShow: T.map(function(t){ return SYMS[t] || t; }).join(" ").replace(/\( /g, "(").replace(/ \)/g, ")").replace(/\[ /g, "[").replace(/ \]/g, "]"),
+    growKind: gr[0], grow: gr[1], growShow: gr[2], coins: D.coins || 245 };
+
+  var css = document.createElement("style"); css.textContent = ".okbanner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,10,26,.35);z-index:30}.okbanner .card{background:#127A4A;color:#fff;border-radius:24px;padding:22px 36px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3);animation:okpop .25s ease-out;min-width:260px;font-family:Nunito,system-ui,sans-serif}.okbanner .t{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:40px;line-height:1}.okbanner .s{font-weight:800;font-size:16px;margin-top:4px;opacity:.9}.okbanner .b2{height:8px;background:rgba(255,255,255,.3);border-radius:99px;margin-top:12px;overflow:hidden}.okbanner .b2 i{display:block;height:100%;width:0;background:#7CFBB2;animation:okfill linear forwards}@keyframes okpop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}@keyframes okfill{to{width:100%}}"; document.head.appendChild(css);
+  window.pause = function(ms, cb, big){ var sy = document.getElementById("say"); var said = (sy && sy.textContent || "").trim(); var msg = said && !/…$/.test(said) ? said : (big ? "Next step coming up…" : "Nice work — moving on…"); var t = Math.max(ms, Math.min(6000, 1400 + msg.length * 38)); var el = document.createElement("div"); el.className = "okbanner"; el.innerHTML = '<div class="card"><div class="t">' + (big ? "✓ Step complete!" : "✓ Correct!") + '</div><div class="s" style="font-size:19px;max-width:520px;line-height:1.4;margin:8px auto 0">' + msg + '</div><div class="b2"><i style="animation-duration:' + (t - 150) + 'ms"></i></div></div>'; document.body.appendChild(el); setTimeout(function(){ el.remove(); window.__lastBanner = Date.now(); cb(); }, t); };
+  window.studioPost = function(m){ try { m.__studio = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  // log each station job once it's finished: first try = no wrong answers anywhere in that job
+  var cur = null, miss = 0, seen = new WeakMap();
+  Object.defineProperty(window, "__job", { configurable: true, get: function(){ return cur; }, set: function(v){
+    if (v === cur) return;
+    if (cur) window.studioPost({ type: "log", job: cur, ok: miss === 0 });
+    cur = v; miss = 0;
+    if (v === "end") window.studioPost({ type: "done" });
+  } });
+  function check(el){
+    if (!el || !el.classList || !el.classList.contains("fb")) return;
+    var txt = (el.textContent || "").trim(), sig = el.className + "|" + txt;
+    if (!txt || seen.get(el) === sig) return; seen.set(el, sig);
+    if (el.classList.contains("no")) miss++;
+  }
+  function start(){
+    document.querySelectorAll(".sub").forEach(function(e){ if (/Game Studio ·/.test(e.textContent) && D.genre) e.textContent = "Game Studio · " + title + " " + g.em; });
+    new MutationObserver(function(ms){ ms.forEach(function(m){
+      if (m.type === "attributes") check(m.target);
+      else if (m.type === "characterData") check(m.target.parentElement);
+      m.addedNodes && m.addedNodes.forEach(function(n){ if (n.nodeType === 1) { check(n); n.querySelectorAll && n.querySelectorAll(".fb").forEach(check); } else check(n.parentElement); });
+    }); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"], characterData: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.studioPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const BOARD = [
+    ["🗺️", "Map the level", "Decide what your game's world looks like and where everything goes."],
+    ["🌍", "Build the world", "One level isn't a game. Fill all 12 levels with ground tiles, coins, stars, and trees."],
+    ["🧮", "Write the scoring rules", "Write the rule for how many level-up points players earn."],
+    ["📈", "Design leveling up", "As players level up, they get stronger. You decide the rule for HOW they grow — slow and steady, or fast."],
+    ["🐞", "Fix the bugs", "Test the game and squash what's broken."],
+    ["🚀", "Launch day", "Release your game to the world!"],
+  ];
+  const CUR = 3;
+  $("board").innerHTML = `<div style="font-weight:800;font-size:13px;color:#AEB8E8;margin-bottom:6px">📋 PRODUCTION BOARD</div><div class="lst">${BOARD.map((b, i) => `<span class="st ${i < CUR ? "done" : i === CUR ? "now" : ""}">${i < CUR ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div><div class="what">Today's step: <b>${BOARD[CUR][1]}</b> — ${BOARD[CUR][2]}</div>`;
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} };
+  $("speak").onclick = () => read(say);
+  const HELP = "x is the input, the player's level. y is the output, the stat. Adding rule, y equals x plus 6: the output is always 6 more than the input. Each level it grows by just 1. Multiplying rule, y equals 6 x: the output is 6 times the input. 6 x means 6 times x, a number right next to x means multiply. Each level it grows by 6, and its line points straight back to zero zero. To find a rule from a table, compare each output to its input.";
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+  /* version from earlier stations: racing → top speed · farm → carrots per harvest · mystery → flashlight minutes · rhythm → combo meter */
+  const V = window.studioV;
+  const SYM = { "*": "×", "+": "+" };
+
+  function pad(box, { max = 3, onEnter }){
+    let v = "";
+    const draw = () => {
+      box.innerHTML = `<div class="entry"><div class="screen" aria-live="polite">${v || "&nbsp;"}</div></div>
+        <div class="center"><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button class="key" data-d="${d}">${d}</button>`).join("")}<button class="key" data-d="del" aria-label="erase">⌫</button><button class="key wide go" data-d="ok">✓ Check</button></div></div>`;
+      box.querySelectorAll(".key").forEach(k => k.onclick = () => {
+        const d = k.dataset.d;
+        if (d === "del") { v = v.slice(0, -1); return draw(); }
+        if (d === "ok") { if (!v) return; if (onEnter(+v) === "clear") { v = ""; draw(); } return; }
+        if (v.length < max) { v = (v + d).replace(/^0+(\d)/, "$1"); draw(); }
+      });
+    };
+    draw();
+  }
+  function choose(box, opts, right, hint, onRight, yay){
+    box.innerHTML = `<div class="row">${opts.map(o => `<button class="choice" data-o="${o}">${o}</button>`).join("")}</div><div class="fb fbP"></div>`;
+    const fb = box.querySelector(".fbP");
+    box.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+      if (b.dataset.o === right) { b.classList.add("right"); fb.className = "fb fbP ok"; fb.textContent = "✓"; box.querySelectorAll(".choice").forEach(x => x.disabled = true); talk(yay); onRight(); }
+      else { b.classList.add("wrong"); fb.className = "fb fbP no"; fb.textContent = "Not quite."; talk(typeof hint === "function" ? hint(b.dataset.o) : hint); }
+    });
+  }
+
+  /* ---------- growth rules ---------- */
+  const RULES = [
+    { k: "A", words: `Your ${V.stat} is always 6 more than your level.`, f: (x) => x + 6, kind: "adding", expr: ["y", "=", "x", "+", 6], show: "y = x + 6", step: 1 },
+    { k: "B", words: `Your ${V.stat} is 6 times your level.`, f: (x) => 6 * x, kind: "multiplying", expr: ["y", "=", 6, "*", "x"], show: "y = 6x", step: 6 },
+    { k: "C", words: `Your ${V.stat} is 3 times your level.`, f: (x) => 3 * x, kind: "multiplying", expr: ["y", "=", 3, "*", "x"], show: "y = 3x", step: 3 },
+  ];
+  let RULE = null;
+  const LEVELS = [1, 2, 3, 4, 5];
+
+  /* ---------- graph: x = level 0–6, y = stat 0–36 ---------- */
+  const GX = 60, GY = 10, L = 50, T = 14, XMAX = 6, YMAX = 36;
+  const px = (x) => L + x * GX, py = (y) => T + (YMAX - y) * GY;
+  function graph({ series = [], ghost = null, cur = null } = {}){
+    let s = `<svg width="${L + XMAX * GX + 30}" height="${T + YMAX * GY + 50}" viewBox="0 0 ${L + XMAX * GX + 30} ${T + YMAX * GY + 50}" role="img" aria-label="graph of ${V.stat} by level">`;
+    for (let y = 0; y <= YMAX; y++) { const big = y % 6 === 0; s += `<line x1="${px(0)}" y1="${py(y)}" x2="${px(XMAX)}" y2="${py(y)}" stroke="${big ? "rgba(255,255,255,.28)" : "rgba(255,255,255,.08)"}" stroke-width="${big ? 1.4 : 1}"/>`; if (big) s += `<text x="${px(0) - 10}" y="${py(y) + 5}" text-anchor="end" font-family="Baloo 2" font-weight="800" font-size="15" fill="#AEB8E8">${y}</text>`; }
+    for (let x = 0; x <= XMAX; x++) s += `<line x1="${px(x)}" y1="${py(0)}" x2="${px(x)}" y2="${py(YMAX)}" stroke="rgba(255,255,255,.18)"/><text x="${px(x)}" y="${py(0) + 22}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="15" fill="#AEB8E8">${x}</text>`;
+    s += `<line x1="${px(0)}" y1="${py(0)}" x2="${px(XMAX) + 10}" y2="${py(0)}" stroke="#22D3EE" stroke-width="3"/><line x1="${px(0)}" y1="${py(0)}" x2="${px(0)}" y2="${py(YMAX) - 8}" stroke="#FF5ACD" stroke-width="3"/>`;
+    s += `<text x="${px(XMAX / 2)}" y="${py(0) + 42}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="13" fill="#22D3EE">x = level</text><text x="14" y="${py(YMAX / 2)}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="13" fill="#FF5ACD" transform="rotate(-90 14 ${py(YMAX / 2)})">y = ${V.stat}</text>`;
+    series.forEach(sr => {
+      if (sr.line && sr.pts.length > 1) s += `<polyline points="${sr.pts.map(([x, y]) => `${px(x)},${py(y)}`).join(" ")}" fill="none" stroke="${sr.color}" stroke-width="2.5" stroke-dasharray="${sr.dash || ""}"/>`;
+      sr.pts.forEach(([x, y]) => s += `<circle cx="${px(x)}" cy="${py(y)}" r="7" fill="${sr.color}" stroke="#fff" stroke-width="2"/>`);
+      if (sr.label && sr.pts.length) { const [x, y] = sr.pts[sr.pts.length - 1]; s += `<text x="${px(x) + 10}" y="${py(y) - 8}" font-family="Baloo 2" font-weight="800" font-size="14" fill="${sr.color}">${sr.label}</text>`; }
+    });
+    if (cur) s += `<rect id="col" x="${px(cur.x) - 22}" y="${py(YMAX)}" width="44" height="${py(0) - py(YMAX)}" fill="rgba(255,217,61,.10)"/>${cur.y != null ? `<circle cx="${px(cur.x)}" cy="${py(cur.y)}" r="9" fill="#FFD93D" stroke="#fff" stroke-width="2"/><text x="${px(cur.x) + 14}" y="${py(cur.y) + 5}" font-family="Baloo 2" font-weight="800" font-size="16" fill="#FFD93D">(${cur.x}, ${cur.y})</text>` : ""}`;
+    return s + `</svg>`;
+  }
+
+  const JOBS = ["why", "choose", "write", "table", "plot", "balance", "partner", "team", "end"];
+  let j = 0, TABLE = [];
+  const steps = () => { window.__job = JOBS[j]; $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = (ms = 2600) => { if (ms < 900 || (window.__lastBanner && Date.now() - window.__lastBanner < 500)) { j++; return setTimeout(render, ms < 900 ? ms : 0); } pause(ms, () => { j++; render(); }, true); };
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "why") {
+      let lv = 1;
+      talk(`In every game, players get stronger as they level up. In ${V.title}, your car's ${V.stat} grows each level. But HOW does it grow? That's a rule the designer writes. Watch two different rules — tap 'Next level' and see what happens.`);
+      const draw = () => {
+        const add = LEVELS.slice(0, lv).map(x => [x, x + 6]), mul = LEVELS.slice(0, lv).map(x => [x, 6 * x]);
+        S.innerHTML = `<div class="stage2" style="margin-top:0;align-items:start"><div class="box center">
+            <table class="tbl"><tr><th>Level (x)</th>${LEVELS.map(x => `<th>${x}</th>`).join("")}</tr>
+              <tr><td style="background:#E6FBFF;color:#0E7490">"6 more than<br>your level"</td>${LEVELS.map(x => `<td>${x <= lv ? x + 6 : ""}</td>`).join("")}</tr>
+              <tr><td style="background:#FFE6F7;color:#BE185D">"6 times<br>your level"</td>${LEVELS.map(x => `<td>${x <= lv ? 6 * x : ""}</td>`).join("")}</tr></table>
+            <div style="font-weight:700;color:var(--sub);margin-top:10px;text-align:left;line-height:1.5">${lv >= 2 ? `<b style="color:#0E7490">6 more than:</b> each level adds just <b>1</b> (7, 8, 9…). It's an <b>adding</b> rule.<br><b style="color:#BE185D">6 times:</b> each level adds <b>6</b> (6, 12, 18…). It's a <b>multiplying</b> rule.` : "Tap 'Next level' to watch them grow."}</div>
+            <div class="row"><button class="btn ghost" id="nx" ${lv >= 5 ? "disabled" : ""}>⏩ Next level</button><button class="btn go" id="go" ${lv >= 3 ? "" : "disabled"}>Got it</button></div></div>
+          <div class="gbox">${graph({ series: [{ pts: add, color: "#22D3EE", line: true, label: "6 more" }, { pts: mul, color: "#FF5ACD", line: true, label: "6 times" }] })}</div></div>`;
+        $("nx").onclick = () => { lv++; talk(lv === 5 ? "Level 5: '6 more' is only at 11 — '6 times' is already at 30! Same 6, totally different growth." : `Level ${lv}…`); draw(); };
+        $("go").onclick = () => next(300);
+      };
+      draw(); return;
+    }
+
+    if (job === "choose") {
+      let pick = null;
+      talk(`Now YOU choose how your car's ${V.stat} grows. Think about it: too slow and leveling up feels pointless. Too fast and the game gets too easy. Pick a rule.`);
+      const draw = () => {
+        S.innerHTML = `<div style="display:grid;gap:10px">${RULES.map(r => `<button class="rcard${pick === r.k ? " on" : ""}" data-k="${r.k}"><b>Rule ${r.k}</b><div style="margin-top:4px;font-weight:700">${r.words}</div></button>`).join("")}</div>
+          <div class="row"><button class="btn go" id="go" ${pick ? "" : "disabled"}>${V.icon} Use this rule</button></div>`;
+        S.querySelectorAll(".rcard").forEach(b => b.onclick = () => { pick = b.dataset.k; draw(); });
+        $("go").onclick = () => { RULE = RULES.find(r => r.k === pick); talk(`Rule ${pick}. Now write it so the computer can use it.`); next(1600); };
+      };
+      draw(); return;
+    }
+
+    if (job === "write") {
+      let T = [], miss = 0;
+      talk(`Computers write growth rules with x and y. x is the input — the level. y is the output — the ${V.stat}. Build your rule: y = … Tip: a number right next to x means multiply — 3x means 3 × x.`);
+      const tokHTML = (t) => t === "x" || t === "y" ? `<span class="v">${t}</span>` : t === "=" ? `<span class="o">=</span>` : typeof t === "number" ? `<span>${t}</span>` : `<span class="o">${SYM[t]}</span>`;
+      const draw = (msg, cls) => {
+        S.innerHTML = `<div class="order"><span class="em">📝</span><span class="big" style="font-size:19px">Rule ${RULE.k}: ${RULE.words}</span></div>
+          <div class="box" style="margin-top:12px"><div style="font-weight:700;color:var(--sub);text-align:center">x = level (input) · y = ${V.stat} (output) · <b>3x</b> means 3 × x</div>
+            <div class="build" style="margin-top:8px">${T.length ? T.map(tokHTML).join(" ") : '<span style="font-family:Nunito;font-size:16px;color:var(--sub)">tap tiles to write the rule</span>'}</div>
+            <div class="tiles">${["y", "=", "x"].map(t => `<button class="tile var" data-t="${t}">${t}</button>`).join("")}${[3, 6].map(n => `<button class="tile" data-t="${n}">${n}</button>`).join("")}${["+", "*"].map(o => `<button class="tile op" data-t="${o}">${SYM[o]}</button>`).join("")}</div>
+            <div class="row"><button class="btn ghost" id="bk">⌫ Undo</button><button class="btn ghost" id="cl">Clear</button><button class="btn go" id="ok" ${T.length ? "" : "disabled"}>✓ Check</button></div>
+            <div class="fb ${cls || ""}">${msg || ""}</div></div>`;
+        S.querySelectorAll(".tile").forEach(b => b.onclick = () => { const t = b.dataset.t; T.push(/^\d+$/.test(t) ? +t : t); draw(); });
+        $("bk").onclick = () => { T.pop(); draw(); }; $("cl").onclick = () => { T = []; draw(); };
+        $("ok").onclick = () => {
+          const ok = T[0] === "y" && T[1] === "=" && (() => {
+            const R = T.slice(2), val = (t, x) => t === "x" ? x : typeof t === "number" ? t : NaN;
+            let fn = null;
+            if (R.length === 2 && typeof R[0] === "number" && R[1] === "x") fn = (x) => R[0] * x;            // y = 3x
+            else if (R.length === 3 && ["+", "*"].includes(R[1])) fn = (x) => R[1] === "+" ? val(R[0], x) + val(R[2], x) : val(R[0], x) * val(R[2], x);
+            return !!fn && [1, 2, 3, 7].every(x => fn(x) === RULE.f(x));
+          })();
+          if (ok) { studioPost({ type: "grow", k: RULE.k }); talk(`That's your rule${RULE.kind === "multiplying" ? ` — written the standard way, ${RULE.show}. When a number sits right next to x, it means multiply: ${RULE.step}x means ${RULE.step} × x` : ""}. ${RULE.kind === "adding" ? "It's an adding rule." : "It's a multiplying rule."}`); S.querySelector(".build").style.borderStyle = "solid"; S.querySelector(".build").style.borderColor = "#2FB673"; return next(2600); }
+          miss++;
+          talk(T[0] !== "y" || T[1] !== "=" ? "Start with y = — the output is what we're finding." : RULE.kind === "adding" ? (miss < 2 ? "\"6 MORE than your level\" — more means add. What do you add to x?" : "y = x + 6") : (miss < 2 ? `"${RULE.step} TIMES your level" — times means multiply. You can write ${RULE.step} × x, or put the ${RULE.step} right next to the x: ${RULE.step}x.` : `${RULE.show} (or y = ${RULE.step} × x)`));
+          draw("Not quite what the words say.", "no");
+        };
+      };
+      draw(); return;
+    }
+
+    if (job === "table") {
+      let i = 0; TABLE = [];
+      const draw = (msg, cls) => {
+        S.innerHTML = `<div class="order"><span class="em">📋</span><span class="big">${RULE.show}</span></div>
+          <div style="margin-top:12px"><table class="tbl"><tr><th>Level (x)</th>${LEVELS.map(x => `<th>${x}</th>`).join("")}</tr><tr><td>${V.Stat} (y)</td>${LEVELS.map((x, n) => `<td class="${n < i ? "done" : n === i ? "cur" : ""}">${n < i ? TABLE[n] : n === i ? "?" : ""}</td>`).join("")}</tr></table></div>
+          ${i < LEVELS.length ? `<div class="q">Level ${LEVELS[i]}: x = ${LEVELS[i]}. What's y?</div><div id="p"></div>` : ""}<div class="fb ${cls || ""}">${msg || ""}</div>`;
+        if (i >= LEVELS.length) return;
+        pad($("p"), { onEnter: (v) => {
+          const x = LEVELS[i], want = RULE.f(x);
+          if (v === want) { TABLE.push(v); i++; if (i === LEVELS.length) { talk(`Table done! Look at the ${V.stat} row: it goes up by ${RULE.step} each level.`); draw(); return next(2800); } talk(`Level ${x}: ${V.stat} ${v}.`); draw(); return; }
+          talk(RULE.kind === "adding" ? `Your rule is y = x + 6. Put ${x} in for x: ${x} + 6.` : `Your rule is ${RULE.show}, which means ${RULE.step} × x. Put ${x} in for x: ${RULE.step} × ${x}.`); return "clear";
+        } });
+      };
+      talk(`Now make the table the game will use. Put each level into your rule and type the ${V.stat}.`);
+      draw(); return;
+    }
+
+    if (job === "plot") {
+      let i = 0, y = null;
+      const pts = [];
+      talk("Now graph it. For each level, tap the column to drop a point — then use ▲ ▼ to land it exactly on the right number. Then tap Place.");
+      const draw = (msg, cls) => {
+        const x = LEVELS[i];
+        S.innerHTML = `<div style="display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start" class="plotwrap">
+            <div style="display:flex;gap:8px;align-items:center"><div class="gbox" id="g">${graph({ series: [{ pts, color: "#7CFBB2", line: false }], cur: i < LEVELS.length ? { x, y } : null })}</div>
+            ${i < LEVELS.length ? `<div class="nudge"><button id="up" aria-label="up one">▲</button><button id="dn" aria-label="down one">▼</button></div>` : ""}</div>
+            <div><table class="tbl"><tr><th>x</th><th>y</th></tr>${LEVELS.map((lx, n) => `<tr><td>${lx}</td><td class="${n < i ? "done" : n === i ? "cur" : ""}">${TABLE[n]}</td></tr>`).join("")}</table>
+              ${i < LEVELS.length ? `<div class="q" style="font-size:17px">Plot (${x}, ${TABLE[i]})</div><div class="row"><button class="btn go" id="place" ${y == null ? "disabled" : ""}>📍 Place</button></div>` : ""}
+              <div class="fb ${cls || ""}">${msg || ""}</div></div></div>`;
+        if (i >= LEVELS.length) return;
+        const svg = S.querySelector("#g svg");
+        svg.addEventListener("click", (e) => { const r = svg.getBoundingClientRect(), sy = (e.clientY - r.top) * (svg.viewBox.baseVal.height / r.height); y = Math.max(0, Math.min(YMAX, Math.round(YMAX - (sy - T) / GY))); draw(); });
+        $("up").onclick = () => { y = Math.min(YMAX, (y ?? 0) + 1); draw(); };
+        $("dn").onclick = () => { y = Math.max(0, (y ?? 0) - 1); draw(); };
+        const pl = $("place"); if (pl) pl.onclick = () => {
+          if (y === TABLE[i]) { pts.push([x, y]); i++; y = null; if (i === LEVELS.length) { talk(`All 5 points plotted. ${RULE.kind === "multiplying" ? "See how they line up — and if you followed the line backward, it would hit (0, 0)? That's what multiplying rules do." : "See how they line up in a slow, gentle climb? That's what this adding rule does."}`); draw(); return next(3600); } talk("Placed! Next level."); return draw(); }
+          talk(`Your point is at (${x}, ${y}), but the table says (${x}, ${TABLE[i]}). ${y > TABLE[i] ? "Go down" : "Go up"} ${Math.abs(y - TABLE[i])}.`); draw("Not on the right number yet.", "no");
+        };
+      };
+      draw(); return;
+    }
+
+    if (job === "balance") {
+      const other = RULE.kind === "adding" ? RULES[1] : RULES[0];
+      let stage = 1;
+      const g = graph({ series: [{ pts: LEVELS.map(x => [x, RULE.f(x)]), color: "#7CFBB2", line: true, label: "yours" }, { pts: LEVELS.map(x => [x, other.f(x)]), color: "#FF8A3D", line: true, dash: "6 5", label: "other" }] });
+      const go = () => {
+        S.innerHTML = `<div style="display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start" class="plotwrap"><div class="gbox">${g}</div>
+          <div><div style="font-weight:800"><span style="color:#127A4A">● Yours: ${RULE.show}</span><br><span style="color:#B65B12">● Other idea: ${other.show}</span>${RULE.kind === "multiplying" || other.kind === "multiplying" ? '<div style="font-weight:700;color:var(--sub);font-size:14px;margin-top:2px">(6x means 6 × x)</div>' : ""}</div><div id="qq"></div></div></div>`;
+        const qq = $("qq");
+        if (stage === 1) {
+          talk("Here's your rule next to the other idea from the design meeting. Which one makes players grow faster?");
+          qq.innerHTML = `<div class="q" style="font-size:17px;text-align:left">Which rule grows faster?</div><div id="c"></div>`;
+          const fast = RULE.step > other.step ? `Yours (${RULE.show})` : `The other (${other.show})`;
+          choose($("c"), [`Yours (${RULE.show})`, `The other (${other.show})`], fast, "Look at level 5 on both lines. Which one is higher — and which line is steeper?", () => { stage = 2; pause(1900, go); }, "Right — the steeper line grows faster.");
+        } else if (stage === 2) {
+          talk("Which kind of rule is yours — adding or multiplying? How can you tell from the table?");
+          qq.innerHTML = `<div class="q" style="font-size:17px;text-align:left">Your rule ${RULE.show} is…</div><div id="c"></div>`;
+          choose($("c"), ["An adding rule — y is always the same amount MORE than x", "A multiplying rule — y is always the same number of TIMES x"], RULE.kind === "adding" ? "An adding rule — y is always the same amount MORE than x" : "A multiplying rule — y is always the same number of TIMES x",
+            "Compare each output to its input. Level 2 → " + RULE.f(2) + ". Is that a few MORE than 2, or a few TIMES 2?", () => { stage = 3; pause(1900, go); }, RULE.kind === "adding" ? "Adding! Every output is 6 more than its input." : `Multiplying! Every output is ${RULE.step} times its input.`);
+        } else {
+          const lvl = RULE.kind === "adding" ? 36 : 42 / RULE.step;
+          talk(`Backwards question: a player in your game has a ${V.stat} of 42. What level are they?`);
+          qq.innerHTML = `<div class="q" style="font-size:17px;text-align:left">${V.Stat} is 42. What level?</div><div id="p"></div>`;
+          pad($("p"), { onEnter: (v) => {
+            if (v === lvl) { talk(`Level ${lvl}! ${RULE.kind === "adding" ? "42 − 6 = 36" : `42 ÷ ${RULE.step} = ${lvl}`} — you ran your rule backwards.`); return next(3200); }
+            talk(RULE.kind === "adding" ? "Your rule ADDS 6 to the level. Undo it: what number plus 6 makes 42?" : `Your rule multiplies the level by ${RULE.step}. Undo it: ${RULE.step} times what makes 42?`); return "clear";
+          } });
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "partner") {
+      let stage = 1;
+      const go = () => {
+        if (stage === 1) {
+          talk("Your partner Ray designed the growth rule for the shields. He says his rule is y = x + 4 — but look at his table. Something doesn't match.");
+          S.innerHTML = `<div class="order"><span class="em">🧑🏽</span><span class="big" style="font-size:20px">Ray: "My shield rule is y = x + 4."</span></div>
+            <div style="margin-top:12px"><table class="tbl"><tr><th>Level (x)</th><th>1</th><th>2</th><th>3</th><th>4</th></tr><tr><td>Shield (y)</td><td>4</td><td>8</td><td>12</td><td>16</td></tr></table></div>
+            <div class="q">What's wrong?</div><div id="c"></div>`;
+          choose($("c"), ["The table is multiplying by 4, not adding 4", "Level 1 should be 4", "Nothing — they match"], "The table is multiplying by 4, not adding 4", (o) => o.startsWith("Nothing") ? "Test Ray's rule on level 2: 2 + 4 = 6. Does the table say 6?" : "Check level 2: Ray's rule says 2 + 4 = 6, but the table says 8. What turns 2 into 8?", () => { stage = 2; pause(2000, go); }, "Yes — 2 → 8, 3 → 12: each output is 4 TIMES the input. Ray wrote an adding rule for a multiplying table.");
+        } else {
+          talk("Which rule actually matches Ray's table?");
+          S.innerHTML = `<div style="margin-top:4px"><table class="tbl"><tr><th>Level (x)</th><th>1</th><th>2</th><th>3</th><th>4</th></tr><tr><td>Shield (y)</td><td>4</td><td>8</td><td>12</td><td>16</td></tr></table></div><div class="q">The real rule:</div><div id="c"></div>`;
+          choose($("c"), ["y = x + 4", "y = 4x", "y = x + 8"], "y = 4x", "Test each on level 3: the table says 12. (Remember, 4x means 4 × x.)", () => next(3000), "y = 4x. Test it: 4 × 3 = 12 ✓. Rule fixed!");
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "team") {
+      const C = [
+        { who: "👧🏻 Bee", what: "Fuel rule", tbl: [[1, 5], [2, 6], [3, 7], [4, 8]], kind: "adding", rule: "y = x + 4", opts: ["y = x + 4", "y = 5x", "y = x + 5"] },
+        { who: "👦🏾 Cy", what: "Jump rule", graph: [[1, 2], [2, 4], [3, 6], [4, 8]], kind: "multiplying", rule: "y = 2x", opts: ["y = x + 2", "y = 2x", "y = x + 1"] },
+        { who: "🧑🏼 Dee", what: "Boost rule", tbl: [[2, 10], [4, 20], [6, 30]], kind: "multiplying", rule: "y = 5x", opts: ["y = x + 8", "y = 5x", "y = 10x"], odd: true },
+        { who: "👩🏽 Eve", what: "Armor rule", tbl: [[1, 11], [2, 12], [3, 13]], kind: "adding", rule: "y = x + 10", opts: ["y = 11x", "y = x + 10", "y = x + 11"] },
+      ];
+      let n = 0, stage = 1;
+      const mini = (pts) => { const W = 220, H = 150, sx = (x) => 24 + x * 36, sy = (y) => H - 20 - y * 13; return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="background:#0F1636;border-radius:12px"><line x1="24" y1="${H - 20}" x2="${W - 8}" y2="${H - 20}" stroke="#22D3EE" stroke-width="2"/><line x1="24" y1="${H - 20}" x2="24" y2="8" stroke="#FF5ACD" stroke-width="2"/>${[0, 1, 2, 3, 4, 5].map(x => `<text x="${sx(x)}" y="${H - 5}" text-anchor="middle" font-size="11" font-weight="800" fill="#AEB8E8">${x}</text>`).join("")}${[2, 4, 6, 8].map(y => `<text x="14" y="${sy(y) + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#AEB8E8">${y}</text>`).join("")}${pts.map(([x, y]) => `<circle cx="${sx(x)}" cy="${sy(y)}" r="6" fill="#7CFBB2" stroke="#fff" stroke-width="2"/>`).join("")}</svg>`; };
+      talk("Last job: check the team's growth rules. For each one, decide if it's an ADDING or MULTIPLYING pattern, then pick its rule.");
+      const go = () => {
+        if (n >= C.length) { talk("Every rule identified — adding or multiplying, and the exact rule. The team's leveling system is ready."); return next(3200); }
+        const c = C[n];
+        S.innerHTML = `<div class="check"><div style="font-weight:800;font-size:18px">${c.who}'s ${c.what} <span style="color:var(--sub);font-size:14px">(${n + 1} of ${C.length})</span></div>
+          <div class="center" style="margin-top:8px">${c.tbl ? `<table class="tbl"><tr><th>Level (x)</th>${c.tbl.map(p => `<th>${p[0]}</th>`).join("")}</tr><tr><td>y</td>${c.tbl.map(p => `<td>${p[1]}</td>`).join("")}</tr></table>` : mini(c.graph)}</div>
+          <div id="c1"></div><div id="c2"></div></div>`;
+        choose($("c1"), ["Adding pattern", "Multiplying pattern"], c.kind === "adding" ? "Adding pattern" : "Multiplying pattern",
+          c.odd ? "The levels skip (2, 4, 6) — that's okay! Still compare each output to its input: 2 → 10, 4 → 20. More, or times?" : c.kind === "adding" ? `Compare each output to its input: ${c.tbl[0][0]} → ${c.tbl[0][1]}, ${c.tbl[1][0]} → ${c.tbl[1][1]}. Is it always the same amount MORE, or the same number of TIMES?` : "Look at the points: each y is double its x. And the line would run back to (0, 0).",
+          () => {
+            $("c2").innerHTML = `<div class="q" style="font-size:17px">Which rule?</div><div id="c3"></div>`;
+            choose($("c2").querySelector("#c3"), c.opts, c.rule, (o) => `Test ${o} on one row. ${c.tbl ? `x = ${c.tbl[1][0]} should give ${c.tbl[1][1]}.` : "x = 3 should give 6."}`, () => { n++; pause(1900, go); }, c.odd ? `${c.rule} — the levels skipped, but the rule still works: 5 × 2 = 10, 5 × 4 = 20, 5 × 6 = 30.` : `${c.rule} ✓`);
+          }, c.kind === "adding" ? "Adding — every output is the same amount more than its input." : "Multiplying — every output is the same number of times its input.");
+      };
+      go(); return;
+    }
+
+    talk(`Your growth rule ${RULE.show} is saved in ${V.title}. On Launch Day, every player's ${V.stat} will grow by your rule. Next on the production board: fixing the bugs!`);
+    S.innerHTML = `<div class="center" style="padding:20px"><div style="font-size:56px">📈${V.em}</div><div style="font-family:'Baloo 2';font-weight:800;font-size:30px;color:var(--neb)">Growth rule saved!</div>
+      <div class="build" style="border-style:solid;border-color:#2FB673;max-width:420px;margin:12px auto 0">${RULE.show}</div><div style="font-weight:700;color:var(--sub);margin-top:6px">${RULE.words}</div></div>`;
+  }
+
+  talk("Opening the progression editor…");
+  setTimeout(render, 1200);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Animal Fact Files — Grade 2</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: light;
+  --leaf:#2E7D5B; --leaf-d:#1F5B42; --sun:#F2B33D; --clay:#B85C2A;
+  --wood:#A9743E; --wood-d:#7A4F24; --glass:#DFF3FF;
+  --paper:#FFFCF3; --ink:#2A2318; --sub:#66584A; --line:#E3D3AE;
+  --hint:#FFF4D2; --hint-b:#E9CD7A; --good:#E4F6EC; --good-b:#9AD3B5;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{ box-sizing:inherit; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+body{ margin:0; min-height:100%; font-family:"Nunito",ui-rounded,"Segoe UI",system-ui,sans-serif; font-size:19px; line-height:1.5; font-weight:700; color:var(--ink);
+  background:linear-gradient(180deg,#CFEBFF 0%,#EAF6FF 30%,#F6EBCF 72%,#EFDDB4 100%) fixed; }
+main{ max-width:960px; margin:0 auto; padding:12px 12px 48px; }
+button{ font:inherit; color:inherit; }
+:focus-visible{ outline:3px solid #1B6FD1; outline-offset:2px; }
+h2,h3,p{ margin:0; }
+[hidden]{ display:none !important; }
+
+/* header, trail, guide */
+.top{ display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--leaf); color:#fff; border-radius:18px; padding:10px 16px; border-bottom:5px solid var(--sun); }
+.top h1{ font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:clamp(24px,5vw,34px); line-height:1.05; margin:0; }
+.top .where{ font-size:16px; font-weight:800; color:#DDF3E7; }
+.trail{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 2px 4px; min-height:38px; }
+.dots{ display:flex; gap:6px; }
+.dots i{ width:14px; height:14px; border-radius:50%; background:#EFE4C8; border:2px solid #C9B58A; }
+.dots i.done{ background:#2FA36B; border-color:#1F7A4E; } .dots i.now{ background:var(--sun); border-color:var(--clay); }
+.guide{ display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:end; margin:6px 0 10px; }
+.guide svg{ width:70px; height:84px; background:#F6EFDC; border:3px solid #C9B58A; border-radius:16px; display:block; }
+.bubble{ background:#fff; border:3px solid var(--line); border-left:7px solid var(--sun); border-radius:18px; padding:10px 14px; font-size:21px; font-weight:800; line-height:1.35; }
+.readme{ border:none; background:#FFF1C9; color:#5E4708; border-radius:999px; padding:4px 12px; font-size:15px; font-weight:800; cursor:pointer; margin-top:6px; }
+
+/* buttons */
+.btn{ border:none; background:var(--leaf); color:#fff; border-radius:999px; padding:12px 24px; min-height:48px; font-size:19px; font-weight:800; cursor:pointer; box-shadow:0 4px 0 var(--leaf-d); }
+.btn:active{ transform:translateY(2px); box-shadow:0 2px 0 var(--leaf-d); }
+.btn[disabled]{ opacity:.45; cursor:default; }
+.btn.quiet{ background:#FFF1C9; color:#5E4708; box-shadow:0 4px 0 #E6CF8C; }
+.btn.small{ padding:6px 14px; min-height:38px; font-size:16px; }
+.row{ display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px; }
+
+.stage{ background:#fff; border:3px solid var(--line); border-radius:22px; padding:14px; }
+.card{ background:var(--paper); border:3px solid var(--line); border-radius:16px; padding:12px 14px; }
+.card h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:24px; line-height:1.15; margin-bottom:4px; }
+.center{ text-align:center; }
+.big{ font-size:60px; line-height:1.1; }
+.ask{ font-size:21px; font-weight:800; line-height:1.35; margin:2px 2px 8px; }
+.how{ color:var(--sub); font-size:16px; margin:10px 2px 0; }
+.coach{ background:var(--hint); border:3px solid var(--hint-b); border-radius:14px; padding:10px 14px; margin-top:12px; font-size:19px; }
+.coach::before{ content:"🧭 "; }
+.win{ display:flex; gap:10px; align-items:center; background:var(--good); border:3px solid var(--good-b); border-radius:14px; padding:10px 14px; margin-top:12px; font-size:20px; font-weight:800; }
+.win::before{ content:"✓"; flex:none; width:30px; height:30px; border-radius:50%; background:#2FA36B; color:#fff; display:grid; place-items:center; font-size:18px; }
+
+/* pages she reads */
+.page{ background:#FFFEF9; border:3px solid var(--line); border-radius:16px; padding:14px 16px; }
+.page h2{ font-family:"Baloo 2","Nunito",sans-serif; font-size:28px; line-height:1.15; color:var(--clay); margin:4px 0 6px; }
+.page h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:23px; color:var(--leaf-d); margin:10px 0 2px; }
+.page p{ font-size:20px; line-height:1.65; font-weight:600; margin:0 0 8px; }
+.page b{ font-weight:900; }
+.readbtn{ border:3px solid #E8C44C; background:#FFF0B8; color:#5E4708; border-radius:999px; padding:5px 14px; font-size:16px; font-weight:800; cursor:pointer; }
+.tiny{ background:#FFFBEA; border:3px solid #EBD27A; border-radius:14px; padding:10px 14px; font-size:20px; font-weight:700; line-height:1.55; margin-bottom:12px; }
+.pic{ background:#F6EFDC; border-radius:12px; text-align:center; font-size:44px; line-height:1.3; padding:4px; }
+.peek{ margin-top:12px; text-align:center; } .peek .page{ text-align:left; margin-top:10px; }
+
+/* pieces and places */
+.piece{ display:inline-block; background:#fff; border:3px solid #D9C79E; border-radius:14px; padding:9px 13px; font-size:18px; font-weight:800; line-height:1.3; text-align:left; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; box-shadow:0 3px 0 #E6D8B5; max-width:100%; }
+.piece.sel{ border-color:var(--leaf); background:#E7F5EC; transform:translateY(-2px); box-shadow:0 5px 0 #BFDCCB; }
+.piece.lifting{ opacity:.3; }
+.piece.ghost{ position:fixed; z-index:50; pointer-events:none; transform:rotate(-2deg) scale(1.03); box-shadow:0 10px 24px rgba(60,40,10,.28); margin:0; }
+.fixed{ display:inline-block; background:#F1FAF4; border:3px solid #BFDCCB; border-radius:14px; padding:9px 13px; font-size:18px; font-weight:800; line-height:1.3; }
+[data-slot]{ transition:background .15s, border-color .15s; }
+[data-slot].over{ background:#FFF1BF !important; border-color:var(--sun) !important; }
+.pile{ display:flex; flex-wrap:wrap; gap:10px; padding:12px; margin-top:12px; background:#FBF6E9; border:3px dashed #D9C79E; border-radius:16px; }
+.pile:empty{ display:none; }
+.held{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+.empty{ color:#A9997A; font-size:15px; font-weight:700; }
+
+/* the spectrum */
+.spectrum{ position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:26px; }
+.spectrum .track{ position:absolute; left:10%; right:10%; top:13px; height:10px; border-radius:6px; background:linear-gradient(90deg,#7DB4E0,#2FA36B 50%,#E8B93C); }
+.stop{ position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; gap:2px; border:3px dashed transparent; border-radius:16px; padding:0 4px 8px; min-height:150px; }
+.stop .dot{ width:36px; height:36px; border-radius:50%; background:#fff; border:6px solid; z-index:1; }
+.stop.gen .dot{ border-color:#7DB4E0; } .stop.right .dot{ border-color:#2FA36B; } .stop.spec .dot{ border-color:#E8B93C; }
+.stop b{ font-size:18px; } .stop small{ font-size:14px; color:var(--sub); margin-bottom:6px; }
+.stop .held{ flex-direction:column; align-items:center; width:100%; min-height:52px; border:3px dashed #D9C79E; border-radius:12px; padding:5px; }
+.offtray{ margin-top:10px; border:3px dashed #D9C79E; border-radius:14px; padding:8px 10px; background:#FAF6EC; }
+.offtray small{ color:var(--sub); font-size:14px; } .offtray .held{ justify-content:flex-start; margin-top:6px; min-height:46px; }
+
+/* the display she builds */
+.display{ background:#FFFDF6; border:10px solid var(--wood); border-radius:20px; box-shadow:0 0 0 3px var(--wood-d); padding:14px; margin-top:6px; }
+.dtitle{ font-family:"Baloo 2","Nunito",sans-serif; font-size:22px; color:var(--leaf-d); margin:0 0 6px; }
+.signhang{ display:flex; justify-content:center; margin-bottom:12px; }
+.sign{ background:var(--leaf); color:#fff; border:4px solid var(--leaf-d); border-radius:14px; padding:6px 20px; font-family:"Baloo 2","Nunito",sans-serif; font-size:clamp(20px,4vw,27px); font-weight:800; line-height:1.2; text-align:center; }
+.sign.blank{ background:#EAF3EC; color:#8AA596; border-style:dashed; }
+.tablewrap{ display:flex; flex-direction:column; align-items:center; }
+.tabletop{ width:min(600px,100%); min-height:70px; background:#C98A4B; border:4px solid var(--wood-d); border-radius:12px; padding:8px; display:flex; align-items:center; justify-content:center; text-align:center; }
+.legs{ display:grid; grid-template-columns:repeat(3,1fr); gap:5%; width:min(540px,92%); }
+.leg{ min-height:128px; background:#B57A3E; border:4px solid var(--wood-d); border-top:none; border-radius:0 0 10px 10px; padding:8px 6px; display:flex; align-items:flex-start; justify-content:center; text-align:center; }
+.tabletop .empty, .leg .empty{ color:#FCEBD3; font-size:15px; }
+.tablewrap.wobble{ animation:wob .45s ease-in-out 2; transform-origin:50% 100%; }
+@keyframes wob{ 25%{ transform:rotate(-2.5deg); } 75%{ transform:rotate(2.5deg); } }
+.shelf{ margin-top:16px; border-bottom:10px solid var(--wood); border-radius:0 0 6px 6px; padding:6px 6px 8px; display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; min-height:64px; }
+.shelfname{ font-size:15px; color:var(--sub); width:100%; }
+.tcard{ background:#fff; border:3px solid #E6D8B5; border-radius:12px; padding:7px 10px; font-size:16px; font-weight:800; line-height:1.3; text-align:center; }
+
+/* parts a visitor can be pointed to */
+.part{ cursor:pointer; }
+.part:hover{ box-shadow:0 0 0 4px rgba(242,179,61,.55); }
+.part.answer{ box-shadow:0 0 0 5px #2FA36B !important; }
+.part.nope{ animation:nope .35s; }
+@keyframes nope{ 25%{ transform:translateX(-5px); } 75%{ transform:translateX(5px); } }
+
+/* visitors */
+.visit{ margin-bottom:10px; }
+.vline{ display:flex; gap:6px; justify-content:center; font-size:26px; margin-bottom:6px; }
+.vline span{ opacity:.45; } .vline .now{ opacity:1; transform:scale(1.25); } .vline .happy{ opacity:1; }
+.vcard{ display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:center; }
+.vface{ font-size:54px; line-height:1; } .vface.joy{ animation:joy .5s ease-out; }
+@keyframes joy{ 40%{ transform:translateY(-10px) scale(1.1); } }
+.vsay{ background:#EAF4FF; border:3px solid #A9CDEE; border-radius:18px; border-bottom-left-radius:4px; padding:10px 14px; font-size:21px; font-weight:800; line-height:1.35; }
+.vsay.yes{ background:var(--good); border-color:var(--good-b); }
+.swap{ font-size:22px; line-height:2; margin-top:8px; }
+.blank{ display:inline-block; min-width:150px; min-height:46px; vertical-align:middle; border:3px dashed #C9B58A; border-radius:12px; padding:2px 6px; text-align:center; }
+
+/* panel pieces (the text features display) */
+.holder{ display:block; border:3px dashed #D9C79E; border-radius:12px; padding:5px 8px; min-height:50px; margin:8px 0 4px; }
+.holder.t{ min-height:58px; }
+.ptitle{ font-family:"Baloo 2","Nunito",sans-serif; font-size:clamp(24px,5vw,30px); line-height:1.15; color:var(--clay); display:block; margin:2px 0 4px; }
+.phead{ font-family:"Baloo 2","Nunito",sans-serif; font-size:23px; line-height:1.2; color:var(--leaf-d); display:inline-block; border-bottom:3px solid var(--sun); margin:10px 0 2px; }
+.ptext{ font-size:19px; font-weight:600; line-height:1.6; margin:0 0 6px; }
+.sec{ display:grid; grid-template-columns:1fr minmax(170px,240px); gap:12px; align-items:start; }
+.fig{ margin:0; background:#F6EFDC; border-radius:12px; padding:6px; }
+.capslot{ min-height:46px; border:3px dashed #D9C79E; border-radius:10px; padding:4px; margin-top:6px; }
+.pcap{ display:block; font-size:15px; font-style:italic; font-weight:800; color:#5B4B33; line-height:1.35; padding:2px 4px; text-align:left; background:none; border:none; }
+.word{ border:none; background:none; padding:0 2px; margin:0; font:inherit; font-weight:600; cursor:pointer; border-radius:6px; border-bottom:3px dotted #C9B58A; }
+.word.on, .pbold{ font-weight:900; text-transform:uppercase; border-bottom-color:transparent; }
+.diag{ display:grid; grid-template-columns:minmax(200px,300px) 1fr; gap:12px; align-items:center; background:#F6EFDC; border-radius:14px; padding:8px; margin-top:10px; }
+.eleph{ position:relative; } .eleph svg{ display:block; width:100%; height:auto; }
+.pin{ position:absolute; transform:translate(-50%,-50%); display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; border-radius:999px; border:3px dashed var(--clay); background:rgba(255,255,255,.88); font-size:14px; font-weight:900; padding:2px 8px; cursor:pointer; color:var(--clay); }
+.pin.set{ border-style:solid; background:#fff; color:var(--ink); }
+.lablist{ font-size:16px; line-height:1.4; } .lablist div{ margin:4px 0; }
+.plab{ display:block; text-align:left; background:none; border:none; padding:2px 4px; font-size:16px; line-height:1.4; border-radius:8px; }
+
+/* trains and dominoes */
+.train{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px; }
+.car{ border:3px solid var(--leaf); border-radius:14px 14px 8px 8px; background:#F3FAF5; padding:6px; min-height:104px; display:flex; flex-direction:column; gap:4px; align-items:center; text-align:center; }
+.sig{ font-size:15px; font-weight:900; color:#fff; background:var(--leaf); border-radius:999px; padding:1px 12px; }
+.chain{ display:flex; flex-wrap:wrap; align-items:stretch; gap:6px; margin-top:8px; }
+.tile{ flex:1 1 150px; border:3px solid var(--clay); border-radius:12px; background:#FDF4EC; padding:6px; min-height:86px; display:flex; align-items:center; justify-content:center; text-align:center; }
+.so{ align-self:center; font-size:16px; font-weight:900; color:#fff; background:var(--clay); border-radius:999px; padding:1px 12px; border:none; }
+.tile.fall{ background:#FCE2C6; } .tile.stuck{ animation:nope .35s 2; }
+.aside{ margin-top:10px; border:3px dashed #D9C79E; border-radius:14px; padding:8px 10px; background:#FAF6EC; }
+.aside small{ color:var(--sub); font-size:14px; } .aside .held{ justify-content:flex-start; margin-top:6px; min-height:44px; }
+.scene{ position:relative; height:130px; border-radius:14px; overflow:hidden; background:linear-gradient(#DFF3FF 0 64%,#CFE7B4 64%); }
+.scene .cap{ position:absolute; left:0; right:0; bottom:4px; text-align:center; font-size:16px; font-weight:800; }
+.flowers{ position:absolute; left:3%; top:38px; font-size:30px; letter-spacing:-6px; }
+.hive{ position:absolute; right:5%; top:22px; width:56px; }
+.hive i{ display:block; height:16px; margin:0 auto 2px; border-radius:10px; background:#E0A12B; border:2px solid #B07A14; }
+.hive i:nth-child(1){ width:60%; } .hive i:nth-child(2){ width:85%; } .hive i:nth-child(3){ width:100%; }
+.bee{ position:absolute; left:76%; top:30px; font-size:30px; transition:left 1.1s ease-in-out, top 1.1s ease-in-out; }
+.bee.dance{ animation:dance 1.3s ease-in-out; }
+@keyframes dance{ 0%,100%{ transform:translate(0,0) rotate(0); } 15%{ transform:translate(-9px,-6px) rotate(-20deg); } 35%{ transform:translate(0,4px) rotate(20deg); } 55%{ transform:translate(9px,-6px) rotate(-20deg); } 75%{ transform:translate(0,4px) rotate(20deg); } }
+.mate{ position:absolute; left:80%; top:48px; font-size:19px; opacity:0; transition:left 1.3s ease-in-out, top 1.3s ease-in-out, opacity .25s; }
+.el{ position:absolute; top:42px; font-size:46px; line-height:1; }
+.el.near{ left:5%; transform:scaleX(-1); } .el.far{ right:5%; }
+.el.near.stomp{ animation:stomp .5s ease-in 2; }
+@keyframes stomp{ 0%,100%{ transform:scaleX(-1) translateY(0); } 40%{ transform:scaleX(-1) translateY(-14px); } }
+.el.far.feel{ animation:feel .8s ease-out; }
+@keyframes feel{ 30%{ transform:rotate(-8deg); } 60%{ transform:rotate(0); } }
+.scene.shake{ animation:quake .12s linear 6; }
+@keyframes quake{ 50%{ transform:translateY(2px); } }
+.ripple{ position:absolute; top:88px; left:16%; font-size:20px; opacity:0; transition:left 1.5s linear, opacity .2s; }
+.heard{ position:absolute; right:13%; top:12px; font-size:24px; opacity:0; transition:opacity .3s; }
+
+/* the feature tour */
+.glow{ outline:4px solid var(--sun); outline-offset:3px; border-radius:8px; background:#FFF6D8; animation:pulse 1.2s ease-in-out infinite; cursor:pointer; }
+@keyframes pulse{ 50%{ outline-color:#F7D98F; } }
+
+/* stickers, the hall, the fact files */
+.stickers{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:8px; }
+.stk{ font-size:38px; width:64px; height:64px; background:#fff; border:3px solid var(--line); border-radius:16px; cursor:pointer; }
+.stk.on{ border-color:var(--sun); background:#FFF6D8; transform:scale(1.08); }
+.hall{ background:linear-gradient(180deg,#FFF3D6,#F4E2B8); border:3px solid #C9A86A; border-radius:18px; padding:14px; }
+.hall.open{ background:linear-gradient(180deg,#FFE8A3,#F4E2B8); }
+.hallsign{ text-align:center; font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:24px; color:var(--leaf-d); margin-bottom:12px; }
+.cases{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.case{ position:relative; border:5px solid var(--wood); border-radius:14px; background:linear-gradient(180deg,var(--glass),#F5FBFF); padding:20px 6px 8px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.case .in{ font-size:60px; line-height:1.1; min-height:70px; }
+.case.soon{ background:#EFEAE0; } .case.soon .in{ font-size:36px; opacity:.6; padding-top:12px; }
+.case.next{ box-shadow:0 0 0 5px rgba(242,179,61,.7); animation:beckon 1.6s ease-in-out infinite; }
+@keyframes beckon{ 50%{ box-shadow:0 0 0 10px rgba(242,179,61,.3); } }
+.case b{ font-size:16px; text-align:center; line-height:1.2; } .case small{ font-size:14px; color:var(--sub); }
+.badge{ position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:var(--leaf); color:#fff; font-size:14px; font-weight:800; border-radius:999px; padding:2px 12px; white-space:nowrap; }
+.case .stuck-on{ position:absolute; top:-10px; right:-8px; font-size:30px; transform:rotate(12deg); }
+.crowd{ text-align:center; font-size:34px; letter-spacing:6px; margin-top:12px; }
+.files{ margin-top:14px; background:#FFFDF5; border:3px solid #8BB174; border-radius:16px; padding:12px; }
+.files h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:22px; color:var(--leaf-d); margin-bottom:8px; }
+.filegrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
+.file{ position:relative; background:#fff; border:3px solid var(--line); border-left:8px solid #8BB174; border-radius:12px; padding:10px 12px; font-size:16px; line-height:1.45; }
+.file b{ display:block; font-size:18px; color:var(--leaf-d); } .file .stuck-on{ position:absolute; top:-12px; right:-6px; font-size:32px; transform:rotate(12deg); }
+.movein{ font-size:90px; line-height:1; animation:movein .9s ease-out; }
+@keyframes movein{ 0%{ transform:translateX(-120px) scale(.4); opacity:0; } 70%{ transform:translateX(8px) scale(1.08); opacity:1; } }
+
+.overlay{ position:fixed; inset:0; background:rgba(30,25,15,.55); display:grid; place-items:center; padding:16px; z-index:60; }
+.overlay .card{ max-width:560px; background:#fff; }
+
+@media (max-width:640px){
+  .sec, .diag{ grid-template-columns:1fr; } .train{ grid-template-columns:repeat(2,1fr); } .cases{ grid-template-columns:1fr; }
+  .guide svg{ width:56px; height:68px; } .bubble{ font-size:19px; }
+}
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{ animation:none !important; transition:none !important; } }
+button.case{ font:inherit; color:inherit; }
+button.ptitle, button.pcap, button.plab, button.pbold{ background:none; border:none; }
+button.ptitle{ padding:0; text-align:left; }
+button.phead{ background:none; border:none; border-bottom:3px solid var(--sun); padding:0; }
+button.pbold{ padding:0 2px; font-size:inherit; border-radius:6px; }
+.piece.mini{ padding:2px 8px; font-size:14px; border-radius:999px; box-shadow:none; }
+.pin .piece.mini{ border:none; background:none; padding:0 2px; }
+/* the guide's bubble glows when the instruction changes */
+.bubble{ background:#FFFBEA; }
+.bubble.fresh{ animation:fresh 1.1s ease-out 2; }
+@keyframes fresh{ 0%{ box-shadow:0 0 0 0 rgba(242,179,61,.95); transform:scale(1); } 25%{ transform:scale(1.015); } 100%{ box-shadow:0 0 0 14px rgba(242,179,61,0); transform:scale(1); } }
+mark.tgt{ background:#FFE08A; color:#7A3B00; border-radius:6px; padding:0 4px; font-weight:900; }
+/* the answer banner */
+.winpop{ position:fixed; inset:0; z-index:70; background:rgba(25,40,30,.5); display:flex; align-items:center; justify-content:center; padding:16px; }
+.wincard{ background:#fff; border:5px solid #2FA36B; border-radius:22px; padding:18px 20px 16px; max-width:520px; width:100%; text-align:center; box-shadow:0 14px 40px rgba(0,0,0,.25); animation:winin .35s ease-out; }
+.winstar{ font-size:46px; line-height:1; } .wintext{ font-size:22px; font-weight:800; line-height:1.4; margin:8px 0 14px; color:var(--ink); }
+@keyframes winin{ from{ transform:scale(.85); opacity:0; } to{ transform:scale(1); opacity:1; } }
+/* the end tour */
+.tour{ display:grid; gap:14px; margin-top:14px; } .tour > section{ background:#fff; border:3px solid var(--line); border-radius:16px; padding:10px; }
+.tour > section > h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:22px; margin-bottom:6px; color:var(--leaf-d); }
+.tour .part, .tour button{ pointer-events:none; }
+/* the "why" and its Next live only on the pop-up banner, never on the page */
+#stage .win, #stage .win + .row{ display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div><h1>Animal Fact Files</h1><div class="where" id="where">The exhibit hall</div></div>
+    <button class="btn quiet small" id="helpBtn">❓ Help</button>
+  </header>
+  <div class="trail" id="trail"></div>
+  <div class="guide">
+    <svg viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M10 84 Q10 55 35 52 Q60 55 60 84 Z" fill="#C9B07A"/>
+      <path d="M28 53 L35 61 L42 53 L42 58 L35 65 L28 58 Z" fill="#B39A62"/>
+      <rect x="44" y="64" width="9" height="13" rx="2" fill="#2A2318"/><rect x="47" y="60" width="2" height="5" fill="#2A2318"/>
+      <path d="M17 66 L25 66" stroke="#2E7D5B" stroke-width="3"/><circle cx="21" cy="70" r="2" fill="#2E7D5B"/>
+      <rect x="30" y="44" width="10" height="10" rx="3" fill="#EDC9A6"/>
+      <circle cx="35" cy="12" r="7" fill="#1A1412"/>
+      <ellipse cx="35" cy="33" rx="13" ry="14.5" fill="#EDC9A6"/>
+      <path d="M21.5 31 Q21 16 35 16 Q49 16 48.5 31 Q46 22 38 21 Q30 21 24 25 Q22 27 21.5 31 Z" fill="#1A1412"/>
+      <circle cx="30" cy="33" r="1.9" fill="#1E1E1E"/><circle cx="40" cy="33" r="1.9" fill="#1E1E1E"/>
+      <path d="M26.5 29 Q30 27.5 33 29" stroke="#1A1412" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M37 29 Q40 27.5 43.5 29" stroke="#1A1412" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M30.5 40 Q35 44 39.5 40" stroke="#A8483A" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="27" cy="38" r="1.7" fill="#E89A8E" opacity=".7"/><circle cx="43" cy="38" r="1.7" fill="#E89A8E" opacity=".7"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="readme" id="readme">🔊 Read to me</button></div>
+  </div>
+  <section class="stage" id="stage"></section>
+  <div class="peek" id="peek"></div>
+  <div class="overlay" id="help" hidden><div class="card">
+    <h3>Zoo notes</h3>
+    <p>💡 The <b>main idea</b> is what a whole page is mostly about. A good title fits the whole page.</p>
+    <p>🔎 Titles, headers, captions, bold words, and labels each have a job.</p>
+    <p>🚂 <b>Time order:</b> first, then, next, finally.</p>
+    <p>🁫 <b>Cause and effect:</b> one thing makes the next thing happen.</p>
+    <p>✋ To move a piece, drag it. Or tap it, then tap where it goes.</p>
+    <div class="row"><button class="btn quiet" id="helpRead">🔊 Read to me</button><button class="btn" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+<script>try{var __h=location.hash.slice(1);window.AFF=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.AFF={};}</script><script>
+(function(){
+  window.affPost = function(m){ try { m.__aff = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var cur = null, miss = 0, seen = new WeakSet();
+  window.__setJob = function(v){ if (v === cur) return; if (cur) window.affPost({ type: "log", job: cur, ok: miss === 0 }); cur = v; miss = 0; };
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+      if (n.nodeType !== 1) return; var list = n.classList && n.classList.contains("coach") ? [n] : (n.querySelectorAll ? Array.prototype.slice.call(n.querySelectorAll(".coach")) : []);
+      list.forEach(function(c){ if (!seen.has(c)) { seen.add(c); miss++; } });
+    }); }); }).observe(document.documentElement, { subtree: true, childList: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.affPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script><script>
+(function(){
+"use strict";
+const $ = (id) => document.getElementById(id);
+const S = $("stage");
+const sleep = (ms) => new Promise(r => setTimeout(r, window.__fast ? 20 : ms));
+let SAID = "";
+const speak = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g, " ")); u.rate = 0.78; speechSynthesis.speak(u); } catch (e) {} };
+const glow = () => { const b = $("say").closest(".bubble"); b.classList.remove("fresh"); void b.offsetWidth; b.classList.add("fresh"); };
+const hana = (t) => { if (t !== SAID) glow(); SAID = t; $("say").textContent = t; };
+$("readme").onclick = () => speak(SAID);
+
+/* what she has finished; the app can hand this back in and hear about changes */
+const SAVED = window.AFF || {};
+const ST = { done: SAVED.done || {}, stick: SAVED.stick || {}, intro: !!SAVED.intro };
+const post = (m) => { if (window.affPost) window.affPost(m); };
+const toTop = () => { window.scrollTo(0, 0); try { if (window.parent !== window) parent.postMessage({ type: "scrollY", y: 0 }, "*"); } catch (e) {} };
+const save = () => post({ type: "state", state: ST });
+
+/* ---------- placing things: drag a piece, or tap it and then tap a place ---------- */
+const DND = { cb: null, sel: null, drag: null };
+const setBoard = (cb) => { DND.cb = cb; DND.sel = null; };
+function tapAt(target){
+  if (!DND.cb) return;
+  const p = target.closest("[data-piece]");
+  if (p) {
+    const id = p.dataset.piece;
+    if (DND.sel && DND.sel !== id && DND.cb.placed(id)) { const s = p.closest("[data-slot]"); const was = DND.sel; DND.sel = null; if (s) DND.cb.place(was, s.dataset.slot); return; }
+    if (DND.cb.placed(id)) { DND.sel = null; DND.cb.take(id); return; }
+    DND.sel = DND.sel === id ? null : id; DND.cb.redraw(); return;
+  }
+  const s = target.closest("[data-slot]");
+  if (s && DND.sel) { const was = DND.sel; DND.sel = null; DND.cb.place(was, s.dataset.slot); }
+}
+const clearOver = () => document.querySelectorAll(".over").forEach(x => x.classList.remove("over"));
+document.addEventListener("pointerdown", (e) => {
+  if (!DND.cb) return;
+  const p = e.target.closest("[data-piece]");
+  if (p) DND.drag = { id: p.dataset.piece, el: p, x0: e.clientX, y0: e.clientY, moved: false, ghost: null };
+});
+document.addEventListener("pointermove", (e) => {
+  const d = DND.drag; if (!d) return;
+  if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) {
+    d.moved = true; const r = d.el.getBoundingClientRect();
+    const g = d.el.cloneNode(true); g.removeAttribute("data-piece"); g.classList.add("ghost"); g.style.width = r.width + "px";
+    document.body.appendChild(g); d.ghost = g; d.dx = d.x0 - r.left; d.dy = d.y0 - r.top; d.el.classList.add("lifting");
+  }
+  if (d.moved) {
+    d.ghost.style.left = (e.clientX - d.dx) + "px"; d.ghost.style.top = (e.clientY - d.dy) + "px";
+    clearOver(); const t = document.elementFromPoint(e.clientX, e.clientY); const s = t && t.closest("[data-slot]"); if (s) s.classList.add("over");
+  }
+});
+const endDrag = (e, cancelled) => {
+  const d = DND.drag; DND.drag = null;
+  if (d && d.moved) {
+    d.ghost.remove(); d.el.classList.remove("lifting"); clearOver();
+    if (cancelled || !DND.cb) return;
+    const t = document.elementFromPoint(e.clientX, e.clientY); const s = t && t.closest("[data-slot]");
+    if (s) { DND.sel = null; DND.cb.place(d.id, s.dataset.slot); }
+    return;
+  }
+  if (!cancelled) tapAt(e.target);
+};
+document.addEventListener("pointerup", (e) => endDrag(e, false));
+document.addEventListener("pointercancel", (e) => endDrag(e, true));
+document.addEventListener("click", (e) => { if (e.detail === 0) tapAt(e.target); });   /* keyboard */
+
+/* a correct answer pops up a banner with the why, and a Next button */
+function popWin(w){
+  if (w.dataset.popped || !document.body.contains(w)) return; const nb = $("next"); if (!nb) return; w.dataset.popped = 1;
+  const ov = document.createElement("div"); ov.className = "winpop";
+  ov.innerHTML = `<div class="wincard" role="dialog" aria-live="polite"><div class="winstar">⭐</div><div class="wintext">${w.innerHTML}</div><button class="btn" id="winok">${nb.textContent} ➜</button></div>`;
+  document.body.appendChild(ov);
+  /* the banner replaces the message and Next button underneath it */
+  w.style.display = "none"; const row = nb.closest(".row"); if (row) row.style.visibility = "hidden";
+  if (window.parent !== window) { const y = Math.max(0, w.getBoundingClientRect().top + window.scrollY - 300); ov.style.position = "absolute"; ov.style.minHeight = document.documentElement.scrollHeight + "px"; ov.querySelector(".wincard").style.marginTop = y + "px"; try { parent.postMessage({ type: "scrollY", y: y }, "*"); } catch (e) {} }
+  const ok = ov.querySelector("#winok"); ok.onclick = () => { ov.remove(); if (document.body.contains(nb)) nb.click(); }; ok.focus({ preventScroll: true });
+}
+new MutationObserver(() => { const w = document.querySelector("#stage .win:not([data-popped])"); if (w) setTimeout(() => popWin(w), window.__fast ? 0 : 650); }).observe(S, { childList: true, subtree: true });
+/* in a visitor's question, [[word]] marks where to point */
+const tgt = (q) => q.replace(/\[\[(.+?)\]\]/g, '<mark class="tgt">$1</mark>');
+const untgt = (q) => q.replace(/\[\[|\]\]/g, "");
+
+function board(multi){
+  const many = new Set(multi || []), where = {};
+  return { where,
+    at: (s) => Object.keys(where).filter(p => where[p] === s),
+    placed: (p) => where[p] !== undefined,
+    place(p, s){ if (!many.has(s)) Object.keys(where).forEach(q => { if (where[q] === s && q !== p) delete where[q]; }); delete where[p]; where[p] = s; },
+    take(p){ delete where[p]; } };
+}
+const pieceBtn = (id, text, cls) => `<button class="piece${DND.sel === id ? " sel" : ""}${cls ? " " + cls : ""}" data-piece="${id}">${text}</button>`;
+const partBtn = (id, cls, inner) => `<button class="part ${cls}" data-part="${id}">${inner}</button>`;
+const nextRow = (label) => `<div class="row"><button class="btn" id="next">${label || "Next"}</button></div>`;
+const coachBox = (m) => m ? `<div class="coach">${m}</div>` : "";
+const HOW = `<p class="how">Drag each piece to where it belongs. Or tap a piece, then tap a place.</p>`;
+
+/* ---------- pages ---------- */
+const pageHTML = (pg) => `<article class="page"><button class="readbtn" data-read>🔊 Read it to me</button><h2>${pg.title}</h2>${pg.body}</article>`;
+const wireRead = (root, pg) => root.querySelectorAll("[data-read]").forEach(b => b.onclick = () => speak(pg.title + ". " + pg.body));
+function setPeek(pg){
+  const w = $("peek"); if (!pg) { w.innerHTML = ""; return; }
+  w.innerHTML = `<button class="btn quiet small" id="peekBtn">📖 See the page again</button><div id="peekBox" hidden></div>`;
+  $("peekBtn").onclick = () => { const box = $("peekBox"); box.hidden = !box.hidden; if (!box.hidden) { box.innerHTML = pageHTML(pg); wireRead(box, pg); } $("peekBtn").textContent = box.hidden ? "📖 See the page again" : "📖 Hide the page"; };
+}
+const P = (t) => `<p>${t}</p>`;
+const PAGES = {
+  cats: { title: "Cats Talk to People", body: [
+    "A cat has a lot to say. It just does not say much of it out loud.",
+    "Cats mostly talk to other cats with no sound at all. A tail held straight up means hello. Ears pressed flat against the head mean back off. A slow blink is a cat’s way of saying I feel safe with you.",
+    "So why do cats meow?",
+    "Kittens meow to their mothers. But grown cats almost never meow at other cats. They save meowing for people.",
+    "Scientists think cats worked out that we are not very good at reading tails and ears. We are good at hearing, though. So cats started using sounds on us.",
+    "Your cat is not meowing because that is how cats talk. Your cat is meowing because that is how cats talk to YOU."].map(P).join("") },
+  notes: { title: "Hana’s notes", body:
+    P("Some animal sounds are too big for us. Some are too low for us to hear at all.") +
+    P("A howler monkey is one of the loudest animals on land. A troop of howlers can be heard from about three miles away, farther than you could see them, even from a hill.") + `<div class="pic" style="max-width:220px">🐒📢</div>` +
+    P("Elephants make a low rumble, deeper than the deepest sound a person can hear. A sound that low is called infrasound.") +
+    P("The rumble does not only travel through the air. It travels through the ground. So an elephant standing perfectly still, saying nothing you could hear, may be in the middle of a conversation.") + `<div class="pic" style="max-width:220px">🐘🐘</div>` },
+  two: { title: "Two Ways to Send a Message", body:
+    `<h3>How a Bee Gives Directions</h3>` +
+    P("<b>First</b>, a honeybee finds a patch of flowers. <b>Then</b> she flies home to the hive.") +
+    P("<b>Next</b>, she dances. She walks a little figure eight on the wall of the comb, wiggling her body in the middle of it.") +
+    P("The direction she wiggles tells the other bees which way to fly. The longer she wiggles, the farther away the flowers are.") +
+    P("<b>Finally</b>, the other bees leave, and they go straight there.") +
+    `<h3>How an Elephant Sends a Message</h3>` +
+    P("An elephant stomps hard on the ground.") +
+    P("<b>Because</b> the ground carries the shaking, the message travels a long way, much farther than a shout would.") +
+    P("<b>So</b> an elephant a mile away lifts one foot and goes still. It is not being polite. It is listening with its foot.") }
+};
+
+/* ---------- small screens ---------- */
+const tell = (line, html, label) => (next) => { hana(line); S.innerHTML = html + nextRow(label); $("next").onclick = next; };
+const readPage = (line, pg) => (next) => { hana(line); setPeek(null); S.innerHTML = pageHTML(pg) + nextRow("I read it"); wireRead(S, pg); $("next").onclick = () => { setPeek(pg); next(); }; };
+
+/* ---------- the spectrum: where does each title belong? ---------- */
+const lineDemo = `<div class="spectrum" style="margin-bottom:6px"><div class="track"></div>
+  <div class="stop gen" style="min-height:0"><span class="dot"></span><b>Too general</b><small>fits a whole library</small></div>
+  <div class="stop right" style="min-height:0"><span class="dot"></span><b>Just right</b><small>fits the whole page</small></div>
+  <div class="stop spec" style="min-height:0"><span class="dot"></span><b>Too specific</b><small>fits only one sentence</small></div></div>`;
+const spectrum = (line, cfg) => (next) => {
+  hana(line);
+  const B = board(["gen", "right", "spec", "off"]); let msg = "", won = false;
+  const by = Object.fromEntries(cfg.titles.map(t => [t.id, t]));
+  const pc = (id) => won ? `<span class="fixed">${by[id].x}</span>` : pieceBtn(id, by[id].x);
+  const held = (slot) => B.at(slot).map(pc).join("") || `<span class="empty">put a title here</span>`;
+  const stop = (slot, name, note) => `<div class="stop ${slot}" data-slot="${slot}"><span class="dot"></span><b>${name}</b><small>${note}</small><div class="held">${held(slot)}</div></div>`;
+  function draw(){
+    const pile = cfg.titles.map(t => t.id).filter(id => !B.placed(id));
+    S.innerHTML = (won && cfg.sign ? `<div class="signhang"><div class="sign">${cfg.sign}</div></div>` : (cfg.above || "")) +
+      `<p class="ask">${cfg.ask}</p>
+      <div class="spectrum"><div class="track"></div>${stop("gen", "Too general", "fits a whole library")}${stop("right", "Just right", "fits the whole page")}${stop("spec", "Too specific", "fits only one sentence")}</div>
+      <div class="offtray" data-slot="off"><b>Off topic</b> <small>not about this page, so it is not on the line</small><div class="held">${held("off")}</div></div>
+      <div class="pile">${pile.map(pc).join("")}</div>` + coachBox(msg) +
+      (won ? `<div class="win">${cfg.win}</div>` + nextRow() : pile.length ? HOW : `<div class="row"><button class="btn" id="check">Check the titles</button></div>`);
+    if (won) { $("next").onclick = next; return; }
+    const c = $("check"); if (c) c.onclick = () => {
+      const wrong = cfg.titles.filter(t => B.where[t.id] !== t.bin);
+      if (wrong.length) { msg = wrong[0].co; wrong.forEach(t => B.take(t.id)); hana(msg); return draw(); }
+      won = true; msg = ""; setBoard(null); hana(cfg.win); draw();
+    };
+  }
+  setBoard({ place: (p, s) => { B.place(p, s); if (msg) hana(line); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed, redraw: draw });
+  draw();
+};
+
+/* ---------- station 1: the cat display ---------- */
+const CAT = {
+  sign: "Cats Save Meowing for People",
+  dog: [
+    { id: "d1", x: "Dogs Bark to Warn", bin: "spec", co: "“Dogs Bark to Warn” fits one sentence. What about the other two?" },
+    { id: "d2", x: "How Dogs Show Their Feelings", bin: "right", co: "Read each sentence again. Is there a title that fits all three?" },
+    { id: "d3", x: "How to Bake Dog Treats", bin: "off", co: "Is this page about baking at all?" },
+    { id: "d4", x: "All About Animals", bin: "gen", co: "Is this page about ALL animals? That title is much bigger than the page." }],
+  titles: [
+    { id: "t1", x: "A Slow Blink Means I Feel Safe", bin: "spec", co: "The slow blink is a great fact! But it fits only one sentence of the page." },
+    { id: "t2", x: "Why Dogs Bark at the Mail Carrier", bin: "off", co: "Is this page about dogs at all?" },
+    { id: "t3", x: "Cats Save Meowing for People", bin: "right", co: "Think about the whole page. Is there a title every part fits under?" },
+    { id: "t4", x: "All About Cats", bin: "gen", co: "Does this page tell what cats eat, or how kittens grow? That title is bigger than the page." }],
+  cards: [
+    { id: "main", x: "Grown cats meow to talk to people.", role: "top" },
+    { id: "never", x: "Grown cats almost never meow at other cats.", role: "leg" },
+    { id: "kit", x: "Kittens meow to their mothers.", role: "leg" },
+    { id: "hear", x: "People are good at hearing, so cats use sounds on us.", role: "leg" },
+    { id: "blink", x: "A slow blink means “I feel safe with you.”", role: "shelf" },
+    { id: "ears", x: "Ears pressed flat mean “back off.”", role: "shelf" }],
+  order: ["never", "blink", "main", "kit", "ears", "hear"]
+};
+const catText = (id) => CAT.cards.find(c => c.id === id).x;
+const tableBuild = (line) => (next) => {
+  hana(line);
+  const B = board(["shelf"]); let msg = "", won = false, wob = false;
+  const pc = (id) => won ? `<span class="tcard">${catText(id)}</span>` : pieceBtn(id, catText(id));
+  const one = (slot, ph) => { const p = B.at(slot)[0]; return p ? pc(p) : `<span class="empty">${ph}</span>`; };
+  function draw(){
+    const pile = CAT.order.filter(id => !B.placed(id));
+    S.innerHTML = `<div class="display"><div class="signhang"><div class="sign">${CAT.sign}</div></div>
+      <div class="tablewrap${wob ? " wobble" : ""}"><div class="tabletop" data-slot="top">${one("top", "the main idea goes on top")}</div>
+      <div class="legs">${[0, 1, 2].map(n => `<div class="leg" data-slot="leg${n}">${one("leg" + n, "a fact that holds it up")}</div>`).join("")}</div></div>
+      <div class="shelf" data-slot="shelf"><span class="shelfname">Fun facts shelf: cool facts that do not hold up the main idea</span>${B.at("shelf").map(pc).join("")}</div></div>
+      <div class="pile">${pile.map(pc).join("")}</div>` + coachBox(msg) +
+      (won ? `<div class="win">The table stands! Three facts hold up the main idea, and the fun facts have their own shelf.</div>` + nextRow() : pile.length ? HOW : `<div class="row"><button class="btn" id="check">Does the table stand?</button></div>`);
+    wob = false;
+    if (won) { $("next").onclick = next; return; }
+    const c = $("check"); if (c) c.onclick = () => {
+      const bad = CAT.cards.find(k => { const w = B.where[k.id] || ""; return k.role === "top" ? w !== "top" : k.role === "leg" ? !w.startsWith("leg") : w !== "shelf"; });
+      if (bad) { const w = B.where[bad.id];
+        msg = bad.role === "top" ? "One card tells what the WHOLE page is about. That one belongs on top of the table."
+          : w === "top" ? `“${bad.x}” is just one fact. Can the whole page sit on it?`
+          : w === "shelf" ? `“${bad.x}” helps explain why cats meow at people. It can hold up the table!`
+          : `“${bad.x}” is true. But does it help explain why cats meow at people?`;
+        wob = true; B.take(bad.id); hana("The table wobbled! " + msg); return draw(); }
+      won = true; msg = ""; setBoard(null); hana("The table stands!"); draw();
+    };
+  }
+  setBoard({ place: (p, s) => { B.place(p, s); if (msg) hana(line); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed, redraw: draw });
+  draw();
+};
+const catDisplay = () => `<div class="display"><div class="signhang">${partBtn("sign", "sign", CAT.sign)}</div>
+  <div class="tablewrap"><div class="tabletop">${partBtn("main", "tcard", catText("main"))}</div>
+  <div class="legs">${["never", "kit", "hear"].map(id => `<div class="leg">${partBtn(id, "tcard", catText(id))}</div>`).join("")}</div></div>
+  <div class="shelf"><span class="shelfname">Fun facts shelf</span>${["blink", "ears"].map(id => partBtn(id, "tcard", catText(id))).join("")}</div></div>`;
+
+/* ---------- visitors: she answers by pointing to her display ---------- */
+const visitors = (displayFn, list) => (next) => {
+  let i = 0, solved = false, msg = "", hit = null; setPeek(null);
+  function draw(){
+    const v = list[i];
+    const body = v.swap
+      ? `<div class="card swap">${v.swap.before}<span class="blank" data-slot="blank">${solved ? `<span class="fixed">${v.swap.chips.find(c => c.ok).x}</span>` : ""}</span>${v.swap.after}</div>` + (solved ? "" : `<div class="pile">${v.swap.chips.map(c => pieceBtn("chip-" + c.x, c.x)).join("")}</div>`)
+      : displayFn();
+    S.innerHTML = `<div class="visit"><div class="vline">${list.map((x, n) => `<span class="${n < i || (n === i && solved) ? "happy" : n === i ? "now" : ""}">${n < i || (n === i && solved) ? "😊" : x.face}</span>`).join("")}</div>
+      <div class="vcard"><div class="vface${solved ? " joy" : ""}">${v.face}</div><div class="vsay${solved ? " yes" : ""}"><span>${solved ? v.yes : tgt(v.q)}</span> <button class="readme" id="vread">🔊</button></div></div></div>` +
+      body + coachBox(msg) +
+      (solved ? `<div class="win">${v.why}</div>` + nextRow(i < list.length - 1 ? "Next visitor" : "Wave goodbye") : `<p class="how">${v.swap ? "Drag the word that means the same thing into the sentence." : "Tap the part of your display that answers the visitor."}</p>`);
+    $("vread").onclick = () => speak(solved ? v.yes : untgt(v.q));
+    if (solved) {
+      if (hit) S.querySelectorAll(`[data-part="${hit}"]`).forEach(e => e.classList.add("answer"));
+      $("next").onclick = () => { i++; solved = false; msg = ""; hit = null; if (i >= list.length) return next(); enter(); };
+      return;
+    }
+    if (!v.swap) S.querySelectorAll("[data-part]").forEach(el => el.onclick = () => {
+      const p = el.dataset.part;
+      if (v.ok.includes(p)) { solved = true; hit = p; msg = ""; hana(v.why); draw(); }
+      else { msg = (v.no && v.no[p]) || v.hint; hana(msg); draw(); S.querySelectorAll(`[data-part="${p}"]`).forEach(e => e.classList.add("nope")); }
+    });
+  }
+  function enter(){
+    const v = list[i]; toTop();
+    hana(v.swap ? "Help me answer this visitor. Which word means the same thing?" : i === 0 ? "Here come the visitors! Your display has the answers." : "Here comes another visitor.");
+    if (v.swap) setBoard({ placed: () => false, take: () => {}, redraw: draw, place: (p) => { const c = v.swap.chips.find(k => "chip-" + k.x === p); if (c.ok) { solved = true; msg = ""; setBoard(null); hana(v.why); } else { msg = c.co; hana(msg); } draw(); } });
+    else setBoard(null);
+    draw();
+  }
+  enter();
+};
+
+/* ---------- station 2: turn Hana's notes into a real page ---------- */
+const TOUR = [
+  ["", "Good pages have special parts that help readers. Let’s meet all five."],
+  ["title", "This is the title. It tells what the whole page is about."],
+  ["head", "This is a header. A page can be split into sections, and a header is the mini-title for one section."],
+  ["bold", "This is a bold word. It is a new word, and the page tells you what it means."],
+  ["cap", "This is a caption. It tells what is happening in the picture."],
+  ["lab", "This is a label. It names one exact part of a picture."]];
+const tour = (next) => {
+  let i = 0;
+  const draw = () => {
+    hana(TOUR[i][1]); const g = (k) => TOUR[i][0] === k ? " glow" : "";
+    S.innerHTML = `<article class="page"><span class="ptitle${g("title")}">How a Camel Keeps the Sand Out</span>
+      <span class="phead${g("head")}">Built for a Sandstorm</span>
+      <p>A desert wind can pick up sand and throw it. So a camel’s body shuts the sand out.</p>
+      <p>A camel can close its <b class="${g("bold").trim()}">NOSTRILS</b>, the openings of its nose, almost all the way.</p>
+      <div class="sec"><div class="diag" style="grid-template-columns:auto 1fr;margin-top:0"><span class="big">🐪</span><span class="lablist"><span class="${g("lab").trim()}">➜ <b>eyelashes</b></span></span></div>
+      <figure class="fig"><div class="pic">🐪💨</div><span class="pcap${g("cap")}">A camel keeps walking while the sand blows past.</span></figure></div></article>` + nextRow(i < TOUR.length - 1 ? "Next" : "I’m ready to build");
+    const step = () => { if (i < TOUR.length - 1) { i++; draw(); } else next(); };
+    $("next").onclick = step; const el = S.querySelector(".glow"); if (el) el.onclick = step;
+  };
+  draw();
+};
+const ELEPHANT = `<svg viewBox="0 0 320 220" aria-hidden="true">
+  <rect x="164" y="140" width="28" height="66" rx="12" fill="#7E8791"/><rect x="216" y="140" width="28" height="66" rx="12" fill="#7E8791"/>
+  <path d="M290 84 Q312 100 304 132" stroke="#8A939D" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <ellipse cx="204" cy="104" rx="94" ry="60" fill="#9AA3AD"/>
+  <rect x="128" y="136" width="34" height="72" rx="13" fill="#9AA3AD"/><rect x="244" y="136" width="34" height="72" rx="13" fill="#9AA3AD"/>
+  <path d="M132 202 h26 M248 202 h26" stroke="#E9EDF1" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="106" cy="90" r="48" fill="#A7B0BA"/>
+  <path d="M74 110 Q46 142 54 186 Q57 202 72 198" stroke="#A7B0BA" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <path d="M90 126 Q86 144 98 150" stroke="#FFFDF4" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <ellipse cx="142" cy="84" rx="30" ry="44" fill="#8A939D"/>
+  <circle cx="90" cy="78" r="5.5" fill="#2A2318"/></svg>`;
+const NOTE = {
+  intro: "Some animal sounds are too big for us. Some are too low for us to hear at all.",
+  a: "A howler monkey is one of the loudest animals on land. A troop of howlers can be heard from about three miles away, farther than you could see them, even from a hill.",
+  b1: "Elephants make a low rumble, deeper than the deepest sound a person can hear. A sound that low is called infrasound.",
+  b2: "The rumble does not only travel through the air. It travels through the ground. So an elephant standing perfectly still, saying nothing you could hear, may be in the middle of a conversation.",
+  strips: { title: "Too Loud, Too Low", hA: "The Loudest Voice", hB: "Too Low to Hear" },
+  caps: { capA: "Howlers call at sunrise, before the troop moves.", capB: "These elephants have stopped walking. They are listening." },
+  labs: { trunk: ["trunk", "trunk"], ear: ["ears", "ears"], foot: ["FEET", "FEET: an elephant can pick up a rumble through the ground with its feet."] },
+  pins: { trunk: [18, 86], ear: [44, 38], foot: [45, 93] }
+};
+const B1 = NOTE.b1.split(" "); const clean = (w) => w.replace(/[^a-z]/gi, "").toLowerCase(); const NEWWORDS = ["rumble", "infrasound"];
+/* one panel, drawn for building (o.phase, o.B, o.bold) or finished (o.ask = visitors can point to it) */
+function panelHTML(o){
+  const d = o.done || {}, ask = !!o.ask, all = ask || o.all;
+  const part = (id, cls, inner) => ask ? partBtn(id, cls, inner) : `<span class="${cls}">${inner}</span>`;
+  const strip = (slot, cls, ph) => (all || d.strips) ? part(slot, cls, NOTE.strips[slot])
+    : o.phase === "strips" ? `<span class="holder${slot === "title" ? " t" : ""}" data-slot="${slot}">${o.B.at(slot).map(p => pieceBtn(p, NOTE.strips[p.slice(2)])).join("") || `<span class="empty">${ph}</span>`}</span>` : "";
+  const cap = (slot) => (all || d.caps) ? part(slot, "pcap", NOTE.caps[slot])
+    : o.phase === "caps" ? `<div class="capslot" data-slot="${slot}">${o.B.at(slot).map(p => pieceBtn(p, NOTE.caps[p.slice(2)])).join("") || `<span class="empty">a caption goes here</span>`}</div>` : "";
+  const sentence = (all || d.bold) ? B1.map(w => NEWWORDS.includes(clean(w)) ? part("w-" + clean(w), "pbold", w.replace(/[.,]/g, "")) + w.replace(/[^.,]/g, "") : w).join(" ")
+    : o.phase === "bold" ? B1.map((w, n) => `<button class="word${o.bold.has(n) ? " on" : ""}" data-w="${n}">${w}</button>`).join(" ") : NOTE.b1;
+  const pin = (k) => { const [x, y] = NOTE.pins[k], pos = `style="left:${x}%;top:${y}%"`;
+    if (all || d.labs) return ask ? `<button class="part pin set" data-part="lab-${k}" ${pos}>${NOTE.labs[k][0]}</button>` : `<span class="pin set" ${pos}>${NOTE.labs[k][0]}</span>`;
+    if (o.phase !== "labs") return "";
+    const p = o.B.at("pin-" + k)[0];
+    return `<div class="pin${p ? " set" : ""}" data-slot="pin-${k}" ${pos}>${p ? pieceBtn(p, NOTE.labs[p.slice(2)][0], "mini") : "?"}</div>`; };
+  const lablist = (all || d.labs) ? ["trunk", "ear", "foot"].map(k => `<div>${part("lab-" + k, "plab", "➜ " + NOTE.labs[k][1])}</div>`).join("")
+    : o.phase === "labs" ? `<span class="empty">Put each label on the part of the elephant it names.</span>` : "";
+  return `<div class="display">${strip("title", "ptitle", "the title goes here")}
+    <p class="ptext">${NOTE.intro}</p>
+    ${strip("hA", "phead", "a header goes here")}
+    <div class="sec"><p class="ptext">${NOTE.a}</p><figure class="fig"><div class="pic">🐒📢</div>${cap("capA")}</figure></div>
+    ${strip("hB", "phead", "a header goes here")}
+    <div class="sec"><div><p class="ptext">${sentence}</p><p class="ptext">${NOTE.b2}</p></div><figure class="fig"><div class="pic">🐘🐘</div>${cap("capB")}</figure></div>
+    <div class="diag"><div class="eleph">${ELEPHANT}${pin("trunk")}${pin("ear")}${pin("foot")}</div><div class="lablist">${lablist}</div></div></div>`;
+}
+const PHASES = {
+  strips: { line: "Every page needs a title and headers. Put each strip where it belongs.", pieces: ["s-hA", "s-title", "s-hB"], text: (p) => NOTE.strips[p.slice(2)], want: (p) => p.slice(2), check: "Check the strips",
+    win: "Now visitors can tell what the page is about, and what each section is about.",
+    co: (p, s) => s === "title" ? "That strip fits only one section. Which strip fits the WHOLE page?" : p === "s-title" ? "“Too Loud, Too Low” is about the whole page. It is the title, so it goes at the very top." : "Read the section under that spot. Is it about a loud voice, or a sound too low to hear?" },
+  caps: { line: "Each picture needs a caption. Put each caption under the picture it tells about.", pieces: ["c-capB", "c-capA"], text: (p) => NOTE.caps[p.slice(2)], want: (p) => p.slice(2), check: "Check the captions",
+    win: "Now visitors know what is happening in each picture.", co: () => "Look at the picture. Does that caption tell what is happening in THIS picture?" },
+  labs: { line: "Last, label the elephant picture. Put each label on the part it names.", pieces: ["l-foot", "l-trunk", "l-ear"], text: (p) => NOTE.labs[p.slice(2)][1], want: (p) => "pin-" + p.slice(2), check: "Check the labels",
+    win: "Your page is finished. It looks like a real fact page!", co: () => "Read that label again. Which part of the elephant does it name?" }
+};
+const panelBuild = (next) => {
+  const done = {}; const order = ["strips", "caps", "bold", "labs"]; let k = 0;
+  function runPhase(){
+    const ph = order[k]; let msg = "", won = false;
+    const after = () => { done[ph] = true; k++; if (k >= order.length) next(); else runPhase(); };
+    if (ph === "bold") {
+      const bold = new Set(); setBoard(null);
+      const boldLine = "Some words on this page are new. Tap the two new words the page teaches, to make them dark."; hana(boldLine);
+      const draw = () => {
+        S.innerHTML = panelHTML({ phase: won ? "" : "bold", bold, done: won ? { ...done, bold: true } : done }) + coachBox(msg) +
+          (won ? `<div class="win">Dark letters tell visitors: this is a new word, and the page explains it.</div>` + nextRow() : `<div class="row"><button class="btn" id="check">Check the dark words</button></div>`);
+        if (won) { $("next").onclick = after; return; }
+        S.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { const n = +b.dataset.w; bold.has(n) ? bold.delete(n) : bold.add(n); if (msg) hana(boldLine); msg = ""; draw(); });
+        $("check").onclick = () => {
+          const extra = [...bold].filter(n => !NEWWORDS.includes(clean(B1[n]))), have = [...bold].map(n => clean(B1[n]));
+          if (extra.length) { msg = `Visitors already know the word “${clean(B1[extra[0]])}.” Make only the NEW words dark, the ones the page explains.`; extra.forEach(n => bold.delete(n)); }
+          else if (!have.includes("rumble")) msg = "One more new word is hiding. Which word names the low sound that elephants make?";
+          else if (!have.includes("infrasound")) msg = "One more new word is hiding. Look right after the words “is called.”";
+          else { won = true; msg = ""; hana("Dark letters tell visitors: this is a new word."); return draw(); }
+          hana(msg); draw();
+        };
+      };
+      return draw();
+    }
+    const cfg = PHASES[ph], B = board([]); hana(cfg.line);
+    const draw = () => {
+      const pile = cfg.pieces.filter(p => !B.placed(p));
+      S.innerHTML = panelHTML({ phase: won ? "" : ph, B, done: won ? { ...done, [ph]: true } : done }) +
+        (won ? "" : `<div class="pile">${pile.map(p => pieceBtn(p, cfg.text(p))).join("")}</div>`) + coachBox(msg) +
+        (won ? `<div class="win">${cfg.win}</div>` + nextRow() : pile.length ? HOW : `<div class="row"><button class="btn" id="check">${cfg.check}</button></div>`);
+      if (won) { $("next").onclick = after; return; }
+      const c = $("check"); if (c) c.onclick = () => {
+        const wrong = cfg.pieces.filter(p => B.where[p] !== cfg.want(p));
+        if (wrong.length) { msg = cfg.co(wrong[0], B.where[wrong[0]]); wrong.forEach(p => B.take(p)); hana(msg); return draw(); }
+        won = true; msg = ""; setBoard(null); hana(cfg.win); draw();
+      };
+    };
+    setBoard({ place: (p, s) => { B.place(p, s); if (msg) hana(cfg.line); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed, redraw: draw });
+    draw();
+  }
+  runPhase();
+};
+
+/* ---------- station 3: steps in order, and a chain of causes ---------- */
+const BEE = { steps: [["find", "She finds a patch of flowers"], ["home", "She flies home to the hive"], ["dance", "She dances a figure eight"], ["out", "The other bees fly straight to the flowers"]],
+  extra: ["comb", "A hive is full of wax combs"], pile: ["dance", "comb", "find", "out", "home"], sig: ["First", "Then", "Next", "Finally"] };
+const beeText = (id) => id === "comb" ? BEE.extra[1] : BEE.steps.find(s => s[0] === id)[1];
+const beeScene = (won) => `<div class="scene" id="scene"><div class="flowers">🌼🌸🌼</div><div class="hive"><i></i><i></i><i></i></div><div class="bee" id="bee">🐝</div>
+  ${[0, 1, 2].map(n => `<span class="mate" ${won ? `style="opacity:1;left:${14 + n * 7}%;top:${40 + (n % 2) * 14}px"` : ""}>🐝</span>`).join("")}<div class="cap" id="cap">${won ? "The other bees found the flowers!" : ""}</div></div>`;
+const beeBuild = (next) => {
+  const line = "Put the bee’s steps in order. Then play the dance to see if the other bees find the flowers!"; hana(line);
+  const B = board(["no"]); let msg = "", won = false, busy = false;
+  const pc = (id) => (won || busy) ? `<span class="tcard">${beeText(id)}</span>` : pieceBtn(id, beeText(id));
+  const cb = { place: (p, s) => { B.place(p, s); if (msg) hana(line); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed, redraw: () => draw() };
+  function draw(){
+    const pile = BEE.pile.filter(id => !B.placed(id)), full = [0, 1, 2, 3].every(n => B.at("b" + n).length);
+    S.innerHTML = `<div class="display"><h3 class="dtitle">How a bee gives directions</h3>${beeScene(won)}
+      <div class="train">${BEE.sig.map((w, n) => `<div class="car" data-slot="b${n}"><span class="sig">${w}</span>${B.at("b" + n).map(pc).join("") || `<span class="empty">a step goes here</span>`}</div>`).join("")}</div></div>
+      <div class="aside" data-slot="no"><b>Not a step</b> <small>true, but not something the bee does</small><div class="held">${B.at("no").map(pc).join("")}</div></div>
+      <div class="pile">${pile.map(pc).join("")}</div>` + coachBox(msg) +
+      (won ? `<div class="win">First, then, next, finally. The steps are in time order, so the bees found the flowers!</div>` + nextRow() : busy ? "" : full ? `<div class="row"><button class="btn" id="play">▶ Play the dance</button></div>` : HOW);
+    if (won) { $("next").onclick = next; return; }
+    const b = $("play"); if (b) b.onclick = play;
+  }
+  async function play(){
+    const order = [0, 1, 2, 3].map(n => B.at("b" + n)[0]), right = BEE.steps.map(s => s[0]);
+    busy = true; msg = ""; setBoard(null); draw();
+    const bee = $("bee"), cap = $("cap"), mates = [...S.querySelectorAll(".mate")]; const f = { found: false, home: true, danced: false };
+    for (let n = 0; n < 4; n++) {
+      const id = order[n]; cap.textContent = `${BEE.sig[n]}: ${beeText(id)}`;
+      if (id === "find") { bee.style.left = "13%"; await sleep(1300); f.found = true; f.home = false; }
+      else if (id === "home") { bee.style.left = "76%"; await sleep(1300); f.home = true; }
+      else if (id === "dance") { bee.classList.add("dance"); await sleep(1400); bee.classList.remove("dance"); f.danced = f.found && f.home; }
+      else if (id === "out") { mates.forEach((m, k) => { m.style.opacity = 1; m.style.left = f.danced ? (14 + k * 7) + "%" : [34, 52, 22][k] + "%"; m.style.top = f.danced ? (40 + (k % 2) * 14) + "px" : [4, 70, 78][k] + "px"; }); await sleep(1500); if (!f.danced) cap.textContent = "The other bees do not know where to go!"; await sleep(f.danced ? 100 : 900); }
+      else { cap.textContent = "Nothing happens. That is not a step!"; await sleep(1000); }
+    }
+    busy = false;
+    if (order.join() === right.join()) { won = true; hana("The bees found the flowers! Your steps are in the right order."); return draw(); }
+    const n = order.findIndex((id, k) => id !== right[k]);
+    msg = order[n] === "comb" ? "“A hive is full of wax combs” is true. But it is not something the bee does, so it is not a step."
+      : n === 0 ? "The other bees got lost! What does the bee have to do FIRST, before anything else?"
+      : `The other bees got lost! What does the bee do right after this: “${beeText(right[n - 1])}”?`;
+    order.forEach((id, k) => { if (id !== right[k]) B.take(id); });
+    hana(msg); setBoard(cb); draw();
+  }
+  setBoard(cb); draw();
+};
+const STOMP = { tiles: [["stomp", "An elephant stomps"], ["shake", "The ground shakes"], ["travel", "The shaking travels far"], ["feel", "A far-away elephant feels it and goes still"]],
+  traps: { sun: ["The sun goes down", "“The sun goes down” does not make anything here happen. It does not belong in the chain."], back: ["The ground shakes, so the elephant stomps", "That one is backwards! Does the shaking make the stomp, or does the stomp make the shaking?"] },
+  pile: ["shake", "sun", "feel", "stomp", "back", "travel"] };
+const stompText = (id) => STOMP.traps[id] ? STOMP.traps[id][0] : STOMP.tiles.find(t => t[0] === id)[1];
+const stompScene = (won) => `<div class="scene" id="scene"><div class="el near" id="near">🐘</div><div class="ripple" id="ripple" ${won ? `style="opacity:1;left:74%"` : ""}>〰️〰️</div><div class="el far" id="far">🐘</div><div class="heard" id="heard" ${won ? `style="opacity:1"` : ""}>👂</div><div class="cap" id="cap">${won ? "The message got there!" : ""}</div></div>`;
+const stompBuild = (next) => {
+  const line = "Now build the elephant’s chain. Each tile must MAKE the next one happen. Then stomp!"; hana(line);
+  const B = board(["no"]); let msg = "", won = false, busy = false;
+  const pc = (id) => (won || busy) ? `<span class="tcard">${stompText(id)}</span>` : pieceBtn(id, stompText(id));
+  const cb = { place: (p, s) => { B.place(p, s); if (msg) hana(line); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed, redraw: () => draw() };
+  function draw(){
+    const pile = STOMP.pile.filter(id => !B.placed(id)), full = [0, 1, 2, 3].every(n => B.at("d" + n).length);
+    S.innerHTML = `<div class="display"><h3 class="dtitle">How an elephant sends a message</h3>${stompScene(won)}
+      <div class="chain">${[0, 1, 2, 3].map(n => (n ? `<span class="so">so</span>` : "") + `<div class="tile" id="tile${n}" data-slot="d${n}">${B.at("d" + n).map(pc).join("") || `<span class="empty">a tile goes here</span>`}</div>`).join("")}</div></div>
+      <div class="aside" data-slot="no"><b>Does not belong</b> <small>it does not make the next thing happen</small><div class="held">${B.at("no").map(pc).join("")}</div></div>
+      <div class="pile">${pile.map(pc).join("")}</div>` + coachBox(msg) +
+      (won ? `<div class="win">The stomp shakes the ground, so the shaking travels, so the far-away elephant feels it. That is cause and effect!</div>` + nextRow() : busy ? "" : full ? `<div class="row"><button class="btn" id="play">🐘 Stomp!</button></div>` : HOW);
+    if (won) { $("next").onclick = next; return; }
+    const b = $("play"); if (b) b.onclick = play;
+  }
+  async function play(){
+    const chain = [0, 1, 2, 3].map(n => B.at("d" + n)[0]), right = STOMP.tiles.map(t => t[0]);
+    busy = true; msg = ""; setBoard(null); draw();
+    const scene = $("scene"), cap = $("cap"); let stop = -1;
+    for (let n = 0; n < 4; n++) {
+      const tile = $("tile" + n);
+      if (chain[n] !== right[n]) { stop = n; tile.classList.add("stuck"); cap.textContent = "The chain stopped!"; await sleep(1000); break; }
+      tile.classList.add("fall"); cap.textContent = stompText(chain[n]);
+      if (n === 0) { $("near").classList.add("stomp"); await sleep(1100); }
+      else if (n === 1) { scene.classList.add("shake"); await sleep(900); scene.classList.remove("shake"); }
+      else if (n === 2) { const r = $("ripple"); r.style.opacity = 1; r.style.left = "74%"; await sleep(1600); }
+      else { $("far").classList.add("feel"); $("heard").style.opacity = 1; await sleep(1000); }
+    }
+    busy = false;
+    if (stop < 0) { won = true; hana("The message got there! Every tile made the next one happen."); return draw(); }
+    const id = chain[stop];
+    msg = STOMP.traps[id] ? STOMP.traps[id][1]
+      : stop === 0 ? "The chain did not start. What has to happen FIRST, to make everything else happen?"
+      : `The chain stopped! What does this make happen next: “${stompText(right[stop - 1])}”?`;
+    chain.forEach((c, k) => { if (c !== right[k]) B.take(c); });
+    hana(msg); setBoard(cb); draw();
+  }
+  setBoard(cb); draw();
+};
+const msgDisplay = () => `<div class="display"><h3 class="dtitle">How a bee gives directions</h3>
+  <div class="train">${BEE.steps.map((s, n) => `<div class="car"><span class="sig">${BEE.sig[n]}</span>${partBtn("b-" + s[0], "tcard", s[1])}</div>`).join("")}</div>
+  <h3 class="dtitle" style="margin-top:14px">How an elephant sends a message</h3>
+  <div class="chain">${STOMP.tiles.map((t, n) => (n ? partBtn("so", "so", "so") : "") + `<div class="tile">${partBtn("d-" + t[0], "tcard", t[1])}</div>`).join("")}</div></div>`;
+
+/* ---------- the end of a station: a sticker, and the animal moves in ---------- */
+const STICKERS = ["⭐", "🐾", "🌿", "🎈", "🍌", "💛"];
+const finish = (st) => (next) => {
+  hana("The visitors loved your display! Pick a sticker for it.");
+  let pick = null;
+  const draw = () => {
+    S.innerHTML = `<div class="card center"><div class="big">${st.animal}</div><h3>${st.title} is ready</h3></div>
+      <div class="stickers">${STICKERS.map(x => `<button class="stk${pick === x ? " on" : ""}" data-k="${x}">${x}</button>`).join("")}</div>
+      <div class="row"><button class="btn" id="open" ${pick ? "" : "disabled"}>Open the display</button></div>`;
+    S.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { pick = b.dataset.k; draw(); });
+    $("open").onclick = () => {
+      ST.done[st.id] = 1; ST.stick[st.id] = pick; save(); post({ type: "station", id: st.id });
+      hana(`Look who just moved in: ${st.who}!`);
+      S.innerHTML = `<div class="center" style="padding:16px"><div class="movein">${st.animal}</div></div>` + nextRow("Back to the exhibit hall"); $("next").onclick = next;
+    };
+  };
+  draw();
+};
+
+/* ---------- the three stations ---------- */
+const STATIONS = [
+  { id: "s1", title: "The cat display", label: "Station 1 · What is it mostly about?", animal: "🐈", who: "the cat",
+    file: ["Sign: Cats Save Meowing for People", "Main idea: Grown cats meow to talk to people.", "Fun fact: A slow blink means “I feel safe with you.”"] },
+  { id: "s2", title: "The elephant display", label: "Station 2 · Text features", animal: "🐘", who: "the elephant",
+    file: ["Howler monkeys can be heard from three miles away.", "Infrasound is a sound too low for people to hear.", "The label says it: elephants pick up rumbles with their feet!"] },
+  { id: "s3", title: "The bee display", label: "Station 3 · How it is organized", animal: "🐝", who: "the honeybee",
+    file: ["Bees: first find flowers, then fly home, next dance, finally the others fly out.", "Elephants: a stomp shakes the ground, so a far-away elephant feels it."] }
+];
+STATIONS[0].steps = [
+  tell("Every display needs a sign. The sign tells what the page is MOSTLY about. That is called the main idea.",
+    `<div class="card"><h3>A good sign fits the whole page</h3>${lineDemo}<p>Some titles are too big. Some are too small. One is just right.</p></div>`, "Got it"),
+  spectrum("My old dog display lost its sign. Put each title where it belongs on the line.", { above: `<div class="tiny">🐕 Dogs wag their tails when they are happy. They bark to warn their family. They whine when they want something.</div>`, ask: "Which title fits the dog page?", titles: CAT.dog, sign: "How Dogs Show Their Feelings", win: "“How Dogs Show Their Feelings” fits all three sentences. That is the sign!" }),
+  readPage("Now the new cat display. Read the page, and think about what it is mostly about.", PAGES.cats),
+  spectrum("Make the sign for the cat display. Which title fits the whole page?", { ask: "Put each title where it belongs on the line.", titles: CAT.titles, sign: CAT.sign, win: "Every part of the page fits under that title. The sign is up!" }),
+  tableBuild("Now build the fact table. The main idea goes on top, and the facts that explain it hold it up."),
+  visitors(catDisplay, [
+    { face: "👧🏽", q: "What is this display mostly about?", ok: ["sign", "main"], hint: "That is just one fact. Which part tells what the WHOLE display is about?", yes: "Oh! It is about cats meowing to talk to people. Cool!", why: "The sign and the tabletop both tell the main idea." },
+    { face: "👦🏻", q: "Why does my cat meow at ME so much?", ok: ["hear"], hint: "Which fact tells WHY cats use sounds with people?", no: { main: "That tells me THAT cats meow at people. Which fact tells me WHY?", sign: "That tells me THAT cats meow at people. Which fact tells me WHY?" }, yes: "Because people are good at hearing! My cat is pretty smart.", why: "That fact explains why. It holds up the main idea." },
+    { face: "👵🏾", q: "My cat blinks slowly at me. What is she telling me?", ok: ["blink"], hint: "Look on the fun facts shelf. Which fact is about blinking?", yes: "She feels safe with me! That makes my whole day.", why: "Fun facts do not hold up the main idea, but visitors still love them." },
+    { face: "🧑🏼", q: "The page says people are not good at “reading” tails. But tails do not have words! What does that mean?", swap: { before: "People are not very good at ", after: " tails and ears.", chips: [{ x: "saying", co: "Can you say a tail? Try another word in the sentence." }, { x: "understanding", ok: true }, { x: "writing", co: "Nobody writes on a tail! Try another word in the sentence." }] }, yes: "Oh, reading a tail means understanding it. Same word, different job!", why: "Here, reading means understanding what something is telling you." }
+  ]),
+];
+STATIONS[1].steps = [
+  tour,
+  readPage("These are my notes for the next display. Read them. Then you will turn them into a real page.", PAGES.notes),
+  panelBuild,
+  visitors(() => panelHTML({ ask: true }), [
+    { face: "👦🏽", q: "How can an elephant hear a rumble from far away?", ok: ["lab-foot"], hint: "The sentences do not say. Look at the labels on the elephant picture!", yes: "With its FEET! I never knew that!", why: "Only the label had that fact. Labels can hold facts the sentences do not." },
+    { face: "👩🏻", q: "What are the elephants in this picture doing?", ok: ["capB"], hint: "Which words tell what is happening in a picture?", yes: "They are listening! I thought they were just standing there.", why: "The caption tells what is happening in the picture." },
+    { face: "🧒🏾", q: "I only want to read about the loud monkey. Where do I look?", ok: ["hA"], hint: "Which mini-title shows where the loud monkey’s section starts?", no: { title: "The title is about the WHOLE page. Which mini-title is for just the monkey’s section?" }, yes: "“The Loudest Voice.” Found it! Thanks!", why: "A header shows what one section is about." },
+    { face: "👴🏼", q: "I see a new word. Which word means a sound too low to hear?", ok: ["w-infrasound"], hint: "New words are in dark letters. Which one means a sound too low to hear?", no: { "w-rumble": "Rumble is the low sound elephants make. Which dark word is the name for a sound TOO LOW to hear?" }, yes: "Infrasound! A sound too low for people to hear. Wow!", why: "The dark letters showed him the new word, and the page told what it means." }
+  ]),
+];
+STATIONS[2].steps = [
+  tell("Pages are built in different shapes. Two shapes do most of the work: trains and dominoes.",
+    `<div class="card"><h3>Time order is like a train</h3><div class="train" style="margin-bottom:4px">${BEE.sig.map(w => `<div class="car" style="min-height:0"><span class="sig">${w}</span></div>`).join("")}</div><p>The steps happen one after another.</p></div>
+     <div class="card" style="margin-top:10px"><h3>Cause and effect is like dominoes</h3><div class="chain" style="margin-bottom:4px"><div class="tile" style="min-height:0;flex:0 1 auto">Rain falls</div><span class="so">so</span><div class="tile" style="min-height:0;flex:0 1 auto">the ground gets wet</div></div><p>One thing MAKES the next thing happen. It cannot go backwards!</p></div>`, "Got it"),
+  readPage("Our last page has two sections, and each one has a different shape. Read it first.", PAGES.two),
+  beeBuild,
+  stompBuild,
+  visitors(msgDisplay, [
+    { face: "👧🏻", q: "What does the bee do right after she flies home?", ok: ["b-dance"], hint: "Find “she flies home.” Which step comes NEXT?", yes: "She dances! Then her friends know where to go.", why: "Time order tells what happens next." },
+    { face: "👦🏾", q: "What makes the ground shake?", ok: ["d-stomp"], hint: "Look at the tile right BEFORE “the ground shakes.” What made it happen?", yes: "The elephant’s stomp! The stomp is the cause.", why: "The cause comes first. It makes the next thing happen." },
+    { face: "🧓🏽", q: "Which little word tells me that one thing MAKES the next thing happen?", ok: ["so"], hint: "Look between the tiles. Which little word joins them?", yes: "“So!” The elephant stomps, SO the ground shakes.", why: "“So” and “because” are signal words for cause and effect." },
+    { face: "👩🏼", q: "The page says the far-away elephant is “listening with its foot.” What is its foot feeling?", ok: ["d-shake", "d-travel"], hint: "A foot cannot hear sounds. What is moving through the ground?", yes: "The shaking in the ground! Its foot feels the message.", why: "Listening with its foot means feeling the shaking in the ground." }
+  ]),
+];
+STATIONS.forEach(st => st.steps.push(finish(st)));
+
+/* ---------- getting around ---------- */
+function trail(label, n, total){
+  $("where").textContent = label || "The exhibit hall";
+  $("trail").innerHTML = (label ? `<button class="btn quiet small" id="toHall">← Exhibit hall</button>` : "") + (total ? `<div class="dots">${Array.from({ length: total }, (_, i) => `<i class="${i < n ? "done" : i === n ? "now" : ""}"></i>`).join("")}</div>` : "");
+  const b = $("toHall"); if (b) b.onclick = hall;
+}
+function run(st){
+  let i = 0; setPeek(null);
+  const go = () => { if (i >= st.steps.length) return hall(); setBoard(null); trail(st.label, i, st.steps.length); toTop(); post({ type: "step", id: st.id, step: i }); st.steps[i](() => { i++; go(); }); };
+  go();
+}
+const hallHTML = (open) => { const nx = STATIONS.findIndex(s => !ST.done[s.id]);
+  return `<div class="hall${open ? " open" : ""}"><div class="hallsign">How Animals Talk</div><div class="cases">${STATIONS.map((s, i) => { const k = ST.done[s.id] ? "full" : i === nx ? "next" : "soon";
+    return `<button class="case ${k}" data-st="${s.id}">${k === "next" ? `<span class="badge">▶ Next up</span>` : ""}${k === "full" && ST.stick[s.id] ? `<span class="stuck-on">${ST.stick[s.id]}</span>` : ""}<span class="in">${k === "full" ? s.animal : k === "next" ? "✨" : "🚧"}</span><b>${i + 1}. ${s.title}</b><small>${k === "full" ? "ready for visitors" : k === "next" ? "tap to start" : "coming soon"}</small></button>`; }).join("")}</div>${open ? `<div class="crowd">🧍🏽‍♀️ 👨‍👧 🧒🏻 👩🏾‍🦽 🧑🏼‍🦰 🎉</div>` : ""}</div>`; };
+const filesHTML = () => { const done = STATIONS.filter(s => ST.done[s.id]);
+  return `<div class="files"><h3>My Fact Files</h3>${done.length ? `<div class="filegrid">${done.map(s => `<div class="file"><span class="stuck-on">${ST.stick[s.id] || ""}</span><b>${s.animal} ${s.title}</b>${s.file.map(l => `<div>${l}</div>`).join("")}</div>`).join("")}</div>` : `<p class="empty" style="font-size:17px">Finish a display to make your first Fact File.</p>`}</div>`; };
+function hall(){
+  setPeek(null); setBoard(null); trail("", 0, 0); toTop();
+  const n = STATIONS.filter(s => ST.done[s.id]).length, nx = STATIONS.find(s => !ST.done[s.id]);
+  hana(n === 0 ? "Let’s start with the cat display. Tap the sparkly case!" : nx ? `Great work! Next up: ${nx.title.toLowerCase()}.` : "Every display is ready. Time to open the exhibit!");
+  S.innerHTML = hallHTML(false) + (nx ? "" : `<div class="row"><button class="btn" id="grand">🎉 Open the exhibit</button></div>`) + filesHTML();
+  S.querySelectorAll("[data-st]").forEach(b => b.onclick = () => run(STATIONS.find(s => s.id === b.dataset.st)));
+  const g = $("grand"); if (g) g.onclick = () => {
+    post({ type: "final" }); trail("Grand opening", 0, 0);
+    hana("The exhibit is open! Visitors are learning from the displays YOU built. Thank you, helper!");
+    S.innerHTML = hallHTML(true) + `<div class="tour"><section><h3>🐈 The cat display</h3>${catDisplay()}</section><section><h3>🐘 The elephant display</h3>${panelHTML({ all: true })}</section><section><h3>🐝 The bee display</h3>${msgDisplay()}</section></div>` + filesHTML() + `<p class="center" style="margin-top:12px;color:#1F7A4E">Your displays and Fact Files are saved in your Gallery.</p>` + nextRow("Back to the exhibit hall"); $("next").onclick = hall;
+  };
+}
+function intro(){
+  trail("Welcome to the zoo", 0, 0); $("trail").innerHTML = "";
+  const screens = [
+    tell("Hi! I’m Zookeeper Hana. We are opening a new exhibit called How Animals Talk.", `<div class="card center"><div class="big">🦁🦒🐘</div><h3>The display cases are empty</h3><p>I need a helper to build the displays!</p></div>`, "I can help"),
+    tell("You will read about an animal, then build its display. When visitors come, your display will answer their questions.", `<div class="card"><h3>Your job</h3><p>📖 Read a page about an animal.</p><p>🔨 Build its display.</p><p>🙋 Help the visitors who stop by.</p></div>`, "To the exhibit hall")];
+  let i = 0; const go = () => { if (i >= screens.length) { ST.intro = true; save(); return hall(); } screens[i](() => { i++; go(); }); }; go();
+}
+
+/* help */
+const HELPTEXT = "The main idea is what a whole page is mostly about. A good title fits the whole page. Titles, headers, captions, bold words, and labels each have a job. Time order goes first, then, next, finally. In cause and effect, one thing makes the next thing happen.";
+$("helpBtn").onclick = () => { $("help").hidden = false; };
+$("helpClose").onclick = () => { $("help").hidden = true; };
+$("helpRead").onclick = () => speak(HELPTEXT);
+
+setTimeout(() => ST.intro ? hall() : intro(), 50);
+})();
+</script>
+</body>
+</html>

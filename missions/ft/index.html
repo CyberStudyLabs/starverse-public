@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Field Day Times — Grade 2</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: light;
+  --leaf:#B83227; --leaf-d:#8A231B; --sun:#F2C14E; --clay:#B83227;
+  --wood:#A9743E; --wood-d:#7A4F24; --glass:#DFF3FF;
+  --paper:#FFFDF6; --ink:#1E1E22; --sub:#5E5A55; --line:#DCD6C8;
+  --hint:#FFF4D2; --hint-b:#E9CD7A; --good:#E4F6EC; --good-b:#9AD3B5;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{ box-sizing:inherit; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+body{ margin:0; min-height:100%; font-family:"Nunito",ui-rounded,"Segoe UI",system-ui,sans-serif; font-size:19px; line-height:1.5; font-weight:700; color:var(--ink);
+  background:linear-gradient(180deg,#F4F1EA 0%,#ECE7DC 60%,#E4DDCF 100%) fixed; }
+main{ max-width:960px; margin:0 auto; padding:12px 12px 48px; }
+button{ font:inherit; color:inherit; }
+:focus-visible{ outline:3px solid #1B6FD1; outline-offset:2px; }
+h2,h3,p{ margin:0; }
+[hidden]{ display:none !important; }
+
+/* header, trail, guide */
+.top{ display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--leaf); color:#fff; border-radius:18px; padding:10px 16px; border-bottom:5px solid var(--sun); }
+.top h1{ font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:clamp(24px,5vw,34px); line-height:1.05; margin:0; }
+.top .where{ font-size:16px; font-weight:800; color:#DDF3E7; }
+.trail{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 2px 4px; min-height:38px; }
+.dots{ display:flex; gap:6px; }
+.dots i{ width:14px; height:14px; border-radius:50%; background:#EFE4C8; border:2px solid #C9B58A; }
+.dots i.done{ background:#2FA36B; border-color:#1F7A4E; } .dots i.now{ background:var(--sun); border-color:var(--clay); }
+.guide{ display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:end; margin:6px 0 10px; }
+.guide svg{ width:70px; height:84px; background:#F4EEF7; border:3px solid #CDBFD8; border-radius:16px; display:block; }
+.bubble{ background:#fff; border:3px solid var(--line); border-left:7px solid var(--sun); border-radius:18px; padding:10px 14px; font-size:21px; font-weight:800; line-height:1.35; }
+.readme{ border:none; background:#FFF1C9; color:#5E4708; border-radius:999px; padding:4px 12px; font-size:15px; font-weight:800; cursor:pointer; margin-top:6px; }
+
+/* buttons */
+.btn{ border:none; background:var(--leaf); color:#fff; border-radius:999px; padding:12px 24px; min-height:48px; font-size:19px; font-weight:800; cursor:pointer; box-shadow:0 4px 0 var(--leaf-d); }
+.btn:active{ transform:translateY(2px); box-shadow:0 2px 0 var(--leaf-d); }
+.btn[disabled]{ opacity:.45; cursor:default; }
+.btn.quiet{ background:#FFF1C9; color:#5E4708; box-shadow:0 4px 0 #E6CF8C; }
+.btn.small{ padding:6px 14px; min-height:38px; font-size:16px; }
+.row{ display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px; }
+
+.stage{ background:#fff; border:3px solid var(--line); border-radius:22px; padding:14px; }
+.card{ background:var(--paper); border:3px solid var(--line); border-radius:16px; padding:12px 14px; }
+.card h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:24px; line-height:1.15; margin-bottom:4px; }
+.center{ text-align:center; }
+.big{ font-size:60px; line-height:1.1; }
+.ask{ font-size:21px; font-weight:800; line-height:1.35; margin:2px 2px 8px; }
+.how{ color:var(--sub); font-size:16px; margin:10px 2px 0; }
+.coach{ background:var(--hint); border:3px solid var(--hint-b); border-radius:14px; padding:10px 14px; margin-top:12px; font-size:19px; }
+.coach::before{ content:"🧭 "; }
+.win{ display:flex; gap:10px; align-items:center; background:var(--good); border:3px solid var(--good-b); border-radius:14px; padding:10px 14px; margin-top:12px; font-size:20px; font-weight:800; }
+.win::before{ content:"✓"; flex:none; width:30px; height:30px; border-radius:50%; background:#2FA36B; color:#fff; display:grid; place-items:center; font-size:18px; }
+
+/* pages she reads */
+.page{ background:#FFFEF9; border:3px solid var(--line); border-radius:16px; padding:14px 16px; }
+.page h2{ font-family:"Baloo 2","Nunito",sans-serif; font-size:28px; line-height:1.15; color:var(--clay); margin:4px 0 6px; }
+.page h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:23px; color:var(--leaf-d); margin:10px 0 2px; }
+.page p{ font-size:20px; line-height:1.65; font-weight:600; margin:0 0 8px; }
+.page b{ font-weight:900; }
+.readbtn{ border:3px solid #E8C44C; background:#FFF0B8; color:#5E4708; border-radius:999px; padding:5px 14px; font-size:16px; font-weight:800; cursor:pointer; }
+.tiny{ background:#FFFBEA; border:3px solid #EBD27A; border-radius:14px; padding:10px 14px; font-size:20px; font-weight:700; line-height:1.55; margin-bottom:12px; }
+.pic{ background:#F6EFDC; border-radius:12px; text-align:center; font-size:44px; line-height:1.3; padding:4px; }
+.peek{ margin-top:12px; text-align:center; } .peek .page{ text-align:left; margin-top:10px; }
+
+/* pieces and places */
+.piece{ display:inline-block; background:#fff; border:3px solid #D9C79E; border-radius:14px; padding:9px 13px; font-size:18px; font-weight:800; line-height:1.3; text-align:left; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; box-shadow:0 3px 0 #E6D8B5; max-width:100%; }
+.piece.sel{ border-color:var(--leaf); background:#E7F5EC; transform:translateY(-2px); box-shadow:0 5px 0 #BFDCCB; }
+.piece.lifting{ opacity:.3; }
+.piece.ghost{ position:fixed; z-index:50; pointer-events:none; transform:rotate(-2deg) scale(1.03); box-shadow:0 10px 24px rgba(60,40,10,.28); margin:0; }
+.fixed{ display:inline-block; background:#F1FAF4; border:3px solid #BFDCCB; border-radius:14px; padding:9px 13px; font-size:18px; font-weight:800; line-height:1.3; }
+[data-slot]{ transition:background .15s, border-color .15s; }
+[data-slot].over{ background:#FFF1BF !important; border-color:var(--sun) !important; }
+.pile{ display:flex; flex-wrap:wrap; gap:10px; padding:12px; margin-top:12px; background:#FBF6E9; border:3px dashed #D9C79E; border-radius:16px; }
+.pile:empty{ display:none; }
+.held{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+.empty{ color:#A9997A; font-size:15px; font-weight:700; }
+
+/* the spectrum */
+.spectrum{ position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:26px; }
+.spectrum .track{ position:absolute; left:10%; right:10%; top:13px; height:10px; border-radius:6px; background:linear-gradient(90deg,#7DB4E0,#2FA36B 50%,#E8B93C); }
+.stop{ position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; gap:2px; border:3px dashed transparent; border-radius:16px; padding:0 4px 8px; min-height:150px; }
+.stop .dot{ width:36px; height:36px; border-radius:50%; background:#fff; border:6px solid; z-index:1; }
+.stop.gen .dot{ border-color:#7DB4E0; } .stop.right .dot{ border-color:#2FA36B; } .stop.spec .dot{ border-color:#E8B93C; }
+.stop b{ font-size:18px; } .stop small{ font-size:14px; color:var(--sub); margin-bottom:6px; }
+.stop .held{ flex-direction:column; align-items:center; width:100%; min-height:52px; border:3px dashed #D9C79E; border-radius:12px; padding:5px; }
+.offtray{ margin-top:10px; border:3px dashed #D9C79E; border-radius:14px; padding:8px 10px; background:#FAF6EC; }
+.offtray small{ color:var(--sub); font-size:14px; } .offtray .held{ justify-content:flex-start; margin-top:6px; min-height:46px; }
+
+/* the display she builds */
+.display{ background:#FFFDF6; border:10px solid var(--wood); border-radius:20px; box-shadow:0 0 0 3px var(--wood-d); padding:14px; margin-top:6px; }
+.dtitle{ font-family:"Baloo 2","Nunito",sans-serif; font-size:22px; color:var(--leaf-d); margin:0 0 6px; }
+.signhang{ display:flex; justify-content:center; margin-bottom:12px; }
+.sign{ background:var(--leaf); color:#fff; border:4px solid var(--leaf-d); border-radius:14px; padding:6px 20px; font-family:"Baloo 2","Nunito",sans-serif; font-size:clamp(20px,4vw,27px); font-weight:800; line-height:1.2; text-align:center; }
+.sign.blank{ background:#EAF3EC; color:#8AA596; border-style:dashed; }
+.tablewrap{ display:flex; flex-direction:column; align-items:center; }
+.tabletop{ width:min(600px,100%); min-height:70px; background:#C98A4B; border:4px solid var(--wood-d); border-radius:12px; padding:8px; display:flex; align-items:center; justify-content:center; text-align:center; }
+.legs{ display:grid; grid-template-columns:repeat(3,1fr); gap:5%; width:min(540px,92%); }
+.leg{ min-height:128px; background:#B57A3E; border:4px solid var(--wood-d); border-top:none; border-radius:0 0 10px 10px; padding:8px 6px; display:flex; align-items:flex-start; justify-content:center; text-align:center; }
+.tabletop .empty, .leg .empty{ color:#FCEBD3; font-size:15px; }
+.tablewrap.wobble{ animation:wob .45s ease-in-out 2; transform-origin:50% 100%; }
+@keyframes wob{ 25%{ transform:rotate(-2.5deg); } 75%{ transform:rotate(2.5deg); } }
+.shelf{ margin-top:16px; border-bottom:10px solid var(--wood); border-radius:0 0 6px 6px; padding:6px 6px 8px; display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; min-height:64px; }
+.shelfname{ font-size:15px; color:var(--sub); width:100%; }
+.tcard{ background:#fff; border:3px solid #E6D8B5; border-radius:12px; padding:7px 10px; font-size:16px; font-weight:800; line-height:1.3; text-align:center; }
+
+/* parts a visitor can be pointed to */
+.part{ cursor:pointer; }
+.part:hover{ box-shadow:0 0 0 4px rgba(242,179,61,.55); }
+.part.answer{ box-shadow:0 0 0 5px #2FA36B !important; }
+.part.nope{ animation:nope .35s; }
+@keyframes nope{ 25%{ transform:translateX(-5px); } 75%{ transform:translateX(5px); } }
+
+/* visitors */
+.visit{ margin-bottom:10px; }
+.vline{ display:flex; gap:6px; justify-content:center; font-size:26px; margin-bottom:6px; }
+.vline span{ opacity:.45; } .vline .now{ opacity:1; transform:scale(1.25); } .vline .happy{ opacity:1; }
+.vcard{ display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:center; }
+.vface{ font-size:54px; line-height:1; } .vface.joy{ animation:joy .5s ease-out; }
+@keyframes joy{ 40%{ transform:translateY(-10px) scale(1.1); } }
+.vsay{ background:#EAF4FF; border:3px solid #A9CDEE; border-radius:18px; border-bottom-left-radius:4px; padding:10px 14px; font-size:21px; font-weight:800; line-height:1.35; }
+.vsay.yes{ background:var(--good); border-color:var(--good-b); }
+.swap{ font-size:22px; line-height:2; margin-top:8px; }
+.blank{ display:inline-block; min-width:150px; min-height:46px; vertical-align:middle; border:3px dashed #C9B58A; border-radius:12px; padding:2px 6px; text-align:center; }
+
+/* panel pieces (the text features display) */
+.holder{ display:block; border:3px dashed #D9C79E; border-radius:12px; padding:5px 8px; min-height:50px; margin:8px 0 4px; }
+.holder.t{ min-height:58px; }
+.ptitle{ font-family:"Baloo 2","Nunito",sans-serif; font-size:clamp(24px,5vw,30px); line-height:1.15; color:var(--clay); display:block; margin:2px 0 4px; }
+.phead{ font-family:"Baloo 2","Nunito",sans-serif; font-size:23px; line-height:1.2; color:var(--leaf-d); display:inline-block; border-bottom:3px solid var(--sun); margin:10px 0 2px; }
+.ptext{ font-size:19px; font-weight:600; line-height:1.6; margin:0 0 6px; }
+.sec{ display:grid; grid-template-columns:1fr minmax(170px,240px); gap:12px; align-items:start; }
+.fig{ margin:0; background:#F6EFDC; border-radius:12px; padding:6px; }
+.capslot{ min-height:46px; border:3px dashed #D9C79E; border-radius:10px; padding:4px; margin-top:6px; }
+.pcap{ display:block; font-size:15px; font-style:italic; font-weight:800; color:#5B4B33; line-height:1.35; padding:2px 4px; text-align:left; background:none; border:none; }
+.word{ border:none; background:none; padding:0 2px; margin:0; font:inherit; font-weight:600; cursor:pointer; border-radius:6px; border-bottom:3px dotted #C9B58A; }
+.word.on, .pbold{ font-weight:900; text-transform:uppercase; border-bottom-color:transparent; }
+.diag{ display:grid; grid-template-columns:minmax(200px,300px) 1fr; gap:12px; align-items:center; background:#F6EFDC; border-radius:14px; padding:8px; margin-top:10px; }
+.eleph{ position:relative; } .eleph svg{ display:block; width:100%; height:auto; }
+.pin{ position:absolute; transform:translate(-50%,-50%); display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; border-radius:999px; border:3px dashed var(--clay); background:rgba(255,255,255,.88); font-size:14px; font-weight:900; padding:2px 8px; cursor:pointer; color:var(--clay); }
+.pin.set{ border-style:solid; background:#fff; color:var(--ink); }
+.lablist{ font-size:16px; line-height:1.4; } .lablist div{ margin:4px 0; }
+.plab{ display:block; text-align:left; background:none; border:none; padding:2px 4px; font-size:16px; line-height:1.4; border-radius:8px; }
+
+/* trains and dominoes */
+.train{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px; }
+.car{ border:3px solid var(--leaf); border-radius:14px 14px 8px 8px; background:#F3FAF5; padding:6px; min-height:104px; display:flex; flex-direction:column; gap:4px; align-items:center; text-align:center; }
+.sig{ font-size:15px; font-weight:900; color:#fff; background:var(--leaf); border-radius:999px; padding:1px 12px; }
+.chain{ display:flex; flex-wrap:wrap; align-items:stretch; gap:6px; margin-top:8px; }
+.tile{ flex:1 1 150px; border:3px solid var(--clay); border-radius:12px; background:#FDF4EC; padding:6px; min-height:86px; display:flex; align-items:center; justify-content:center; text-align:center; }
+.so{ align-self:center; font-size:16px; font-weight:900; color:#fff; background:var(--clay); border-radius:999px; padding:1px 12px; border:none; }
+.tile.fall{ background:#FCE2C6; } .tile.stuck{ animation:nope .35s 2; }
+.aside{ margin-top:10px; border:3px dashed #D9C79E; border-radius:14px; padding:8px 10px; background:#FAF6EC; }
+.aside small{ color:var(--sub); font-size:14px; } .aside .held{ justify-content:flex-start; margin-top:6px; min-height:44px; }
+.scene{ position:relative; height:130px; border-radius:14px; overflow:hidden; background:linear-gradient(#DFF3FF 0 64%,#CFE7B4 64%); }
+.scene .cap{ position:absolute; left:0; right:0; bottom:4px; text-align:center; font-size:16px; font-weight:800; }
+.flowers{ position:absolute; left:3%; top:38px; font-size:30px; letter-spacing:-6px; }
+.hive{ position:absolute; right:5%; top:22px; width:56px; }
+.hive i{ display:block; height:16px; margin:0 auto 2px; border-radius:10px; background:#E0A12B; border:2px solid #B07A14; }
+.hive i:nth-child(1){ width:60%; } .hive i:nth-child(2){ width:85%; } .hive i:nth-child(3){ width:100%; }
+.bee{ position:absolute; left:76%; top:30px; font-size:30px; transition:left 1.1s ease-in-out, top 1.1s ease-in-out; }
+.bee.dance{ animation:dance 1.3s ease-in-out; }
+@keyframes dance{ 0%,100%{ transform:translate(0,0) rotate(0); } 15%{ transform:translate(-9px,-6px) rotate(-20deg); } 35%{ transform:translate(0,4px) rotate(20deg); } 55%{ transform:translate(9px,-6px) rotate(-20deg); } 75%{ transform:translate(0,4px) rotate(20deg); } }
+.mate{ position:absolute; left:80%; top:48px; font-size:19px; opacity:0; transition:left 1.3s ease-in-out, top 1.3s ease-in-out, opacity .25s; }
+.el{ position:absolute; top:42px; font-size:46px; line-height:1; }
+.el.near{ left:5%; transform:scaleX(-1); } .el.far{ right:5%; }
+.el.near.stomp{ animation:stomp .5s ease-in 2; }
+@keyframes stomp{ 0%,100%{ transform:scaleX(-1) translateY(0); } 40%{ transform:scaleX(-1) translateY(-14px); } }
+.el.far.feel{ animation:feel .8s ease-out; }
+@keyframes feel{ 30%{ transform:rotate(-8deg); } 60%{ transform:rotate(0); } }
+.scene.shake{ animation:quake .12s linear 6; }
+@keyframes quake{ 50%{ transform:translateY(2px); } }
+.ripple{ position:absolute; top:88px; left:16%; font-size:20px; opacity:0; transition:left 1.5s linear, opacity .2s; }
+.heard{ position:absolute; right:13%; top:12px; font-size:24px; opacity:0; transition:opacity .3s; }
+
+/* the feature tour */
+.glow{ outline:4px solid var(--sun); outline-offset:3px; border-radius:8px; background:#FFF6D8; animation:pulse 1.2s ease-in-out infinite; cursor:pointer; }
+@keyframes pulse{ 50%{ outline-color:#F7D98F; } }
+
+/* stickers, the hall, the fact files */
+.stickers{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:8px; }
+.stk{ font-size:38px; width:64px; height:64px; background:#fff; border:3px solid var(--line); border-radius:16px; cursor:pointer; }
+.stk.on{ border-color:var(--sun); background:#FFF6D8; transform:scale(1.08); }
+.hall{ background:linear-gradient(180deg,#FFF3D6,#F4E2B8); border:3px solid #C9A86A; border-radius:18px; padding:14px; }
+.hall.open{ background:linear-gradient(180deg,#FFE8A3,#F4E2B8); }
+.hallsign{ text-align:center; font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:24px; color:var(--leaf-d); margin-bottom:12px; }
+.cases{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.case{ position:relative; border:5px solid var(--wood); border-radius:14px; background:linear-gradient(180deg,var(--glass),#F5FBFF); padding:20px 6px 8px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.case .in{ font-size:60px; line-height:1.1; min-height:70px; }
+.case.soon{ background:#EFEAE0; } .case.soon .in{ font-size:36px; opacity:.6; padding-top:12px; }
+.case.next{ box-shadow:0 0 0 5px rgba(242,179,61,.7); animation:beckon 1.6s ease-in-out infinite; }
+@keyframes beckon{ 50%{ box-shadow:0 0 0 10px rgba(242,179,61,.3); } }
+.case b{ font-size:16px; text-align:center; line-height:1.2; } .case small{ font-size:14px; color:var(--sub); }
+.badge{ position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:var(--leaf); color:#fff; font-size:14px; font-weight:800; border-radius:999px; padding:2px 12px; white-space:nowrap; }
+.case .stuck-on{ position:absolute; top:-10px; right:-8px; font-size:30px; transform:rotate(12deg); }
+.crowd{ text-align:center; font-size:34px; letter-spacing:6px; margin-top:12px; }
+.files{ margin-top:14px; background:#FFFDF5; border:3px solid #8BB174; border-radius:16px; padding:12px; }
+.files h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:22px; color:var(--leaf-d); margin-bottom:8px; }
+.filegrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
+.file{ position:relative; background:#fff; border:3px solid var(--line); border-left:8px solid #8BB174; border-radius:12px; padding:10px 12px; font-size:16px; line-height:1.45; }
+.file b{ display:block; font-size:18px; color:var(--leaf-d); } .file .stuck-on{ position:absolute; top:-12px; right:-6px; font-size:32px; transform:rotate(12deg); }
+.movein{ font-size:90px; line-height:1; animation:movein .9s ease-out; }
+@keyframes movein{ 0%{ transform:translateX(-120px) scale(.4); opacity:0; } 70%{ transform:translateX(8px) scale(1.08); opacity:1; } }
+
+.overlay{ position:fixed; inset:0; background:rgba(30,25,15,.55); display:grid; place-items:center; padding:16px; z-index:60; }
+.overlay .card{ max-width:560px; background:#fff; }
+
+@media (max-width:640px){
+  .sec, .diag{ grid-template-columns:1fr; } .train{ grid-template-columns:repeat(2,1fr); } .cases{ grid-template-columns:1fr; }
+  .guide svg{ width:56px; height:68px; } .bubble{ font-size:19px; }
+}
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{ animation:none !important; transition:none !important; } }
+button.case{ font:inherit; color:inherit; }
+button.ptitle, button.pcap, button.plab, button.pbold{ background:none; border:none; }
+button.ptitle{ padding:0; text-align:left; }
+button.phead{ background:none; border:none; border-bottom:3px solid var(--sun); padding:0; }
+button.pbold{ padding:0 2px; font-size:inherit; border-radius:6px; }
+.piece.mini{ padding:2px 8px; font-size:14px; border-radius:999px; box-shadow:none; }
+.pin .piece.mini{ border:none; background:none; padding:0 2px; }
+
+/* ===== the Story Corner ===== */
+.display{ background:#FFFDF7; border:4px solid #C9B58A; border-radius:16px; box-shadow:none; padding:14px; margin-top:6px; }
+/* poems: lines, stanzas, and a beat you can see */
+.poem{ display:grid; gap:12px; }
+.stanza{ border:3px solid var(--leaf); border-radius:14px; padding:8px 10px 10px; background:#F3FBFB; }
+.sthandle{ display:inline-block; background:var(--leaf); color:#fff; border:none; border-radius:999px; padding:1px 12px; font-size:14px; font-weight:900; margin-bottom:4px; }
+.pline{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; font-size:21px; font-weight:800; line-height:1.5; min-height:48px; border-radius:10px; padding:2px 6px; }
+.pline.hole{ border:3px dashed #A9CFCF; background:#fff; } .pline.now{ background:#FFF6D8; }
+.syl{ display:inline-block; border-radius:6px; padding:0; transition:transform .12s, background .12s, color .12s; }
+.syl.hit{ transform:scale(1.16); color:#A8421F; background:#FFDFA6; }
+.beats{ display:inline-flex; gap:4px; margin-left:auto; } .beats i{ width:14px; height:14px; border-radius:50%; background:#E3EEEE; border:2px solid #A9CFCF; transition:transform .12s; }
+.beats i.on{ background:var(--clay); border-color:#A8421F; transform:scale(1.3); } .beats i.over{ background:#D9534F; border-color:#9E2F2B; }
+.rhyme-ok{ background:#C9EDD6; } .rhyme-no{ background:#F9CFC8; }
+button.ptxt, button.pend{ background:none; border:none; padding:0 2px; font-size:21px; font-weight:800; text-align:left; border-radius:6px; }
+/* the picture she builds */
+.picwrap{ display:grid; grid-template-columns:minmax(230px,1fr) 1fr; gap:12px; align-items:start; }
+.picture svg{ display:block; width:100%; height:auto; border:8px solid #8A5A2B; border-radius:8px; background:#fff; }
+.pslots{ display:grid; gap:6px; } .pslot{ display:flex; align-items:center; gap:8px; min-height:52px; border:3px dashed #CDBFD8; border-radius:12px; padding:4px 8px; background:#fff; }
+.pslot > b{ font-size:15px; min-width:96px; }
+.wordtap{ border:none; background:none; padding:0 1px; font:inherit; font-weight:800; cursor:pointer; border-radius:6px; }
+.wordtap.rep{ background:#FFDFA6; color:#A8421F; }
+/* shelves, signs, books */
+.shelves{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.shelfbox{ background:#F7EBD7; border:4px solid var(--wood); border-radius:12px; padding:8px; }
+.shsign{ display:block; width:100%; background:var(--leaf); color:#fff; border:none; border-radius:10px; padding:4px 8px; text-align:center; font-family:"Baloo 2","Nunito",sans-serif; font-size:21px; font-weight:800; }
+.clueslot{ min-height:92px; border:3px dashed #C9A86A; border-radius:10px; padding:5px; display:flex; flex-direction:column; gap:5px; margin:6px 0; background:#fff; }
+.cluechip2{ display:block; background:#fff; border:3px solid #E6D8B5; border-radius:10px; padding:4px 8px; font-size:15px; font-weight:800; text-align:left; width:100%; }
+.bookslot{ min-height:96px; border-bottom:10px solid var(--wood); padding:4px; display:flex; flex-wrap:wrap; gap:6px; align-items:flex-end; }
+.book{ display:flex; gap:8px; align-items:flex-start; text-align:left; } .book .cov{ font-size:32px; line-height:1; } .book small{ display:block; font-size:14.5px; font-weight:700; line-height:1.35; color:var(--sub); }
+.bookmini{ display:inline-flex; align-items:center; gap:4px; background:#fff; border:3px solid #E6D8B5; border-radius:10px; padding:3px 8px; font-size:15px; font-weight:800; }
+.book.back{ animation:nope .35s 2; }
+/* the bookmark, the recordings */
+.bm{ background:#FFF6D8; border:4px solid var(--sun); border-radius:12px 12px 44px 44px; padding:10px 10px 22px; text-align:center; max-width:360px; margin:0 auto; }
+.bm h4{ margin:0 0 4px; font-family:"Baloo 2","Nunito",sans-serif; font-size:20px; }
+.bmslot{ min-height:66px; border:3px dashed #E0B94A; border-radius:10px; padding:5px; display:flex; align-items:center; justify-content:center; background:#fff; }
+.twocol{ display:grid; grid-template-columns:1.3fr 1fr; gap:12px; align-items:start; }
+.recs{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.rec{ display:block; width:100%; background:#fff; border:3px solid var(--line); border-radius:14px; padding:10px; font-size:18px; font-weight:600; line-height:1.5; text-align:left; }
+.rec b.pn{ background:#FFDFA6; border-radius:5px; padding:0 3px; font-weight:900; }
+.who{ min-height:50px; border:3px dashed #CDBFD8; border-radius:12px; margin-top:8px; padding:4px; display:flex; align-items:center; justify-content:center; font-weight:800; }
+.who.set{ border-style:solid; background:#F4EEF7; }
+/* the play */
+.script .sname{ font-weight:900; } .script .sdir{ font-style:italic; color:#6B5B7A; } .script p{ font-size:19px; margin:0 0 6px; }
+button.sline{ display:block; width:100%; text-align:left; background:none; border:none; padding:1px 4px; font:inherit; font-weight:600; font-size:19px; line-height:1.5; border-radius:8px; }
+.theater{ border:10px solid #7A2E3A; border-radius:16px 16px 8px 8px; background:#3A2A40; padding:8px; }
+.backdrop{ position:relative; height:170px; border-radius:8px; overflow:hidden; display:flex; align-items:flex-end; justify-content:space-around; padding-bottom:6px; background:#5A4A62; }
+.backdrop.grass{ background:linear-gradient(#FBE6A2 0 58%,#A9CE6B 58%); } .backdrop.snow{ background:linear-gradient(#CFE2F6 0 58%,#fff 58%); } .backdrop.castle{ background:linear-gradient(#2B2A4A 0 62%,#6B6B78 62%); }
+.pupslot{ min-width:86px; min-height:86px; border:3px dashed rgba(255,255,255,.7); border-radius:14px; display:flex; align-items:center; justify-content:center; }
+.pup{ font-size:56px; line-height:1; } .pup.talk{ animation:joy .5s ease-out; }
+.bdslot{ position:absolute; left:6px; top:6px; right:6px; min-height:44px; border:3px dashed rgba(255,255,255,.7); border-radius:10px; display:flex; align-items:center; justify-content:center; color:#fff; }
+.said{ position:absolute; left:8px; right:8px; top:8px; background:#fff; border:3px solid #A9CDEE; border-radius:14px; padding:6px 10px; font-size:17px; font-weight:800; line-height:1.3; text-align:center; }
+.said.act{ background:#F4EEF7; border-color:#CDBFD8; font-style:italic; } .said.huh{ border-color:#D9534F; background:#FDECEA; }
+.linebins{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; } .linebin{ border:3px dashed #CDBFD8; border-radius:12px; padding:6px; min-height:110px; background:#fff; display:flex; flex-direction:column; gap:5px; } .linebin > b{ font-size:16px; }
+/* the welcome sign: a map, a list, a tablet */
+.poster{ background:#FFFDF7; border:6px solid var(--leaf); border-radius:16px; padding:12px; }
+.poster h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:26px; color:var(--leaf-d); text-align:center; }
+.maptiles{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.mtile{ display:flex; flex-direction:column; align-items:center; gap:3px; width:100%; background:#F3FBFB; border:3px solid #A9CFCF; border-radius:12px; padding:6px; text-align:center; min-height:132px; font-size:16px; font-weight:800; }
+.mtile .mpic{ font-size:40px; line-height:1.1; } .mslot{ align-self:stretch; min-height:44px; border:3px dashed #A9CFCF; border-radius:10px; display:flex; align-items:center; justify-content:center; background:#fff; padding:2px; }
+.pinchip{ display:inline-grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--clay); color:#fff; font-weight:900; font-size:17px; }
+.piece.pinpiece{ border-radius:999px; padding:4px 10px; }
+.prog{ display:block; width:100%; text-align:left; background:#fff; border:3px solid var(--line); border-radius:10px; padding:5px 10px; margin:5px 0; font-size:17px; font-weight:800; }
+.tablet{ border:10px solid #2A2330; border-radius:18px; background:#fff; padding:8px; max-width:330px; margin:10px auto 0; }
+.tablet h4{ margin:0 0 6px; text-align:center; font-size:16px; }
+.tbtn{ display:block; width:100%; text-align:left; background:#F4EEF7; border:3px solid #CDBFD8; border-radius:10px; padding:5px 10px; margin:4px 0; font-size:16px; font-weight:800; }
+.tmenu{ margin-left:18px; width:calc(100% - 18px); background:#fff; }
+/* the corner itself, and the program */
+.corner{ background:linear-gradient(#F8EAD8 0 72%,#C98A4B 72%); border:3px solid #C9B58A; border-radius:18px; padding:14px 14px 22px; }
+.corner.open{ background:linear-gradient(#FFE8A3 0 72%,#C98A4B 72%); }
+.cornersign{ text-align:center; font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:24px; color:var(--leaf-d); margin-bottom:12px; }
+.nooks{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+.nook{ position:relative; background:rgba(255,255,255,.8); border:3px dashed #C9B58A; border-radius:14px; padding:16px 6px 8px; text-align:center; cursor:pointer; font:inherit; color:inherit; display:flex; flex-direction:column; align-items:center; gap:2px; }
+.nook .it{ font-size:46px; line-height:1.1; min-height:54px; } .nook b{ font-size:15px; line-height:1.2; } .nook small{ font-size:13px; color:var(--sub); }
+.nook.full{ border-style:solid; background:#fff; } .nook.soon .it{ opacity:.3; filter:grayscale(1); }
+.nook.next{ box-shadow:0 0 0 5px rgba(242,193,78,.75); animation:beckon 1.6s ease-in-out infinite; }
+.nook .stuck-on{ position:absolute; top:-10px; right:-8px; font-size:28px; transform:rotate(12deg); }
+.files{ border-color:#8FC3C7; } .files h3{ color:var(--leaf-d); } .file{ border-left-color:#8FC3C7; } .file b{ color:var(--leaf-d); }
+textarea{ width:100%; font:inherit; font-size:21px; border:3px solid #CDBFD8; border-radius:12px; padding:10px; background:#fff; color:var(--ink); }
+@media (max-width:640px){ .picwrap, .twocol, .recs, .shelves, .linebins{ grid-template-columns:1fr; } .nooks{ grid-template-columns:repeat(2,1fr); } }
+.syl.rep{ background:#FFDFA6; color:#A8421F; }
+button.pupbtn{ background:none; border:none; padding:0; }
+button.bdslot{ background:rgba(255,255,255,.88); color:var(--ink); font-weight:800; border-style:solid; border-color:#fff; font-size:16px; }
+.sent{ border:none; background:none; padding:1px 2px; margin:0; font:inherit; font-weight:600; text-align:left; cursor:pointer; border-radius:6px; border-bottom:3px dotted #C9B58A; display:inline; }
+.got{ background:#FFF1B8; border-radius:6px; }
+.bcols{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+
+/* the guide's bubble glows when the instruction changes */
+.bubble{ background:#FFFBEA; }
+.bubble.fresh{ animation:fresh 1.1s ease-out 2; }
+@keyframes fresh{ 0%{ box-shadow:0 0 0 0 rgba(242,179,61,.95); transform:scale(1); } 25%{ transform:scale(1.015); } 100%{ box-shadow:0 0 0 14px rgba(242,179,61,0); transform:scale(1); } }
+mark.tgt{ background:#FFE08A; color:#7A3B00; border-radius:6px; padding:0 4px; font-weight:900; }
+/* the answer banner */
+.winpop{ position:fixed; inset:0; z-index:70; background:rgba(25,40,30,.5); display:flex; align-items:center; justify-content:center; padding:16px; }
+.wincard{ background:#fff; border:5px solid #2FA36B; border-radius:22px; padding:18px 20px 16px; max-width:520px; width:100%; text-align:center; box-shadow:0 14px 40px rgba(0,0,0,.25); animation:winin .35s ease-out; }
+.winstar{ font-size:46px; line-height:1; } .wintext{ font-size:22px; font-weight:800; line-height:1.4; margin:8px 0 14px; color:var(--ink); }
+@keyframes winin{ from{ transform:scale(.85); opacity:0; } to{ transform:scale(1); opacity:1; } }
+/* the end tour */
+.tour{ display:grid; gap:14px; margin-top:14px; } .tour > section{ background:#fff; border:3px solid var(--line); border-radius:16px; padding:10px; }
+.tour > section > h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:22px; margin-bottom:6px; color:var(--leaf-d); }
+.tour .part, .tour button{ pointer-events:none; }
+.choices{ display:grid; gap:8px; margin:8px 0 10px; } .choice{ text-align:left; background:#fff; border:3px solid var(--line); border-radius:14px; padding:10px 14px; font-size:19px; font-weight:800; cursor:pointer; }
+.choice.on{ border-color:var(--leaf); background:#E6F4F4; }
+.pline.given{ background:#FFF6D8; } .pline.target{ box-shadow:0 0 0 4px rgba(242,193,78,.6); } .pline.later{ opacity:.5; min-height:38px; }
+.yboot{ width:34px; height:26px; vertical-align:middle; }
+.remindbar{ background:#FFF6D8; border:3px solid var(--sun); border-radius:14px; padding:8px 12px; margin-bottom:10px; font-size:16px; font-weight:700; line-height:1.5; } .remindbar span{ color:#C9A86A; margin:0 4px; }
+.exrow{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px; } .excard{ background:#FFF6D8; border:3px solid var(--sun); border-radius:12px; padding:6px 10px; font-size:15px; line-height:1.4; } .excard b{ display:block; font-size:15.5px; }
+.tour .picwrap{ grid-template-columns:1fr 1fr; }
+@media (max-width:640px){ .exrow, .tour .picwrap{ grid-template-columns:1fr; } }
+
+/* ===== The Field Day Times ===== */
+.top{ background:#1E1E22; border-bottom-color:#B83227; }
+.top h1{ font-family:"Old Standard TT","Baloo 2",Georgia,serif; letter-spacing:.5px; }
+.guide svg{ background:#FFF8E1; border-color:#E6CF8C; }
+.newsprint{ background:#FFFDF6; border:3px solid #1E1E22; border-radius:6px; padding:12px 14px; box-shadow:4px 4px 0 #1E1E22; }
+.masthead{ text-align:center; border-bottom:4px double #1E1E22; padding-bottom:6px; margin-bottom:10px; }
+.masthead b{ display:block; font-family:"Old Standard TT",Georgia,serif; font-size:clamp(26px,5vw,38px); line-height:1.05; }
+.masthead small{ font-size:14px; color:var(--sub); letter-spacing:1px; text-transform:uppercase; }
+.letter{ display:block; width:100%; text-align:left; background:#fff; border:3px solid #DCD6C8; border-radius:10px; padding:8px 10px; font-size:17px; font-weight:700; line-height:1.4; }
+.letter .from{ display:block; font-size:13.5px; font-weight:900; color:#B83227; letter-spacing:.5px; text-transform:uppercase; margin-bottom:2px; }
+.piece.letter{ cursor:grab; }
+.sections{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px; }
+.sect{ border:3px solid #1E1E22; border-radius:8px; background:#FFFDF6; padding:8px; min-height:170px; display:flex; flex-direction:column; gap:6px; }
+.sect > b{ font-family:"Old Standard TT",Georgia,serif; font-size:21px; border-bottom:2px solid #1E1E22; padding-bottom:2px; }
+.sect > small{ font-size:14px; color:var(--sub); font-weight:700; }
+.wantslot{ min-height:44px; border:3px dashed #E6CF8C; border-radius:10px; padding:4px; display:flex; align-items:center; justify-content:center; background:#FFFBEA; margin-top:6px; }
+.adbox{ border:4px solid #B83227; border-radius:14px; background:#FFF5E6; padding:12px; text-align:center; }
+.adbox h4{ margin:0 0 4px; font-family:"Baloo 2","Nunito",sans-serif; font-size:28px; color:#B83227; line-height:1.1; }
+.adslot{ min-height:52px; border:3px dashed #E8A99F; border-radius:10px; padding:4px; display:flex; align-items:center; justify-content:center; background:#fff; margin:6px 0; }
+.adslot > b{ font-size:14px; color:#8A231B; margin-right:6px; }
+.desks{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+.desk{ border:3px solid #1E1E22; border-radius:10px; padding:8px; min-height:200px; background:#fff; display:flex; flex-direction:column; gap:6px; }
+.desk > b{ font-size:19px; } .desk > small{ font-size:14px; color:var(--sub); font-weight:700; }
+.desk.facts{ background:#F1F8F2; } .desk.ops{ background:#FFF6E0; }
+.stamp{ display:inline-block; font-size:13px; font-weight:900; letter-spacing:1px; color:#1F7A4E; border:3px solid #1F7A4E; border-radius:6px; padding:0 6px; transform:rotate(-6deg); margin-left:6px; }
+.stamp.no{ color:#B83227; border-color:#B83227; }
+.chk{ display:flex; align-items:center; gap:6px; } .chk .tool{ font-size:24px; }
+.fp{ display:grid; grid-template-columns:1.4fr 1fr; gap:12px; }
+.fphl{ font-family:"Old Standard TT",Georgia,serif; font-size:clamp(26px,5vw,36px); font-weight:800; line-height:1.1; text-align:center; margin:4px 0 10px; display:block; width:100%; }
+.fpslot{ min-height:56px; border:3px dashed #B9B2A2; border-radius:10px; padding:5px; display:flex; align-items:center; justify-content:center; background:#fff; }
+.photo{ background:#E9E4D8; border:3px solid #1E1E22; border-radius:4px; text-align:center; font-size:46px; padding:10px 4px; line-height:1.1; }
+.capline{ display:block; font-style:italic; font-size:15px; font-weight:700; margin-top:4px; text-align:left; width:100%; }
+.colbox{ border:3px solid #1E1E22; border-radius:6px; padding:8px; background:#fff; } .colbox > b{ display:block; font-family:"Old Standard TT",Georgia,serif; font-size:19px; border-bottom:2px solid #1E1E22; margin-bottom:4px; }
+.artline{ display:block; width:100%; text-align:left; font-size:16.5px; font-weight:600; line-height:1.45; padding:1px 2px; }
+.kidsay{ background:#FFF6E0; }
+.press{ text-align:center; font-size:40px; letter-spacing:6px; animation:movein .9s ease-out; }
+.wordtap.on{ background:#FFDFA6; color:#8A231B; }
+@media (max-width:640px){ .sections, .desks, .fp{ grid-template-columns:1fr; } }
+
+/* parts readers can tap look like plain newspaper text, not gray buttons */
+button.artline, button.fphl, button.capline{ background:none; border:none; font-family:inherit; color:var(--ink); }
+button.fphl{ font-family:"Old Standard TT",Georgia,serif; }
+button.adslot{ background:#fff; width:100%; font:inherit; font-weight:800; color:var(--ink); }
+button.letter{ font:inherit; font-weight:700; color:var(--ink); }
+/* the "why" and its Next live only on the pop-up banner, never on the page */
+#stage .win, #stage .win + .row{ display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div><h1>The Field Day Times</h1><div class="where" id="where">The newsroom</div></div>
+    <button class="btn quiet small" id="helpBtn">❓ Help</button>
+  </header>
+  <div class="trail" id="trail"></div>
+  <div class="guide">
+    <svg viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M10 84 Q10 55 35 52 Q60 55 60 84 Z" fill="#F2C14E"/>
+      <path d="M29 53 L35 62 L41 53 Z" fill="#FFFFFF"/>
+      <path d="M31 56 L33 70 M39 56 L37 70" stroke="#B83227" stroke-width="1.6"/><rect x="29.5" y="69" width="11" height="8" rx="1.5" fill="#FFFFFF" stroke="#1E1E22" stroke-width="1"/><path d="M31.5 72 h7 M31.5 74.5 h5" stroke="#B83227" stroke-width="1.1"/>
+      <g fill="#C8551E"><circle cx="21" cy="30" r="7"/><circle cx="49" cy="30" r="7"/><circle cx="19" cy="39" r="6"/><circle cx="51" cy="39" r="6"/><circle cx="21" cy="47" r="5"/><circle cx="49" cy="47" r="5"/></g>
+      <rect x="30" y="44" width="10" height="10" rx="3" fill="#F5D7C1"/>
+      <ellipse cx="35" cy="33" rx="13" ry="14.5" fill="#F5D7C1"/>
+      <g fill="#D9672A"><circle cx="24" cy="21" r="7"/><circle cx="31" cy="16" r="7.5"/><circle cx="39" cy="16" r="7.5"/><circle cx="46" cy="21" r="7"/><circle cx="35" cy="20" r="6"/></g>
+      <path d="M47 17 L56 27" stroke="#F2C14E" stroke-width="2.6" stroke-linecap="round"/><path d="M55 26 L57 28.5" stroke="#3A2F2A" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="30" cy="32" r="1.9" fill="#111"/><circle cx="40" cy="32" r="1.9" fill="#111"/>
+      <path d="M26.5 28 Q30 26.6 33 28" stroke="#B5501F" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M37 28 Q40 26.6 43.5 28" stroke="#B5501F" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <g fill="#D99A6E" opacity=".75"><circle cx="27" cy="36.5" r=".9"/><circle cx="29.5" cy="38" r=".9"/><circle cx="26" cy="39" r=".9"/><circle cx="43" cy="36.5" r=".9"/><circle cx="40.5" cy="38" r=".9"/><circle cx="44" cy="39" r=".9"/></g>
+      <path d="M30.5 40.5 Q35 43.5 39.5 40.5" stroke="#A8483A" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="readme" id="readme">🔊 Read to me</button></div>
+  </div>
+  <section class="stage" id="stage"></section>
+  <div class="peek" id="peek"></div>
+  <div class="overlay" id="help" hidden><div class="card">
+    <h3>Newsroom notes</h3>
+    <p>📰 Authors write to <b>tell</b> you something, to get you to <b>do</b> something, or to make you <b>smile</b>.</p>
+    <p>🤔 Always ask: what does the author want me to think or do?</p>
+    <p>📢 <b>Ads</b> use convincing words and tell you what to do.</p>
+    <p>✅ A <b>fact</b> can be checked. 💭 An <b>opinion</b> is what someone thinks or feels.</p>
+    <p>✋ To move a piece, drag it. Or tap it, then tap where it goes.</p>
+    <div class="row"><button class="btn quiet" id="helpRead">🔊 Read to me</button><button class="btn" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+<script>try{var __h=location.hash.slice(1);window.FT=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.FT={};}</script><script>
+(function(){
+  window.ftPost = function(m){ try { m.__ft = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var cur = null, miss = 0, seen = new WeakSet();
+  window.__setJob = function(v){ if (v === cur) return; if (cur) window.ftPost({ type: "log", job: cur, ok: miss === 0 }); cur = v; miss = 0; };
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+      if (n.nodeType !== 1) return; var list = n.classList && n.classList.contains("coach") ? [n] : (n.querySelectorAll ? Array.prototype.slice.call(n.querySelectorAll(".coach")) : []);
+      list.forEach(function(c){ if (!seen.has(c)) { seen.add(c); miss++; } });
+    }); }); }).observe(document.documentElement, { subtree: true, childList: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.ftPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script><script>
+(function(){
+"use strict";
+const $ = (id) => document.getElementById(id);
+const S = $("stage");
+const sleep = (ms) => new Promise(r => setTimeout(r, window.__fast ? 20 : ms));
+let SAID = "";
+const speak = (t, rate) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g, " ")); u.rate = rate || 0.78; speechSynthesis.speak(u); } catch (e) {} };
+const glow = () => { const b = $("say").closest(".bubble"); b.classList.remove("fresh"); void b.offsetWidth; b.classList.add("fresh"); };
+const quinn = (t) => { if (t !== SAID) glow(); SAID = t; $("say").textContent = t; };
+$("readme").onclick = () => speak(SAID);
+
+/* what she has finished; the app hands this back in and hears about changes */
+const SAVED = window.FT || {};
+const ST = { done: SAVED.done || {}, stick: SAVED.stick || {}, say: SAVED.say || "", adwhy: SAVED.adwhy || "", intro: !!SAVED.intro };
+const post = (m) => { if (window.ftPost) window.ftPost(m); };
+const toTop = () => { window.scrollTo(0, 0); try { if (window.parent !== window) parent.postMessage({ type: "scrollY", y: 0 }, "*"); } catch (e) {} };
+const save = () => post({ type: "state", state: ST });
+
+/* ---------- placing things: drag a piece, or tap it and then tap a place ---------- */
+const DND = { cb: null, sel: null, drag: null };
+const setBoard = (cb) => { DND.cb = cb; DND.sel = null; };
+function tapAt(target){
+  if (!DND.cb) return;
+  const p = target.closest("[data-piece]");
+  if (p) {
+    const id = p.dataset.piece;
+    if (DND.sel && DND.sel !== id && DND.cb.placed(id)) { const s = p.closest("[data-slot]"); const was = DND.sel; DND.sel = null; if (s) DND.cb.place(was, s.dataset.slot); return; }
+    if (DND.cb.placed(id)) { DND.sel = null; DND.cb.take(id); return; }
+    DND.sel = DND.sel === id ? null : id; DND.cb.redraw(); return;
+  }
+  const s = target.closest("[data-slot]");
+  if (s && DND.sel) { const was = DND.sel; DND.sel = null; DND.cb.place(was, s.dataset.slot); }
+}
+const clearOver = () => document.querySelectorAll(".over").forEach(x => x.classList.remove("over"));
+document.addEventListener("pointerdown", (e) => {
+  if (!DND.cb) return;
+  const p = e.target.closest("[data-piece]");
+  if (p) DND.drag = { id: p.dataset.piece, el: p, x0: e.clientX, y0: e.clientY, moved: false, ghost: null };
+});
+document.addEventListener("pointermove", (e) => {
+  const d = DND.drag; if (!d) return;
+  if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) {
+    d.moved = true; const r = d.el.getBoundingClientRect();
+    const g = d.el.cloneNode(true); g.removeAttribute("data-piece"); g.classList.add("ghost"); g.style.width = r.width + "px";
+    document.body.appendChild(g); d.ghost = g; d.dx = d.x0 - r.left; d.dy = d.y0 - r.top; d.el.classList.add("lifting");
+  }
+  if (d.moved) {
+    d.ghost.style.left = (e.clientX - d.dx) + "px"; d.ghost.style.top = (e.clientY - d.dy) + "px";
+    clearOver(); const t = document.elementFromPoint(e.clientX, e.clientY); const s = t && t.closest("[data-slot]"); if (s) s.classList.add("over");
+  }
+});
+const endDrag = (e, cancelled) => {
+  const d = DND.drag; DND.drag = null;
+  if (d && d.moved) {
+    d.ghost.remove(); d.el.classList.remove("lifting"); clearOver();
+    if (cancelled || !DND.cb) return;
+    const t = document.elementFromPoint(e.clientX, e.clientY); const s = t && t.closest("[data-slot]");
+    if (s) { DND.sel = null; DND.cb.place(d.id, s.dataset.slot); }
+    return;
+  }
+  if (!cancelled) tapAt(e.target);
+};
+document.addEventListener("pointerup", (e) => endDrag(e, false));
+document.addEventListener("pointercancel", (e) => endDrag(e, true));
+document.addEventListener("click", (e) => { if (e.detail === 0) tapAt(e.target); });   /* keyboard */
+
+/* a correct answer pops up a banner with the why, and a Next button */
+function popWin(w){
+  if (w.dataset.popped || !document.body.contains(w)) return; const nb = $("next"); if (!nb) return; w.dataset.popped = 1;
+  const ov = document.createElement("div"); ov.className = "winpop";
+  ov.innerHTML = `<div class="wincard" role="dialog" aria-live="polite"><div class="winstar">⭐</div><div class="wintext">${w.innerHTML}</div><button class="btn" id="winok">${nb.textContent} ➜</button></div>`;
+  document.body.appendChild(ov);
+  /* the banner replaces the message and Next button underneath it */
+  w.style.display = "none"; const row = nb.closest(".row"); if (row) row.style.visibility = "hidden";
+  if (window.parent !== window) { const y = Math.max(0, w.getBoundingClientRect().top + window.scrollY - 300); ov.style.position = "absolute"; ov.style.minHeight = document.documentElement.scrollHeight + "px"; ov.querySelector(".wincard").style.marginTop = y + "px"; try { parent.postMessage({ type: "scrollY", y: y }, "*"); } catch (e) {} }
+  const ok = ov.querySelector("#winok"); ok.onclick = () => { ov.remove(); if (document.body.contains(nb)) nb.click(); }; ok.focus({ preventScroll: true });
+}
+new MutationObserver(() => { const w = document.querySelector("#stage .win:not([data-popped])"); if (w) setTimeout(() => popWin(w), window.__fast ? 0 : 650); }).observe(S, { childList: true, subtree: true });
+/* in a visitor's question, [[word]] marks where to point */
+const tgt = (q) => q.replace(/\[\[(.+?)\]\]/g, '<mark class="tgt">$1</mark>');
+const untgt = (q) => q.replace(/\[\[|\]\]/g, "");
+
+function board(multi){
+  const many = new Set(multi || []), where = {};
+  return { where,
+    at: (s) => Object.keys(where).filter(p => where[p] === s),
+    placed: (p) => where[p] !== undefined,
+    place(p, s){ if (!many.has(s)) Object.keys(where).forEach(q => { if (where[q] === s && q !== p) delete where[q]; }); delete where[p]; where[p] = s; },
+    take(p){ delete where[p]; } };
+}
+const pieceBtn = (id, text, cls) => `<button class="piece${DND.sel === id ? " sel" : ""}${cls ? " " + cls : ""}" data-piece="${id}">${text}</button>`;
+const partBtn = (id, cls, inner) => `<button class="part ${cls}" data-part="${id}">${inner}</button>`;
+const nextRow = (label) => `<div class="row"><button class="btn" id="next">${label || "Next"}</button></div>`;
+const coachBox = (m) => m ? `<div class="coach">${m}</div>` : "";
+const HOW = `<p class="how">Drag each piece to where it belongs. Or tap a piece, then tap a place.</p>`;
+
+const pageHTML = (pg) => `<article class="page"><button class="readbtn" data-read>🔊 Read it to me</button><h2>${pg.title}</h2>${pg.body}</article>`;
+const wireRead = (root, pg) => root.querySelectorAll("[data-read]").forEach(b => b.onclick = () => speak(pg.title + ". " + pg.body));
+function setPeek(pg){
+  const w = $("peek"); if (!pg) { w.innerHTML = ""; return; }
+  w.innerHTML = `<button class="btn quiet small" id="peekBtn">📖 See the page again</button><div id="peekBox" hidden></div>`;
+  $("peekBtn").onclick = () => { const box = $("peekBox"); box.hidden = !box.hidden; if (!box.hidden) { box.innerHTML = pageHTML(pg); wireRead(box, pg); } $("peekBtn").textContent = box.hidden ? "📖 See the page again" : "📖 Hide the page"; };
+}
+/* ---------- small screens ---------- */
+const tell = (line, html, label) => (next) => { quinn(line); S.innerHTML = html + nextRow(label); $("next").onclick = next; };
+const readPage = (line, pg) => (next) => { quinn(line); setPeek(null); S.innerHTML = pageHTML(pg) + nextRow("I read it"); wireRead(S, pg); $("next").onclick = () => { setPeek(pg); next(); }; };
+
+/* ---------- visitors: she answers by pointing to her display ---------- */
+const visitors = (displayFn, list, opt) => (next) => {
+  let i = 0, solved = false, msg = "", hit = null; setPeek(null);
+  function draw(){
+    const v = list[i];
+    const body = v.swap
+      ? `<div class="card swap">${v.swap.before}<span class="blank" data-slot="blank">${solved ? `<span class="fixed">${v.swap.chips.find(c => c.ok).x}</span>` : ""}</span>${v.swap.after}</div>` + (solved ? "" : `<div class="pile">${v.swap.chips.map(c => pieceBtn("chip-" + c.x, c.x)).join("")}</div>`)
+      : displayFn();
+    S.innerHTML = `<div class="visit"><div class="vline">${list.map((x, n) => `<span class="${n < i || (n === i && solved) ? "happy" : n === i ? "now" : ""}">${n < i || (n === i && solved) ? "😊" : x.face}</span>`).join("")}</div>
+      <div class="vcard"><div class="vface${solved ? " joy" : ""}">${v.face}</div><div class="vsay${solved ? " yes" : ""}"><span>${solved ? v.yes : tgt(v.q)}</span> <button class="readme" id="vread">🔊</button></div></div></div>` +
+      body + coachBox(msg) +
+      (solved ? `<div class="win">${v.why}</div>` + nextRow(i < list.length - 1 ? "Next reader" : "Wave goodbye") : `<p class="how">${v.swap ? "Drag the words that fit into the sentence." : opt.ask}</p>`);
+    $("vread").onclick = () => speak(solved ? v.yes : untgt(v.q));
+    if (solved) {
+      if (hit) S.querySelectorAll(`[data-part="${hit}"]`).forEach(e => e.classList.add("answer"));
+      $("next").onclick = () => { i++; solved = false; msg = ""; hit = null; if (i >= list.length) return next(); enter(); };
+      return;
+    }
+    if (!v.swap) S.querySelectorAll("[data-part]").forEach(el => el.onclick = () => {
+      const p = el.dataset.part;
+      if (v.ok.includes(p)) { solved = true; hit = p; msg = ""; quinn(v.why); draw(); }
+      else { msg = (v.no && v.no[p]) || v.hint; quinn(msg); draw(); S.querySelectorAll(`[data-part="${p}"]`).forEach(e => e.classList.add("nope")); }
+    });
+  }
+  function enter(){
+    const v = list[i]; toTop();
+    quinn(v.swap ? "Help me answer this one. Which words fit in the sentence?" : i === 0 ? opt.first : "Here comes another reader.");
+    if (v.swap) setBoard({ placed: () => false, take: () => {}, redraw: draw, place: (p) => { const c = v.swap.chips.find(k => "chip-" + k.x === p); if (c.ok) { solved = true; msg = ""; setBoard(null); quinn(v.why); } else { msg = c.co; quinn(msg); } draw(); } });
+    else setBoard(null);
+    draw();
+  }
+  enter();
+};
+
+
+
+const N = (face, q, ok, yes, why, more) => Object.assign({ face, q, ok, yes, why, hint: "That part tells something else. Which part answers the question?" }, more || {});
+const esc = (t) => String(t).replace(/</g, "&lt;");
+
+/* ---------- station 1: the mailbag ---------- */
+const MAIL = {
+  date: { from: "Principal Davis", x: "Field Day is on Friday, May 9. It starts at 9:00 on the big field.", sect: "news", want: "know" },
+  relay: { from: "Coach Lee", x: "Sign up for the relay race by Wednesday! Every team needs four fast runners. Don’t miss out!", sect: "ask", want: "signup" },
+  joke: { from: "Max, Room 14", x: "Why did the runner bring a ladder to Field Day? To get to the HIGH jump!", sect: "fun", want: "laugh" },
+  water: { from: "The PTA", x: "Bring a water bottle with your name on it. Hot days are no fun without water!", sect: "ask", want: "" },
+  count: { from: "Mrs. Chen, school office", x: "Last year, 212 kids ran in the races.", sect: "news", want: "" } };
+const SECTS = [["news", "News", "tells you what is happening"], ["ask", "Ads and Asks", "wants you to DO something"], ["fun", "The Fun Page", "wants you to smile"]];
+const WANTS = { know: "wants everyone to know when and where Field Day is", signup: "wants kids to sign up for the relay", laugh: "wants you to laugh" };
+const letterHTML = (id, btn) => { const m = MAIL[id], inner = `<span class="from">${m.from}</span>${m.x}`; return btn === "piece" ? pieceBtn(id, inner, "letter") : btn === "part" ? partBtn(id, "letter", inner) : `<span class="letter">${inner}</span>`; };
+const mailBuild = (next) => {
+  let phase = "sort", msg = "", B = board(["news", "ask", "fun"]);
+  const LINES = { sort: "The mailbag is full! Read each one, and put it in the right section of the paper.", want: "Now tell readers WHY the author wrote it. Drag what each author wants onto their letter." };
+  quinn(LINES.sort);
+  const cb = () => ({ place: (p, s) => { B.place(p, s); if (msg) quinn(LINES[phase]); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: (p) => B.placed(p), redraw: draw });
+  function draw(){
+    if (phase === "sort") {
+      const pile = ["relay", "count", "joke", "date", "water"].filter(id => !B.placed(id));
+      S.innerHTML = `<div class="newsprint"><div class="masthead"><b>The Field Day Times</b><small>Sections</small></div><div class="sections">${SECTS.map(([k, name, note]) => `<div class="sect" data-slot="${k}"><b>${name}</b><small>${note}</small>${B.at(k).map(id => letterHTML(id, "piece")).join("")}</div>`).join("")}</div></div>
+        <div class="pile">${pile.map(id => letterHTML(id, "piece")).join("")}</div>` + coachBox(msg) + (pile.length ? HOW : `<div class="row"><button class="btn" id="check">Check the sections</button></div>`);
+      const c = $("check"); if (c) c.onclick = () => {
+        const bad = Object.keys(MAIL).find(id => B.where[id] !== MAIL[id].sect);
+        if (bad) { const m = MAIL[bad], w = B.where[bad];
+          msg = m.sect === "news" ? `A reader is puzzled. ${m.from} is not asking anybody to do anything. It just tells what is true. Which section is that?`
+            : m.sect === "ask" ? `A reader is puzzled. ${m.from} wants readers to DO something. Which words show it? Which section is for that?`
+            : `A reader is puzzled. Max is not telling news or asking for anything. What does a joke want you to do?`;
+          B.take(bad); quinn(msg); return draw(); }
+        phase = "want"; msg = ""; B = board([]); quinn(LINES.want); setBoard(cb()); draw();
+      };
+      return;
+    }
+    const pile = ["signup", "laugh", "know"].filter(k => !B.placed(k)), ids = ["date", "relay", "joke"], done = phase === "done";
+    S.innerHTML = `<div class="sections">${ids.map(id => `<div class="sect" style="min-height:0"><b>${SECTS.find(s => s[0] === MAIL[id].sect)[1]}</b>${letterHTML(id)}<div class="wantslot" data-slot="w-${id}">${B.at("w-" + id).map(k => done ? `<span class="tcard">${MAIL[id].from} ${WANTS[k]}</span>` : pieceBtn(k, WANTS[k])).join("") || `<span class="empty">what does the author want?</span>`}</div></div>`).join("")}</div>
+      <div class="pile">${done ? "" : pile.map(k => pieceBtn(k, WANTS[k])).join("")}</div>` + coachBox(msg) +
+      (done ? `<div class="win">Every author wrote for a reason. The principal wants you to know, the coach wants you to sign up, and Max wants you to laugh.</div>` + nextRow() : pile.length ? HOW : `<div class="row"><button class="btn" id="check">Check the reasons</button></div>`);
+    if (done) { $("next").onclick = next; return; }
+    const c = $("check"); if (c) c.onclick = () => {
+      const bad = ids.find(id => B.where[MAIL[id].want] !== "w-" + id);
+      if (bad) { msg = bad === "relay" ? "Read Coach Lee’s letter again. What does he want kids to DO by Wednesday?" : bad === "joke" ? "Max’s note is a joke. What does a joke want you to do?" : "The principal tells the day, the time, and the place. What does she want everyone to do with that?"; ids.forEach(id => { const k = B.at("w-" + id)[0]; if (k && k !== MAIL[id].want) B.take(k); }); quinn(msg); return draw(); }
+      phase = "done"; msg = ""; setBoard(null); quinn("Now readers know WHY each one was written."); draw();
+    };
+  }
+  setBoard(cb()); draw();
+};
+const mailDisplay = () => `<div class="newsprint"><div class="masthead"><b>The Field Day Times</b><small>Sections</small></div><div class="sections">${SECTS.map(([k, name]) => `<div class="sect"><b>${name}</b>${Object.keys(MAIL).filter(id => MAIL[id].sect === k).map(id => letterHTML(id, "part")).join("")}</div>`).join("")}</div></div>`;
+
+/* ---------- station 2: the ad desk ---------- */
+const SNOW = "The BEST snow cones in town! Everyone loves our cherry snow cones. Get yours at the gym door after lunch. Don’t miss out!";
+const SNOWWORDS = ["best", "everyone", "loves", "don’t", "miss", "out"];
+const AD = {
+  why: { label: "Why you want it", right: ["w1", "w4", "w5"] },
+  what: { label: "What to do", right: ["d2"] } };
+const ADCHIPS = { w1: "Ice-cold popsicles on a hot Field Day!", w4: "Five yummy flavors: cherry, grape, lemon, orange, and blue raspberry!", w5: "A sweet treat after the big race!", w2: "Popsicles are made of frozen juice.", w3: "The PTA has a table.", d1: "The tent is red.", d2: "Come to the red tent at 11:00. Only 50¢!" };
+const adWhy = () => ADCHIPS[ST.adwhy] ? ST.adwhy : "w1";
+const ADNO = { w2: ["👧🏽", "That is true, but why would I WANT one?"], w3: ["👦🏻", "Okay… but why would I want a popsicle?"], d1: ["🧒🏾", "I want one! But when? Where? How much?"] };
+const adBuild = (next) => {
+  let phase = "words", msg = "", tapped = new Set(), B = board([]), busy = false;
+  const LINES = { words: "Ads try to get you to DO something. Tap the words in this ad that are trying to convince you.", build: "Now make the ad for the PTA’s popsicle stand. Pick a line for each part." };
+  quinn(LINES.words);
+  function draw(){
+    if (phase === "words" || phase === "wordsdone") {
+      const ws = SNOW.split(" ");
+      S.innerHTML = `<div class="adbox"><h4>🍧 Snow Cones!</h4><p style="font-size:20px;line-height:1.7">${ws.map((w, n) => `<button class="wordtap${tapped.has(n) ? " on" : ""}" data-w="${n}">${w}</button>`).join(" ")}</p></div>` + coachBox(msg) +
+        (phase === "wordsdone" ? `<div class="win">BEST, everyone loves, and don’t miss out are all trying to make you want a snow cone!</div>` + nextRow() : `<p class="how">Tap the convincing words. Tap again to un-tap.</p><div class="row"><button class="btn" id="check">Check my words</button></div>`);
+      if (phase === "wordsdone") { $("next").onclick = () => { phase = "build"; msg = ""; quinn(LINES.build); setBoard(cb); draw(); }; return; }
+      S.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { const n = +b.dataset.w; tapped.has(n) ? tapped.delete(n) : tapped.add(n); msg = ""; draw(); });
+      $("check").onclick = () => {
+        const words = [...tapped].map(n => ws[n].replace(/[^a-z’]/gi, "").toLowerCase()), plain = words.filter(w => !SNOWWORDS.includes(w)), have = new Set(words);
+        if (plain.length) { msg = `“${plain[0]}” just tells a fact about the snow cones. Is it trying to CONVINCE you? Tap only the convincing words.`; [...tapped].forEach(n => { if (!SNOWWORDS.includes(ws[n].replace(/[^a-z’]/gi, "").toLowerCase())) tapped.delete(n); }); }
+        else if (!have.has("best")) msg = "Look at the very first line. Which word says these snow cones are better than all the others?";
+        else if (!have.has("everyone")) msg = "Who does the ad say loves the snow cones? That word is trying to make you feel left out!";
+        else if (!have.has("miss")) msg = "Look at the very end. Which words try to make you hurry?";
+        else { phase = "wordsdone"; msg = ""; quinn("You found the convincing words!"); return draw(); }
+        quinn(msg); draw();
+      };
+      return;
+    }
+    const full = B.at("why").length && B.at("what").length, done = phase === "done";
+    const slot = (k) => `<div class="adslot" data-slot="${k}"><b>${AD[k].label}:</b>${B.at(k).map(id => (done || busy) ? `<span class="tcard">${ADCHIPS[id]}</span>` : pieceBtn(id, ADCHIPS[id])).join("") || `<span class="empty">pick a line</span>`}</div>`;
+    S.innerHTML = `<div class="adbox" id="ad"><h4>🍭 Popsicles!</h4>${slot("why")}${slot("what")}</div>
+      <div class="pile">${(done || busy) ? "" : ["w2", "w4", "d1", "w1", "d2", "w3", "w5"].filter(id => !B.placed(id)).map(id => pieceBtn(id, ADCHIPS[id])).join("")}</div>
+      <div id="readers"></div>` + coachBox(msg) +
+      (done ? `<div class="win">Your ad tells readers why they want a popsicle AND exactly what to do. That is how an ad works!</div>` + nextRow() : busy ? "" : full ? `<div class="row"><button class="btn" id="play">👀 Show it to two readers</button></div>` : `<p class="how">Drag a line into each part of the ad.</p>`);
+    if (done) { $("next").onclick = next; return; }
+    const b = $("play"); if (b) b.onclick = test;
+  }
+  async function test(){
+    busy = true; msg = ""; setBoard(null); draw(); const r = $("readers");
+    for (const k of ["why", "what"]) {
+      const id = B.at(k)[0];
+      if (!AD[k].right.includes(id)) { const [face, say] = ADNO[id]; r.innerHTML = `<div class="vcard"><div class="vface">${face}</div><div class="vsay">${say} <span class="how">(walks past)</span></div></div>`; await sleep(1400);
+        busy = false; msg = k === "why" ? "That reader walked past! An ad needs a reason to WANT it. Which line makes a popsicle sound great?" : "That reader wanted one but did not know what to do! Which line tells where, when, and how much?"; B.take(id); quinn(msg); setBoard(cb); return draw(); }
+    }
+    ST.adwhy = B.at("why")[0]; save();
+    r.innerHTML = `<div class="vcard"><div class="vface joy">👧🏽</div><div class="vsay yes">${{ w1: "Ice-cold popsicles on a hot day?", w4: "Five flavors? I want blue raspberry!", w5: "A treat after the race? Yes!" }[ST.adwhy]} I am going to the red tent at 11:00!</div></div>`; await sleep(1300);
+    busy = false; phase = "done"; quinn("Both readers want a popsicle now!"); draw();
+  }
+  const cb = { place: (p, s) => { const k = ADCHIPS[p] && (p[0] === "w" ? "why" : "what"); if (k !== s) { msg = s === "why" ? "That line tells WHAT TO DO. Put it in the other part." : "That line tells WHY you would want one. Put it in the other part."; quinn(msg); return draw(); } B.place(p, s); if (msg) quinn(LINES.build); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed, redraw: () => draw() };
+  draw();
+};
+const adDisplay = () => `<div class="adbox"><h4>🍭 Popsicles!</h4>${partBtn("ad-why", "adslot", ADCHIPS[adWhy()])}${partBtn("ad-do", "adslot", ADCHIPS.d2)}</div>`;
+
+/* ---------- station 3: the fact checker ---------- */
+const SENTS = {
+  s1: { x: "Field Day is on Friday, May 9.", fact: true, tool: "📅", how: "the calendar" },
+  s2: { x: "The sack race is the most fun race.", fact: false, clue: "most fun" },
+  s3: { x: "The relay race is 100 yards long.", fact: true, tool: "📏", how: "a tape measure" },
+  s4: { x: "Room 12 has the coolest T-shirts.", fact: false, clue: "coolest" },
+  s5: { x: "Lunch on Field Day starts at 11:30.", fact: true, tool: "⏰", how: "the schedule clock" },
+  s6: { x: "Thirty-two kids signed up for the tug-of-war.", fact: true, tool: "📋", how: "the sign-up list" },
+  s7: { x: "Everybody will love the water balloon toss.", fact: false, clue: "love" } };
+const factBuild = (next) => {
+  const line = "Maya the reporter turned in her sentences. Facts go on the fact desk. Opinions go in the Kids Say box."; quinn(line);
+  const B = board(["facts", "ops"]); let msg = "", won = false, busy = false, stamps = {};
+  const pc = (id) => `<span class="chk">${(won || busy) ? `<span class="tcard">${SENTS[id].x}</span>` : pieceBtn(id, SENTS[id].x)}${stamps[id] || ""}</span>`;
+  const cb = { place: (p, s) => { B.place(p, s); if (msg) quinn(line); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed, redraw: () => draw() };
+  function draw(){
+    const pile = ["s2", "s5", "s1", "s7", "s3", "s4", "s6"].filter(id => !B.placed(id));
+    S.innerHTML = `<div class="desks"><div class="desk facts" data-slot="facts"><b>✅ Fact desk</b><small>We can CHECK it.</small>${B.at("facts").map(pc).join("")}</div><div class="desk ops" data-slot="ops"><b>💭 Kids Say box</b><small>Someone THINKS or FEELS it.</small>${B.at("ops").map(pc).join("")}</div></div>
+      <div class="pile">${pile.map(pc).join("")}</div>` + coachBox(msg) +
+      (won ? `<div class="win">Every fact was checked and proven. The opinions can’t be checked, so they belong in Kids Say.</div>` + nextRow() : busy ? "" : pile.length ? HOW : `<div class="row"><button class="btn" id="play">🔍 Check the fact desk</button></div>`);
+    if (won) { $("next").onclick = next; return; }
+    const b = $("play"); if (b) b.onclick = check;
+  }
+  async function check(){
+    busy = true; msg = ""; stamps = {}; setBoard(null); draw();
+    for (const id of B.at("facts")) {
+      const s = SENTS[id];
+      stamps[id] = s.fact ? `<span class="tool">${s.tool}</span><span class="stamp">CHECKED</span>` : `<span class="tool">❓</span><span class="stamp no">CAN’T CHECK</span>`;
+      draw(); await sleep(700);
+      if (!s.fact) { busy = false; msg = `Nothing can prove “${s.x}” Look at “${s.clue}.” That is what someone thinks. It belongs in Kids Say.`; B.take(id); stamps = {}; quinn(msg); setBoard(cb); return draw(); }
+    }
+    const missed = B.at("ops").find(id => SENTS[id].fact);
+    busy = false;
+    if (missed) { msg = `“${SENTS[missed].x}” We CAN check that with ${SENTS[missed].how}. It is a fact!`; B.take(missed); stamps = {}; quinn(msg); setBoard(cb); return draw(); }
+    won = true; quinn("Every fact on the desk is proven!"); draw();
+  }
+  setBoard(cb); draw();
+};
+const factDisplay = () => `<div class="desks"><div class="desk facts"><b>✅ Fact desk</b>${Object.keys(SENTS).filter(id => SENTS[id].fact).map(id => `<span class="chk">${partBtn(id, "tcard", SENTS[id].x)}<span class="tool">${SENTS[id].tool}</span></span>`).join("")}</div><div class="desk ops"><b>💭 Kids Say box</b>${Object.keys(SENTS).filter(id => !SENTS[id].fact).map(id => partBtn(id, "tcard", SENTS[id].x)).join("")}</div></div>`;
+
+/* ---------- station 4: the front page ---------- */
+const HL = { h1: "Field Day Is This Friday!", h2: "I Love Field Day", h3: "Popsicles" };
+const CAPS = { c1: "Kids hop toward the finish line in last year’s sack race.", c2: "A dog sleeps on a porch.", c3: "The sack race is the best race ever." };
+const SAYS = ["I think the sack race is the best because you get to hop!", "I think the relay is the best because your whole team runs.", "I think the water balloon toss is the best because you get wet!"];
+const ARTICLE = ["Field Day is on Friday, May 9.", "It starts at 9:00 on the big field.", "The relay race is 100 yards long.", "Thirty-two kids signed up for the tug-of-war.", "Lunch starts at 11:30."];
+const frontHTML = (o) => {
+  const hl = o.hl ? (o.ask ? partBtn("hl", "fphl", HL[o.hl]) : `<span class="fphl">${HL[o.hl]}</span>`) : `<div class="fpslot" data-slot="hl">${o.slotHL || `<span class="empty">the headline goes here</span>`}</div>`;
+  const cap = o.cap ? (o.ask ? partBtn("cap", "capline", CAPS[o.cap]) : `<span class="capline">${CAPS[o.cap]}</span>`) : (o.phase === "cap" ? `<div class="fpslot" data-slot="cap" style="margin-top:4px">${o.slotCap || `<span class="empty">the caption goes here</span>`}</div>` : "");
+  const say = o.say ? (o.ask ? partBtn("say", "artline", "“" + esc(o.say) + "” — Our reporter") : `<span class="artline">“${esc(o.say)}” — Our reporter</span>`) : `<span class="empty">your opinion goes here</span>`;
+  return `<div class="newsprint"><div class="masthead"><b>The Field Day Times</b><small>Special Field Day Issue · Friday, May 9</small></div>${hl}
+    <div class="fp"><div><div class="colbox"><b>Field Day Facts</b>${ARTICLE.map((l, n) => o.ask ? partBtn("a" + n, "artline", l) : `<span class="artline">${l}</span>`).join("")}</div>
+      <div class="colbox kidsay" style="margin-top:10px"><b>💭 Kids Say</b>${o.ask ? partBtn("op1", "artline", "“The sack race is the most fun race.” — Maya") : `<span class="artline">“The sack race is the most fun race.” — Maya</span>`}${say}</div></div>
+    <div><div class="photo">🏃‍♀️🛍️ 🏃🏽🛍️</div>${cap}<div style="margin-top:10px">${o.ask ? adDisplay() : `<div class="adbox"><h4>🍭 Popsicles!</h4><div class="adslot">${ADCHIPS[adWhy()]}</div><div class="adslot">${ADCHIPS.d2}</div></div>`}</div></div></div></div>`;
+};
+const frontBuild = (next) => {
+  let phase = "hl", msg = "", hl = null, cap = null, sel = null, text = ST.say || "";
+  const LINES = { hl: "Time to lay out the front page! Pick the headline. A news headline tells what is happening, not what someone thinks.", cap: "Every photo needs a caption. Pick the one that tells what is happening in this photo.", say: "Last, add YOUR opinion to the Kids Say box. Tap one, or write your own." };
+  quinn(LINES.hl);
+  const B = board([]);
+  function draw(){
+    if (phase === "say") {
+      S.innerHTML = frontHTML({ hl, cap }) + `<div class="card" style="margin-top:12px"><h3>✍️ My opinion for Kids Say</h3><p>Tap one, or write your own. An opinion tells what YOU think.</p><div class="choices">${SAYS.map((x, n) => `<button class="choice${text === x ? " on" : ""}" data-t="${n}">${x}</button>`).join("")}</div><textarea id="tx" rows="2" placeholder="I think … is the best because …">${esc(text)}</textarea></div>` + coachBox(msg) + `<div class="row"><button class="btn" id="next">Add it to the page</button></div>`;
+      S.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { text = SAYS[+b.dataset.t]; msg = ""; speak(text); draw(); });
+      $("tx").oninput = () => { text = $("tx").value; S.querySelectorAll(".choice").forEach(c => c.classList.toggle("on", c.textContent === text)); };
+      $("next").onclick = () => { text = $("tx").value.trim(); if (text.split(/\s+/).filter(Boolean).length < 5) { msg = "Tap one, or write a little more. What do YOU think is the best, and why?"; quinn(msg); return draw(); } ST.say = text; save(); phase = "done"; quinn("Your front page is ready to print!"); draw(); };
+      return;
+    }
+    if (phase === "done") { S.innerHTML = frontHTML({ hl, cap, say: text }) + `<div class="win">Your front page has a news headline, facts, a captioned photo, opinions in Kids Say, and an ad. It is ready to print!</div>` + nextRow(); $("next").onclick = next; return; }
+    const pool = phase === "hl" ? HL : CAPS, at = B.at(phase)[0];
+    S.innerHTML = frontHTML({ hl: phase === "hl" ? null : hl, cap: phase === "cap" ? null : cap, phase, slotHL: phase === "hl" && at ? pieceBtn(at, HL[at]) : "", slotCap: phase === "cap" && at ? pieceBtn(at, CAPS[at]) : "" }) +
+      `<div class="pile">${Object.keys(pool).filter(k => !B.placed(k)).map(k => pieceBtn(k, pool[k])).join("")}</div>` + coachBox(msg) + (at ? `<div class="row"><button class="btn" id="check">Check it</button></div>` : HOW);
+    const c = $("check"); if (c) c.onclick = () => {
+      if (phase === "hl") {
+        if (at !== "h1") { msg = at === "h2" ? "“I Love Field Day” tells what someone FEELS. That is an opinion! A news headline tells what is happening." : "“Popsicles” is only one small part. A headline tells the BIG news on the page."; B.take(at); quinn(msg); return draw(); }
+        hl = "h1"; phase = "cap"; msg = ""; B.take(at); quinn(LINES.cap); return draw();
+      }
+      if (at !== "c1") { msg = at === "c2" ? "Look at the photo. Is there a dog in it?" : "“The best race ever” is an opinion. A caption tells what is HAPPENING in the photo."; B.take(at); quinn(msg); return draw(); }
+      cap = "c1"; phase = "say"; msg = ""; B.take(at); setBoard(null); quinn(LINES.say); draw();
+    };
+  }
+  setBoard({ place: (p, s) => { if (s !== phase) return; B.place(p, s); if (msg) quinn(LINES[phase]); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed, redraw: draw });
+  draw();
+};
+const frontDisplay = () => frontHTML({ hl: "h1", cap: "c1", say: ST.say || SAYS[0], ask: true });
+
+/* ---------- the stations ---------- */
+const STICKERS = ["⭐", "📰", "✏️", "🏅", "🎈", "💛"];
+const STATIONS = [
+  { id: "s1", title: "The Mailbag", label: "Station 1 · Why did the author write it?", it: "📬", line: () => "📬 Every letter is in the right section, and readers know why it was written." },
+  { id: "s2", title: "The Ad Desk", label: "Station 2 · How ads convince you", it: "📢", line: () => "📢 An ad for the PTA popsicle stand." },
+  { id: "s3", title: "The Fact Checker", label: "Station 3 · Fact or opinion?", it: "🔍", line: () => "🔍 Four checked facts, and three opinions moved to Kids Say." },
+  { id: "s4", title: "The Front Page", label: "Station 4 · Putting it all together", it: "📰", line: () => "📰 The front page, with your opinion: “" + esc(ST.say || SAYS[0]) + "”" }
+];
+STATIONS[0].steps = [
+  tell("Authors write for different reasons. Some want you to KNOW something. Some want you to DO something. Some want you to SMILE.",
+    `<div class="card"><h3>Why did the author write it?</h3><p>📰 <b>To tell you something:</b> “The library opens at 8:00.”</p><p>📢 <b>To get you to do something:</b> “Come to the bake sale! Everything is yummy!”</p><p>😄 <b>To make you smile:</b> a joke, a funny story, a silly poem.</p><p style="margin-top:6px">Then ask: <b>What does the author want ME to think or do?</b></p></div>`, "Got it"),
+  mailBuild,
+  visitors(mailDisplay, [
+    N("👧🏻", "I want to know WHEN Field Day starts. Which [[letter]] tells me?", ["date"], "9:00 on the big field. I will be there!", "The principal wrote to tell everyone the facts.", { hint: "Look in the News section. Which one tells a time?" }),
+    N("👦🏾", "Is there anything I have to DO before Field Day? Point to a [[letter]] that asks.", ["relay", "water"], "Sign up for the relay, and bring water. Got it!", "Letters in Ads and Asks want you to do something.", { hint: "Look in the Ads and Asks section." }),
+    N("🧒🏼", "I need a laugh today. Where should I look? Point to the [[letter]].", ["joke"], "The high jump! Ha!", "The Fun Page is written to make you smile.", { hint: "Which section is written to make you smile?" })
+  ], { ask: "Tap the letter that answers.", first: "Here come some readers! Your sections have the answers." }),
+];
+STATIONS[1].steps = [
+  tell("Ads want you to DO something. They use words that make you WANT it, and they tell you exactly what to do.",
+    `<div class="card"><h3>How an ad works</h3><p>💖 <b>Why you want it:</b> “Fresh, warm cookies!” There can be lots of good reasons.</p><p>👉 <b>What to do:</b> “Come to the gym at 3:00. Only 25¢!”</p><p>🗣️ <b>Convincing words:</b> best, everyone, amazing, don’t miss out!</p></div>`, "Got it"),
+  adBuild,
+  visitors(adDisplay, [
+    N("👦🏻", "What does this ad want me to [[DO]]?", ["ad-do"], "Go to the red tent at 11:00 with 50¢!", "The author wants readers to come buy a popsicle.", { hint: "Which part tells you exactly what to do?" }),
+    N("👧🏿", "Why would I WANT a popsicle? Point to the [[reason]].", ["ad-why"], "Ice-cold on a hot day? Yes, please!", "The reason makes you want it. That is how an ad convinces you.", { hint: "Which part makes a popsicle sound great?" })
+  ], { ask: "Tap the part of your ad that answers.", first: "Here come some readers! Your ad has the answers." }),
+];
+STATIONS[2].steps = [
+  tell("A FACT can be checked. An OPINION is what someone thinks or feels, and you cannot prove it.",
+    `<div class="desks" style="margin-top:0"><div class="desk facts" style="min-height:0"><b>✅ Fact</b><p>“The swing set has four swings.”</p><p class="how">You can count them and check!</p></div><div class="desk ops" style="min-height:0"><b>💭 Opinion</b><p>“The swings are the best part of the playground.”</p><p class="how">Clue words: best, fun, coolest, love, worst.</p></div></div>`, "Got it"),
+  factBuild,
+  visitors(factDisplay, [
+    N("👩🏽", "Is it TRUE that the relay is 100 yards? Point to the [[fact]].", ["s3"], "It was checked with a tape measure. It is true!", "Facts can be checked and proven.", { hint: "Look on the fact desk for the relay." }),
+    N("👦🏼", "Someone said the sack race is the most fun. Is that a fact? Point to the [[sentence]].", ["s2"], "It is in Kids Say, so it is an opinion. Maybe I like the relay better!", "Opinions tell what someone thinks. You can agree or disagree.", { hint: "Find the sentence about the sack race." }),
+    N("🧒🏾", "Which word shows that “Room 12 has the coolest T-shirts” is an opinion?", ["s4"], "“Coolest!” That is what someone thinks.", "Words like coolest, best, and love are clues for an opinion.", { hint: "Find the sentence about Room 12." })
+  ], { ask: "Tap the sentence that answers.", first: "Here come some readers! Your desks have the answers." }),
+];
+STATIONS[3].steps = [
+  frontBuild,
+  visitors(frontDisplay, [
+    N("👧🏽", "When is Field Day? Point to the [[fact]].", ["a0"], "Friday, May 9! I will mark my calendar.", "The facts column has news you can check.", { hint: "Look in the Field Day Facts column." }),
+    N("👦🏻", "What does our reporter THINK? Point to the [[opinion]].", ["say"], "Our reporter has an opinion. And I might think something different!", "Kids Say is for opinions, including yours.", { hint: "Look in the Kids Say box for what our reporter thinks.", no: { op1: "That is what Maya thinks. Which one is from OUR reporter?" } }),
+    N("🧒🏼", "What does the popsicle ad want me to [[DO]]?", ["ad-do"], "Red tent, 11:00, 50¢. I am there!", "The ad was written to get you to do something.", { hint: "Look at the ad. Which part tells what to do?" }),
+    N("👴🏾", "What is happening in the photo? Point to the [[caption]].", ["cap"], "A sack race! Now I can tell what the picture shows.", "The caption tells what is happening in the photo.", { hint: "Look right under the photo." })
+  ], { ask: "Tap the part of your front page that answers.", first: "The paper is out! Here come the readers." }),
+];
+STATIONS.forEach(st => st.steps.push((next) => {
+  quinn("That part of the paper is done! Pick a sticker for it."); let pick = null;
+  const draw = () => {
+    S.innerHTML = `<div class="file" style="max-width:520px;margin:10px auto 0"><span class="stuck-on">${pick || ""}</span><b>${st.title}</b><div>${st.line()}</div></div><div class="stickers">${STICKERS.map(x => `<button class="stk${pick === x ? " on" : ""}" data-k="${x}">${x}</button>`).join("")}</div>
+      <div class="row"><button class="btn" id="open" ${pick ? "" : "disabled"}>Send it to the editor</button></div>`;
+    S.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { pick = b.dataset.k; draw(); });
+    $("open").onclick = () => { ST.done[st.id] = 1; ST.stick[st.id] = pick; save(); post({ type: "station", id: st.id });
+      quinn(`Great work! ${st.title} is ready for the paper.`); S.innerHTML = `<div class="center" style="padding:16px"><div class="movein">${st.it}</div></div>` + nextRow("Back to the newsroom"); $("next").onclick = next; };
+  };
+  draw();
+}));
+
+/* ---------- getting around ---------- */
+function trail(label, n, total){
+  $("where").textContent = label || "The newsroom";
+  $("trail").innerHTML = (label ? `<button class="btn quiet small" id="toHub">← The newsroom</button>` : "") + (total ? `<div class="dots">${Array.from({ length: total }, (_, i) => `<i class="${i < n ? "done" : i === n ? "now" : ""}"></i>`).join("")}</div>` : "");
+  const b = $("toHub"); if (b) b.onclick = room;
+}
+function run(st){
+  let i = 0; setPeek(null);
+  const go = () => { if (i >= st.steps.length) return room(); setBoard(null); trail(st.label, i, st.steps.length); toTop(); if (window.__setJob) window.__setJob(st.id + ":" + i); st.steps[i](() => { i++; go(); }); };
+  go();
+}
+const roomHTML = (printed) => { const nx = STATIONS.findIndex(s => !ST.done[s.id]);
+  return `<div class="corner${printed ? " open" : ""}" style="background:linear-gradient(#EDE7DA 0 72%,#8A7F6B 72%)"><div class="cornersign">The Newsroom</div><div class="nooks">${STATIONS.map((s, i) => { const k = ST.done[s.id] ? "full" : i === nx ? "next" : "soon";
+    return `<button class="nook ${k}" data-st="${s.id}">${k === "next" ? `<span class="badge">▶ Next up</span>` : ""}${k === "full" && ST.stick[s.id] ? `<span class="stuck-on">${ST.stick[s.id]}</span>` : ""}<span class="it">${s.it}</span><b>${i + 1}. ${s.title}</b><small>${k === "full" ? "done" : k === "next" ? "tap to start" : "not yet"}</small></button>`; }).join("")}</div>${printed ? `<div class="press">📰 📰 📰 🎉</div>` : ""}</div>`; };
+function room(){
+  setPeek(null); setBoard(null); trail("", 0, 0); toTop();
+  const n = STATIONS.filter(s => ST.done[s.id]).length, nx = STATIONS.find(s => !ST.done[s.id]);
+  quinn(n === 0 ? "Let’s start with the Mailbag. Tap the glowing desk!" : nx ? `Nice reporting! Next up: ${nx.title}.` : "Every part is done. Let’s print the paper!");
+  S.innerHTML = roomHTML(false) + (nx ? "" : `<div class="row"><button class="btn" id="grand">🗞️ Print the paper!</button></div>`);
+  S.querySelectorAll("[data-st]").forEach(b => b.onclick = () => run(STATIONS.find(s => s.id === b.dataset.st)));
+  const g = $("grand"); if (g) g.onclick = () => {
+    post({ type: "final", say: ST.say }); trail("The paper is out!", 0, 0);
+    quinn("Hot off the press! The whole school is reading YOUR front page. Thank you, reporter!");
+    S.innerHTML = roomHTML(true) + `<div class="tour"><section><h3>📰 Your front page</h3>${frontHTML({ hl: "h1", cap: "c1", say: ST.say || SAYS[0] })}</section></div><p class="center" style="margin-top:12px;color:#1F7A4E">Your front page is saved in your Gallery.</p>` + nextRow("Back to the newsroom"); $("next").onclick = room;
+  };
+}
+function intro(){
+  trail("Welcome to the newsroom", 0, 0); $("trail").innerHTML = "";
+  const screens = [
+    tell("Hi! I’m Ms. Quinn. I run our school newspaper, The Field Day Times!", `<div class="card center"><div class="big">📰🏃</div><h3>A special Field Day issue</h3><p>Field Day is this Friday, and the whole school wants to read about it.</p></div>`, "Hi, Ms. Quinn"),
+    tell("I need a cub reporter to help me make the front page. That’s you!", `<div class="card"><h3>Your job</h3><p>📬 Sort the mail. 📢 Make an ad. 🔍 Check the facts. 📰 Lay out the front page.</p><p>🙋 Then help the readers who pick up the paper.</p></div>`, "To the newsroom")];
+  let i = 0; const go = () => { if (i >= screens.length) { ST.intro = true; save(); return room(); } screens[i](() => { i++; go(); }); }; go();
+}
+const HELPTEXT = "Authors write to tell you something, to get you to do something, or to make you smile. Always ask what the author wants you to think or do. Ads use convincing words and tell you what to do. A fact can be checked. An opinion is what someone thinks or feels.";
+$("helpBtn").onclick = () => { $("help").hidden = false; };
+$("helpClose").onclick = () => { $("help").hidden = true; };
+$("helpRead").onclick = () => speak(HELPTEXT);
+setTimeout(() => ST.intro ? room() : intro(), 50);
+})();
+</script>
+</body>
+</html>

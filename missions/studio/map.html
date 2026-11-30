@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Studio — The Level Map</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: dark;
+  --space:#0B1026; --navy:#2D3B78; --neb:#6832F6; --orbit:#22D3EE; --star:#FFD93D; --solar:#FF8A3D; --mag:#FF5ACD; --mint:#7CFBB2;
+  --slate:#1C2444; --cloud:#F5F8FF; --lilac:#EEF0FF; --ink:#141A33; --sub:#4B5580; --ok:#127A4A; --no:#B3281F;
+  --accent:#22D3EE;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ color-scheme:light; } }
+:root[data-theme="light"]{ color-scheme:light; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+*{ box-sizing:border-box; }
+body{ margin:0; min-height:100%; background:radial-gradient(1200px 600px at 20% -10%,#2D3B78 0%,#0B1026 55%,#050A1A 100%); color:#E8ECFF; font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:960px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:#fff; line-height:1.05; }
+h1 span{ color:var(--accent); }
+.sub{ font-weight:800; color:#AEB8E8; margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.steps{ display:flex; gap:6px; margin:8px 0 12px; }
+.dot{ width:16px; height:16px; border-radius:50%; background:#2D3768; } .dot.now{ background:var(--star); outline:3px solid var(--accent); } .dot.done{ background:var(--mint); }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.bubble{ position:relative; flex:1; background:var(--cloud); color:var(--ink); border-radius:18px; padding:12px 16px; font-weight:700; font-size:18px; line-height:1.45; }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--cloud); transform:rotate(45deg); }
+.speak{ border:none; background:var(--lilac); color:#3B2BA0; border-radius:999px; padding:5px 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; margin-top:6px; }
+.panel{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:16px; }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--lilac); color:#3B2BA0; }
+.btn.dark{ background:#2D3768; color:#fff; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.fb{ font-weight:800; font-size:16px; min-height:22px; margin-top:10px; text-align:center; } .fb.ok{ color:var(--ok); } .fb.no{ color:var(--no); }
+.center{ text-align:center; }
+.q{ font-weight:800; font-size:19px; text-align:center; margin-top:12px; }
+.genres{ display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:12px; }
+.genre{ border:3px solid #D7DCF5; background:#fff; border-radius:18px; padding:14px; cursor:pointer; font-family:inherit; text-align:left; color:var(--ink); }
+.genre.on{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.2); }
+.genre .em{ font-size:36px; } .genre b{ display:block; font-size:18px; margin-top:4px; } .genre small{ color:var(--sub); font-weight:700; }
+.genre:focus-visible{ outline:4px solid var(--neb); }
+.titles{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+.tchip{ border:3px solid #D7DCF5; background:#fff; border-radius:999px; padding:8px 14px; font-family:inherit; font-weight:800; cursor:pointer; color:var(--ink); }
+.tchip.on{ border-color:var(--neb); background:#EEE7FF; }
+.work{ display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:start; } @media (max-width:780px){ .work{ grid-template-columns:1fr; } }
+.gridbox{ background:#0F1636; border-radius:16px; padding:8px; display:inline-block; }
+.gridbox svg{ display:block; max-width:100%; height:auto; touch-action:manipulation; }
+.pt{ cursor:pointer; } .pt:focus-visible circle{ stroke:var(--star); stroke-width:4; }
+.choice{ border:3px solid #D7DCF5; background:#fff; border-radius:14px; padding:9px 16px; font-family:'Baloo 2','Nunito',sans-serif; font-size:20px; font-weight:800; color:var(--ink); cursor:pointer; }
+.choice:focus-visible{ outline:4px solid var(--neb); outline-offset:2px; }
+.choice.right{ border-color:#2FB673; background:#DDF6E8; } .choice.wrong{ border-color:var(--no); background:#FDE4E1; }
+.pair{ display:inline-flex; align-items:center; gap:4px; font-family:'Baloo 2'; font-size:30px; font-weight:800; }
+.slot{ width:56px; height:52px; border-radius:12px; border:3px solid #D7DCF5; background:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--neb); }
+.slot.on{ border-color:var(--neb); box-shadow:0 0 0 3px rgba(104,50,246,.2); }
+.numpad{ display:inline-grid; grid-template-columns:repeat(5,52px); gap:6px; margin-top:8px; }
+.key{ height:48px; border:none; border-radius:12px; background:var(--lilac); font-family:'Baloo 2'; font-size:24px; font-weight:800; cursor:pointer; color:var(--ink); }
+.key:focus-visible{ outline:3px solid var(--neb); }
+.tbl{ border-collapse:collapse; margin:0 auto; font-weight:800; font-size:18px; }
+.tbl th, .tbl td{ border:2px solid #D7DCF5; padding:6px 14px; text-align:center; background:#fff; }
+.tbl th{ background:var(--lilac); }
+.tbl td.done{ background:#DDF6E8; }
+.card{ border:3px solid #D7DCF5; background:#fff; border-radius:14px; padding:10px; display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-top:8px; }
+.card.okd{ border-color:#2FB673; background:#F1FBF5; } .card.fixme{ border-color:var(--solar); background:#FFF4EA; }
+.legend{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; font-weight:800; font-size:14px; color:var(--sub); margin-top:6px; }
+.help-card{ position:fixed; inset:0; background:rgba(5,10,26,.7); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:18px; max-width:580px; width:100%; }
+.board{ background:rgba(255,255,255,.06); border:2px solid #2D3768; border-radius:16px; padding:10px 12px; margin-bottom:12px; }
+.board .lst{ display:flex; gap:6px; flex-wrap:wrap; }
+.board .st{ display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; color:#AEB8E8; background:#141C40; }
+.board .st.done{ color:#7CFBB2; } .board .st.now{ background:var(--neb); color:#fff; }
+.board .what{ margin-top:8px; font-weight:700; font-size:15px; color:#E8ECFF; }
+.board .what b{ color:var(--star); }
+.talk > svg{ flex:none; background:#E8ECFF; border:2px solid #AEB8E8; border-radius:18px; padding:3px; }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>🗺️ The <span>Level Map</span></h1><div class="sub" id="subt">Game Studio · your first week on the team</div></div>
+    <button class="btn dark help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="66" height="80" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M14 82 Q12 56 35 54 Q58 56 56 82 Z" fill="#6832F6"/><rect x="29" y="46" width="12" height="10" fill="#B07A57"/>
+      <circle cx="35" cy="36" r="16" fill="#B07A57"/><path d="M18 34 Q16 12 35 12 Q54 12 52 34 Q48 22 35 22 Q22 22 18 34Z" fill="#1C2444"/>
+      <rect x="15" y="30" width="6" height="12" rx="3" fill="#22D3EE"/><rect x="49" y="30" width="6" height="12" rx="3" fill="#22D3EE"/><path d="M18 30 Q35 4 52 30" stroke="#22D3EE" stroke-width="3" fill="none"/>
+      <circle cx="29" cy="38" r="2.4" fill="#141A33"/><circle cx="41" cy="38" r="2.4" fill="#141A33"/><path d="M29 44 Q35 49 41 44" stroke="#5A2E1E" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--neb)">Field briefing: the coordinate plane</div>
+    <p style="font-weight:700;font-size:17px;line-height:1.55;margin:8px 0">💻 The computer can't see a drawing — it only knows numbers, so every spot gets an ordered pair.<br>📍 The <b>origin</b> is (0, 0) — where the two axes cross.<br>➡️ The <b>x-axis</b> runs side to side. ⬆️ The <b>y-axis</b> runs up and down.<br>🔢 An ordered pair is <b>(x, y)</b>: go <b>right</b> x first, then <b>up</b> y. "Walk before you climb."<br>⚠️ (4, 3) and (3, 4) are different spots!<br>🧭 A point on the y-axis has x = 0. A point on the x-axis has y = 0.</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+
+<script>try{var __h=location.hash.slice(1);window.STUDIO=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.STUDIO={};}</script><script>
+(function(){
+  var D = window.STUDIO || {};
+  var GEN = {
+    racing:  { genre: "Racing game", em: "🏎️", title: "Turbo Rush", stat: "top speed", icon: "⚡", item: "⚡", items: "boost pads", tree: "trackside trees", prize: ["trophy podium", "🏆", 5, 5] },
+    farm:    { genre: "Cozy farm game", em: "🌻", title: "Harvest Hollow", stat: "harvest size", icon: "🥕", item: "🥕", items: "carrot patches", tree: "apple trees", prize: ["golden egg", "🥚", 9, 9] },
+    mystery: { genre: "Mystery adventure", em: "🕵️", title: "The Clocktower Case", stat: "flashlight power", icon: "🔦", item: "🔎", items: "clues", tree: "garden hedges", prize: ["secret map", "🗺️", 8, 9] },
+    rhythm:  { genre: "Rhythm game", em: "🎵", title: "Beat Blast", stat: "combo meter", icon: "🎵", item: "💡", items: "spotlights", tree: "potted palms", prize: ["gold record", "📀", 5, 9] },
+  };
+  var g = GEN[D.genre] || GEN.racing, title = D.title || g.title;
+  window.studioV = { title: title, em: g.em, genre: g.genre, stat: g.stat, Stat: g.stat[0].toUpperCase() + g.stat.slice(1), icon: g.icon, item: g.item, items: g.items, tree: g.tree };
+  var SCORE = {
+    A: { words: "Triple the coins, then add a 20-point starter bonus.", T: [3, "*", "c", "+", 20] },
+    B: { words: "Add a 20-point starter bonus to the coins, then split it evenly between 2 teammates.", T: ["(", "c", "+", 20, ")", "/", 2] },
+    C: { words: "Add the coins and stars, triple that, add a 20-point starter — and double everything if you finished without crashing.", T: [2, "*", "[", 3, "*", "(", "c", "+", "s", ")", "+", 20, "]"] },
+  };
+  var sc = SCORE[D.scoreK] || SCORE.C, T = D.scoreT || sc.T;
+  var SYMS = { "*": "×", "/": "÷", "+": "+", "-": "−", c: "coins", s: "stars" };
+  var GROW = { A: ["adding", 6, "y = x + 6"], B: ["multiplying", 6, "y = 6x"], C: ["multiplying", 3, "y = 3x"] }, gr = GROW[D.growK] || GROW.B;
+  window.studioME = { title: title, em: g.em, genre: g.genre, stat: g.stat, prize: g.prize[0], trophyEm: g.prize[1], trophy: [g.prize[2], g.prize[3]],
+    scoreWords: sc.words, scoreT: T, scoreShow: T.map(function(t){ return SYMS[t] || t; }).join(" ").replace(/\( /g, "(").replace(/ \)/g, ")").replace(/\[ /g, "[").replace(/ \]/g, "]"),
+    growKind: gr[0], grow: gr[1], growShow: gr[2], coins: D.coins || 245 };
+
+  var css = document.createElement("style"); css.textContent = ".okbanner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,10,26,.35);z-index:30}.okbanner .card{background:#127A4A;color:#fff;border-radius:24px;padding:22px 36px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3);animation:okpop .25s ease-out;min-width:260px;font-family:Nunito,system-ui,sans-serif}.okbanner .t{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:40px;line-height:1}.okbanner .s{font-weight:800;font-size:16px;margin-top:4px;opacity:.9}.okbanner .b2{height:8px;background:rgba(255,255,255,.3);border-radius:99px;margin-top:12px;overflow:hidden}.okbanner .b2 i{display:block;height:100%;width:0;background:#7CFBB2;animation:okfill linear forwards}@keyframes okpop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}@keyframes okfill{to{width:100%}}"; document.head.appendChild(css);
+  window.pause = function(ms, cb, big){ var sy = document.getElementById("say"); var said = (sy && sy.textContent || "").trim(); var msg = said && !/…$/.test(said) ? said : (big ? "Next step coming up…" : "Nice work — moving on…"); var t = Math.max(ms, Math.min(6000, 1400 + msg.length * 38)); var el = document.createElement("div"); el.className = "okbanner"; el.innerHTML = '<div class="card"><div class="t">' + (big ? "✓ Step complete!" : "✓ Correct!") + '</div><div class="s" style="font-size:19px;max-width:520px;line-height:1.4;margin:8px auto 0">' + msg + '</div><div class="b2"><i style="animation-duration:' + (t - 150) + 'ms"></i></div></div>'; document.body.appendChild(el); setTimeout(function(){ el.remove(); window.__lastBanner = Date.now(); cb(); }, t); };
+  window.studioPost = function(m){ try { m.__studio = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  // log each station job once it's finished: first try = no wrong answers anywhere in that job
+  var cur = null, miss = 0, seen = new WeakMap();
+  Object.defineProperty(window, "__job", { configurable: true, get: function(){ return cur; }, set: function(v){
+    if (v === cur) return;
+    if (cur) window.studioPost({ type: "log", job: cur, ok: miss === 0 });
+    cur = v; miss = 0;
+    if (v === "end") window.studioPost({ type: "done" });
+  } });
+  function check(el){
+    if (!el || !el.classList || !el.classList.contains("fb")) return;
+    var txt = (el.textContent || "").trim(), sig = el.className + "|" + txt;
+    if (!txt || seen.get(el) === sig) return; seen.set(el, sig);
+    if (el.classList.contains("no")) miss++;
+  }
+  function start(){
+    document.querySelectorAll(".sub").forEach(function(e){ if (/Game Studio ·/.test(e.textContent) && D.genre) e.textContent = "Game Studio · " + title + " " + g.em; });
+    new MutationObserver(function(ms){ ms.forEach(function(m){
+      if (m.type === "attributes") check(m.target);
+      else if (m.type === "characterData") check(m.target.parentElement);
+      m.addedNodes && m.addedNodes.forEach(function(n){ if (n.nodeType === 1) { check(n); n.querySelectorAll && n.querySelectorAll(".fb").forEach(check); } else check(n.parentElement); });
+    }); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"], characterData: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.studioPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+
+  /* the team's production board: every station is one step of making the game */
+  const BOARD = [
+    ["🗺️", "Map the level", "Decide what your game's world looks like and where everything goes."],
+    ["🌍", "Build the world", "One level isn't a game. Fill all 12 levels with ground tiles, coins, stars, and trees."],
+    ["🧮", "Write the scoring rules", "Decide how players earn points."],
+    ["📈", "Design leveling up", "Decide how players get stronger as they play."],
+    ["🐞", "Fix the bugs", "Test the game and squash what's broken."],
+    ["🚀", "Launch day", "Release your game to the world!"],
+  ];
+  const CUR = 0;
+  $("board").innerHTML = `<div style="font-weight:800;font-size:13px;color:#AEB8E8;margin-bottom:6px">📋 PRODUCTION BOARD</div><div class="lst">${BOARD.map((b, i) => `<span class="st ${i < CUR ? "done" : i === CUR ? "now" : ""}">${i < CUR ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div><div class="what">Today's step: <b>${BOARD[CUR][1]}</b> — ${BOARD[CUR][2]}</div>`;
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} };
+  $("speak").onclick = () => read(say);
+  const HELP = "The origin is zero comma zero, where the two axes cross. The x-axis runs side to side. The y-axis runs up and down. An ordered pair is x comma y: go right x first, then up y. Walk before you climb. 4 comma 3 and 3 comma 4 are different spots. A point on the y-axis has x equal to 0. A point on the x-axis has y equal to 0.";
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+
+  /* ---------- game versions: same math, different setting ----------
+     Each genre has a real world drawn on the grid, so every item sits somewhere that makes sense. */
+  const GENRES = {
+    racing: {
+      name: "Racing game", em: "🏎️", color: "#FF8A3D", desc: "Tracks, boosts, and a finish line", titles: ["Turbo Rush", "Neon Drift", "Grand Circuit"], place: "track",
+      world: (X, Y) => `<rect x="${X(0)}" y="${Y(10)}" width="${X(10) - X(0)}" height="${Y(0) - Y(10)}" fill="#1E5C2E"/>
+        <rect x="${X(1)}" y="${Y(9)}" width="${X(9) - X(1)}" height="${Y(1) - Y(9)}" fill="none" stroke="#555B6E" stroke-width="30"/>
+        <rect x="${X(1)}" y="${Y(9)}" width="${X(9) - X(1)}" height="${Y(1) - Y(9)}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="10 10"/>
+        <text x="${X(5)}" y="${Y(1) + 34}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="13" fill="#CFE8D2">bottom straightaway</text>
+        <text x="${X(5)}" y="${Y(7)}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="13" fill="#9FD3A9">infield</text>`,
+      onAxis: ["grandstand", "🏟️", "The grandstand sits along the left edge of the map, beside the track, 6 up."],
+      ex: ["pit garage", "🔧", "The pit garage is in the infield."],
+      zone: { label: "on the bottom straightaway", pts: (x, y) => y === 1 && x >= 1 && x <= 9, minX: 1, maxX: 9 },
+      mine: ["boost pad", "⚡", 2], rel: ["oil slick", "🛢️"],
+      given: [["checkpoint", "🚩", 9, 5, "The checkpoint goes halfway up the right side of the track"], ["trophy podium", "🏆", 5, 5, "The trophy podium sits in the middle of the infield"], ["rival car", "🚙", 1, 3, "The rival car starts on the left side of the track"]],
+      rival: ["rival car", "🚙", "takes a sneaky shortcut across the infield"],
+      bugs: [["grandstand", "🏟️", [0, 6], [0, 6]], ["checkpoint", "🚩", [9, 5], [5, 9]], ["tire stack", "🛞", [8, 2], [2, 8]], ["blimp", "🎈", [10, 10], [10, 10]]],
+      odd: { 0: "the grandstand sits right on the edge of the map — x is 0 — and that's where the doc put it", 3: "the blimp floats way up in the top corner of the sky — (10, 10) — exactly like the doc says" },
+    },
+    farm: {
+      name: "Cozy farm game", em: "🌻", color: "#7CFBB2", desc: "Crops, critters, and a cozy barn", titles: ["Harvest Hollow", "Sunny Acres", "Clover Creek"], place: "fields",
+      world: (X, Y) => `<rect x="${X(0)}" y="${Y(10)}" width="${X(10) - X(0)}" height="${Y(0) - Y(10)}" fill="#3E7B3A"/>
+        <rect x="${X(1) - 14}" y="${Y(4) - 14}" width="${X(7) - X(1) + 28}" height="${Y(1) - Y(4) + 28}" rx="8" fill="#8D6E4F"/>
+        ${[1, 2, 3, 4].map(r => `<line x1="${X(1) - 10}" y1="${Y(r)}" x2="${X(7) + 10}" y2="${Y(r)}" stroke="#6D5137" stroke-width="3"/>`).join("")}
+        <line x1="${X(0)}" y1="${Y(5)}" x2="${X(8)}" y2="${Y(5)}" stroke="#C9A06A" stroke-width="5" stroke-dasharray="4 8"/>
+        <rect x="${X(7.4)}" y="${Y(10)}" width="${X(10) - X(7.4)}" height="${Y(8) - Y(10) + 8}" fill="#B23A3A"/><text x="${X(8.7)}" y="${Y(8.4)}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="13" fill="#fff">barn</text>
+        <text x="${X(4)}" y="${Y(1) + 34}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="13" fill="#E9DCC6">the crop field</text>
+        <text x="${X(4)}" y="${Y(5) - 8}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="12" fill="#E9DCC6">fence</text>`,
+      onAxis: ["front gate", "🚪", "The front gate is in the left fence of the farm, 6 up."],
+      ex: ["scarecrow", "🧍", "The scarecrow stands in the crop field."],
+      zone: { label: "in the crop field", pts: (x, y) => x >= 1 && x <= 7 && y >= 1 && y <= 4, minX: 1, maxX: 7 },
+      mine: ["carrot patch", "🥕", 2], rel: ["pumpkin patch", "🎃"],
+      given: [["well", "🪣", 8, 7, "The well sits right beside the barn"], ["golden egg", "🥚", 9, 9, "The golden egg is hidden up in the barn loft"], ["sneaky crow", "🐦‍⬛", 6, 5, "The crow perches on the fence above the field"]],
+      rival: ["sneaky crow", "🐦‍⬛", "swoops across the farm"],
+      bugs: [["front gate", "🚪", [0, 6], [0, 6]], ["well", "🪣", [8, 7], [7, 8]], ["scarecrow", "🧍", [3, 2], [2, 3]], ["weathervane", "🐓", [9, 10], [9, 10]]],
+      odd: { 0: "the gate sits right in the left fence — x is 0 — and that's where the doc put it", 3: "the weathervane is way up on top of the barn roof — (9, 10) — exactly like the doc says" },
+    },
+    mystery: {
+      name: "Mystery adventure", em: "🕵️", color: "#FF5ACD", desc: "Clues, locked doors, and a secret", titles: ["The Clocktower Case", "Shadow Manor", "The Lost Key"], place: "rooms",
+      world: (X, Y) => `<rect x="${X(0)}" y="${Y(10)}" width="${X(10) - X(0)}" height="${Y(0) - Y(10)}" fill="#2B2340"/>
+        <rect x="${X(0.6)}" y="${Y(3.5)}" width="${X(7.4) - X(0.6)}" height="${Y(0.5) - Y(3.5)}" fill="#4A3B2A" stroke="#C9A06A" stroke-width="3"/><text x="${X(4)}" y="${Y(0.5) + 18}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="13" fill="#E9DCC6">the library</text>
+        <rect x="${X(0.6)}" y="${Y(7.5)}" width="${X(9.6) - X(0.6)}" height="${Y(4.3) - Y(7.5)}" fill="#3A3150" stroke="#8C7FB8" stroke-width="3"/><text x="${X(5)}" y="${Y(7.5) - 6}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="13" fill="#CFC6EE">great hall</text>
+        <rect x="${X(7.4)}" y="${Y(10)}" width="${X(10) - X(7.4)}" height="${Y(8.3) - Y(10)}" fill="#3A2A4E" stroke="#8C7FB8" stroke-width="3"/><text x="${X(8.7)}" y="${Y(8.3) + 16}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="12" fill="#CFC6EE">attic</text>`,
+      onAxis: ["front door", "🚪", "The front door is in the west wall of the house, 6 up."],
+      ex: ["reading lamp", "🪔", "The reading lamp is in the library."],
+      zone: { label: "in the library", pts: (x, y) => x >= 1 && x <= 7 && y >= 1 && y <= 3, minX: 1, maxX: 7 },
+      mine: ["clue", "🔎", 2], rel: ["trap door", "🕳️"],
+      given: [["secret map", "🗺️", 8, 9, "The secret map is hidden in the attic"], ["shadow guard", "👤", 2, 6, "The guard waits in the great hall"], ["bookshelf", "📚", 6, 1, "A tall bookshelf stands in the library"]],
+      rival: ["shadow guard", "👤", "sneaks through the house"],
+      bugs: [["front door", "🚪", [0, 6], [0, 6]], ["secret map", "🗺️", [8, 9], [9, 8]], ["bookshelf", "📚", [6, 1], [1, 6]], ["attic window", "🪟", [10, 9], [10, 9]]],
+      odd: { 0: "the front door sits right in the west wall — x is 0 — and that's where the doc put it", 3: "the attic window is all the way on the right edge — (10, 9) — exactly like the doc says" },
+    },
+    rhythm: {
+      name: "Rhythm game", em: "🎵", color: "#22D3EE", desc: "Beats, spotlights, and a big stage", titles: ["Beat Blast", "Neon Stage", "Encore!"], place: "stage",
+      world: (X, Y) => `<rect x="${X(0)}" y="${Y(10)}" width="${X(10) - X(0)}" height="${Y(0) - Y(10)}" fill="#1A1438"/>
+        <rect x="${X(0.6)}" y="${Y(8.4)}" width="${X(9.4) - X(0.6)}" height="${Y(1.6) - Y(8.4)}" fill="#5B3A1E" stroke="#C9A06A" stroke-width="3"/>
+        ${[3, 4, 5, 6, 7].map(r => `<line x1="${X(0.6)}" y1="${Y(r) + 20}" x2="${X(9.4)}" y2="${Y(r) + 20}" stroke="#6E4A28" stroke-width="2"/>`).join("")}
+        <text x="${X(5)}" y="${Y(1.6) + 18}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="12" fill="#C9C2F0">↓ audience ↓</text>
+        <text x="${X(5)}" y="${Y(8.4) - 6}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="12" fill="#C9C2F0">backstage</text>
+        <text x="${X(8.2)}" y="${Y(2) + 26}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="11" fill="#E9DCC6">front edge</text>`,
+      onAxis: ["exit door", "🚪", "The exit door is in the left wall of the theater, 6 up."],
+      ex: ["mic stand", "🎤", "The mic stand is on the stage."],
+      zone: { label: "along the front edge of the stage", pts: (x, y) => y === 2 && x >= 1 && x <= 9, minX: 1, maxX: 9 },
+      mine: ["spotlight", "💡", 2], rel: ["speaker", "🔊"],
+      given: [["mic stand", "🎤", 5, 5, "The mic stand goes center stage"], ["gold record", "📀", 5, 9, "The gold record sits on its pedestal backstage"], ["rival dancer", "🕺", 2, 5, "The rival dancer starts on stage, on the left side"]],
+      rival: ["rival dancer", "🕺", "dances across the stage"],
+      bugs: [["exit door", "🚪", [0, 6], [0, 6]], ["spotlight", "💡", [7, 8], [8, 7]], ["speaker", "🔊", [9, 2], [2, 9]], ["disco ball", "🪩", [5, 10], [5, 10]]],
+      odd: { 0: "the exit door sits right in the left wall — x is 0 — and that's where the doc put it", 3: "the disco ball hangs way up at the very top — (5, 10) — exactly like the doc says" },
+    },
+  };
+  let G = GENRES.racing, TITLE = "Turbo Rush";
+
+  /* ---------- the grid, drawn over the genre's world ---------- */
+  const N = 10, S = 40, PAD = 40;
+  const X = (x) => PAD + x * S, Y = (y) => PAD + (N - y) * S;
+  function gridSVG({ marks = [], clickable = false, path = null, hi = null } = {}){
+    let s = `<svg width="${PAD * 2 + N * S}" height="${PAD * 2 + N * S}" viewBox="0 0 ${PAD * 2 + N * S} ${PAD * 2 + N * S}" role="img" aria-label="${G.name} level map on a coordinate grid">`;
+    s += G.world(X, Y);
+    for (let i = 0; i <= N; i++) {
+      s += `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(N)}" stroke="rgba(255,255,255,.18)" stroke-width="1.2"/><line x1="${X(0)}" y1="${Y(i)}" x2="${X(N)}" y2="${Y(i)}" stroke="rgba(255,255,255,.18)" stroke-width="1.2"/>`;
+      s += `<text x="${X(i)}" y="${Y(0) + 24}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="16" fill="#AEB8E8">${i}</text><text x="${X(0) - 16}" y="${Y(i) + 6}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="16" fill="#AEB8E8">${i}</text>`;
+    }
+    s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(N) + 14}" y2="${Y(0)}" stroke="#22D3EE" stroke-width="4"/><text x="${X(N) + 18}" y="${Y(0) + 6}" font-family="Baloo 2" font-weight="800" font-size="18" fill="#22D3EE">x</text>`;
+    s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(N) - 14}" stroke="#FF5ACD" stroke-width="4"/><text x="${X(0) - 6}" y="${Y(N) - 18}" font-family="Baloo 2" font-weight="800" font-size="18" fill="#FF5ACD">y</text>`;
+    if (path) s += `<polyline points="${path.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ")}" fill="none" stroke="#FFD93D" stroke-width="3" stroke-dasharray="6 6"/>`;
+    if (hi) s += `<circle cx="${X(hi[0])}" cy="${Y(hi[1])}" r="17" fill="none" stroke="#FFD93D" stroke-width="3"/>`;
+    marks.forEach(m => { s += `<g><circle cx="${X(m.x)}" cy="${Y(m.y)}" r="15" fill="${m.ring || "#141C40"}" stroke="${m.stroke || "#fff"}" stroke-width="2"/><text x="${X(m.x)}" y="${Y(m.y) + 7}" text-anchor="middle" font-size="18">${m.em}</text>${m.tag ? `<text x="${X(m.x) + 18}" y="${Y(m.y) - 12}" font-family="Baloo 2" font-weight="800" font-size="13" fill="#FFD93D">${m.tag}</text>` : ""}</g>`; });
+    if (clickable) for (let x = 0; x <= N; x++) for (let y = 0; y <= N; y++) s += `<g class="pt" data-x="${x}" data-y="${y}" role="button" aria-label="point ${x}, ${y}"><circle cx="${X(x)}" cy="${Y(y)}" r="12" fill="transparent"/></g>`;
+    return s + `</svg>`;
+  }
+  const wirePts = (root, onPick) => root.querySelectorAll(".pt").forEach(g => g.addEventListener("click", () => onPick(+g.dataset.x, +g.dataset.y)));
+
+  /* two-box ordered-pair entry */
+  function pairEntry(box, ans, hints, onRight, yay){
+    let v = ["", ""], f = 0, miss = 0;
+    const draw = (msg, cls) => {
+      box.innerHTML = `<div class="center"><span class="pair">(<button class="slot${f === 0 ? " on" : ""}" data-f="0" aria-label="x">${v[0] || "x"}</button>,<button class="slot${f === 1 ? " on" : ""}" data-f="1" aria-label="y">${v[1] || "y"}</button>)</span>
+        <div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button class="key" data-d="${d}">${d}</button>`).join("")}</div></div>
+        <div class="row" style="margin-top:8px"><button class="btn ghost" id="pclr">Clear</button><button class="btn go" id="pok">Check</button></div></div><div class="fb ${cls || ""}">${msg || ""}</div>`;
+      box.querySelectorAll(".slot").forEach(b => b.onclick = () => { f = +b.dataset.f; draw(); });
+      box.querySelectorAll(".key").forEach(k => k.onclick = () => { v[f] = (v[f] + k.dataset.d).slice(-2).replace(/^0(\d)/, "$1"); if (f === 0 && v[0].length) f = 1; draw(); });
+      box.querySelector("#pclr").onclick = () => { v = ["", ""]; f = 0; draw(); };
+      box.querySelector("#pok").onclick = () => {
+        if (v[0] === "" || v[1] === "") return draw("Fill in both numbers.", "no");
+        const x = +v[0], y = +v[1];
+        if (x === ans[0] && y === ans[1]) { talk(yay); box.innerHTML = `<div class="center"><span class="pair" style="color:#127A4A">(${x}, ${y}) ✓</span></div>`; return onRight(); }
+        miss++; const msg = x === ans[1] && y === ans[0] ? "Flipped! x comes first — how far RIGHT — then y, how far UP." : (hints[Math.min(miss, hints.length) - 1]);
+        talk(msg); v = ["", ""]; f = 0; draw("Not quite.", "no");
+      };
+    };
+    draw();
+  }
+  function choose(box, opts, right, hint, onRight, yay){
+    box.innerHTML = `<div class="row">${opts.map(o => `<button class="choice" data-o="${o}">${o}</button>`).join("")}</div><div class="fb" id="fbP"></div>`;
+    let miss = 0;
+    box.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+      if (b.dataset.o === right) { b.classList.add("right"); $("fbP").className = "fb ok"; $("fbP").textContent = "✓ " + right; talk(yay); onRight(); }
+      else { miss++; b.classList.add("wrong"); $("fbP").className = "fb no"; $("fbP").textContent = "Not quite."; talk(typeof hint === "function" ? hint(b.dataset.o, miss) : hint); }
+    });
+  }
+
+  const JOBS = ["pick", "basics", "design", "team", "write", "rival", "bugs", "end"];
+  let j = 0;
+  const steps = () => { window.__job = JOBS[j]; $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = (ms = 2400) => { if (ms < 900 || (window.__lastBanner && Date.now() - window.__lastBanner < 500)) { j++; return setTimeout(render, ms < 900 ? ms : 0); } pause(ms, () => { j++; render(); }, true); };
+  const mine = [];       // what HE placed: [{name, em, x, y}]
+  const plural = (w) => /(ch|sh|s|x)$/.test(w) ? w + "es" : w + "s";
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "pick") {
+      let pick = (window.STUDIO && window.STUDIO.genre) || "racing", title = (window.STUDIO && window.STUDIO.title) || null;
+      talk("Welcome to the studio! I'm Jules, lead designer. You're joining the team to make a brand-new video game — and you get to decide what kind. The production board up top shows every step of making it. First: pick a genre, then a title.");
+      const draw = () => {
+        const g = GENRES[pick];
+        S.innerHTML = `<div class="genres">${Object.entries(GENRES).map(([k, x]) => `<button class="genre${pick === k ? " on" : ""}" data-k="${k}"><span class="em">${x.em}</span><b>${x.name}</b><small>${x.desc}</small></button>`).join("")}</div>
+          <div class="q">Pick a working title:</div><div class="titles">${g.titles.map(t => `<button class="tchip${title === t ? " on" : ""}" data-t="${t}">${t}</button>`).join("")}</div>
+          <div class="row"><button class="btn go" id="ok" ${title ? "" : "disabled"}>🎮 Start the project</button></div>`;
+        S.querySelectorAll(".genre").forEach(b => b.onclick = () => { if (pick !== b.dataset.k) title = null; pick = b.dataset.k; draw(); });
+        S.querySelectorAll(".tchip").forEach(b => b.onclick = () => { title = b.dataset.t; draw(); });
+        $("ok").onclick = () => { studioPost({ type: "genre", genre: pick, title }); G = GENRES[pick]; TITLE = title; document.documentElement.style.setProperty("--accent", G.color); $("subt").textContent = `Game Studio · ${TITLE} ${G.em}`; talk(`${TITLE} — love it. Step one is the level map: the layout of your game's world — where the ${G.place} go${G.place.endsWith("s") ? "" : "es"} and where every item sits. Here's the art team's drawing of the world. But the computer can't see a drawing — it only understands numbers. So every spot on the map gets an ordered pair.`); next(3400); };
+      };
+      draw(); return;
+    }
+
+    if (job === "basics") {
+      let stage = 1;
+      const go = () => {
+        if (stage === 1) {
+          talk("First, the grid. Tap the ORIGIN — the corner of the map where every measurement starts.");
+          S.innerHTML = `<div class="work"><div class="gridbox" id="gb">${gridSVG({ clickable: true })}</div><div><div class="legend"><span style="color:#127A4A">tap a point on the grid</span></div><div class="fb" id="fb"></div></div></div>`;
+          wirePts($("gb"), (x, y) => {
+            if (x === 0 && y === 0) { $("fb").className = "fb ok"; $("fb").textContent = "✓ The origin — (0, 0)"; talk("That's the origin, (0, 0) — where the x-axis and y-axis cross. Every spot on the map is counted from here."); stage = 2; pause(2400, go); }
+            else { $("fb").className = "fb no"; $("fb").textContent = `That's (${x}, ${y}).`; talk("The origin is where the two axes cross — the corner where both numbers are zero."); }
+          });
+        } else if (stage === 2) {
+          talk(`${G.ex[2]} From the origin, it's 4 units RIGHT and 3 units UP. Which ordered pair tells the computer where it is?`);
+          S.innerHTML = `<div class="work"><div class="gridbox">${gridSVG({ marks: [{ x: 4, y: 3, em: G.ex[1] }], path: [[0, 0], [4, 0], [4, 3]] })}</div><div><div class="q" style="margin-top:0">The ${G.ex[0]}: 4 right, 3 up. Which ordered pair?</div><div id="c"></div></div></div>`;
+          choose($("c"), ["(4, 3)", "(3, 4)", "(4, 4)", "(7, 0)"], "(4, 3)", (o) => o === "(3, 4)" ? "Careful — (3, 4) means 3 right, 4 up. The first number is always how far RIGHT." : "Right first, then up. The first number is the x (right), the second is the y (up).",
+            () => { stage = 3; pause(2400, go); }, "(4, 3)! x first — 4 right — then y — 3 up. Walk before you climb.");
+        } else {
+          talk(`${G.onAxis[2]} It sits right ON the y-axis. What's its ordered pair?`);
+          S.innerHTML = `<div class="work"><div class="gridbox">${gridSVG({ marks: [{ x: 0, y: 6, em: G.onAxis[1] }] })}</div><div><div class="q" style="margin-top:0">The ${G.onAxis[0]} is on the y-axis, 6 up. What is its ordered pair?</div><div id="c"></div></div></div>`;
+          choose($("c"), ["(6, 0)", "(0, 6)", "(6, 6)", "(1, 6)"], "(0, 6)", (o) => o === "(6, 0)" ? "(6, 0) would be on the x-axis, 6 to the right. This one didn't move right at all." : "It's on the y-axis — it never moved right. So x is…?",
+            () => next(), "(0, 6) — on the y-axis, x is always 0. It didn't walk at all, it only climbed.");
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "design") {
+      const [nm, em, count] = G.mine, z = G.zone; let relTarget = null, phase = "mine";
+      const takenBy = (x, y) => G.given.some(g => g[2] === x && g[3] === y) || mine.some(m => m.x === x && m.y === y);
+      talk(`Now YOU design. Place ${count} ${plural(nm)} anywhere ${z.label}. Your call — think about where they'd be most fun!`);
+      const draw = (msg, cls) => {
+        S.innerHTML = `<div class="work"><div class="gridbox" id="gb">${gridSVG({ marks: [...G.given.map(g => ({ x: g[2], y: g[3], em: g[1] })), ...mine.map(m => ({ x: m.x, y: m.y, em: m.em, stroke: "#7CFBB2" }))], clickable: phase !== "done" })}</div>
+          <div><div class="q" style="margin-top:0">${phase === "mine" ? `🎨 Place ${count} ${plural(nm)} ${em} anywhere <b>${z.label}</b>. (${mine.length} of ${count})` : phase === "rel" ? `🎨 Now place the <b>${G.rel[0]}</b> ${G.rel[1]} exactly <b>${relTarget.n} spaces ${relTarget.dir}</b> ${relTarget.vert ? "from" : "of"} your ${relTarget.which} ${nm}.` : "✓ Your design is done!"}</div>
+            <div style="font-weight:700;color:var(--sub);text-align:center;margin-top:4px">${phase === "rel" ? `Your ${relTarget.which} ${nm} is at (${relTarget.from.x}, ${relTarget.from.y}).` : ""}</div>
+            <div class="fb ${cls || ""}" id="fb">${msg || ""}</div></div></div>`;
+        if (phase !== "done") wirePts($("gb"), (x, y) => {
+          if (phase === "mine") {
+            if (!z.pts(x, y)) { talk(`That spot is off ${z.label.replace(/^(on|in|along) /, "")}. Your ${plural(nm)} have to go ${z.label}.`); return draw(`(${x}, ${y}) isn't ${z.label}.`, "no"); }
+            if (takenBy(x, y)) return draw("Something's already there — pick another spot.", "no");
+            mine.push({ name: nm, em, x, y });
+            if (mine.length === count) {
+              // pick a spot 3 away that's open and still inside the zone: first item to the right, then left, then the second item
+              // try 3 spaces first (right, left, up, down from either item), then 2, then 4 — always inside the area, never on something
+              const opts = [];
+              [3, 2, 4].forEach(n => mine.forEach((m, k) => [[n, 0, "to the RIGHT"], [-n, 0, "to the LEFT"], [0, n, "UP"], [0, -n, "DOWN"]].forEach(([dx, dy, dir]) => opts.push({ x: m.x + dx, y: m.y + dy, n, dir, vert: dy !== 0, from: m, which: k === 0 ? "first" : "second" }))));
+              relTarget = opts.find(o => z.pts(o.x, o.y) && !takenBy(o.x, o.y));
+              phase = "rel"; talk(`Nice spots! Now the ${G.rel[0]}: it goes exactly ${relTarget.n} spaces ${relTarget.dir.toLowerCase()} ${relTarget.vert ? "from" : "of"} your ${relTarget.which} ${nm}, at (${relTarget.from.x}, ${relTarget.from.y}). Count it out and tap the spot.`);
+            }
+            return draw();
+          }
+          if (x === relTarget.x && y === relTarget.y) { mine.push({ name: G.rel[0], em: G.rel[1], x, y }); phase = "done"; talk(`Perfect — ${relTarget.n} spaces ${relTarget.dir.toLowerCase()}. Notice what changed: only the ${relTarget.vert ? "y" : "x"} moved, by ${relTarget.n}. The ${relTarget.vert ? "x" : "y"} stayed the same.`); draw("✓", "ok"); return next(3000); }
+          const f = relTarget.from;
+          const nd = `${relTarget.n} spaces ${relTarget.dir.toLowerCase()}`;
+          talk(relTarget.vert
+            ? (x !== f.x ? `"${nd}" means straight up or down only — the x stays ${f.x}. Only the y changes.` : `Count again from your ${relTarget.which} ${nm} at y = ${f.y}: ${nd} is y = ${relTarget.y}.`)
+            : (y !== f.y ? `"${nd}" means side to side only — the y stays ${f.y}. Only the x changes.` : `Count again from your ${relTarget.which} ${nm} at x = ${f.x}: ${nd} is x = ${relTarget.x}.`));
+          draw(`You tapped (${x}, ${y}).`, "no");
+        });
+      };
+      draw(); return;
+    }
+
+    if (job === "team") {
+      const L = G.given; let i = 0; const placed = [];
+      const draw = (msg, cls) => {
+        const g = L[i];
+        S.innerHTML = `<div class="work"><div class="gridbox" id="gb">${gridSVG({ marks: [...mine.map(m => ({ x: m.x, y: m.y, em: m.em })), ...placed.map(p => ({ x: p[2], y: p[3], em: p[1], stroke: "#7CFBB2" }))], clickable: i < L.length })}</div>
+          <div><div style="font-weight:800;margin-bottom:6px">📨 Messages from the team</div>
+            ${L.map((x, n) => `<div class="card${n < i ? " okd" : n === i ? " fixme" : ""}"><span style="font-weight:700">${x[4]}: <b style="color:var(--neb)">(${x[2]}, ${x[3]})</b></span>${n < i ? '<b style="color:#127A4A">✓ placed</b>' : n === i ? `<b>${x[1]} place it ↖</b>` : ""}</div>`).join("")}
+            <div class="fb ${cls || ""}" id="fb">${msg || ""}</div></div></div>`;
+        if (i < L.length) wirePts($("gb"), (x, y) => {
+          if (x === g[2] && y === g[3]) { placed.push(g); i++; if (i === L.length) { talk("Everything from the team is on the map — and look, each one landed exactly where it belongs in the world."); draw("✓ All placed!", "ok"); return next(2800); } talk(`Placed! Next message: ${L[i][4].toLowerCase()}.`); return draw("✓", "ok"); }
+          const flip = x === g[3] && y === g[2];
+          talk(flip ? `That's (${x}, ${y}) — flipped! Go RIGHT ${g[2]} first, then UP ${g[3]}.` : `That's (${x}, ${y}). Start at the origin: right ${g[2]}, then up ${g[3]}.`);
+          draw(`You tapped (${x}, ${y}).`, "no");
+        });
+      };
+      talk("The rest of the team sent you exact spots for their parts of the world. Plot each one.");
+      draw(); return;
+    }
+
+    if (job === "write") {
+      let i = 0;
+      const one = () => {
+        if (i >= mine.length) return next();
+        const m = mine[i];
+        talk(`The programmer needs YOUR design in numbers. Write the ordered pair for your ${m.name}${mine.filter(q => q.name === m.name).length > 1 ? ` #${mine.slice(0, i + 1).filter(q => q.name === m.name).length}` : ""}.`);
+        S.innerHTML = `<div class="work"><div class="gridbox">${gridSVG({ marks: [...G.given.map(g => ({ x: g[2], y: g[3], em: g[1] })), ...mine.map((q, n) => ({ x: q.x, y: q.y, em: q.em, stroke: n === i ? "#FFD93D" : "#7CFBB2" }))], hi: [m.x, m.y] })}</div>
+          <div><div style="font-weight:800;margin-bottom:6px">📝 Design doc for the programmer</div>
+            <table class="tbl"><tr><th>Item</th><th>Spot</th></tr>${mine.map((q, n) => `<tr><td>${q.em} ${q.name}</td><td class="${n < i ? "done" : ""}">${n < i ? `(${q.x}, ${q.y})` : n === i ? "?" : ""}</td></tr>`).join("")}</table>
+            <div id="pe" style="margin-top:10px"></div></div></div>`;
+        pairEntry($("pe"), [m.x, m.y], ["Count how far RIGHT from the origin first, then how far UP.", `Right ${m.x}, up ${m.y}.`], () => { i++; pause(1500, one); }, `(${m.x}, ${m.y}) — in the doc.`);
+      };
+      one(); return;
+    }
+
+    if (job === "rival") {
+      const T = [[1, 2], [2, 4], [3, 6], [4, 8]]; const done = []; const [rn, re, rhow] = G.rival;
+      talk(`The programmer made the ${rn} move by a rule each turn. Here are its first 4 moves — the ${rn} ${rhow}. Plot each move on the map.`);
+      const draw = (msg, cls) => {
+        const all = done.length === T.length;
+        S.innerHTML = `<div class="work"><div class="gridbox" id="gb">${gridSVG({ marks: [...mine.map(m => ({ x: m.x, y: m.y, em: m.em })), ...done.map(n => ({ x: T[n][0], y: T[n][1], em: re }))], clickable: !all, path: all ? T : null })}</div>
+          <div><table class="tbl"><tr><th>Move</th><th>x</th><th>y</th></tr>${T.map((p, n) => `<tr><td>${n + 1}</td><td class="${done.includes(n) ? "done" : ""}">${p[0]}</td><td class="${done.includes(n) ? "done" : ""}">${p[1]}</td></tr>`).join("")}${all ? `<tr><td>5</td><td>5</td><td style="color:var(--neb)">?</td></tr>` : ""}</table>
+            <div id="after"></div><div class="fb ${cls || ""}" id="fb">${msg || ""}</div></div></div>`;
+        if (!all) wirePts($("gb"), (x, y) => {
+          const n = T.findIndex(p => p[0] === x && p[1] === y);
+          if (n >= 0 && !done.includes(n)) { done.push(n); if (done.length === T.length) talk(`All four moves plotted — and they line up! The ${rn} follows a rule. What's the rule, and where does move 5 land?`); return draw(); }
+          const flip = T.findIndex(p => p[0] === y && p[1] === x);
+          talk(flip >= 0 ? `That's (${x}, ${y}) — flipped. Move ${flip + 1} is x = ${T[flip][0]}, y = ${T[flip][1]}.` : `(${x}, ${y}) isn't in the table. Read the x and y for a move, then plot it.`);
+          draw(`You tapped (${x}, ${y}).`, "no");
+        });
+        else {
+          $("after").innerHTML = `<div class="q">What's the rule?</div><div id="c"></div><div id="d"></div>`;
+          let ruleMiss = 0;
+          choose($("c"), ["y = x + 2", "y = 2 × x", "y = x + 1"], "y = 2 × x", (o) => {
+            ruleMiss++;
+            if (ruleMiss === 1) return "Look at the pairs in the table. What do you do to each x to get its y? Does that work for EVERY move?";
+            return o === "y = x + 2" ? "Try y = x + 2 on move 3: 3 + 2 = 5, but y is 6. A rule has to work for every row — not just the first one." : "Try y = x + 1 on move 2: 2 + 1 = 3, but y is 4. Look at move 4: x is 4, y is 8. What turns 4 into 8?";
+          }, () => {
+            $("d").innerHTML = `<div class="q">Move 5 is at x = 5. Where does it land?</div><div id="pe"></div>`;
+            pairEntry($("pe"), [5, 10], ["The rule is y = 2 × x. What's 2 × 5?", "2 × 5 = 10. Move 5 lands at (5, 10)."], () => next(3200), `(5, 10) — the very top edge of the map! Good thing you checked: the programmer needs to stop the ${rn} before it leaves the world.`);
+          }, "y = 2 × x — the y is always double the x. Every move checks out.");
+        }
+      };
+      draw(); return;
+    }
+
+    if (job === "bugs") {
+      const B = G.bugs.map(b => ({ name: b[0], em: b[1], want: b[2], at: b[3], ok: b[2][0] === b[3][0] && b[2][1] === b[3][1] }));
+      const state = B.map(() => null); let fixing = null;
+      talk("The programmer typed the design doc into the game, and QA sent back a build. Compare what's IN the game to what the doc says. ACCEPT what's right — FIX IT if something's in the wrong spot. Careful: some odd-looking ones are actually correct.");
+      const draw = (msg, cls) => {
+        const marks = B.map((b, n) => { const p = state[n] === "fixed" ? b.want : b.at; return { x: p[0], y: p[1], em: b.em, tag: String.fromCharCode(65 + n), stroke: state[n] ? "#7CFBB2" : fixing === n ? "#FFD93D" : "#fff" }; });
+        S.innerHTML = `<div class="work"><div class="gridbox" id="gb">${gridSVG({ marks, clickable: fixing !== null })}</div>
+          <div><div style="font-weight:800;margin-bottom:4px">🧪 QA build vs. design doc</div>${B.map((b, n) => `<div class="card${state[n] ? " okd" : fixing === n ? " fixme" : ""}"><span style="font-weight:800">${String.fromCharCode(65 + n)}. ${b.em} ${b.name} — doc says <span style="color:var(--neb)">(${b.want[0]}, ${b.want[1]})</span></span>
+              ${state[n] ? `<span style="font-weight:800;color:#127A4A">${state[n] === "fixed" ? "✓ fixed" : "✓ accepted"}</span>` : fixing === n ? `<span style="font-weight:800;color:#B65B12">tap the correct spot ↖</span>` : `<span><button class="btn ghost" data-a="${n}" style="padding:6px 12px">✓ Accept</button> <button class="btn ghost" data-f="${n}" style="padding:6px 12px">🔧 Fix it</button></span>`}</div>`).join("")}
+            <div class="fb ${cls || ""}" id="fb">${msg || ""}</div></div></div>`;
+        S.querySelectorAll("[data-a]").forEach(btn => btn.onclick = () => {
+          const n = +btn.dataset.a, b = B[n];
+          if (b.ok) { state[n] = "ok"; talk(`Accepted. It might look odd, but ${G.odd[n] || "it's exactly where the doc says"}.`); return finish(); }
+          talk(`Look again — in the game it's at (${b.at[0]}, ${b.at[1]}), but the doc says (${b.want[0]}, ${b.want[1]}). That's a bug!`); draw(`${String.fromCharCode(65 + n)} isn't where the doc says.`, "no");
+        });
+        S.querySelectorAll("[data-f]").forEach(btn => btn.onclick = () => {
+          const n = +btn.dataset.f, b = B[n];
+          if (b.ok) { talk(`Hold on — check it. The doc says (${b.want[0]}, ${b.want[1]}), and that's exactly where it is. Nothing to fix!`); return draw("That one's actually correct.", "no"); }
+          fixing = n; talk(`Right — it's at (${b.at[0]}, ${b.at[1]}), flipped. Tap where it SHOULD go: (${b.want[0]}, ${b.want[1]}).`); draw();
+        });
+        if (fixing !== null) wirePts($("gb"), (x, y) => {
+          const b = B[fixing];
+          if (x === b.want[0] && y === b.want[1]) { state[fixing] = "fixed"; fixing = null; talk("Fixed! The programmer flipped x and y — the most common bug on the team."); return finish(); }
+          talk(`That's (${x}, ${y}). Right ${b.want[0]}, then up ${b.want[1]}.`); draw(`You tapped (${x}, ${y}).`, "no");
+        });
+      };
+      const finish = () => { if (state.every(Boolean)) { talk("Bug list cleared — two flips fixed, and you didn't 'fix' the two that were already right. That's a real QA eye."); draw("✓ Bug list cleared!", "ok"); return next(3000); } draw(); };
+      draw(); return;
+    }
+
+    talk(`Level 1 of ${TITLE} is mapped! Next on the production board: build the world — fill all 12 levels.`);
+    S.innerHTML = `<div class="center" style="padding:20px"><div style="font-size:60px">🗺️${G.em}</div><div style="font-family:'Baloo 2';font-weight:800;font-size:32px;color:var(--neb)">Level Map done!</div></div>`;
+  }
+
+  talk("Loading the studio…");
+  setTimeout(render, 1200);
+})();
+</script>
+</body>
+</html>

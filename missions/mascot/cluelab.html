@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Case of the Missing Mascot — The Clue Lab</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{ color-scheme:dark; --bg:#0B1026; --navy:#2D3B78; --neb:#6832F6; --star:#FFD93D; --mint:#7CFBB2; --cloud:#F5F8FF; --lilac:#EEF0FF; --ink:#141A33; --sub:#4B5580; --ok:#127A4A; --no:#B3281F;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+:root[data-theme="light"]{ color-scheme:light; }
+*{ box-sizing:border-box; } html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+body{ margin:0; min-height:100%; background:radial-gradient(1200px 600px at 20% -10%,#2D3B78 0%,#0B1026 55%,#050A1A 100%); color:#E8ECFF; font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:960px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:#fff; line-height:1.05; } h1 span{ color:var(--star); }
+.sub{ font-weight:800; color:#AEB8E8; margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.board{ background:rgba(255,255,255,.06); border:2px solid #2D3768; border-radius:16px; padding:10px 12px; margin:8px 0 12px; }
+.board .lst{ display:flex; gap:6px; flex-wrap:wrap; }
+.board .st{ padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; color:#AEB8E8; background:#141C40; }
+.board .st.done{ color:#7CFBB2; } .board .st.now{ background:var(--neb); color:#fff; }
+.board .what{ margin-top:8px; font-weight:700; font-size:15px; } .board .what b{ color:var(--star); }
+.steps{ display:flex; gap:6px; margin:0 0 12px; } .dot{ width:16px; height:16px; border-radius:50%; background:#2D3768; } .dot.now{ background:var(--star); outline:3px solid var(--neb); } .dot.done{ background:var(--mint); }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.talk > svg{ flex:none; background:#E8ECFF; border:2px solid #AEB8E8; border-radius:18px; padding:3px; }
+.bubble{ position:relative; flex:1; background:var(--cloud); color:var(--ink); border-radius:18px; padding:12px 16px; font-weight:700; font-size:18px; line-height:1.5; }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--cloud); transform:rotate(45deg); }
+.speak{ border:none; background:var(--lilac); color:#3B2BA0; border-radius:999px; padding:5px 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; margin-top:6px; }
+.panel{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:16px; }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--lilac); color:#3B2BA0; } .btn.dark{ background:#2D3768; color:#fff; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.box{ background:#fff; border:3px solid #D7DCF5; border-radius:18px; padding:12px 14px; }
+.box h3{ margin:0 0 6px; font-size:18px; }
+.doc{ background:#FFFDF6; border:3px solid #E5D8BC; border-radius:16px; padding:14px 16px; font-size:17px; line-height:1.6; font-weight:600; }
+.doc .lab{ font-size:13px; font-weight:800; color:#8A6A2A; letter-spacing:.5px; text-transform:uppercase; }
+.doc h3{ margin:2px 0 8px; font-family:'Baloo 2'; font-size:22px; }
+.doc p{ margin:0 0 8px; }
+.q{ font-weight:800; font-size:19px; margin:14px 0 8px; }
+.opts{ display:grid; gap:8px; }
+.opt{ text-align:left; border:3px solid #D7DCF5; background:#fff; border-radius:14px; padding:11px 14px; font-family:inherit; font-size:17px; font-weight:700; color:var(--ink); cursor:pointer; }
+.opt:hover{ border-color:#B9AEEA; } .opt.wrong{ border-color:var(--no); background:#FDE4E1; } .opt.right{ border-color:#2FB673; background:#DDF6E8; }
+.opt:disabled{ cursor:default; } .opt:focus-visible{ outline:4px solid var(--neb); }
+.coach{ margin-top:10px; background:#FFF4D6; border:2px solid #F1C84B; border-radius:14px; padding:10px 14px; font-weight:800; color:#6B4E00; }
+.why{ margin-top:10px; background:#E2F6EA; border:3px solid #2FB673; border-radius:14px; padding:12px 14px; font-weight:800; color:#0F5132; font-size:17px; line-height:1.5; }
+.why b{ font-family:'Baloo 2'; font-size:20px; }
+.two{ display:grid; grid-template-columns:1.05fr 1fr; gap:14px; align-items:start; } @media (max-width:820px){ .two{ grid-template-columns:1fr; } }
+.stamps{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; } @media (max-width:700px){ .stamps{ grid-template-columns:1fr; } }
+.stamp{ border-radius:16px; padding:12px; border:3px solid; background:#fff; }
+.stamp .t{ font-family:'Baloo 2'; font-weight:800; font-size:20px; letter-spacing:1px; }
+.stamp.imp{ border-color:#B3281F; } .stamp.imp .t{ color:#B3281F; }
+.stamp.exp{ border-color:#C77700; } .stamp.exp .t{ color:#A36000; }
+.stamp.pos{ border-color:#2D3B78; } .stamp.pos .t{ color:#2D3B78; }
+.chip{ display:inline-block; border-radius:8px; padding:3px 9px; font-weight:800; font-size:13px; letter-spacing:.5px; border:2px solid; transform:rotate(-2deg); }
+.chip.imp{ color:#B3281F; border-color:#B3281F; background:#FDE4E1; } .chip.exp{ color:#A36000; border-color:#C77700; background:#FFF1DA; } .chip.pos{ color:#2D3B78; border-color:#2D3B78; background:#E8ECFF; }
+.pieces{ display:grid; gap:8px; } .piece{ text-align:left; border:3px solid #D7DCF5; background:#fff; border-radius:12px; padding:10px 12px; font-family:inherit; font-size:16px; font-weight:700; color:var(--ink); cursor:pointer; }
+.piece.sel{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.18); } .piece.bad{ border-color:var(--no); background:#FDE4E1; }
+.bins{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; } @media (max-width:700px){ .bins{ grid-template-columns:1fr; } }
+.bin{ border:3px dashed #B9AEEA; border-radius:16px; padding:10px; min-height:110px; background:#F8F7FF; cursor:pointer; text-align:left; font-family:inherit; color:var(--ink); }
+.bin h4{ margin:0 0 6px; } .bin .in{ font-weight:700; font-size:14px; background:#fff; border:2px solid #D7DCF5; border-radius:10px; padding:6px 8px; margin-top:6px; }
+.toks{ display:grid; gap:8px; } .tok{ text-align:left; border:3px solid #E5D8BC; background:#FFFDF6; border-radius:12px; padding:10px 12px; font-family:inherit; font-size:17px; font-weight:700; color:var(--ink); cursor:pointer; }
+.tok.right{ border-color:#2FB673; background:#DDF6E8; } .tok.wrong{ border-color:var(--no); background:#FDE4E1; }
+.fact{ display:flex; gap:12px; align-items:flex-start; background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:10px 12px; margin-top:8px; font-weight:700; font-size:16px; }
+.fact .ic{ font-size:28px; } .fact.new{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.15); }
+.remind{ background:#EEE7FF; border:2px solid #C9B8FF; border-radius:14px; padding:8px 12px; font-weight:800; color:#3B2BA0; margin-top:10px; font-size:15px; }
+.wall{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+.card{ background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:8px 10px; font-weight:800; }
+.card small{ display:block; font-weight:700; color:var(--sub); }
+.help-card{ position:fixed; inset:0; background:rgba(5,10,26,.7); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:18px; max-width:580px; width:100%; }
+.line{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; min-height:60px; background:#fff; border:3px dashed #B9AEEA; border-radius:14px; padding:8px; }
+.lk{ display:inline-block; margin:2px; }
+.line .lk{ background:#EEE7FF; border:2px solid #C9B8FF; border-radius:10px; padding:6px 8px; font-weight:800; font-size:14px; }
+.park .lk{ border:2px solid #F1C84B; border-radius:10px; padding:6px 8px; font-weight:800; font-size:14px; }
+.park{ background:#FFF4D6; border:3px dashed #F1C84B; border-radius:14px; padding:8px; min-height:50px; }
+.cardbtns{ display:flex; gap:6px; margin-top:6px; }
+.cardbtns button{ border:none; border-radius:999px; padding:6px 10px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+
+.evbox{ background:#FFFBF0; border:3px solid #C9A36B; border-radius:14px; padding:10px 12px; margin-top:4px; }
+.evh{ font-weight:800; color:#8A6A2A; font-size:13px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:6px; }
+.evi{ background:#fff; border:2px solid #E5D3A8; border-radius:10px; padding:8px 10px; margin-top:6px; font-weight:600; font-size:15.5px; line-height:1.5; }
+.evl{ font-weight:800; font-size:13px; color:#6B5539; margin-bottom:2px; }
+.scale{ display:flex; align-items:center; gap:10px; font-weight:800; color:#5A3E10; margin-bottom:8px; } .scale .arr{ flex:1; height:6px; border-radius:99px; background:linear-gradient(90deg,#B3281F,#2D3B78,#C77700); position:relative; } .scale .arr::after{ content:""; position:absolute; right:-6px; top:-6px; border:9px solid transparent; border-left:12px solid #C77700; }
+.wallgrid{ grid-template-columns:minmax(240px,.75fr) 1.45fr !important; } @media (max-width:820px){ .wallgrid{ grid-template-columns:1fr !important; } }
+.wallgrid .bins{ gap:8px; } .wallgrid .in{ font-size:13.5px; }
+.speak.more{ background:var(--pin,#C0392B); color:#fff; }
+mark.hl{ background:#FFF1A8; padding:1px 3px; border-radius:4px; font-weight:800; color:inherit; }
+details.full{ margin-top:6px; font-size:14.5px; } details.full summary{ cursor:pointer; font-weight:800; color:#8A6A2A; }
+.evbox{ background:#FFFBF0; border:3px solid #C9A36B; border-radius:14px; padding:10px 12px; margin-top:4px; }
+.evh{ font-weight:800; color:#8A6A2A; font-size:13px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:6px; }
+.evi{ background:#fff; border:2px solid #E5D3A8; border-radius:10px; padding:8px 10px; margin-top:6px; font-weight:600; font-size:15.5px; line-height:1.5; }
+.evl{ font-weight:800; font-size:13px; color:#6B5539; margin-bottom:2px; }
+.eqn{ display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:8px; align-items:stretch; } @media (max-width:760px){ .eqn{ grid-template-columns:1fr; } .eqo{ text-align:center; } }
+.eqb{ background:var(--paper,#fff); border:3px solid #E5D3A8; border-radius:14px; padding:10px 12px; font-weight:800; font-size:17px; line-height:1.4; }
+.eqb.hot{ border-color:#2FB673; background:#E9F8EF; } .eql{ font-size:13px; letter-spacing:.5px; color:#8A6A2A; margin-bottom:4px; }
+.eqo{ font-family:"Baloo 2"; font-weight:800; font-size:34px; color:#C0392B; align-self:center; }
+.whyban{ position:fixed; inset:0; background:rgba(40,25,10,.55); display:flex; align-items:center; justify-content:center; padding:20px; z-index:40; }
+.whyban .card{ background:#E2F6EA; border:4px solid #2FB673; border-radius:22px; padding:20px 22px; max-width:620px; width:100%; box-shadow:0 14px 40px rgba(0,0,0,.3); }
+.whyban .card .why{ margin:0; border:none; background:transparent; padding:0; font-size:19px; }
+.faded{ position:relative; } .faded > .doc{ opacity:.18; filter:blur(1.5px); max-height:420px; overflow:hidden; } .faded.open > .doc{ opacity:1; filter:none; max-height:none; overflow:visible; } .showart{ position:sticky; top:10px; z-index:2; display:block; margin:0 auto 8px; }
+/* ===== detective-board theme: corkboard, wood frame, manila folders, red pins ===== */
+:root{ color-scheme:light; --cork:#C9A36B; --wood:#5B3A1E; --wood2:#7A5230; --manila:#F6E7C8; --paper:#FFFBF0; --pin:#C0392B; --ink:#2A1E12; --sub:#6B5539; }
+body{ background-color:var(--cork); background-image:radial-gradient(rgba(90,60,25,.22) 1.2px, transparent 1.6px), radial-gradient(rgba(255,240,210,.18) 1px, transparent 1.6px); background-size:14px 14px, 22px 22px; background-position:0 0, 7px 9px; color:var(--ink); }
+main{ background:transparent; }
+.top{ background:linear-gradient(180deg,var(--wood2),var(--wood)); border-radius:16px; padding:10px 14px; box-shadow:0 4px 0 rgba(0,0,0,.25); }
+h1{ color:#FFF3DA; } h1 span{ color:#FFD27A; } .sub{ color:#F0D9B0; }
+.btn.dark{ background:#3E2612; color:#FFF3DA; }
+.board{ background:var(--manila); border:2px solid #D9C08F; color:var(--ink); position:relative; box-shadow:0 3px 0 rgba(0,0,0,.18); }
+.board::before{ content:""; position:absolute; top:-7px; left:22px; width:14px; height:14px; border-radius:50%; background:var(--pin); box-shadow:inset -2px -2px 0 rgba(0,0,0,.25); }
+.board > div:first-child{ color:#8A6A2A !important; }
+.board .st{ background:#FFF8E6; color:#6B5539; border:2px solid #E5D3A8; } .board .st.done{ color:#1E7A45; border-color:#9ED8B4; } .board .st.now{ background:var(--pin); color:#fff; border-color:var(--pin); }
+.board .what{ color:var(--ink); } .board .what b{ color:var(--pin); }
+.dot{ background:#E9D6AE; border:2px solid #B08A55; } .dot.done{ background:#2FB673; border-color:#1E7A45; } .dot.now{ background:var(--pin); outline:3px solid #FFD27A; }
+.talk > svg{ background:var(--paper); border:2px solid #D9C08F; }
+.bubble{ background:var(--paper); background-image:repeating-linear-gradient(180deg, transparent 0 27px, rgba(80,120,200,.18) 27px 28px); border-top:5px solid #E26A6A; box-shadow:0 3px 0 rgba(0,0,0,.15); }
+.bubble::before{ background:var(--paper); }
+.panel{ background:var(--manila); border:2px solid #D9C08F; box-shadow:0 4px 0 rgba(0,0,0,.18); position:relative; }
+.panel::before{ content:""; position:absolute; top:-9px; left:28px; width:120px; height:18px; background:var(--manila); border:2px solid #D9C08F; border-bottom:none; border-radius:10px 10px 0 0; }
+.box{ background:var(--paper); border-color:#E5D3A8; }
+.remind{ background:#FFF1D0; border-color:#E8C77A; color:#5A3E10; }
+.opt, .piece, .tok, .card, .fact{ background:var(--paper); border-color:#E5D3A8; }
+.bin{ background:#FFF6E0; border-color:#C9A36B; }
+.btn.go{ background:var(--pin); } .btn.ghost{ background:#FFF1D0; color:#5A3E10; }
+.speak{ background:#FFF1D0; color:#5A3E10; }
+.help-card .inner{ background:var(--paper); }
+.whyban{ position:fixed; inset:0; background:rgba(40,25,10,.55); display:flex; align-items:center; justify-content:center; padding:20px; z-index:40; }
+.whyban .card{ background:#E2F6EA; border:4px solid #2FB673; border-radius:22px; padding:20px 22px; max-width:620px; width:100%; box-shadow:0 14px 40px rgba(0,0,0,.3); }
+.whyban .card .why{ margin:0; border:none; background:transparent; padding:0; font-size:19px; }
+.faded{ position:relative; } .faded .doc{ opacity:.18; filter:blur(1.5px); max-height:420px; overflow:hidden; } .faded.open .doc{ opacity:1; filter:none; max-height:none; overflow:visible; }
+.showart{ position:sticky; top:10px; z-index:2; display:block; margin:0 auto 8px; } .two.solo{ grid-template-columns:1fr !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>🧪 The Clue <span>Lab</span></h1><div class="sub">The Case of the Missing Mascot 🐢</div></div>
+    <button class="btn dark help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="66" height="80" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M10 84 Q10 54 35 51 Q60 54 60 84 Z" fill="#7A5A3A"/>
+      <path d="M27 52 L35 70 L43 52 Z" fill="#F5F8FF"/>
+      <path d="M17 60 L29 53 L33 84 L20 84 Z" fill="#6A4C30"/><path d="M53 60 L41 53 L37 84 L50 84 Z" fill="#6A4C30"/>
+      <path d="M17 38 Q15 12 35 11 Q55 12 53 38 Q54 52 35 55 Q16 52 17 38 Z" fill="#1F6F78"/>
+      <ellipse cx="35" cy="35" rx="12.5" ry="14" fill="#D9A77E"/>
+      <path d="M22 30 Q24 19 35 19 Q46 19 48 30 Q42 24 35 24 Q28 24 22 30 Z" fill="#1F6F78"/>
+      <circle cx="30" cy="35" r="1.9" fill="#1E1E1E"/><circle cx="40" cy="35" r="1.9" fill="#1E1E1E"/>
+      <path d="M27 31 Q30 29.5 32.5 31" stroke="#2A1C14" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M37.5 31 Q40 29.5 43 31" stroke="#2A1C14" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M31 42 Q35 45 39 42" stroke="#8A3E2E" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="55" cy="66" r="6" fill="none" stroke="#FFD93D" stroke-width="2.4"/><line x1="59" y1="70" x2="64" y2="76" stroke="#FFD93D" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--neb)">Detective's notes: reading between the lines</div>
+    <p style="font-weight:700;font-size:17px;line-height:1.6;margin:8px 0">🔎 <b>Clue</b> — something in the text.<br>🧠 <b>What I know</b> — something you already know about people or the world.<br>💡 <b>Figured out</b> — clue + what I know. Something nobody wrote down.<br>🧾 <b>Receipt</b> — the exact words that prove it. No receipt? It's just a guess.</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+<script>
+(function(){
+  window.casePost = function(m){ try { m.__mascot = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var cur = null, miss = 0, seen = new WeakSet();
+  window.__setJob = function(v){ if (v === cur) return; if (cur) window.casePost({ type: "log", job: cur, ok: miss === 0 }); cur = v; miss = 0; };
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+      if (n.nodeType !== 1) return; var list = n.classList && n.classList.contains("coach") ? [n] : (n.querySelectorAll ? Array.prototype.slice.call(n.querySelectorAll(".coach")) : []);
+      list.forEach(function(c){ if (!seen.has(c)) { seen.add(c); miss++; } });
+    }); }); }).observe(document.documentElement, { subtree: true, childList: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.casePost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const D = {"brief": [{"h": "The inference equation", "svg": "zoom", "text": ["A CLUE is something on the page. WHAT I KNOW is already in your head. Snap them together and you know something nobody wrote down.", "Clue: untouched lettuce. What I know: Turbo always eats. Figured out: he wasn't there to eat it — he left before morning."]}, {"h": "Receipts or it didn't happen", "text": ["Every inference owes a receipt: the exact words that made you think it. No receipt, no inference — that's just a guess in a nice coat.", "Detectives get this wrong by skipping the middle line. Say what you know out loud, and you'll catch yourself."]}], "train": {"name": "The Substitute", "doc": {"title": "The Substitute", "label": "Training file · a Tuesday in Room 14", "paras": ["The substitute wrote her name on the board in handwriting that leaned backwards. She called roll twice, once skipping three names, and then started it over from the top without being asked.", "When Jamal said the class always did silent reading first, she looked at the clock, then at the lesson plan, then at the clock again. “Silent reading,” she agreed.", "At 10:15 the fire alarm went off. The sub stood very still for a second. Then Mireya said, “line order is by the door, shortest first,” and the sub said, “show me,” and Mireya did.", "After the drill, the sub wrote three things on a sticky note and put it in her pocket. On Wednesday the real teacher came back and found a note on her desk, two pages long, with every single thing that had happened on it."]}, "intro": "Nobody tells you anything in this story. Figure it out anyway — and bring receipts.", "items": [{"t": "mc", "q": "What can you figure out about the substitute's experience?", "fb": "She's new at it — restarting roll, checking the clock twice, standing still at the alarm. No single line says ‘first week.’ All of them together do.", "opts": [{"x": "She is new to substituting and unsure of the routine", "c": 1}, {"x": "She has taught this class for years and knows the routine", "g": "contradicted by the evidence"}, {"x": "She doesn't like the students and wants the day to end", "g": "unsupported", "co": "What in the story shows dislike? She asked Mireya to show her. What does ASKING show?"}, {"x": "She was not paying attention to how the class works", "g": "contradicted by the two-page note", "co": "Look at what she left on the desk Wednesday. Does that look like someone who wasn't paying attention?"}]}, {"t": "tap", "q": "PROVE IT: Tap the clue that best supports “she's new at this.”", "fb": "Restarting roll from the top without being asked — a person who's done it a hundred times just keeps going. That's your receipt.", "toks": ["She wrote her name in handwriting that leaned backwards.", "She called roll twice and started it over from the top without being asked.", "Mireya said line order is by the door, shortest first.", "On Wednesday the real teacher found a two-page note."], "ok": [{"set": [1]}], "co": "Which detail would only happen to somebody who wasn't sure they'd done it right?"}, {"t": "mc", "q": "“Show me,” she said, and Mireya did. What does that one line tell you about her — and what is the WHAT I KNOW behind it?", "fb": "Clue: she asked a student to show her. What I know: people who are faking it don't ask. Figured out: she'd rather look new than get it wrong. The middle line is the part most detectives skip.", "opts": [{"x": "She'd rather admit she doesn't know than guess — people faking it don't ask", "c": 1}, {"x": "She was testing Mireya to see whether she knew the drill", "g": "invented", "co": "What's the simplest read? She didn't know the line order. What did she do about it?"}, {"x": "She didn't care about the drill, so she let a kid run it", "g": "contradicted"}, {"x": "Mireya was in charge of the class that day, not her", "g": "misreads the moment"}]}]}, "tells": {"name": "Read for Tells", "setup": ["You know these five people now. Read what they said one more time — not for facts, for what's underneath the facts."], "remind": "Clue + what I know = figured out. Then the receipt: the exact words that got you there.", "items": [{"t": "mc", "q": "Dev says Turbo “was fine. He was basically fine.” What can you infer from the word BASICALLY?", "fb": "Fine needs no ‘basically.’ He's hedging — something about Thursday wasn't fine, and he knows it. Clue + what I know, and you've got a thread nobody handed you.", "opts": [{"x": "Something about Thursday wasn't fine, and Dev knows what", "c": 1}, {"x": "Turbo was completely healthy, and Dev is sure of it", "g": "ignores the hedge", "co": "Would you ever say your dog is ‘basically fine’ if he were just fine? What does the extra word do?"}, {"x": "Dev wasn't paying attention to Turbo on Thursday", "g": "wrong read", "co": "He noticed enough to hedge. That's the opposite of not paying attention."}, {"x": "Dev stole Turbo and is trying to cover it up", "g": "leap past the evidence", "co": "That's a verdict, not an inference. What does the word by itself actually tell you?"}], "ev": "<div class=\"evi\"><div class=\"evl\">🗣️ Dev's statement</div><mark class=\"hl\">“Thursday he seemed… he was fine. He was basically fine.”</mark><details class=\"full\"><summary>Read the full statement</summary>“I got there at 8:05 like always. Okay — 8:05 is not ‘like always,’ my shift starts at 7:45, but the bus, and I had to— look, the point is the enclosure was empty when I got there. I did everything right this week. The lamp, the water, everything. Thursday he seemed... he was fine. He was basically fine.”</details></div>"}, {"t": "mc", "q": "Coach Park says he locked the gym at 9:02 PM the night before. Ms. Rivera found it unlocked at 6:00 AM. Nobody is lying. What can you figure out?", "fb": "Somebody opened that gym between 9:02 PM and 6:00 AM. Two true statements that don't fit make a window — that's the whole trick of a contradiction.", "opts": [{"x": "Someone opened the gym between 9:02 PM and 6:00 AM", "c": 1}, {"x": "Coach Park forgot to lock it when he left at 9:02", "g": "assumes error over evidence", "co": "The question says nobody is lying. If both are true, what has to have happened in between?"}, {"x": "Ms. Rivera unlocked it herself and forgot", "g": "same problem"}, {"x": "The lock is broken, so it never really locked at all", "g": "invented"}], "ev": "<div class=\"evi\"><div class=\"evl\">🗣️ Coach Park's statement</div><mark class=\"hl\">“I locked the gym behind me. I always lock the gym.”</mark><details class=\"full\"><summary>Read the full statement</summary>“I was here Thursday till nine setting up the rally. Wagon, banners, the whole show. Turbo's the finale — thirty years, never missed one. I checked the courtyard on my way out around 8:50 because it was getting cold and I wanted to make sure the lamp was on. It was on. I locked the gym behind me. I always lock the gym.”</details></div><div class=\"evi\"><div class=\"evl\">🗣️ Mr. Bell's sign-in log</div><mark class=\"hl\">“Coach Park, out 9:02 PM.”</mark><details class=\"full\"><summary>Read the full statement</summary>“The sign-in log doesn't lie, so here it is. Thursday after hours: Coach Park, out 9:02 PM. That's the last entry Thursday. Friday: me at 5:50, Ms. Rivera 6:00 on the dot. And — huh. That's odd. There's a Friday entry at 6:40 AM, signed in but never signed out. The name line just says... well, see for yourself. The ink ran. Rain got into everything yesterday.”</details></div><div class=\"evi\"><div class=\"evl\">🗣️ Ms. Rivera's statement</div><mark class=\"hl\">“the gym doors were already unlocked, which they should NOT have been.”</mark><details class=\"full\"><summary>Read the full statement</summary>“I unlock at six, same as every morning. Halls quiet, courtyard quiet. But that lamp was off, and I'll swear to it — I notice that lamp the way you'd notice a missing tooth. Thirty years I've checked on that animal. I didn't touch the enclosure. I had four hallways to open and the gym doors were already unlocked, which they should NOT have been.”</details></div>"}, {"t": "mc", "q": "Both smudged papers got wet in the same rain: the note in Turbo's enclosure, and the 6:40 line on the sign-in sheet. What do they suggest?", "fb": "Same rain, same morning — the person who signed in at 6:40 is most likely connected to the note. They came in wet from the courtyard side. Two ruined papers from the same rain aren't a coincidence; they're a pair.", "opts": [{"x": "The 6:40 visitor is probably connected to the note — same rain, same morning", "c": 1}, {"x": "The office keeps paper in bad places, so things get wet", "g": "misses the pattern"}, {"x": "The note was written by Mr. Bell before he signed in", "g": "unsupported", "co": "Bell signed in at 5:50 and never left the office. What's the connection the two SMUDGES make, without naming anybody yet?"}, {"x": "Nothing connects them — rain ruins lots of paper", "g": "misses the pattern"}], "ev": "<div class=\"evi\"><div class=\"evl\">📋 Incident report, 8:05 AM</div><mark class=\"hl\">A folded note sits inside the enclosure — it rained overnight, and the ink is smudged beyond reading.</mark><details class=\"full\"><summary>Read the full statement</summary>FRIDAY, 8:05 AM — Dev Okafor, this week's care-roster student, arrives at the enclosure and calls for a teacher. The enclosure is EMPTY. The gate is latched from the outside. The morning lettuce is untouched. A folded piece of paper sits inside the enclosure — but it rained overnight through the courtyard screen, and the ink is smudged beyond reading.</details></div><div class=\"evi\"><div class=\"evl\">🗣️ Mr. Bell's statement</div><mark class=\"hl\">“There’s a Friday entry at 6:40 AM… The ink ran. Rain got into everything yesterday.”</mark><details class=\"full\"><summary>Read the full statement</summary>“The sign-in log doesn't lie, so here it is. Thursday after hours: Coach Park, out 9:02 PM. That's the last entry Thursday. Friday: me at 5:50, Ms. Rivera 6:00 on the dot. And — huh. That's odd. There's a Friday entry at 6:40 AM, signed in but never signed out. The name line just says... well, see for yourself. The ink ran. Rain got into everything yesterday.”</details></div>"}, {"t": "tap", "q": "PROVE IT: Tap the line in Priya's statement that puts a vehicle at one of the two courtyard doors.", "fb": "An idling car at the side entrance — the other way in. Receipt filed.", "toks": ["“I shot the setup Thursday for yearbook.”", "“8:52: the courtyard — lamp on, Turbo's head poking out, totally normal.”", "“A car idled by the side entrance for a while. Like, a long while.”", "“It was gone when my mom pulled up at 9:15.”"], "ok": [{"set": [2]}], "co": "Which line names a vehicle AND a door?"}]}, "latch": {"name": "The Latch", "setup": ["One last piece, and it's been sitting in your training file since Level 1.", "The gate was latched from the OUTSIDE. And that latch sticks — you have to lift it and jiggle it twice."], "remind": "Every care-roster kid learns the latch trick in their first week. Who does that fact include — and who does it leave out?", "items": [{"t": "mc", "q": "Whoever closed that gate knew the latch trick. What does that narrow?", "fb": "To people trained on that gate — the care roster. A stranger who grabbed a tortoise wouldn't stop to wrestle a sticky latch shut behind them. The latch doesn't just narrow the list; it proves whoever it was cared about closing up properly.", "opts": [{"x": "To care-roster people — and it shows they closed up on purpose", "c": 1}, {"x": "To adults only — the grown-ups are the ones trained on it", "g": "backwards — it's the kids who are trained", "co": "Who learns the trick in week one? Check the Tuesday file."}, {"x": "Nothing — anybody could jiggle a latch until it closes", "g": "ignores the planted fact", "co": "The file says you have to KNOW to lift and jiggle twice. Would a stranger bother?"}, {"x": "To whoever has a key to the building or the courtyard", "g": "wrong fence"}], "ev": "<div class=\"evi\"><div class=\"evl\">📄 Training file from Level 1: A Tuesday with Turbo</div><mark class=\"hl\">“you had to lift it and jiggle it twice before it would open, a trick every care-roster kid learned in their first week.”</mark></div><div class=\"evi\"><div class=\"evl\">📋 Incident report, 8:05 AM</div><mark class=\"hl\">The gate is latched from the OUTSIDE.</mark><details class=\"full\"><summary>Read the full statement</summary>FRIDAY, 8:05 AM — Dev Okafor, this week's care-roster student, arrives at the enclosure and calls for a teacher. The enclosure is EMPTY. The gate is latched from the outside. The morning lettuce is untouched. A folded piece of paper sits inside the enclosure — but it rained overnight through the courtyard screen, and the ink is smudged beyond reading.</details></div>"}, {"t": "mc", "q": "Put it all together: the gym opened overnight, the car at the side gate, the 6:40 visitor, Dev's “basically fine,” and the latch trick. What is the honest conclusion right now?", "fb": "Dev. Every thread lands on him — and notice what you still DON'T have: why. A detective who stops here has a name and no story. The last level is the one that matters.", "opts": [{"x": "Dev is the person the evidence points to — but the WHY is still missing", "c": 1}, {"x": "Dev stole Turbo to keep him as his own pet at home", "g": "motive invented, not earned", "co": "You have the who. Did any evidence tell you what he wanted? Don't fill that in yourself."}, {"x": "A stranger in the idling car took Turbo from the courtyard", "g": "ignores the latch", "co": "Would a stranger know the latch trick?"}, {"x": "There isn't enough evidence yet to name anyone at all", "g": "undersells the work", "co": "Count what you've got: a window, a car, a dawn sign-in, a hedge, and a latch only roster kids can work. That's not nothing."}], "ev": "<div class=\"evi\"><div class=\"evl\">🧩 Every clue so far</div><div style=\"font-weight:700;line-height:1.7\">🏫 Someone opened the gym between 9:02 PM and 6:00 AM.<br>🚗 A car idled at the side gate — one of only two ways in.<br>🖊️ A wet 6:40 visitor, connected to the wet note.<br>🗣️ Dev: Turbo was “basically fine.” Late at 8:05, “like always.”<br>🔒 The gate was closed with the care-roster latch trick.</div></div>"}]}};
+  const $ = (id) => document.getElementById(id);
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} };
+
+  /* Haddad talks in short pieces: tap ▸ for the next one */
+  function talkSeq(raw, onEnd){
+    /* short lines ride together in one bubble; only longer talk gets a Next ▸ */
+    const lines = []; raw.forEach(t => { const last = lines[lines.length - 1]; if (last !== undefined && (last + " " + t).length <= 210) lines[lines.length - 1] = last + " " + t; else lines.push(t); });
+    let i = 0;
+    const show = () => {
+      say = lines[i]; const el = $("say"); el.textContent = lines[i];
+      if (i < lines.length - 1) { const b = document.createElement("button"); b.className = "speak more"; b.textContent = "Next ▸"; b.style.marginLeft = "8px"; b.onclick = () => { i++; show(); }; el.appendChild(document.createTextNode(" ")); el.appendChild(b); }
+      else if (onEnd) onEnd();
+      /* the screen's main button waits until she's finished */
+      setTimeout(() => { const g = $("go"); if (g) { g.disabled = i < lines.length - 1; g.title = g.disabled ? "Tap Next ▸ in Detective Haddad's bubble first" : ""; } }, 0);
+    };
+    show();
+  }
+  /* evidence: just the line that matters, with the full statement one tap away */
+  const evi = (label, key, full) => `<div class="evi"><div class="evl">${label}</div><mark class="hl">${key}</mark>${full ? `<details class="full"><summary>Read the full statement</summary>${full}</details>` : ""}</div>`;
+  $("speak").onclick = () => read(say);
+  const HELP = "A clue is something in the text. What I know is something you already know. Put them together and you figure out something nobody wrote down. Then find your receipt: the exact words that prove it.";
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+
+  const BOARD = [["🗂️", "Get the facts", "Figure out what happened, in order — and which facts actually matter."], ["🎭", "Meet the people", "Learn who everyone is from what they DO."], ["🗺️", "Walk the scene", "Use WHERE and WHEN to see who could have been there."], ["🧪", "The clue lab", "Read between the lines of what people said."], ["💛", "Find the motive", "Figure out WHY it happened — and what the story means."], ["🏁", "Close the case", "Finish the story, start to end."]];
+  const board = (cur) => { $("board").innerHTML = `<div style="font-weight:800;font-size:13px;color:#AEB8E8;margin-bottom:6px">📌 THE CASE BOARD</div><div class="lst">${BOARD.map((b, i) => `<span class="st ${i < cur ? "done" : i === cur ? "now" : ""}">${i < cur ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div>${cur >= 0 ? `<div class="what">Today: <b>${BOARD[cur][1]}</b> — ${BOARD[cur][2]}</div>` : ""}`; };
+
+  /* ---------- question runners: the why stays up until he taps Next ---------- */
+  function mc(box, it, onDone){
+    let done = false;
+    const seed = [...it.q].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    window.__qn = (window.__qn || 0) + 1; const POS = [1, 3, 2, 1, 2, 3, 0, 3, 1, 2]; const ci = it.opts.findIndex(o => o.c); const ord = it.opts.map((o, i) => i).filter(i => i !== ci).sort((a, b) => ((Math.imul(a + 1, 2654435761) ^ seed) >>> 0) % 997 - ((Math.imul(b + 1, 2654435761) ^ seed) >>> 0) % 997); if (ci >= 0) ord.splice(Math.min(POS[window.__qn % POS.length], ord.length), 0, ci);
+    box.innerHTML = `${it.ev ? `<div class="evbox"><div class="evh">📎 Evidence for this question</div>${it.ev}</div>` : ""}<div class="q">${it.q}</div><div class="opts">${ord.map(i => `<button class="opt" data-i="${i}">${it.opts[i].x}</button>`).join("")}</div><div id="fbk"></div>`;
+    box.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      if (done) return;
+      const o = it.opts[+b.dataset.i];
+      if (o.c) { done = true; b.classList.add("right"); box.querySelectorAll(".opt").forEach(x => x.disabled = true);
+        box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Yes.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; }
+      else { b.classList.add("wrong"); b.disabled = true; const c = o.co || "Not this one. Reread the question — what is it really asking?"; box.querySelector("#fbk").innerHTML = `<div class="coach">🧭 ${c}</div>`; talk(c); }
+    });
+  }
+  function sortIt(box, it, onDone){
+    const where = {}; let sel = null, bad = [];
+    const cls = (k) => { const n = it.bins[k] || ""; return /IMPOSSIBLE/.test(n) ? "imp" : /NEEDS/.test(n) ? "exp" : /POSSIBLE/.test(n) ? "pos" : k === 0 ? "pos" : "exp"; };
+    const draw = (msg) => {
+      const left = it.pieces.map((p, i) => i).filter(i => !where[i]);
+      box.innerHTML = `<div class="q">${it.q}</div><div style="font-weight:700;color:var(--sub)">Tap a card, then tap 📌 Pin here under where it goes. Changed your mind? Tap ✕ to take a card back.</div>
+        <div class="pieces" style="margin-top:8px">${left.map(i => `<button class="piece${sel === i ? " sel" : ""}${bad.includes(i) ? " bad" : ""}" data-i="${i}">${it.pieces[i].x}</button>`).join("") || `<div style="font-weight:800;color:var(--ok)">All sorted.</div>`}</div>
+        <div class="bins" style="grid-template-columns:repeat(${it.bins.length > 3 ? 2 : it.bins.length},1fr)">${it.bins.map((bn, k) => `<div class="bin" style="cursor:default"><h4><span class="chip ${cls(k)}">${bn}</span></h4><button class="btn ${sel === null ? "ghost" : "go"} pinhere" data-b="${k}" style="width:100%;padding:8px 10px;font-size:14px" ${sel === null ? "disabled" : ""}>📌 Pin here</button>${it.pieces.map((p, i) => where[i] === bn ? `<div class="in" style="display:flex;gap:6px;align-items:flex-start;justify-content:space-between"><span>${p.x}</span><button data-r="${i}" aria-label="take this card back" title="Take it back" style="border:none;background:#FDE4E1;color:#B3281F;border-radius:8px;font-weight:800;cursor:pointer;padding:2px 7px;flex:none">✕</button></div>` : "").join("")}</div>`).join("")}</div>
+        ${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div class="row">${Object.keys(where).length ? '<button class="btn ghost" id="clr">↺ Clear the board</button>' : ""}${left.length ? "" : '<button class="btn go" id="chk">✓ Check</button>'}</div><div id="fbk"></div>`;
+      box.querySelectorAll(".piece").forEach(b => b.onclick = () => { sel = +b.dataset.i; draw(msg); });
+      box.querySelectorAll(".pinhere").forEach(b => b.onclick = () => { if (sel === null) return; where[sel] = it.bins[+b.dataset.b]; sel = null; bad = []; draw(); });
+      box.querySelectorAll("[data-r]").forEach(b => b.onclick = (e) => { e.stopPropagation(); delete where[+b.dataset.r]; draw(); });
+      const cl = box.querySelector("#clr"); if (cl) cl.onclick = () => { Object.keys(where).forEach(k => delete where[k]); sel = null; bad = []; draw(); };
+      const ck = box.querySelector("#chk"); if (ck) ck.onclick = () => {
+        const wrong = it.pieces.map((p, i) => i).filter(i => where[i] !== it.pieces[i].bin);
+        if (!wrong.length) { box.querySelectorAll(".row").forEach(r => r.remove()); box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Sorted.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; return; }
+        bad = wrong; wrong.forEach(i => delete where[i]); const c = it.pieces[wrong[0]].co || "Some cards came back. Use the cover-up test: hide the fact — does anything else in the story change?"; talk(c); draw(c);
+      };
+    };
+    draw();
+  }
+  function tapIt(box, it, onDone){
+    const okSets = it.ok.map(o => o.set[0]); let done = false;
+    window.__tn = (window.__tn || 0) + 1; const TP = [2, 1, 3, 0, 2, 3, 1, 3, 2, 1]; const tc = okSets[0]; const tord = it.toks.map((t, i) => i).filter(i => i !== tc); if (tc >= 0 && tc < it.toks.length) tord.splice(Math.min(TP[window.__tn % TP.length], tord.length), 0, tc);
+    box.innerHTML = `<div class="q">${it.q}</div><div class="toks">${tord.map(i => `<button class="tok" data-i="${i}">${it.toks[i]}</button>`).join("")}</div><div id="fbk"></div>`;
+    box.querySelectorAll(".tok").forEach(b => b.onclick = () => {
+      if (done) return;
+      const hit = okSets.indexOf(+b.dataset.i);
+      if (hit >= 0) { done = true; b.classList.add("right"); const msg = it.ok[hit].note || it.fb; box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ That's your proof.</b> ${msg}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(msg); box.querySelector("#nx").onclick = onDone; }
+      else { b.classList.add("wrong"); const c = it.co || "Look again."; box.querySelector("#fbk").innerHTML = `<div class="coach">🧭 ${c}</div>`; talk(c); }
+    });
+  }
+  /* order: put the driving events in order, park the noise */
+  function orderIt(box, it, onDone){
+    const line = [], parked = [], hist = []; let msg = "";
+    /* cards come out shuffled, so he has to use the report's times to put them in order */
+    const mixed = it.pieces.map((p, i) => i).sort((a, b) => ((a * 7 + 3) % 11) - ((b * 7 + 3) % 11));
+    const draw = () => {
+      const left = mixed.filter(i => !line.includes(i) && !parked.includes(i));
+      box.innerHTML = `<div class="q">${it.q}</div><div style="font-weight:700;color:var(--sub)">For each card: add it to the driving line (in order), or park it as "${it.stickerLabel.toLowerCase()}."</div>
+        <div style="font-weight:800;margin-top:10px">🔗 The driving line</div><div class="line">${line.map((i, n) => `${n ? "→" : ""}<span class="lk">${it.pieces[i].x}</span>`).join(" ") || '<span style="color:var(--sub);font-weight:700">empty — add the first event</span>'}</div>
+        <div style="font-weight:800;margin-top:10px">🅿️ ${it.stickerLabel}</div><div class="park">${parked.map(i => `<span class="lk" style="background:#fff;border-color:#F1C84B">${it.pieces[i].x}</span>`).join(" ") || '<span style="color:#8A6A2A;font-weight:700">nothing parked yet</span>'}</div>
+        <div class="pieces" style="margin-top:10px">${left.map(i => `<div class="piece" style="cursor:default">${it.pieces[i].x}<div class="cardbtns"><button data-a="${i}" style="background:#EEE7FF;color:#3B2BA0">🔗 Add to the line</button><button data-p="${i}" style="background:#FFF4D6;color:#6B4E00">🅿️ Not this story</button></div></div>`).join("")}</div>
+        <div class="row">${line.length || parked.length ? '<button class="btn ghost" id="undo">↩ Undo</button>' : ""}${left.length ? "" : '<button class="btn go" id="chk">✓ Check my line</button>'}</div>
+        ${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div id="fbk"></div>`;
+      box.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { line.push(+b.dataset.a); hist.push("l"); msg = ""; draw(); });
+      box.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { parked.push(+b.dataset.p); hist.push("p"); msg = ""; draw(); });
+      const u = box.querySelector("#undo"); if (u) u.onclick = () => { const h = hist.pop(); if (h === "p") parked.pop(); else line.pop(); draw(); };
+      const ck = box.querySelector("#chk"); if (ck) ck.onclick = () => {
+        const noiseIn = line.find(i => it.pieces[i].sticker), mattersOut = parked.find(i => !it.pieces[i].sticker);
+        if (noiseIn !== undefined || mattersOut !== undefined) { msg = noiseIn !== undefined ? it.stickerCo : it.co; line.length = 0; parked.length = 0; hist.length = 0; talk(msg); return draw(); }
+        if (line.join() !== it.correct.join()) { msg = "Right events — but check the ORDER. Which one happened first? Use the times in the report."; line.length = 0; parked.length = 0; hist.length = 0; talk(msg); return draw(); }
+        box.querySelector(".row").innerHTML = ""; box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Clean line.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone;
+      };
+    };
+    draw();
+  }
+  /* meter: for each event, does the tension rise or stay flat? */
+  function meterIt(box, it, onDone){
+    const pts = [20]; let k = 0;
+    const svg = () => { const W = 520, H = 170, dx = (W - 40) / it.cards.length; let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><rect width="${W}" height="${H}" rx="12" fill="#0F1636"/><text x="12" y="20" font-family="Nunito" font-weight="800" font-size="12" fill="#AEB8E8">TENSION</text>`;
+      s += `<polyline points="${pts.map((p, i) => `${20 + i * dx},${H - 20 - p}`).join(" ")}" fill="none" stroke="#FFD93D" stroke-width="4" stroke-linejoin="round"/>` + pts.map((p, i) => `<circle cx="${20 + i * dx}" cy="${H - 20 - p}" r="6" fill="#FF8A3D" stroke="#fff" stroke-width="2"/>`).join(""); return s + `</svg>`; };
+    const draw = (msg) => {
+      if (k >= it.cards.length) { box.innerHTML = `<div class="q">${it.q}</div>${svg()}<div class="why"><b>✓ Still climbing.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; return; }
+      const c = it.cards[k];
+      box.innerHTML = `<div class="q">${it.q}</div>${svg()}<div class="fact new" style="margin-top:10px"><span class="ic">🃏</span><span>${c.x}</span></div><div class="q" style="font-size:17px">Does this make the problem worse — or does the line stay flat?</div>
+        <div class="row" style="margin-top:4px"><button class="btn go" data-k="rise">📈 Tension rises</button><button class="btn ghost" data-k="flat">➖ Stays flat</button></div>${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}`;
+      box.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+        if (b.dataset.k !== c.kind) { const m = c.co || (c.kind === "rise" ? "Does this make the mystery harder or scarier? Then the line goes up." : "Does this tighten the problem at all? If not, the line stays flat."); talk(m); return draw(m); }
+        pts.push(c.kind === "rise" ? pts[pts.length - 1] + 30 : pts[pts.length - 1]); if (c.co) talk(c.co); k++; draw();
+      });
+    };
+    draw();
+  }
+
+  /* read first: the questions wait until he's read the text; then the text fades to the side with a show/hide button */
+  function gate(box, start){
+    const two = box.closest(".two"); if (!two || box.dataset.gated) return start();
+    const cols = [...two.children], qcol = cols.find(c => c.contains(box)), dcol = cols.find(c => c !== qcol);
+    if (!dcol || !dcol.querySelector(".doc")) return start();
+    box.dataset.gated = 1; qcol.style.display = "none"; two.classList.add("solo");
+    const row = document.createElement("div"); row.className = "row"; row.innerHTML = '<button class="btn go">I\'ve read it — start the questions</button>'; two.after(row);
+    row.querySelector("button").onclick = () => {
+      row.remove(); qcol.style.display = ""; two.classList.remove("solo"); dcol.classList.add("faded");
+      const t = document.createElement("button"); t.className = "btn ghost showart"; t.textContent = "📄 Show the text"; dcol.prepend(t);
+      t.onclick = () => { dcol.classList.toggle("open"); t.textContent = dcol.classList.contains("open") ? "📄 Hide the text" : "📄 Show the text"; };
+      start(); window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  }
+  /* right-answer feedback pops up as a banner over a dimmed screen; Next closes it */
+  new MutationObserver((ms) => ms.forEach(m => m.addedNodes.forEach(n => {
+    if (n.nodeType !== 1) return;
+    const w = n.classList && n.classList.contains("why") ? n : n.querySelector && n.querySelector(".why");
+    if (!w || w.closest(".whyban")) return;
+    const row = w.nextElementSibling && w.nextElementSibling.classList.contains("row") ? w.nextElementSibling : null;
+    const ov = document.createElement("div"); ov.className = "whyban"; const card = document.createElement("div"); card.className = "card"; ov.appendChild(card);
+    card.appendChild(w); if (row) { card.appendChild(row); row.querySelectorAll("button").forEach(b => b.addEventListener("click", () => ov.remove(), { capture: true })); }
+    document.body.appendChild(ov); const b0 = card.querySelector("button"); if (b0) b0.focus();
+  }))).observe(document.getElementById("stage"), { childList: true, subtree: true });
+  const run = (box, items, onDone) => gate(box, () => runInner(box, items, onDone));
+  const runInner = (box, items, onDone) => { let k = 0; const one = () => { if (k >= items.length) return onDone(); const it = items[k++]; ({ sort: sortIt, tap: tapIt, order: orderIt, meter: meterIt }[it.t] || mc)(box, it, one); }; one(); };
+
+  new MutationObserver((ms) => ms.forEach(m => m.addedNodes.forEach(n => {
+    if (n.nodeType !== 1) return;
+    const w = n.classList && n.classList.contains("why") ? n : n.querySelector && n.querySelector(".why");
+    if (!w || w.closest(".whyban")) return;
+    const row = w.nextElementSibling && w.nextElementSibling.classList.contains("row") ? w.nextElementSibling : null;
+    const ov = document.createElement("div"); ov.className = "whyban"; const card = document.createElement("div"); card.className = "card"; ov.appendChild(card);
+    card.appendChild(w); if (row) { card.appendChild(row); row.querySelectorAll("button").forEach(b => b.addEventListener("click", () => ov.remove(), { capture: true })); }
+    document.body.appendChild(ov); const b0 = card.querySelector("button"); if (b0) b0.focus();
+  }))).observe(document.getElementById("stage"), { childList: true, subtree: true });
+  function readThenAsk(S, doc, start){
+    S.innerHTML = doc + `<div class="row"><button class="btn go" id="go">I've read it — start the questions</button></div>`;
+    $("go").onclick = () => {
+      S.innerHTML = `<div class="two"><div class="faded" id="fd"><button class="btn ghost showart" id="sa">📄 Show the file</button>${doc}</div><div id="qs"></div></div>`;
+      $("sa").onclick = () => { const f = $("fd"); f.classList.toggle("open"); $("sa").textContent = f.classList.contains("open") ? "📄 Hide the file" : "📄 Show the file"; };
+      start($("qs")); window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  }
+  const docHTML = (d) => `<div class="doc"><div class="lab">${d.label || ""}</div><h3>📄 ${d.title}</h3>${d.paras.map(p => `<p>${p}</p>`).join("")}</div>`;
+  const PEOPLE = { rivera: ["Ms. Rivera", "notices what others miss"], coachp: ["Coach Park", "carries the whole show"], priya: ["Priya Nair", "documents by instinct"], bell: ["Mr. Bell", "trusts the record"], dev: ["Dev Okafor", "explains before he's asked"] };
+  const wallHTML = (stamps) => `<div class="wall">${Object.keys(PEOPLE).map(k => `<div class="card">${PEOPLE[k][0]}<small>${PEOPLE[k][1]}</small>${stamps && stamps[k] ? `<div style="margin-top:6px"><span class="chip ${stamps[k][0]}">${stamps[k][1]}</span></div>` : ""}</div>`).join("")}</div>`;
+  function map(hi = []){
+    const H = (k) => hi.includes(k);
+    return `<svg viewBox="0 0 520 300" style="width:100%;max-width:520px;height:auto;display:block;margin:0 auto" role="img" aria-label="map of the school courtyard">
+      <rect x="0" y="0" width="520" height="300" rx="14" fill="#FFFBF0" stroke="#D9C08F" stroke-width="2"/>
+      <rect x="20" y="20" width="200" height="120" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="120" y="86" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#5B3A1E">GYM</text>
+      <rect x="300" y="20" width="200" height="70" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="400" y="52" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="17" fill="#5B3A1E">FRONT OFFICE</text><text x="400" y="72" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#6B5539">sign-in sheet</text>
+      <rect x="300" y="100" width="200" height="40" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="400" y="126" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="16" fill="#5B3A1E">B-HALL</text>
+      <rect x="20" y="160" width="300" height="120" rx="10" fill="#D8F0D0" stroke="#2E7D32" stroke-width="3"/><text x="170" y="196" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="18" fill="#1E5C24">COURTYARD</text>
+      <text x="170" y="240" text-anchor="middle" font-size="30">🐢</text><text x="170" y="266" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#1E5C24">Turbo's enclosure</text>
+      <rect x="95" y="144" width="60" height="16" rx="4" fill="${H("gymdoor") ? "#FFD27A" : "#8D6E4F"}" stroke="#5B3A1E"/><text x="125" y="156" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="10" fill="#1E1E1E">gym doors</text>
+      <rect x="320" y="200" width="14" height="44" rx="3" fill="${H("gate") ? "#FFD27A" : "#8D6E4F"}" stroke="#5B3A1E"/><text x="327" y="192" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#1E1E1E">side gate</text>
+      <rect x="360" y="170" width="140" height="110" rx="10" fill="#E5E1D8" stroke="#6B7285" stroke-width="2" stroke-dasharray="6 4"/><text x="430" y="196" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="15" fill="#3F4558">PARKING LOOP</text>
+      ${H("car") ? `<text x="430" y="248" text-anchor="middle" font-size="30">🚗</text>` : ""}
+      ${H("rain") ? `<text x="268" y="190" font-size="26">🌧️</text>` : ""}
+    </svg>`;
+  }
+
+  const JOBS = ["recap", "job", "equation", "receipts", "trainIntro", "training", "files", "tells", "latchIntro", "latch", "roster", "narrow", "who", "solved", "wrap2"];
+  let j = 0;
+  const steps = () => { window.__setJob && window.__setJob(JOBS[j]); if (j === JOBS.length - 1 && !window.__doneSent) { window.__doneSent = 1; window.casePost && window.casePost({ type: "done" }); if ("cluelab" === "close") window.casePost && window.casePost({ type: "gallery" }); } $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = () => { j++; render(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const head = (t, s) => `<div class="box" style="margin-bottom:12px"><h3>${t}</h3><div style="font-weight:700;line-height:1.6">${s}</div></div>`;
+  const goBtn = (t) => `<div class="row"><button class="btn go" id="go">${t}</button></div>`;
+  const eq = (a, b, c) => `<div class="eqn"><div class="eqb"><div class="eql">🔎 CLUE</div>${a}</div><div class="eqo">+</div><div class="eqb"><div class="eql">🧠 WHAT I KNOW</div>${b}</div><div class="eqo">=</div><div class="eqb hot"><div class="eql">💡 FIGURED OUT</div>${c}</div></div>`;
+  board(3);
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "recap") {
+      talkSeq(["Welcome back, detective. Walking the scene cleared three people for 6:40.", "Two are still on the board."]);
+      S.innerHTML = `<div class="box"><h3>📌 Who could have been the 6:40 visitor?</h3>${wallHTML({ rivera: ["imp", "IMPOSSIBLE"], coachp: ["imp", "IMPOSSIBLE"], bell: ["imp", "IMPOSSIBLE"], priya: ["pos", "POSSIBLE"], dev: ["exp", "NEEDS EXPLAINING"] })}</div>` + goBtn("Next");
+      $("go").onclick = next; return;
+    }
+    if (job === "job") {
+      talkSeq(["People don't always say everything out loud.", "Today we read between the lines — and find what they DIDN'T say."]);
+      S.innerHTML = head("🧪 Today's job: the Clue Lab", "Figure out things nobody wrote down — and prove each one with the exact words.") + goBtn("How do detectives do that?");
+      $("go").onclick = next; return;
+    }
+    if (job === "equation") {
+      talkSeq(["Detectives use an equation.", "A clue on the page, plus what you already know, equals something you figured out."]);
+      S.innerHTML = eq("The morning lettuce is untouched.", "Turbo ALWAYS eats his lettuce.", "He wasn't there to eat it — he was gone before morning.") + `<div class="remind">The middle box is the part most people skip. Say it out loud, and you'll catch yourself guessing.</div>` + goBtn("Got it");
+      $("go").onclick = next; return;
+    }
+    if (job === "receipts") {
+      talkSeq(["One more rule: every answer needs a receipt.", "A receipt is the exact words that made you think it. No receipt? That's just a guess."]);
+      S.innerHTML = head("🧾 Receipts or it didn't happen", "When you figure something out, point to the exact words in the text that prove it.") + goBtn("Got it");
+      $("go").onclick = next; return;
+    }
+    if (job === "trainIntro") {
+      talkSeq(["Before the real statements, some detective training.", "A substitute teacher's first day. Nobody tells you anything — figure it out anyway."]);
+      S.innerHTML = head("🎓 Detective training", "Read the file. Use the equation. Bring receipts.") + goBtn("📄 Open the training file");
+      $("go").onclick = next; return;
+    }
+    if (job === "training") {
+      talk("Read the file first. Then figure out what nobody said.");
+      S.innerHTML = `<div class="two"><div>${docHTML(D.train.doc)}</div><div><div class="remind" style="margin-top:0">🔎 Clue + 🧠 what I know = 💡 figured out · 🧾 then prove it</div><div id="qs"></div></div></div>`;
+      run($("qs"), D.train.items, next); return;
+    }
+    if (job === "files") {
+      talkSeq(["Training complete. Now the real statements.", "Read them for what's underneath the words. The evidence is above each question."]);
+      S.innerHTML = head("📂 The Clue Lab", "1 · <b>Read for tells</b> — what are people really saying?<br>2 · <b>The latch</b> — a clue from Level 1 finally pays off.") + goBtn("Start");
+      $("go").onclick = next; return;
+    }
+    if (job === "tells") {
+      talk("Use the equation on each one.");
+      S.innerHTML = `<div class="remind" style="margin-top:0">🔎 Clue + 🧠 what I know = 💡 figured out · 🧾 then prove it</div><div id="qs"></div>`;
+      run($("qs"), D.tells.items, next); return;
+    }
+    if (job === "latchIntro") {
+      talkSeq(["One last clue — and it's been in your files since Level 1.", "The gate was latched from the OUTSIDE. And that latch is tricky."]);
+      S.innerHTML = `<div class="evbox" style="margin-top:0"><div class="evh">📎 Remember this?</div>${D.latch.items[0].ev}</div>` + goBtn("What does that tell us?");
+      $("go").onclick = next; return;
+    }
+    if (job === "latch") {
+      talk("Who knows that latch trick?");
+      S.innerHTML = `<div class="remind" style="margin-top:0">${D.latch.remind}</div><div id="qs"></div>`;
+      run($("qs"), D.latch.items.slice(0, 1), next); return;
+    }
+    /* multi-pick: tap every one that fits, then check */
+  /* select-all options are shown in a shuffled order (fixed per question), so the right answers never sit in the same spots */
+  function __po(q, opts){ let h = [...String(q)].reduce((x, c) => (Math.imul(x, 31) + c.charCodeAt(0)) >>> 0, 2166136261); const rnd = () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; const a = opts.map((o, i) => [o, i]); for (let k = a.length - 1; k > 0; k--) { const r = Math.floor(rnd() * (k + 1)); [a[k], a[r]] = [a[r], a[k]]; } return a; }
+    function pickAll(box, { q, opts, right, hintMiss, hintExtra, fb, onDone }){
+      const on = new Set();
+      const draw = (msg) => {
+        box.innerHTML = `<div class="q">${q}</div><div class="opts">${__po(q, opts).map(([o, i]) => `<button class="opt${on.has(i) ? " sel" : ""}" data-i="${i}" style="${on.has(i) ? "border-color:#2D6FA3;background:#E6F0FA" : ""}">${on.has(i) ? "☑" : "☐"} ${o}</button>`).join("")}</div>${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div class="row"><button class="btn go" id="chk" ${on.size ? "" : "disabled"}>✓ Check</button></div><div id="fbk"></div>`;
+        box.querySelectorAll(".opt").forEach(b => b.onclick = () => { const i = +b.dataset.i; on.has(i) ? on.delete(i) : on.add(i); draw(); });
+        box.querySelector("#chk").onclick = () => {
+          const extra = [...on].find(i => !right.includes(i)), miss = right.find(i => !on.has(i));
+          if (extra !== undefined) { const m = hintExtra(extra); talk(m); return draw(m); }
+          if (miss !== undefined) { const m = hintMiss(miss); talk(m); return draw(m); }
+          box.querySelectorAll(".opt").forEach(x => x.disabled = true); box.querySelector(".row").remove();
+          box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Yes.</b> ${fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(fb); box.querySelector("#nx").onclick = onDone;
+        };
+      };
+      draw();
+    }
+    if (job === "roster") {
+      talkSeq(["Only care-roster kids learn the latch trick.", "So who on our suspect wall is on the care roster?"]);
+      S.innerHTML = `<div class="two"><div class="doc"><div class="lab">Posted outside the courtyard doors</div><h3>📋 Turbo's Care Roster — this year</h3>
+          <p><b>Maya</b> — Mondays<br><b>Jonah</b> — Wednesdays<br><b>Dev</b> — Thursdays (and this week's roster student)</p>
+          <p style="font-size:15px;color:#6B5539">Every care-roster student learns the gate-latch trick in their first week.</p></div><div id="qs"></div></div>`;
+      pickAll($("qs"), { q: "Tap everyone from our suspect wall who is on the care roster.", opts: ["Ms. Rivera", "Coach Park", "Priya Nair", "Mr. Bell", "Dev Okafor"], right: [4],
+        hintExtra: (i) => `Check the roster. Is ${["Ms. Rivera", "Coach Park", "Priya Nair", "Mr. Bell"][i]}'s name on it?`, hintMiss: () => "Read the roster again — one name on it is on our suspect wall.",
+        fb: "Only Dev is on the care roster. So of everyone on our wall, Dev is the only one who would know the latch trick.", onDone: next });
+      return;
+    }
+    if (job === "narrow") {
+      let stage = 0;
+      const go = () => {
+        if (stage === 0) {
+          talkSeq(["Three people are already cleared for 6:40.", "That leaves two. Can we rule anyone else out?"]);
+          S.innerHTML = `<div class="box"><h3>✅ Already cleared for 6:40 — they have alibis</h3><div class="wall">${[["Ms. Rivera", "In B-hall at 6:40"], ["Coach Park", "Across town at 6:15"], ["Mr. Bell", "In the office since 5:50"]].map(([n, a]) => `<div class="card">${n}<div style="margin-top:6px"><span class="chip imp" style="transform:none">IMPOSSIBLE</span></div><small style="margin-top:4px">${a}</small></div>`).join("")}</div></div>
+            <div class="box" style="margin-top:12px"><h3>🔎 Still on the board</h3><div class="wall"><div class="card">Priya Nair<small>possible</small></div><div class="card">Dev Okafor<small>needs explaining</small></div></div></div><div id="qs"></div>`;
+          const box = $("qs"); box.innerHTML = `<div class="q">Can we rule out one more person? Tap who.</div><div class="row" style="margin-top:4px"><button class="btn ghost" data-w="priya">Priya</button><button class="btn ghost" data-w="dev">Dev</button><button class="btn ghost" data-w="none">Nobody yet</button></div><div id="fbk"></div>`;
+          box.querySelectorAll("[data-w]").forEach(b => b.onclick = () => {
+            const w = b.dataset.w;
+            if (w === "priya") { stage = 1; return go(); }
+            const m = w === "dev" ? "Dev IS on the care roster — he knows the latch trick. Does that rule him out, or point at him?" : "Look at the care roster again. Does everyone left on the board know the latch trick?";
+            box.querySelector("#fbk").innerHTML = `<div class="coach">🧭 ${m}</div>`; talk(m);
+          });
+        } else if (stage === 1) {
+          talk("Priya — good. Now prove it. WHY can we rule her out?");
+          S.innerHTML = `<div class="box"><h3>🔎 Ruling out Priya</h3><div class="wall"><div class="card">Priya Nair<small>possible</small></div></div></div><div id="qs"></div>`;
+          mc($("qs"), { q: "Why can we rule Priya out?",
+            fb: "Priya isn't on the care roster, so she wouldn't know the latch trick — and whoever closed that gate did. That's your receipt: the roster plus the latch.",
+            opts: [{ x: "She isn't on the care roster, so she wouldn't know the latch trick", c: 1 },
+              { x: "She left at 9:15 Thursday night, so she couldn't be there", co: "That was Thursday NIGHT. Does it say anything about Friday morning at 6:40?" },
+              { x: "She told us about the car, so she must be telling the truth", co: "Being helpful is a trait, not a verdict. What clue actually rules her out?" },
+              { x: "She documents everything, so she'd have a photo of it", co: "That's a guess about what she'd do. What evidence do we actually have?" }] }, () => { stage = 2; go(); });
+        } else {
+          talkSeq(["⭐ Bonus question.", "Coach Park still has an open question: the unlocked gym."]);
+          S.innerHTML = `<div class="box"><h3>⭐ Bonus question</h3><div class="wall"><div class="card">Coach Park<div style="margin-top:6px"><span class="chip imp" style="transform:none">IMPOSSIBLE for 6:40</span></div><small style="margin-top:4px">But who unlocked the gym overnight?</small></div></div></div><div id="qs"></div>`;
+          mc($("qs"), { q: "The unlocked gym still isn't explained. So why can we still rule Coach Park out as the 6:40 visitor?",
+            fb: "He was at district practice across town at 6:15, so he couldn't have signed in at school at 6:40. The gym is still an open question — but it's a DIFFERENT question. A detective can clear someone for one question and still have questions about another.",
+            opts: [{ x: "He was at practice across town at 6:15, so he couldn't sign in at 6:40", c: 1 },
+              { x: "He says he always locks the gym, so he must be telling the truth", co: "That's his own claim — and the gym WAS unlocked. What actually places him somewhere else at 6:40?" },
+              { x: "He's the coach, so he would never do anything to the mascot", co: "Being the coach is a role, not an alibi. Where was he at 6:40?" },
+              { x: "The unlocked gym has nothing to do with Turbo at all", co: "We don't know that yet — it's still open. What clears him for the 6:40 question?" }] }, next);
+        }
+      };
+      go(); return;
+    }
+    if (job === "who") {
+      talkSeq(["That leaves Dev.", "Make the case: which clues point at him?"]);
+      S.innerHTML = `<div class="box"><h3>🧾 Make the case</h3><div style="font-weight:700">Pick every clue that points at Dev. Leave out the ones that don't.</div></div><div id="qs"></div>`;
+      pickAll($("qs"), { q: "Which clues point at Dev? Pick every one that does.",
+        opts: ["He's on the care roster, so he knows the latch trick", "He always lies about everything, so he must be the one", "Priya saw a car, so Dev must have driven it there", "He says he came at 8:05 \"like always,\" but his shift starts at 7:45", "He says Turbo was \"basically fine\" — something wasn't fine", "He found the enclosure empty, so he must have taken Turbo"],
+        right: [0, 3, 4],
+        hintExtra: (i) => ({ 1: "Does Dev lie about everything? The Care Roster file says his reasons are never big lies. And a trait isn't a verdict.", 2: "Dev is in fifth grade. Could he drive a car? Nothing connects the car to him.", 5: "Checking the enclosure was his job that morning. Does finding something prove you caused it?" })[i],
+        hintMiss: (i) => ({ 0: "Who knows the latch trick? Look at the roster again.", 3: "Check his arrival time against when his shift starts.", 4: "What does the word 'basically' tell you?" })[i],
+        fb: "Three receipts: he knows the latch trick, his \"like always\" story doesn't add up, and \"basically fine\" means something wasn't fine. The other three were guesses dressed up as clues — a trait isn't a verdict, a fifth grader can't drive, and finding something doesn't mean you caused it.", onDone: next });
+      return;
+    }
+    if (job === "solved") {
+      talkSeq(["Yes. You figured out WHO the evidence points to — and you proved it.", "But we still don't know WHY. A name isn't a story."]);
+      S.innerHTML = `<div class="box"><h3>📌 The suspect wall</h3>${wallHTML({ rivera: ["imp", "IMPOSSIBLE"], coachp: ["imp", "IMPOSSIBLE"], bell: ["imp", "IMPOSSIBLE"], priya: ["imp", "RULED OUT — not on the roster"], dev: ["exp", "THE EVIDENCE POINTS HERE"] })}
+          <div class="remind">✅ We know WHO. ❓ We don't know WHY — and without the why, there's no story.</div></div>` + goBtn("What's next?");
+      $("go").onclick = next; return;
+    }
+    board(4);
+    talkSeq(["Next step: find the motive.", "A name without a WHY isn't a solved case."]);
+    S.innerHTML = head("💛 Next: find the motive", "Why would Dev do it? And what does this whole story really mean?");
+  }
+  talk("Opening the case file…");
+  setTimeout(render, 900);
+})();
+</script>
+<script>
+/* __bannerfix__ inside the app, a page is shown at its full height, so a centered banner could land far from the question: put it next to the question and scroll there */
+(function(){
+  if (window.parent === window) return;
+  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+    if (n.nodeType !== 1 || !n.classList || !n.classList.contains("whyban")) return;
+    var qs = document.querySelectorAll("#qs, .q"); var a = qs.length ? qs[qs.length - 1] : null;
+    var y = a ? Math.max(0, a.getBoundingClientRect().top + window.scrollY - 20) : 0;
+    n.style.alignItems = "flex-start"; n.style.position = "absolute"; n.style.minHeight = document.documentElement.scrollHeight + "px";
+    var card = n.querySelector(".card"); if (card) card.style.marginTop = y + "px";
+    try { parent.postMessage({ type: "scrollY", y: y }, "*"); } catch (e) {}
+  }); }); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+})();
+</script></body>
+</html>

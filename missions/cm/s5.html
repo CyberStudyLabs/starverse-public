@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Curious Minds — Station 5</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{ color-scheme:dark; --bg:#0B1026; --navy:#2D3B78; --neb:#6832F6; --star:#FFD93D; --mint:#7CFBB2; --cloud:#F5F8FF; --lilac:#EEF0FF; --ink:#141A33; --sub:#4B5580; --ok:#127A4A; --no:#B3281F;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+:root[data-theme="light"]{ color-scheme:light; }
+*{ box-sizing:border-box; } html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+body{ margin:0; min-height:100%; background:radial-gradient(1200px 600px at 20% -10%,#2D3B78 0%,#0B1026 55%,#050A1A 100%); color:#E8ECFF; font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:960px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:#fff; line-height:1.05; } h1 span{ color:var(--star); }
+.sub{ font-weight:800; color:#AEB8E8; margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.board{ background:rgba(255,255,255,.06); border:2px solid #2D3768; border-radius:16px; padding:10px 12px; margin:8px 0 12px; }
+.board .lst{ display:flex; gap:6px; flex-wrap:wrap; }
+.board .st{ padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; color:#AEB8E8; background:#141C40; }
+.board .st.done{ color:#7CFBB2; } .board .st.now{ background:var(--neb); color:#fff; }
+.board .what{ margin-top:8px; font-weight:700; font-size:15px; } .board .what b{ color:var(--star); }
+.steps{ display:flex; gap:6px; margin:0 0 12px; } .dot{ width:16px; height:16px; border-radius:50%; background:#2D3768; } .dot.now{ background:var(--star); outline:3px solid var(--neb); } .dot.done{ background:var(--mint); }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.talk > svg{ flex:none; background:#E8ECFF; border:2px solid #AEB8E8; border-radius:18px; padding:3px; }
+.bubble{ position:relative; flex:1; background:var(--cloud); color:var(--ink); border-radius:18px; padding:12px 16px; font-weight:700; font-size:18px; line-height:1.5; }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--cloud); transform:rotate(45deg); }
+.speak{ border:none; background:var(--lilac); color:#3B2BA0; border-radius:999px; padding:5px 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; margin-top:6px; }
+.panel{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:16px; }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--lilac); color:#3B2BA0; } .btn.dark{ background:#2D3768; color:#fff; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.box{ background:#fff; border:3px solid #D7DCF5; border-radius:18px; padding:12px 14px; }
+.box h3{ margin:0 0 6px; font-size:18px; }
+.doc{ background:#FFFDF6; border:3px solid #E5D8BC; border-radius:16px; padding:14px 16px; font-size:17px; line-height:1.6; font-weight:600; }
+.doc .lab{ font-size:13px; font-weight:800; color:#8A6A2A; letter-spacing:.5px; text-transform:uppercase; }
+.doc h3{ margin:2px 0 8px; font-family:'Baloo 2'; font-size:22px; }
+.doc p{ margin:0 0 8px; }
+.q{ font-weight:800; font-size:19px; margin:14px 0 8px; }
+.opts{ display:grid; gap:8px; }
+.opt{ text-align:left; border:3px solid #D7DCF5; background:#fff; border-radius:14px; padding:11px 14px; font-family:inherit; font-size:17px; font-weight:700; color:var(--ink); cursor:pointer; }
+.opt:hover{ border-color:#B9AEEA; } .opt.wrong{ border-color:var(--no); background:#FDE4E1; } .opt.right{ border-color:#2FB673; background:#DDF6E8; }
+.opt:disabled{ cursor:default; } .opt:focus-visible{ outline:4px solid var(--neb); }
+.coach{ margin-top:10px; background:#FFF4D6; border:2px solid #F1C84B; border-radius:14px; padding:10px 14px; font-weight:800; color:#6B4E00; }
+.why{ margin-top:10px; background:#E2F6EA; border:3px solid #2FB673; border-radius:14px; padding:12px 14px; font-weight:800; color:#0F5132; font-size:17px; line-height:1.5; }
+.why b{ font-family:'Baloo 2'; font-size:20px; }
+.two{ display:grid; grid-template-columns:1.05fr 1fr; gap:14px; align-items:start; } @media (max-width:820px){ .two{ grid-template-columns:1fr; } }
+.stamps{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; } @media (max-width:700px){ .stamps{ grid-template-columns:1fr; } }
+.stamp{ border-radius:16px; padding:12px; border:3px solid; background:#fff; }
+.stamp .t{ font-family:'Baloo 2'; font-weight:800; font-size:20px; letter-spacing:1px; }
+.stamp.imp{ border-color:#B3281F; } .stamp.imp .t{ color:#B3281F; }
+.stamp.exp{ border-color:#C77700; } .stamp.exp .t{ color:#A36000; }
+.stamp.pos{ border-color:#2D3B78; } .stamp.pos .t{ color:#2D3B78; }
+.chip{ display:inline-block; border-radius:8px; padding:3px 9px; font-weight:800; font-size:13px; letter-spacing:.5px; border:2px solid; transform:rotate(-2deg); }
+.chip.imp{ color:#B3281F; border-color:#B3281F; background:#FDE4E1; } .chip.exp{ color:#A36000; border-color:#C77700; background:#FFF1DA; } .chip.pos{ color:#2D3B78; border-color:#2D3B78; background:#E8ECFF; }
+.pieces{ display:grid; gap:8px; } .piece{ text-align:left; border:3px solid #D7DCF5; background:#fff; border-radius:12px; padding:10px 12px; font-family:inherit; font-size:16px; font-weight:700; color:var(--ink); cursor:pointer; }
+.piece.sel{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.18); } .piece.bad{ border-color:var(--no); background:#FDE4E1; }
+.bins{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; } @media (max-width:700px){ .bins{ grid-template-columns:1fr; } }
+.bin{ border:3px dashed #B9AEEA; border-radius:16px; padding:10px; min-height:110px; background:#F8F7FF; cursor:pointer; text-align:left; font-family:inherit; color:var(--ink); }
+.bin h4{ margin:0 0 6px; } .bin .in{ font-weight:700; font-size:14px; background:#fff; border:2px solid #D7DCF5; border-radius:10px; padding:6px 8px; margin-top:6px; }
+.toks{ display:grid; gap:8px; } .tok{ text-align:left; border:3px solid #E5D8BC; background:#FFFDF6; border-radius:12px; padding:10px 12px; font-family:inherit; font-size:17px; font-weight:700; color:var(--ink); cursor:pointer; }
+.tok.right{ border-color:#2FB673; background:#DDF6E8; } .tok.wrong{ border-color:var(--no); background:#FDE4E1; }
+.fact{ display:flex; gap:12px; align-items:flex-start; background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:10px 12px; margin-top:8px; font-weight:700; font-size:16px; }
+.fact .ic{ font-size:28px; } .fact.new{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.15); }
+.remind{ background:#EEE7FF; border:2px solid #C9B8FF; border-radius:14px; padding:8px 12px; font-weight:800; color:#3B2BA0; margin-top:10px; font-size:15px; }
+.wall{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+.card{ background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:8px 10px; font-weight:800; }
+.card small{ display:block; font-weight:700; color:var(--sub); }
+.help-card{ position:fixed; inset:0; background:rgba(5,10,26,.7); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:18px; max-width:580px; width:100%; }
+.line{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; min-height:60px; background:#fff; border:3px dashed #B9AEEA; border-radius:14px; padding:8px; }
+.lk{ display:inline-block; margin:2px; }
+.line .lk{ background:#EEE7FF; border:2px solid #C9B8FF; border-radius:10px; padding:6px 8px; font-weight:800; font-size:14px; }
+.park .lk{ border:2px solid #F1C84B; border-radius:10px; padding:6px 8px; font-weight:800; font-size:14px; }
+.park{ background:#FFF4D6; border:3px dashed #F1C84B; border-radius:14px; padding:8px; min-height:50px; }
+.cardbtns{ display:flex; gap:6px; margin-top:6px; }
+.cardbtns button{ border:none; border-radius:999px; padding:6px 10px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+
+.evbox{ background:#FFFBF0; border:3px solid #C9A36B; border-radius:14px; padding:10px 12px; margin-top:4px; }
+.evh{ font-weight:800; color:#8A6A2A; font-size:13px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:6px; }
+.evi{ background:#fff; border:2px solid #E5D3A8; border-radius:10px; padding:8px 10px; margin-top:6px; font-weight:600; font-size:15.5px; line-height:1.5; }
+.evl{ font-weight:800; font-size:13px; color:#6B5539; margin-bottom:2px; }
+.scale{ display:flex; align-items:center; gap:10px; font-weight:800; color:#5A3E10; margin-bottom:8px; } .scale .arr{ flex:1; height:6px; border-radius:99px; background:linear-gradient(90deg,#B3281F,#2D3B78,#C77700); position:relative; } .scale .arr::after{ content:""; position:absolute; right:-6px; top:-6px; border:9px solid transparent; border-left:12px solid #C77700; }
+.wallgrid{ grid-template-columns:minmax(240px,.75fr) 1.45fr !important; } @media (max-width:820px){ .wallgrid{ grid-template-columns:1fr !important; } }
+.wallgrid .bins{ gap:8px; } .wallgrid .in{ font-size:13.5px; }
+.speak.more{ background:var(--pin,#C0392B); color:#fff; }
+mark.hl{ background:#FFF1A8; padding:1px 3px; border-radius:4px; font-weight:800; color:inherit; }
+details.full{ margin-top:6px; font-size:14.5px; } details.full summary{ cursor:pointer; font-weight:800; color:#8A6A2A; }
+.evbox{ background:#FFFBF0; border:3px solid #C9A36B; border-radius:14px; padding:10px 12px; margin-top:4px; }
+.evh{ font-weight:800; color:#8A6A2A; font-size:13px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:6px; }
+.evi{ background:#fff; border:2px solid #E5D3A8; border-radius:10px; padding:8px 10px; margin-top:6px; font-weight:600; font-size:15.5px; line-height:1.5; }
+.evl{ font-weight:800; font-size:13px; color:#6B5539; margin-bottom:2px; }
+.eqn{ display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:8px; align-items:stretch; } @media (max-width:760px){ .eqn{ grid-template-columns:1fr; } .eqo{ text-align:center; } }
+.eqb{ background:var(--paper,#fff); border:3px solid #E5D3A8; border-radius:14px; padding:10px 12px; font-weight:800; font-size:17px; line-height:1.4; }
+.eqb.hot{ border-color:#2FB673; background:#E9F8EF; } .eql{ font-size:13px; letter-spacing:.5px; color:#8A6A2A; margin-bottom:4px; }
+.eqo{ font-family:"Baloo 2"; font-weight:800; font-size:34px; color:#C0392B; align-self:center; }
+.whyban{ position:fixed; inset:0; background:rgba(10,40,55,.55); display:flex; align-items:center; justify-content:center; padding:20px; z-index:40; }
+.whyban .card{ background:#E2F6EA; border:4px solid #2FB673; border-radius:22px; padding:20px 22px; max-width:620px; width:100%; box-shadow:0 14px 40px rgba(0,0,0,.3); animation:wbpop .2s ease-out; }
+.whyban .card .why{ margin:0; border:none; background:transparent; padding:0; font-size:19px; }
+@keyframes wbpop{ from{ transform:scale(.92); opacity:0 } to{ transform:scale(1); opacity:1 } }
+@media (prefers-reduced-motion: reduce){ .whyban .card{ animation:none; } }
+.faded{ position:relative; } .faded > .doc{ opacity:.18; filter:blur(1.5px); max-height:420px; overflow:hidden; transition:opacity .2s; }
+.faded.open > .doc{ opacity:1; filter:none; max-height:none; overflow:visible; }
+.showart{ position:sticky; top:10px; z-index:2; display:block; margin:0 auto 8px; }
+.nbk{ background:#FFFDF7; border:3px solid #E0B86B; border-radius:16px; padding:12px; } .nbkh{ font-family:"Baloo 2"; font-weight:800; font-size:19px; color:#8A6A2A; margin-bottom:8px; }
+.nbgrid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; } @media (max-width:760px){ .nbgrid{ grid-template-columns:1fr; } }
+.nbsec{ background:#fff; border:2px solid #E6D3A8; border-radius:12px; padding:8px 10px; } .nbsec.empty{ background:#FAF6EC; border-style:dashed; }
+.nbl{ font-weight:800; color:#0E5E7E; font-size:15px; margin-bottom:4px; } .nbsec.empty .nbl{ color:#A79570; }
+.nbe{ font-weight:700; font-size:14px; padding:3px 0; border-top:1px dashed #EFE3C8; } .nbe:first-of-type{ border-top:none; } .nbe.dim{ color:#B9A985; font-style:italic; } .nbs{ color:#8A6A2A; font-weight:700; font-size:12.5px; }
+.car{ background:#FAF7EF; border:2px solid #C7BEA9; border-radius:14px; padding:10px; } .cartabs{ display:flex; gap:6px; flex-wrap:wrap; } .ctab{ border:2px solid #C7BEA9; background:#fff; border-radius:10px; padding:6px 10px; font-family:inherit; font-weight:800; font-size:15px; color:#2E3138; cursor:pointer; } .ctab.seen{ background:#F6F2E9; } .ctab.on{ background:#2E3138; color:#fff; border-color:#2E3138; } .carnav{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.srccard .meta{ font-size:14px; font-weight:700; color:#5E5873; background:#F3F1FA; border-radius:8px; padding:6px 10px; margin:4px 0 8px; } table.fs{ width:100%; border-collapse:collapse; margin:8px 0; font-size:15.5px; } table.fs th, table.fs td{ border:1.5px solid #DCD6EE; padding:6px 8px; text-align:left; } table.fs th{ background:#3B2A6B; color:#fff; } .car{ background:#F8F6FD; border:2px solid #BDB4DA; border-radius:14px; padding:10px; } .cartabs{ display:flex; gap:6px; flex-wrap:wrap; } .ctab{ border:2px solid #BDB4DA; background:#fff; border-radius:10px; padding:6px 10px; font-family:inherit; font-weight:800; font-size:14.5px; color:#3B2A6B; cursor:pointer; } .ctab.seen{ background:#EEEBF8; } .ctab.on{ background:#3B2A6B; color:#fff; border-color:#3B2A6B; } .carnav{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.origbox{ background:#FFF8E6; border:3px solid #E8C76B; border-radius:14px; padding:10px 14px; } .threeway{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; } @media (max-width:760px){ .threeway{ grid-template-columns:1fr; } } .tw{ border-radius:14px; padding:10px 12px; border:3px solid; background:#fff; } .tw .t{ font-weight:800; letter-spacing:1px; font-size:14px; margin-bottom:4px; } .tw.bad{ border-color:#F2A49B; } .tw.bad .t{ color:#C0392B; } .tw.good{ border-color:#7FD0A4; } .tw.good .t{ color:#1E7A45; }
+.citepat{ font-weight:800; font-size:17px; line-height:1.9; } .c1{ background:#F6D9DD; border-radius:6px; padding:1px 4px; } .c2{ background:#E3F1EB; border-radius:6px; padding:1px 4px; } .c3{ background:#FFF1A8; border-radius:6px; padding:1px 4px; } .c4{ background:#DDE4F3; border-radius:6px; padding:1px 4px; }
+/* ===== Curious Minds theme: studio violet, on-air coral, sound-wave teal ===== */
+:root{ color-scheme:light; --violet:#3B2A6B; --coral:#F2604F; --teal:#1F9E91; --paper:#FCFBFF; --ink:#211D33; --sub:#5E5873; --pin:#F2604F; }
+body{ background-color:#F2F0FA; background-image:radial-gradient(circle at 12px 12px, rgba(59,42,107,.07) 2px, transparent 2.5px); background-size:24px 24px; color:var(--ink); }
+.top{ background:linear-gradient(180deg,#4A3684,#33245E); border-radius:16px; padding:10px 14px; box-shadow:0 4px 0 rgba(0,0,0,.18); border-bottom:5px solid var(--coral); }
+h1{ color:#FFFFFF; } h1 span{ color:#7FE3D8; } .sub{ color:#DCD5F5; }
+.btn.dark{ background:#2A1F4D; color:#fff; }
+.board{ background:var(--paper); border:2px solid #DCD6EE; color:var(--ink); box-shadow:0 3px 0 rgba(0,0,0,.07); }
+.board > div:first-child{ color:var(--coral) !important; }
+.board .st{ background:#F3F1FA; color:var(--sub); border:2px solid #DCD6EE; } .board .st.done{ color:#1E7A45; border-color:#9ED8B4; } .board .st.now{ background:var(--violet); color:#fff; border-color:var(--violet); }
+.board .what{ color:var(--ink); } .board .what b{ color:var(--coral); }
+.dot{ background:#E7E3F5; border:2px solid #BDB4DA; } .dot.done{ background:#2FB673; border-color:#1E7A45; } .dot.now{ background:var(--coral); outline:3px solid var(--violet); }
+.talk > svg{ background:#F3F1FA; border:2px solid #BDB4DA; }
+.bubble{ background:#FFFFFF; border-left:6px solid var(--teal); box-shadow:0 3px 0 rgba(0,0,0,.07); }
+.bubble::before{ background:#FFFFFF; }
+.panel{ background:#FFFFFF; border:2px solid #DCD6EE; box-shadow:0 4px 0 rgba(0,0,0,.05); }
+.box{ background:var(--paper); border-color:#DCD6EE; }
+.remind{ background:#E6F6F3; border-color:#93D4CB; color:#155E56; }
+.opt, .piece, .tok, .card, .fact{ background:#FFFFFF; border-color:#DCD6EE; }
+.bin{ background:#F8F6FD; border-color:#BDB4DA; }
+.doc{ background:#FFFFFF; border-color:#DCD6EE; }
+.btn.go{ background:var(--violet); } .btn.ghost{ background:#E6F6F3; color:#155E56; }
+.speak{ background:#E6F6F3; color:#155E56; } .speak.more{ background:var(--coral); color:#fff; }
+.help-card .inner{ background:var(--paper); }
+.whyban{ background:rgba(25,18,45,.55) !important; }
+.nbk{ border-color:#BDB4DA !important; } .nbkh{ color:#3B2A6B !important; } .nbl{ color:var(--teal) !important; }
+.warm{ background:#FFF3E8; border:3px dashed #F2A15F; border-radius:14px; padding:10px 14px; margin-bottom:12px; } .warm .wl{ font-weight:800; color:#B5541F; letter-spacing:1px; font-size:13px; }
+.topics{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; } @media (max-width:760px){ .topics{ grid-template-columns:1fr; } }
+.topic{ border:3px solid #DCD6EE; background:#fff; border-radius:16px; padding:14px; cursor:pointer; font-family:inherit; text-align:left; color:var(--ink); } .topic:hover{ border-color:var(--teal); } .topic .em{ font-size:34px; } .topic b{ display:block; font-size:17px; margin:4px 0; }
+.ladder{ display:grid; gap:6px; } .rung{ border-radius:12px; padding:8px 12px; font-weight:700; border:2px solid; } .rung.b{ background:#FDECEA; border-color:#F2A49B; } .rung.r{ background:#E6F6F3; border-color:#93D4CB; } .rung.n{ background:#FFF6DC; border-color:#E8C76B; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>🎙️ Curious <span>Minds</span></h1><div class="sub">Station 5 · In My Own Words</div></div>
+    <button class="btn dark help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="66" height="80" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M15 56 Q12 34 18 22 Q26 10 36 11 Q47 11 53 22 Q58 34 55 56 Q50 48 47 40 L23 40 Q20 48 15 56 Z" fill="#2B1D16"/>
+      <path d="M10 84 Q10 56 35 53 Q60 56 60 84 Z" fill="#1F9E91"/>
+      <path d="M28 54 L35 62 L42 54 Z" fill="#F2F0FA"/>
+      <rect x="30" y="44" width="10" height="10" rx="3" fill="#D9A27C"/>
+      <ellipse cx="35" cy="33" rx="13" ry="14.5" fill="#D9A27C"/>
+      <path d="M22 30 Q22 17 35 17 Q48 17 48 30 Q44 22 37 22 Q30 25 22 30 Z" fill="#2B1D16"/>
+      <circle cx="30" cy="33" r="1.9" fill="#1E1E1E"/><circle cx="40" cy="33" r="1.9" fill="#1E1E1E"/>
+      <path d="M26.5 29 Q30 27.5 33 29" stroke="#2B1D16" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M37 29 Q40 27.5 43.5 29" stroke="#2B1D16" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M30 40 Q35 44 40 40" stroke="#B5463A" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M20.5 31 Q20 10.5 35 10.5 Q50 10.5 49.5 31" stroke="#3B2A6B" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      <rect x="17" y="27" width="7.5" height="12" rx="3.5" fill="#3B2A6B"/><rect x="45.5" y="27" width="7.5" height="12" rx="3.5" fill="#3B2A6B"/>
+      <rect x="18.6" y="29.5" width="4.3" height="7" rx="2" fill="#F2604F"/><rect x="47.1" y="29.5" width="4.3" height="7" rx="2" fill="#F2604F"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--neb)">Research notes: in my own words</div>
+    <p style="font-weight:700;font-size:17px;line-height:1.6;margin:8px 0">🚫 <b>Plagiarism</b> is using someone's words or ideas as your own. Swapping a few words is still plagiarism.<br>✅ A <b>paraphrase</b> uses your own words AND your own sentence, with the same meaning, plus credit.<br>💬 <b>Quote</b> only powerful or firsthand words: exact, in quotation marks, with credit.<br>📎 <b>Citation:</b> Last name, First name. “Title.” Where it was published, Date. List them in ABC order.</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+<script>try{var __h=location.hash.slice(1);window.CM=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.CM={};}</script><script>
+(function(){
+  window.cmPost = function(m){ try { m.__cm = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var cur = null, miss = 0, seen = new WeakSet();
+  window.__setJob = function(v){ if (v === cur) return; if (cur) window.cmPost({ type: "log", job: cur, ok: miss === 0 }); cur = v; miss = 0; };
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+      if (n.nodeType !== 1) return; var list = n.classList && n.classList.contains("coach") ? [n] : (n.querySelectorAll ? Array.prototype.slice.call(n.querySelectorAll(".coach")) : []);
+      list.forEach(function(c){ if (!seen.has(c)) { seen.add(c); miss++; } });
+    }); }); }).observe(document.documentElement, { subtree: true, childList: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.cmPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+
+
+<script>
+(function(){
+  const D = {"w1": {"q": "In Saving the Shoreline, one patrol report explained what happens when dunes are low: waves reach them, more sand washes away, and the beach narrows. What text structure is that?", "fb": "Each event causes the next: low dunes → waves reach them → sand washes away → narrower beach. That's cause and effect.", "opts": [{"x": "Cause and effect", "c": 1}, {"x": "Compare and contrast", "co": "Is the report comparing two things, or showing how one thing leads to another?"}, {"x": "Description", "co": "It does describe, but what do the events DO to each other?"}, {"x": "Problem and solution", "co": "Is a solution given? Look at how each event leads to the next."}]}, "w2": {"q": "In the Riverside Park speech, Jordan and Mr. Castillo wrote, “That's true. But Riverbend Hardware has promised $10,000 a year.” What is “That's true” an example of?", "fb": "Admitting the true part of the other side's point before answering it is a concession. It made their rebuttal more believable.", "opts": [{"x": "A concession", "c": 1}, {"x": "A stereotype", "co": "Does it judge a whole group? What does “That's true” admit?"}, {"x": "Hyperbole", "co": "Is anything exaggerated? What are they admitting?"}, {"x": "An anecdote", "co": "Is it a personal story? What does “That's true” do?"}]}, "w3": {"q": "In the shadow-puppet play, which line is a stage direction?", "fb": "Stage directions are never spoken aloud. They tell performers what to do or describe the stage, usually in italics.", "opts": [{"x": "<i>The lanterns dim. The screen goes dark.</i>", "c": 1}, {"x": "ZABIBA: I told you the desert would know his name.", "co": "That's spoken aloud. Which line is NOT spoken?"}, {"x": "NARRATOR: Raiders! And the tribe's fighters are falling back.", "co": "The narrator says that out loud. Which line isn't spoken?"}, {"x": "SHADDAD: The whole tribe saw your valor today.", "co": "That's dialogue. Look for a line nobody says aloud."}]}, "train": {"q": "Which sentence is a true paraphrase of the honeybee sentence?", "fb": "Same meaning (the dance shares direction and distance), but new words and a new sentence. Words like “waggle dance” can stay, because that's the correct name for it.", "opts": [{"x": "By doing the waggle dance, a bee shows the rest of the hive which way to go and how far to travel to reach the flowers.", "c": 1}, {"x": "A honeybee does a waggle dance to show other bees which direction to fly and how far off the flowers are.", "co": "Only a few words were swapped. It's still the author's sentence. That's still plagiarism."}, {"x": "A honeybee performs a waggle dance to tell other bees which direction to fly and how far away the flowers are.", "co": "That's the exact sentence with no quotation marks. That's plagiarism."}, {"x": "Honeybees dance to celebrate when they find flowers.", "co": "New words, but is the meaning the same? Why does the bee dance?"}]}, "mission": {"q": "Why does Ms. Ruiz insist that her guests paraphrase and always give credit?", "fb": "Copying someone's words is dishonest, even by accident. Paraphrasing proves you truly understand the idea, and giving credit is fair to the experts who did the work.", "opts": [{"x": "Paraphrasing shows you understand, and giving credit is honest and fair to the experts", "c": 1}, {"x": "So the report will be longer than the original sources", "co": "Is length the goal? What does putting it in your own words prove?"}, {"x": "Because quoting is never allowed on the show", "co": "Quotes are allowed, with credit. Why paraphrase most of the time?"}, {"x": "So listeners won't know where the facts came from", "co": "Credit does the opposite: it tells listeners exactly where facts came from."}]}, "topics": {"migrate": {"p1": {"from": "enc", "orig": "Because the sun moves across the sky during the day, monarchs also use an internal clock, partly located in their antennae, to adjust their direction as the hours pass.", "q": "Which sentence is a true paraphrase of the original?", "fb": "It keeps the meaning (a body clock helps monarchs correct for the moving sun) but uses new words AND a new sentence.", "opts": [{"x": "Monarchs keep track of the time of day, partly with their antennae, so they can stay on course even as the sun shifts.", "c": 1}, {"x": "Since the sun travels across the sky during the day, monarchs also use an inside clock, partly found in their antennae, to change their direction as the hours go by.", "co": "Only a few words were swapped. The sentence is still the author's. That's still plagiarism."}, {"x": "Because the sun moves across the sky during the day, monarchs also use an internal clock, partly located in their antennae, to adjust their direction as the hours pass.", "co": "That's the author's exact sentence with no quotation marks. That's plagiarism."}, {"x": "Monarchs ignore the sun and use only a clock in their antennae to find their way.", "co": "It's in new words, but does it say the SAME thing as the original? Check the meaning."}]}, "p2": {"from": "news", "orig": "In lab tests, monarchs kept indoors with their clocks reset flew in the wrong direction, showing that their sun compass depends on knowing the time of day.", "q": "Which sentence is a true paraphrase of the original?", "fb": "It says the same thing (wrong time, wrong direction) in a brand-new sentence.", "opts": [{"x": "When scientists threw off the butterflies' sense of time in a lab, the monarchs headed the wrong way, which shows they need the time to use the sun.", "c": 1}, {"x": "In lab experiments, monarchs kept inside with their clocks changed flew in the incorrect direction, showing that their sun compass relies on knowing the time of day.", "co": "Only a few words were swapped. The sentence is still the author's. That's still plagiarism."}, {"x": "In lab tests, monarchs kept indoors with their clocks reset flew in the wrong direction, showing that their sun compass depends on knowing the time of day.", "co": "That's the author's exact sentence with no quotation marks. That's plagiarism."}, {"x": "Monarchs kept indoors could not fly at all because they could not see the sun.", "co": "It's in new words, but does it say the SAME thing as the original? Check the meaning."}]}, "qQuote": {"q": "Which line from Dr. Solís's journal is MOST worth quoting exactly?", "fb": "It's firsthand, specific, and powerful. A paraphrase would lose the punch of “a place it had never been.” That's what quotes are for.", "opts": [{"x": "“This butterfly flew more than 2,000 miles to a place it had never been.”", "c": 1}, {"x": "“Arrived at the sanctuary at 7 a.m.”", "co": "That's just a time. Is it powerful enough to quote exactly?"}, {"x": "“Today I found a monarch with a tiny sticker tag on its wing.”", "co": "It's a useful detail, but you could easily say it in your own words. Which line is too good to change?"}, {"x": "“The tag number shows it was released by a student in Minnesota last September.”", "co": "Useful, but plain. You could paraphrase it. Which line is most powerful?"}]}, "qCite": {"q": "Which citation for the news article is written correctly?", "fb": "Author's last name first, then the title in quotation marks, then where it was published, then the date. Same pattern every time.", "opts": [{"x": "Nair, Priya. “Scientists Discover How Young Monarchs Find Mexico.” KidScience Weekly, March 2023.", "c": 1}, {"x": "Priya Nair. KidScience Weekly. Scientists Discover How Young Monarchs Find Mexico.", "co": "Check the pattern: last name first, title in quotation marks, and a date at the end."}, {"x": "“Scientists Discover How Young Monarchs Find Mexico.” Nair, Priya, 2023.", "co": "There IS an author, so the author comes first. Where was it published?"}, {"x": "Nair, Priya. KidScience Weekly, March 2023.", "co": "Something important is missing between the author and the publication. What is it?"}]}, "mainq": "How do monarch butterflies find their way to Mexico every year?", "kw": "monarch butterfly · migration · navigation"}, "flood": {"p1": {"from": "enc", "orig": "In a city, rain usually lands on hard surfaces like pavement, so it rushes into storm drains and can overflow them, causing flooding.", "q": "Which sentence is a true paraphrase of the original?", "fb": "It keeps the meaning (hard surfaces send water rushing into drains that overflow) in new words AND a new sentence.", "opts": [{"x": "Pavement doesn't let rain sink in, so city rainwater races to the storm drains, and when those fill up, the streets flood.", "c": 1}, {"x": "In a town, rain often falls on hard surfaces like pavement, so it hurries into storm drains and can overflow them, which causes flooding.", "co": "Only a few words were swapped. The sentence is still the author's. That's still plagiarism."}, {"x": "In a city, rain usually lands on hard surfaces like pavement, so it rushes into storm drains and can overflow them, causing flooding.", "co": "That's the author's exact sentence with no quotation marks. That's plagiarism."}, {"x": "Pavement soaks up most of the rain, so cities never need storm drains.", "co": "It's in new words, but does it say the SAME thing as the original? Check the meaning."}]}, "p2": {"from": "news", "orig": "Instead of only building bigger pipes, the city is adding rain gardens, tree trenches, and green roofs that catch rain where it falls.", "q": "Which sentence is a true paraphrase of the original?", "fb": "It says the same thing in a new sentence. Names of things, like “rain gardens” and “green roofs,” can stay. Those are the correct terms.", "opts": [{"x": "Philadelphia isn't just making its pipes larger; it's also trapping rain right where it lands with rain gardens, tree trenches, and green roofs.", "c": 1}, {"x": "Rather than just building larger pipes, the city is putting in rain gardens, tree trenches, and green roofs that catch rain where it lands.", "co": "Only a few words were swapped. The sentence is still the author's. That's still plagiarism."}, {"x": "Instead of only building bigger pipes, the city is adding rain gardens, tree trenches, and green roofs that catch rain where it falls.", "co": "That's the author's exact sentence with no quotation marks. That's plagiarism."}, {"x": "Philadelphia removed all of its pipes and replaced them with gardens.", "co": "It's in new words, but does it say the SAME thing as the original? Check the meaning."}]}, "qQuote": {"q": "Which line from Marcus Webb's journal is MOST worth quoting exactly?", "fb": "It's firsthand proof in one short, clear sentence. Quoting the engineer's own words makes the result hit harder.", "opts": [{"x": "“The storm drain at the corner of Elm never overflowed.”", "c": 1}, {"x": "“Checked the Elm Street garden again.”", "co": "That's just what he did that day. Is it powerful enough to quote?"}, {"x": "“The plants look healthy.”", "co": "True, but plain. Which line is the real proof?"}, {"x": "“Heavy storm overnight, just over 1 inch of rain.”", "co": "Useful, but easy to paraphrase. Which line shows the RESULT?"}]}, "qCite": {"q": "Which citation for the news article is written correctly?", "fb": "Author's last name first, then the title in quotation marks, then where it was published, then the date. Same pattern every time.", "opts": [{"x": "Okoro, Daniel. “Philadelphia's Green Plan Soaks Up the Rain.” KidScience Weekly, May 2023.", "c": 1}, {"x": "Daniel Okoro. KidScience Weekly. Philadelphia's Green Plan Soaks Up the Rain.", "co": "Check the pattern: last name first, title in quotation marks, and a date at the end."}, {"x": "“Philadelphia's Green Plan Soaks Up the Rain.” Okoro, Daniel, 2023.", "co": "There IS an author, so the author comes first. Where was it published?"}, {"x": "Okoro, Daniel. KidScience Weekly, May 2023.", "co": "Something important is missing between the author and the publication. What is it?"}]}, "mainq": "How do rain gardens help cities soak up floodwater?", "kw": "rain garden · stormwater · urban flooding"}, "mars": {"p1": {"from": "enc", "orig": "Martian soil, called regolith, has none of the decaying plants and animals that make Earth's soil rich.", "q": "Which sentence is a true paraphrase of the original?", "fb": "It keeps the meaning (no decaying matter, so no richness) in new words AND a new sentence. “Regolith” can stay, because it's the correct term.", "opts": [{"x": "Unlike soil on Earth, the regolith on Mars has no rotting plant or animal matter, so it's missing the nutrients plants need.", "c": 1}, {"x": "Mars soil, called regolith, has none of the rotting plants and animals that make Earth's dirt rich.", "co": "Only a few words were swapped. The sentence is still the author's. That's still plagiarism."}, {"x": "Martian soil, called regolith, has none of the decaying plants and animals that make Earth's soil rich.", "co": "That's the author's exact sentence with no quotation marks. That's plagiarism."}, {"x": "Martian soil is richer than Earth's soil because no animals live in it.", "co": "It's in new words, but does it say the SAME thing as the original? Check the meaning."}]}, "p2": {"from": "news", "orig": "The plants grew best when the scientists mixed in compost and other plant waste, the way Earth soil has natural material in it.", "q": "Which sentence is a true paraphrase of the original?", "fb": "It says the same thing (compost helped, because it made the soil more Earth-like) in a brand-new sentence.", "opts": [{"x": "Adding compost to the fake Mars soil, so it was more like soil on Earth, helped the crops grow better.", "c": 1}, {"x": "The plants grew the best when scientists stirred in compost and other plant waste, like Earth soil has natural material in it.", "co": "Only a few words were swapped. The sentence is still the author's. That's still plagiarism."}, {"x": "The plants grew best when the scientists mixed in compost and other plant waste, the way Earth soil has natural material in it.", "co": "That's the author's exact sentence with no quotation marks. That's plagiarism."}, {"x": "Compost made the plants grow worse in the fake Mars soil.", "co": "It's in new words, but does it say the SAME thing as the original? Check the meaning."}]}, "qQuote": {"q": "Which line from Commander Ortiz's journal is MOST worth quoting exactly?", "fb": "It's firsthand and powerful, an astronaut's own belief, in her own words. That's the kind of line worth quoting exactly.", "opts": [{"x": "“If we can grow lettuce up here, I believe we can learn to grow food on Mars.”", "c": 1}, {"x": "“Day 112.”", "co": "That's just a date. Is it worth quoting?"}, {"x": "“We each ate a few leaves with a little olive oil.”", "co": "It's a nice detail, but you could easily paraphrase it. Which line is too good to change?"}, {"x": "“The leaves grew in small pillows of soil.”", "co": "Useful, but plain. Which line is most powerful?"}]}, "qCite": {"q": "Which citation for the news article is written correctly?", "fb": "Author's last name first, then the title in quotation marks, then where it was published, then the date. Same pattern every time.", "opts": [{"x": "Reyes, Sofia. “Tomatoes Grown in Fake Mars Dirt.” KidScience Weekly, June 2023.", "c": 1}, {"x": "Sofia Reyes. KidScience Weekly. Tomatoes Grown in Fake Mars Dirt.", "co": "Check the pattern: last name first, title in quotation marks, and a date at the end."}, {"x": "“Tomatoes Grown in Fake Mars Dirt.” Reyes, Sofia, 2023.", "co": "There IS an author, so the author comes first. Where was it published?"}, {"x": "Reyes, Sofia. KidScience Weekly, June 2023.", "co": "Something important is missing between the author and the publication. What is it?"}]}, "mainq": "How could astronauts grow food on Mars?", "kw": "Martian soil · space farming · Mars agriculture"}}, "sources": {"migrate": [{"id": "enc", "k": "📖 Encyclopedia", "title": "Monarch Butterfly", "author": "Editors of the Discovering Nature Encyclopedia", "pub": "Discovering Nature Encyclopedia", "date": "2023", "type": "Secondary", "rel": true, "trust": true, "paras": ["Each fall, monarch butterflies in the eastern United States and Canada fly as far as 3,000 miles to forests of oyamel fir trees in the mountains of central Mexico. There they spend the winter packed together on the branches by the millions.", "Scientists have learned that monarchs use the sun as a compass. Because the sun moves across the sky during the day, monarchs also use an internal clock, partly located in their antennae, to adjust their direction as the hours pass. Some studies suggest monarchs can also sense Earth's magnetic field, which may help on cloudy days."], "why": "expert editors, recent (2023), written to inform", "match": ["encyclopedia"], "cite": "“Monarch Butterfly.” Discovering Nature Encyclopedia, 2023."}, {"id": "jrn", "k": "📓 Field journal", "title": "Field Notes from the El Rosario Sanctuary", "author": "Dr. Ana Solís, entomologist", "pub": "Personal field journal, shared with Curious Minds", "date": "February 2024", "type": "Primary", "rel": true, "trust": true, "paras": ["February 9. Arrived at the sanctuary at 7 a.m. The branches were so heavy with monarchs that some bent toward the ground. By 11 a.m., as the sun warmed the forest, thousands lifted off at once. The sound was like soft rain.", "February 11. Today I found a monarch with a tiny sticker tag on its wing. The tag number shows it was released by a student in Minnesota last September. This butterfly flew more than 2,000 miles to a place it had never been. No other monarch could have shown it the way."], "why": "an expert who saw it herself, written to share what she observed", "match": ["journal", "solís", "solis", "webb", "ortiz"], "cite": "Solís, Ana. “Field Notes from the El Rosario Sanctuary.” Personal field journal, February 2024."}, {"id": "news", "k": "📰 News article", "title": "Scientists Discover How Young Monarchs Find Mexico", "author": "Priya Nair, science reporter", "pub": "KidScience Weekly", "date": "March 2023", "type": "Secondary", "rel": true, "trust": true, "paras": ["The monarchs that fly to Mexico each fall have never been there before. They are the great-great-grandchildren of the butterflies that left Mexico the spring before.", "So how do they know the way? Researchers say the answer is built in. In lab tests, monarchs kept indoors with their clocks reset flew in the wrong direction, showing that their sun compass depends on knowing the time of day. Monarchs with covered antennae lost their way, too."], "why": "a named science reporter, recent, describes real research", "match": ["news"], "cite": "Nair, Priya. “Scientists Discover How Young Monarchs Find Mexico.” KidScience Weekly, March 2023."}, {"id": "data", "k": "📊 Data table", "title": "Forest Area Covered by Wintering Monarchs in Mexico", "author": "Collected by WWF-Mexico and partner scientists", "pub": "Monarch winter population survey", "date": "1997–2024", "type": "Primary", "rel": true, "trust": true, "paras": ["Each winter, scientists measure how much forest the monarch clusters cover. More area means more butterflies. (One hectare is about the size of two football fields.)"], "rows": [["Winter", "Forest covered (hectares)"], ["1996–97", "about 18.2"], ["2003–04", "about 11.1"], ["2013–14", "about 0.7"], ["2018–19", "about 6.1"], ["2023–24", "about 0.9"]], "why": "collected by scientists, measured over many winters", "match": ["data", "table"], "cite": "WWF-Mexico. “Forest Area Covered by Wintering Monarchs in Mexico.” Monarch winter population survey, 1997–2024."}, {"id": "craft", "k": "✂️ Craft blog", "title": "10 Easy Monarch Butterfly Crafts for Kids", "author": "CraftyFamilyFun blog", "pub": "CraftyFamilyFun", "date": "2022", "type": "Secondary", "rel": false, "trust": true, "paras": ["Looking for a fun rainy-day project? These monarch butterfly crafts use paper plates, coffee filters, and orange paint! Our favorite is the coffee-filter monarch: just color it with markers, spray it with water, and watch the colors blend."], "why": "", "match": ["craft", "flower", "movie"]}, {"id": "web", "k": "🌐 Website", "title": "The SHOCKING Truth About Butterfly GPS!!!", "author": "(no author listed)", "pub": "AmazingAnimalSecrets4U.com", "date": "2009", "type": "Secondary", "rel": true, "trust": false, "paras": ["Monarch butterflies have TINY MAGNETS in their wings that point straight to Mexico like a GPS! Scientists don't want you to know this, but it's 100% true. Monarchs never get lost, not even once!", "👉 CLICK HERE to buy our Butterfly Magnet Kit for only $49.99!"], "why": "", "match": ["website", "web"]}], "flood": [{"id": "enc", "k": "📖 Encyclopedia", "title": "Rain Garden", "author": "Editors of the Discovering Nature Encyclopedia", "pub": "Discovering Nature Encyclopedia", "date": "2023", "type": "Secondary", "rel": true, "trust": true, "paras": ["A rain garden is a shallow, bowl-shaped garden planted with deep-rooted native plants. It is built in a low spot where rainwater runs off roofs, driveways, and streets.", "In a city, rain usually lands on hard surfaces like pavement, so it rushes into storm drains and can overflow them, causing flooding. A rain garden catches that water and lets it soak slowly into the ground. Its loose soil and long plant roots help it absorb much more water than an ordinary lawn. Most rain gardens drain within one to two days, so they don't stay flooded."], "why": "expert editors, recent (2023), written to inform", "match": ["encyclopedia"], "cite": "“Rain Garden.” Discovering Nature Encyclopedia, 2023."}, {"id": "jrn", "k": "📓 Field journal", "title": "Field Notes: Testing the Elm Street Rain Garden", "author": "Marcus Webb, city stormwater engineer", "pub": "Personal field journal, shared with Curious Minds", "date": "April 2024", "type": "Primary", "rel": true, "trust": true, "paras": ["April 3. Heavy storm overnight, just over 1 inch of rain. At 6 a.m., the street gutters on Oak Street, which has no rain garden, were still overflowing. On Elm Street, water from the rooftops was flowing into the rain garden instead of the street.", "April 4. Checked the Elm Street garden again. The water that filled it yesterday has completely soaked in. The plants look healthy. The storm drain at the corner of Elm never overflowed."], "why": "an engineer who tested it himself, written to share what he observed", "match": ["journal", "solís", "solis", "webb", "ortiz"], "cite": "Webb, Marcus. “Field Notes: Testing the Elm Street Rain Garden.” Personal field journal, April 2024."}, {"id": "news", "k": "📰 News article", "title": "Philadelphia's Green Plan Soaks Up the Rain", "author": "Daniel Okoro, science reporter", "pub": "KidScience Weekly", "date": "May 2023", "type": "Secondary", "rel": true, "trust": true, "paras": ["In 2011, Philadelphia began a 25-year plan called Green City, Clean Waters. Instead of only building bigger pipes, the city is adding rain gardens, tree trenches, and green roofs that catch rain where it falls.", "City engineers say these green projects are now holding back billions of gallons of stormwater each year that would otherwise rush into the city's sewers and rivers."], "why": "a named science reporter, recent, describes real research", "match": ["news"], "cite": "Okoro, Daniel. “Philadelphia's Green Plan Soaks Up the Rain.” KidScience Weekly, May 2023."}, {"id": "data", "k": "📊 Data table", "title": "Runoff Test: Lawn vs. Rain Garden", "author": "Collected by Marcus Webb and the city stormwater team", "pub": "City stormwater test results", "date": "2024", "type": "Primary", "rel": true, "trust": true, "paras": ["Engineers measured how much water ran off each surface during a 1-inch rainstorm."], "rows": [["Surface", "Water that ran off instead of soaking in"], ["Paved parking lot", "about 90%"], ["Regular lawn", "about 35%"], ["Rain garden", "less than 5%"]], "why": "collected by scientists, measured over many years", "match": ["data", "table"], "cite": "Webb, Marcus, and the city stormwater team. “Runoff Test: Lawn vs. Rain Garden.” City stormwater test results, 2024."}, {"id": "craft", "k": "🌷 Garden list", "title": "The 10 Prettiest Flowers for Your Spring Garden", "author": "BloomBright Gardening", "pub": "BloomBright Gardening", "date": "2022", "type": "Secondary", "rel": false, "trust": true, "paras": ["Want a garden that pops with color? Tulips, daffodils, and pansies are perfect for spring. Plant them in full sun, water them twice a week, and you'll have the prettiest yard on the block!"], "why": "", "match": ["craft", "flower", "movie"]}, {"id": "web", "k": "🌐 Website", "title": "Our MAGIC Gravel Stops ALL Flooding FOREVER!", "author": "(no author listed)", "pub": "FloodFreeForever.net", "date": "2010", "type": "Secondary", "rel": true, "trust": false, "paras": ["Engineers HATE this secret! Just pour our Magic Flood Gravel around your house, and you will NEVER have flooding again. Rain gardens are a waste of time. Our gravel works 1,000% better!", "👉 ORDER NOW: only $99.99 per bag!"], "why": "", "match": ["website", "web"]}], "mars": [{"id": "enc", "k": "📖 Encyclopedia", "title": "Mars", "author": "Editors of the Discovering Nature Encyclopedia", "pub": "Discovering Nature Encyclopedia", "date": "2023", "type": "Secondary", "rel": true, "trust": true, "paras": ["Mars is the fourth planet from the sun. Its thin air is mostly carbon dioxide, and the air pressure is less than 1 percent of Earth's. The average temperature is about 80 degrees below zero Fahrenheit.", "Martian soil, called regolith, has none of the decaying plants and animals that make Earth's soil rich. It also contains salts called perchlorates, which are harmful to people and plants. To grow food on Mars, astronauts would need sealed, heated greenhouses, artificial light or protected sunlight, and a way to clean or replace the soil."], "why": "expert editors, recent (2023), written to inform", "match": ["encyclopedia"], "cite": "“Mars.” Discovering Nature Encyclopedia, 2023."}, {"id": "jrn", "k": "📓 Astronaut journal", "title": "Journal Entry: Our First Space Salad", "author": "Commander Lena Ortiz, astronaut", "pub": "Personal journal from a space station mission, shared with Curious Minds", "date": "August 2023", "type": "Primary", "rel": true, "trust": true, "paras": ["Day 112. Today we harvested the red romaine lettuce we planted 33 days ago in the station's plant chamber. The leaves grew in small pillows of soil, lit by pink LED lights. Without gravity, the roots grew in every direction.", "We each ate a few leaves with a little olive oil. After months of packaged food, something fresh and green tasted amazing. If we can grow lettuce up here, I believe we can learn to grow food on Mars."], "why": "an astronaut who did it herself, written to share what she experienced", "match": ["journal", "solís", "solis", "webb", "ortiz"], "cite": "Ortiz, Lena. “Journal Entry: Our First Space Salad.” Personal journal from a space station mission, August 2023."}, {"id": "news", "k": "📰 News article", "title": "Tomatoes Grown in Fake Mars Dirt", "author": "Sofia Reyes, science reporter", "pub": "KidScience Weekly", "date": "June 2023", "type": "Secondary", "rel": true, "trust": true, "paras": ["Scientists in the Netherlands have grown tomatoes, radishes, peas, and rye in soil made to copy the ground on Mars. The fake Mars soil was made from volcanic rock that matches what rovers have found.", "The plants grew best when the scientists mixed in compost and other plant waste, the way Earth soil has natural material in it. Real Mars soil would also need its harmful salts removed first."], "why": "a named science reporter, recent, describes real research", "match": ["news"], "cite": "Reyes, Sofia. “Tomatoes Grown in Fake Mars Dirt.” KidScience Weekly, June 2023."}, {"id": "data", "k": "📊 Data table", "title": "Results: Crops Grown in Mars-Like Soil", "author": "Collected by a university greenhouse team", "pub": "Greenhouse study results", "date": "2016–2023", "type": "Primary", "rel": true, "trust": true, "paras": ["Scientists grew crops in soil made to copy Mars, with compost added."], "rows": [["Crop", "Result"], ["Radish", "Grew well"], ["Tomato", "Grew well; fruit was safe to eat"], ["Peas", "Grew well"], ["Rye", "Grew well"], ["Spinach", "Grew poorly"]], "why": "collected by scientists, measured over many years", "match": ["data", "table"], "cite": "“Results: Crops Grown in Mars-Like Soil.” Greenhouse study results, 2016–2023."}, {"id": "craft", "k": "🎬 Movie list", "title": "Top 10 Space Movies of All Time", "author": "PopcornPicks", "pub": "PopcornPicks.com", "date": "2022", "type": "Secondary", "rel": false, "trust": true, "paras": ["Grab your popcorn! Our list has thrilling rocket launches, friendly robots, and astronauts stranded on faraway planets. Number one is a classic that will keep you on the edge of your seat!"], "why": "", "match": ["craft", "flower", "movie"]}, {"id": "web", "k": "🌐 Website", "title": "Mars ALREADY Has Secret Farms!!!", "author": "(no author listed)", "pub": "MarsTruthNow.com", "date": "2011", "type": "Secondary", "rel": true, "trust": false, "paras": ["The government is HIDING the truth: potatoes grow perfectly in regular Mars dirt with NO help at all! Mars soil is actually better than Earth soil. Everybody knows this!", "👉 Buy our Mars Seed Pack for only $29.99!"], "why": "", "match": ["website", "web"]}]}};
+  const $ = (id) => document.getElementById(id);
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} };
+
+  /* Haddad talks in short pieces: tap ▸ for the next one */
+  function talkSeq(raw, onEnd){
+    /* short lines ride together in one bubble; only longer talk gets a Next ▸ */
+    const lines = []; raw.forEach(t => { const last = lines[lines.length - 1]; if (last !== undefined && (last + " " + t).length <= 210) lines[lines.length - 1] = last + " " + t; else lines.push(t); });
+    let i = 0;
+    const show = () => {
+      say = lines[i]; const el = $("say"); el.textContent = lines[i];
+      if (i < lines.length - 1) { const b = document.createElement("button"); b.className = "speak more"; b.textContent = "Next ▸"; b.style.marginLeft = "8px"; b.onclick = () => { i++; show(); }; el.appendChild(document.createTextNode(" ")); el.appendChild(b); }
+      else if (onEnd) onEnd();
+      /* the screen's main button waits until she's finished */
+      setTimeout(() => { const g = $("go"); if (g) { g.disabled = i < lines.length - 1; g.title = g.disabled ? "Tap Next ▸ in Detective Haddad's bubble first" : ""; } }, 0);
+    };
+    show();
+  }
+  /* evidence: just the line that matters, with the full statement one tap away */
+  const evi = (label, key, full) => `<div class="evi"><div class="evl">${label}</div><mark class="hl">${key}</mark>${full ? `<details class="full"><summary>Read the full statement</summary>${full}</details>` : ""}</div>`;
+  $("speak").onclick = () => read(say);
+  const HELP = "Plagiarism is using someone else's words or ideas as your own, and swapping a few words is still plagiarism. A paraphrase uses your own words and your own sentence, with the same meaning, plus credit. Quote only powerful or firsthand words, exactly, in quotation marks, with credit. A citation goes: last name, first name, the title in quotation marks, where it was published, and the date. List citations in ABC order.";
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+
+  const BOARD = [["🗂️", "Get the facts", "Figure out what happened, in order — and which facts actually matter."], ["🎭", "Meet the people", "Learn who everyone is from what they DO."], ["🗺️", "Walk the scene", "Use WHERE and WHEN to see who could have been there."], ["🧪", "The clue lab", "Read between the lines of what people said."], ["💛", "Find the motive", "Figure out WHY it happened — and what the story means."], ["🏁", "Close the case", "Finish the story, start to end."]];
+  const board = (cur) => { $("board").innerHTML = `<div style="font-weight:800;font-size:13px;color:#AEB8E8;margin-bottom:6px">📌 THE CASE BOARD</div><div class="lst">${BOARD.map((b, i) => `<span class="st ${i < cur ? "done" : i === cur ? "now" : ""}">${i < cur ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div>${cur >= 0 ? `<div class="what">Today: <b>${BOARD[cur][1]}</b> — ${BOARD[cur][2]}</div>` : ""}`; };
+
+  /* ---------- question runners: the why stays up until he taps Next ---------- */
+  function mc(box, it, onDone){
+    let done = false;
+    const seed = [...it.q].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    window.__qn = (window.__qn || 0) + 1; const POS = [1, 3, 2, 1, 2, 3, 0, 3, 1, 2]; const ci = it.opts.findIndex(o => o.c); const ord = it.opts.map((o, i) => i).filter(i => i !== ci).sort((a, b) => ((Math.imul(a + 1, 2654435761) ^ seed) >>> 0) % 997 - ((Math.imul(b + 1, 2654435761) ^ seed) >>> 0) % 997); if (ci >= 0) ord.splice(Math.min(POS[window.__qn % POS.length], ord.length), 0, ci);
+    box.innerHTML = `${it.ev ? `<div class="evbox"><div class="evh">📎 Evidence for this question</div>${it.ev}</div>` : ""}<div class="q">${it.q}</div><div class="opts">${ord.map(i => `<button class="opt" data-i="${i}">${it.opts[i].x}</button>`).join("")}</div><div id="fbk"></div>`;
+    box.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      if (done) return;
+      const o = it.opts[+b.dataset.i];
+      if (o.c) { done = true; b.classList.add("right"); box.querySelectorAll(".opt").forEach(x => x.disabled = true);
+        box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Yes.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; }
+      else { b.classList.add("wrong"); b.disabled = true; const c = o.co || "Not this one. Reread the question — what is it really asking?"; box.querySelector("#fbk").innerHTML = `<div class="coach">🧭 ${c}</div>`; talk(c); }
+    });
+  }
+  function sortIt(box, it, onDone){
+    const where = {}; let sel = null, bad = [];
+    const cls = (k) => { const n = it.bins[k] || ""; return /IMPOSSIBLE/.test(n) ? "imp" : /NEEDS/.test(n) ? "exp" : /POSSIBLE/.test(n) ? "pos" : k === 0 ? "pos" : "exp"; };
+    const draw = (msg) => {
+      const left = it.pieces.map((p, i) => i).filter(i => !where[i]);
+      box.innerHTML = `<div class="q">${it.q}</div><div style="font-weight:700;color:var(--sub)">Tap a card, then tap 📌 Pin here under where it goes. Changed your mind? Tap ✕ to take a card back.</div>
+        <div class="pieces" style="margin-top:8px">${left.map(i => `<button class="piece${sel === i ? " sel" : ""}${bad.includes(i) ? " bad" : ""}" data-i="${i}">${it.pieces[i].x}</button>`).join("") || `<div style="font-weight:800;color:var(--ok)">All sorted.</div>`}</div>
+        <div class="bins" style="grid-template-columns:repeat(${it.bins.length > 3 ? 2 : it.bins.length},1fr)">${it.bins.map((bn, k) => `<div class="bin" style="cursor:default"><h4><span class="chip ${cls(k)}">${bn}</span></h4><button class="btn ${sel === null ? "ghost" : "go"} pinhere" data-b="${k}" style="width:100%;padding:8px 10px;font-size:14px" ${sel === null ? "disabled" : ""}>📌 Pin here</button>${it.pieces.map((p, i) => where[i] === bn ? `<div class="in" style="display:flex;gap:6px;align-items:flex-start;justify-content:space-between"><span>${p.x}</span><button data-r="${i}" aria-label="take this card back" title="Take it back" style="border:none;background:#FDE4E1;color:#B3281F;border-radius:8px;font-weight:800;cursor:pointer;padding:2px 7px;flex:none">✕</button></div>` : "").join("")}</div>`).join("")}</div>
+        ${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div class="row">${Object.keys(where).length ? '<button class="btn ghost" id="clr">↺ Clear the board</button>' : ""}${left.length ? "" : '<button class="btn go" id="chk">✓ Check</button>'}</div><div id="fbk"></div>`;
+      box.querySelectorAll(".piece").forEach(b => b.onclick = () => { sel = +b.dataset.i; draw(msg); });
+      box.querySelectorAll(".pinhere").forEach(b => b.onclick = () => { if (sel === null) return; where[sel] = it.bins[+b.dataset.b]; sel = null; bad = []; draw(); });
+      box.querySelectorAll("[data-r]").forEach(b => b.onclick = (e) => { e.stopPropagation(); delete where[+b.dataset.r]; draw(); });
+      const cl = box.querySelector("#clr"); if (cl) cl.onclick = () => { Object.keys(where).forEach(k => delete where[k]); sel = null; bad = []; draw(); };
+      const ck = box.querySelector("#chk"); if (ck) ck.onclick = () => {
+        const wrong = it.pieces.map((p, i) => i).filter(i => where[i] !== it.pieces[i].bin);
+        if (!wrong.length) { box.querySelectorAll(".row").forEach(r => r.remove()); box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Sorted.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; return; }
+        bad = wrong; wrong.forEach(i => delete where[i]); const c = it.pieces[wrong[0]].co || "Some cards came back. Use the cover-up test: hide the fact — does anything else in the story change?"; talk(c); draw(c);
+      };
+    };
+    draw();
+  }
+  function tapIt(box, it, onDone){
+    const okSets = it.ok.map(o => o.set[0]); let done = false;
+    window.__tn = (window.__tn || 0) + 1; const TP = [2, 1, 3, 0, 2, 3, 1, 3, 2, 1]; const tc = okSets[0]; const tord = it.toks.map((t, i) => i).filter(i => i !== tc); if (tc >= 0 && tc < it.toks.length) tord.splice(Math.min(TP[window.__tn % TP.length], tord.length), 0, tc);
+    box.innerHTML = `<div class="q">${it.q}</div><div class="toks">${tord.map(i => `<button class="tok" data-i="${i}">${it.toks[i]}</button>`).join("")}</div><div id="fbk"></div>`;
+    box.querySelectorAll(".tok").forEach(b => b.onclick = () => {
+      if (done) return;
+      const hit = okSets.indexOf(+b.dataset.i);
+      if (hit >= 0) { done = true; b.classList.add("right"); const msg = it.ok[hit].note || it.fb; box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ That's your proof.</b> ${msg}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(msg); box.querySelector("#nx").onclick = onDone; }
+      else { b.classList.add("wrong"); const c = it.co || "Look again."; box.querySelector("#fbk").innerHTML = `<div class="coach">🧭 ${c}</div>`; talk(c); }
+    });
+  }
+  /* order: put the driving events in order, park the noise */
+  function orderIt(box, it, onDone){
+    const line = [], parked = [], hist = []; let msg = "";
+    /* cards come out shuffled, so he has to use the report's times to put them in order */
+    const mixed = it.pieces.map((p, i) => i).sort((a, b) => ((a * 7 + 3) % 11) - ((b * 7 + 3) % 11));
+    const draw = () => {
+      const left = mixed.filter(i => !line.includes(i) && !parked.includes(i));
+      box.innerHTML = `<div class="q">${it.q}</div><div style="font-weight:700;color:var(--sub)">For each card: add it to the driving line (in order), or park it as "${it.stickerLabel.toLowerCase()}."</div>
+        <div style="font-weight:800;margin-top:10px">🔗 The driving line</div><div class="line">${line.map((i, n) => `${n ? "→" : ""}<span class="lk">${it.pieces[i].x}</span>`).join(" ") || '<span style="color:var(--sub);font-weight:700">empty — add the first event</span>'}</div>
+        <div style="font-weight:800;margin-top:10px">🅿️ ${it.stickerLabel}</div><div class="park">${parked.map(i => `<span class="lk" style="background:#fff;border-color:#F1C84B">${it.pieces[i].x}</span>`).join(" ") || '<span style="color:#8A6A2A;font-weight:700">nothing parked yet</span>'}</div>
+        <div class="pieces" style="margin-top:10px">${left.map(i => `<div class="piece" style="cursor:default">${it.pieces[i].x}<div class="cardbtns"><button data-a="${i}" style="background:#EEE7FF;color:#3B2BA0">🔗 Add to the line</button><button data-p="${i}" style="background:#FFF4D6;color:#6B4E00">🅿️ Not this story</button></div></div>`).join("")}</div>
+        <div class="row">${line.length || parked.length ? '<button class="btn ghost" id="undo">↩ Undo</button>' : ""}${left.length ? "" : '<button class="btn go" id="chk">✓ Check my line</button>'}</div>
+        ${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div id="fbk"></div>`;
+      box.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { line.push(+b.dataset.a); hist.push("l"); msg = ""; draw(); });
+      box.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { parked.push(+b.dataset.p); hist.push("p"); msg = ""; draw(); });
+      const u = box.querySelector("#undo"); if (u) u.onclick = () => { const h = hist.pop(); if (h === "p") parked.pop(); else line.pop(); draw(); };
+      const ck = box.querySelector("#chk"); if (ck) ck.onclick = () => {
+        const noiseIn = line.find(i => it.pieces[i].sticker), mattersOut = parked.find(i => !it.pieces[i].sticker);
+        if (noiseIn !== undefined || mattersOut !== undefined) { msg = noiseIn !== undefined ? it.stickerCo : it.co; line.length = 0; parked.length = 0; hist.length = 0; talk(msg); return draw(); }
+        if (line.join() !== it.correct.join()) { msg = "Right events — but check the ORDER. Which one happened first? Use the times in the report."; line.length = 0; parked.length = 0; hist.length = 0; talk(msg); return draw(); }
+        box.querySelector(".row").innerHTML = ""; box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Clean line.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone;
+      };
+    };
+    draw();
+  }
+  /* meter: for each event, does the tension rise or stay flat? */
+  function meterIt(box, it, onDone){
+    const pts = [20]; let k = 0;
+    const svg = () => { const W = 520, H = 170, dx = (W - 40) / it.cards.length; let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><rect width="${W}" height="${H}" rx="12" fill="#0F1636"/><text x="12" y="20" font-family="Nunito" font-weight="800" font-size="12" fill="#AEB8E8">TENSION</text>`;
+      s += `<polyline points="${pts.map((p, i) => `${20 + i * dx},${H - 20 - p}`).join(" ")}" fill="none" stroke="#FFD93D" stroke-width="4" stroke-linejoin="round"/>` + pts.map((p, i) => `<circle cx="${20 + i * dx}" cy="${H - 20 - p}" r="6" fill="#FF8A3D" stroke="#fff" stroke-width="2"/>`).join(""); return s + `</svg>`; };
+    const draw = (msg) => {
+      if (k >= it.cards.length) { box.innerHTML = `<div class="q">${it.q}</div>${svg()}<div class="why"><b>✓ Still climbing.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; return; }
+      const c = it.cards[k];
+      box.innerHTML = `<div class="q">${it.q}</div>${svg()}<div class="fact new" style="margin-top:10px"><span class="ic">🃏</span><span>${c.x}</span></div><div class="q" style="font-size:17px">Does this make the problem worse — or does the line stay flat?</div>
+        <div class="row" style="margin-top:4px"><button class="btn go" data-k="rise">📈 Tension rises</button><button class="btn ghost" data-k="flat">➖ Stays flat</button></div>${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}`;
+      box.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+        if (b.dataset.k !== c.kind) { const m = c.co || (c.kind === "rise" ? "Does this make the mystery harder or scarier? Then the line goes up." : "Does this tighten the problem at all? If not, the line stays flat."); talk(m); return draw(m); }
+        pts.push(c.kind === "rise" ? pts[pts.length - 1] + 30 : pts[pts.length - 1]); if (c.co) talk(c.co); k++; draw();
+      });
+    };
+    draw();
+  }
+  const run = (box, items, onDone) => { let k = 0; const one = () => { if (k >= items.length) return onDone(); const it = items[k++]; ({ sort: sortIt, tap: tapIt, order: orderIt, meter: meterIt }[it.t] || mc)(box, it, one); }; one(); };
+  const docHTML = (d) => `<div class="doc"><div class="lab">${d.label || ""}</div><h3>📄 ${d.title}</h3>${d.paras.map(p => `<p>${p}</p>`).join("")}</div>`;
+  const PEOPLE = { rivera: ["Ms. Rivera", "notices what others miss"], coachp: ["Coach Park", "carries the whole show"], priya: ["Priya Nair", "documents by instinct"], bell: ["Mr. Bell", "trusts the record"], dev: ["Dev Okafor", "explains before he's asked"] };
+  const wallHTML = (stamps) => `<div class="wall">${Object.keys(PEOPLE).map(k => `<div class="card">${PEOPLE[k][0]}<small>${PEOPLE[k][1]}</small>${stamps && stamps[k] ? `<div style="margin-top:6px"><span class="chip ${stamps[k][0]}">${stamps[k][1]}</span></div>` : ""}</div>`).join("")}</div>`;
+  function map(hi = []){
+    const H = (k) => hi.includes(k);
+    return `<svg viewBox="0 0 520 300" style="width:100%;max-width:520px;height:auto;display:block;margin:0 auto" role="img" aria-label="map of the school courtyard">
+      <rect x="0" y="0" width="520" height="300" rx="14" fill="#FFFBF0" stroke="#D9C08F" stroke-width="2"/>
+      <rect x="20" y="20" width="200" height="120" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="120" y="86" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#5B3A1E">GYM</text>
+      <rect x="300" y="20" width="200" height="70" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="400" y="52" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="17" fill="#5B3A1E">FRONT OFFICE</text><text x="400" y="72" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#6B5539">sign-in sheet</text>
+      <rect x="300" y="100" width="200" height="40" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="400" y="126" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="16" fill="#5B3A1E">B-HALL</text>
+      <rect x="20" y="160" width="300" height="120" rx="10" fill="#D8F0D0" stroke="#2E7D32" stroke-width="3"/><text x="170" y="196" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="18" fill="#1E5C24">COURTYARD</text>
+      <text x="170" y="240" text-anchor="middle" font-size="30">🐢</text><text x="170" y="266" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#1E5C24">Turbo's enclosure</text>
+      <rect x="95" y="144" width="60" height="16" rx="4" fill="${H("gymdoor") ? "#FFD27A" : "#8D6E4F"}" stroke="#5B3A1E"/><text x="125" y="156" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="10" fill="#1E1E1E">gym doors</text>
+      <rect x="320" y="200" width="14" height="44" rx="3" fill="${H("gate") ? "#FFD27A" : "#8D6E4F"}" stroke="#5B3A1E"/><text x="327" y="192" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#1E1E1E">side gate</text>
+      <rect x="360" y="170" width="140" height="110" rx="10" fill="#E5E1D8" stroke="#6B7285" stroke-width="2" stroke-dasharray="6 4"/><text x="430" y="196" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="15" fill="#3F4558">PARKING LOOP</text>
+      ${H("car") ? `<text x="430" y="248" text-anchor="middle" font-size="30">🚗</text>` : ""}
+      ${H("rain") ? `<text x="268" y="190" font-size="26">🌧️</text>` : ""}
+    </svg>`;
+  }
+
+  /* multi-pick: tap every one that fits, then check */
+  /* select-all options are shown in a shuffled order (fixed per question), so the right answers never sit in the same spots */
+  function __po(q, opts){ let h = [...String(q)].reduce((x, c) => (Math.imul(x, 31) + c.charCodeAt(0)) >>> 0, 2166136261); const rnd = () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; const a = opts.map((o, i) => [o, i]); for (let k = a.length - 1; k > 0; k--) { const r = Math.floor(rnd() * (k + 1)); [a[k], a[r]] = [a[r], a[k]]; } return a; }
+  function pickAll(box, { q, opts, right, hintMiss, hintExtra, fb, onDone, exact }){
+    const on = new Set();
+    const draw = (msg) => {
+      box.innerHTML = `<div class="q">${q}</div><div class="opts">${__po(q, opts).map(([o, i]) => `<button class="opt" data-i="${i}" style="${on.has(i) ? "border-color:#3B2A6B;background:#EEEBF8" : ""}">${on.has(i) ? "☑" : "☐"} ${o}</button>`).join("")}</div>${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div class="row"><button class="btn go" id="chk" ${exact ? (on.size === exact ? "" : "disabled") : (on.size ? "" : "disabled")}>✓ Check</button></div><div id="fbk"></div>`;
+      box.querySelectorAll(".opt").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (on.has(i)) on.delete(i); else if (!exact || on.size < exact) on.add(i); draw(); });
+      box.querySelector("#chk").onclick = () => {
+        const extra = [...on].find(i => !right.includes(i)), miss = exact ? undefined : right.find(i => !on.has(i));
+        if (extra !== undefined) { on.delete(extra); const m = hintExtra(extra); talk(m); return draw(m); }
+        if (miss !== undefined) { const m = hintMiss(miss); talk(m); return draw(m); }
+        box.querySelectorAll(".opt").forEach(x => x.disabled = true); box.querySelector(".row").remove();
+        box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Yes.</b> ${fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(fb); box.querySelector("#nx").onclick = onDone;
+      };
+    };
+    draw();
+  }
+  /* right-answer feedback pops up as a banner over a dimmed screen; Next closes it */
+  new MutationObserver((ms) => ms.forEach(m => m.addedNodes.forEach(n => {
+    if (n.nodeType !== 1) return;
+    const w = n.classList && n.classList.contains("why") ? n : n.querySelector && n.querySelector(".why");
+    if (!w || w.closest(".whyban")) return;
+    const row = w.nextElementSibling && w.nextElementSibling.classList.contains("row") ? w.nextElementSibling : null;
+    const ov = document.createElement("div"); ov.className = "whyban"; const card = document.createElement("div"); card.className = "card"; ov.appendChild(card);
+    card.appendChild(w); if (row) { card.appendChild(row); row.querySelectorAll("button").forEach(b => b.addEventListener("click", () => ov.remove(), { capture: true })); }
+    document.body.appendChild(ov); const b0 = card.querySelector("button"); if (b0) b0.focus();
+  }))).observe(document.getElementById("stage"), { childList: true, subtree: true });
+  /* read the text first, then answer with it faded to the side (one tap brings it back) */
+  function readThenAsk(S, doc, start, label){
+    S.innerHTML = doc + `<div class="row"><button class="btn go" id="go">${label || "I've read it — start the questions"}</button></div>`;
+    $("go").onclick = () => {
+      S.innerHTML = `<div class="two"><div class="faded" id="fd"><button class="btn ghost showart" id="sa">📄 Show the article</button>${doc}</div><div id="qs"></div></div>`;
+      $("sa").onclick = () => { const f = $("fd"); f.classList.toggle("open"); $("sa").textContent = f.classList.contains("open") ? "📄 Hide the article" : "📄 Show the article"; };
+      start($("qs")); window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  }
+
+  /* the field notebook: the same headings as the report; he files each find under the right one */
+  const HEADS = [["q", "❓ My Question"], ["kw", "🔑 Keywords"], ["src", "📚 Sources"], ["trust", "🔍 Can I Trust It?"], ["notes", "📝 My Notes"], ["cite", "📎 Works Cited"], ["report", "🎙️ My Report"]];
+  const HL = Object.fromEntries(HEADS);
+  function nbView(nb, title){
+    return `<div class="nbk"><div class="nbkh">${title || "📒 Field notebook — your report in progress"}</div><div class="nbgrid">${HEADS.map(([k, l]) => { const e = nb.filter(x => x.h === k);
+      return `<div class="nbsec${e.length ? "" : " empty"}"><div class="nbl">${e.length ? "✓ " : ""}${l}</div>${e.length ? e.map(x => `<div class="nbe">${x.t}${x.src ? ` <span class="nbs">— ${x.src}</span>` : ""}</div>`).join("") : '<div class="nbe dim">nothing yet</div>'}</div>`; }).join("")}</div></div>`;
+  }
+  function fileIt(box, cards, extra, onDone){
+    const bins = [...new Set(cards.map(c => HL[c.h]).concat(extra ? [HL[extra]] : []))].sort((a, b) => HEADS.findIndex(h => h[1] === a) - HEADS.findIndex(h => h[1] === b));
+    sortIt(box, { q: "File each find under the right heading in your notebook.", bins,
+      fb: "Filed. Every heading in your notebook becomes part of your report — you're building it as you go.",
+      pieces: cards.map(c => ({ x: c.t, bin: HL[c.h], co: c.co })) }, () => { cards.forEach(c => NB.push({ h: c.h, t: c.t, src: c.src })); onDone(); });
+  }
+  const STATIONS = [["❓", "The Big Question"], ["🗺️", "The Research Plan"], ["📚", "Finding Sources"], ["🔍", "Can I Trust It?"], ["📝", "In My Own Words"], ["🎙️", "On the Air"]];
+  $("board").innerHTML = `<div style="font-weight:800;font-size:13px;margin-bottom:6px">🎙️ EPISODE PREP · 6 STATIONS</div><div class="lst">${STATIONS.map((b, i) => `<span class="st ${i < 4 ? "done" : i === 4 ? "now" : ""}">${i < 4 ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div><div class="what">Today: <b>In My Own Words</b> — take notes, give credit, and never copy.</div>`;
+  const PREVIEW = !window.CM;
+  let TOPIC = (window.CM && window.CM.topic) || "migrate";
+  const SRCS = () => D.sources[TOPIC], USE = () => SRCS().filter(r => r.rel && r.trust), T = () => D.topics[TOPIC];
+  const startNB = () => [{ h: "q", t: D.topics[TOPIC].mainq, src: "your question" }, { h: "kw", t: D.topics[TOPIC].kw, src: "your plan" }].concat(D.sources[TOPIC].filter(r => r.rel && r.trust).map(r => ({ h: "src", t: `${r.type}: \u201c${r.title}\u201d (${r.pub})`, src: "" })));
+  const NB = (window.CM && window.CM.nb) ? window.CM.nb : startNB();
+  const notebook = () => nbView(NB, "🎧 Research notebook — your report in progress");
+  const srcHTML = (r) => `<div class="doc srccard"><div class="lab">${r.k}</div><h3>${r.title}</h3><div class="meta">✍️ ${r.author}<br>🏷️ ${r.pub} · 📅 ${r.date}</div>${r.paras.map(p => `<p>${p}</p>`).join("")}${r.rows ? `<table class="fs">${r.rows.map((row, n) => `<tr>${row.map(c => n ? `<td>${c}</td>` : `<th>${c}</th>`).join("")}</tr>`).join("")}</table>` : ""}</div>`;
+  let NOTE = "";
+  const words = (x) => x.toLowerCase().replace(/[^a-z0-9%.\s-]/g, " ").split(/\s+/).filter(Boolean);
+  const unquoted = (x) => x.replace(/"[^"]*"/g, " ").replace(/\u201c[^\u201d]*\u201d/g, " ");
+  const copiedRun = (mine, srcText) => { mine = unquoted(mine); const a = words(mine), b = words(srcText).join(" "); for (let i = 0; i + 6 <= a.length; i++) if (b.includes(a.slice(i, i + 6).join(" "))) return a.slice(i, i + 6).join(" "); return ""; };
+
+  const JOBS = ["warm", "recap", "three", "quote", "trainIntro", "training", "p1", "p2", "q", "note", "citeTeach", "cite", "save", "wrap"];
+  let j = 0;
+  const steps = () => { window.__setJob && window.__setJob(JOBS[j]); if (j === JOBS.length - 1 && !window.__doneSent) { window.__doneSent = 1; setTimeout(() => { window.cmPost && window.cmPost({ type: "nb", nb: NB }); window.cmPost && window.cmPost({ type: "done" }); }, 0); } $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = () => { j++; render(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const head = (t, s) => `<div class="box" style="margin-bottom:12px"><h3>${t}</h3><div style="font-weight:700;line-height:1.6">${s}</div></div>`;
+  const goBtn = (t) => `<div class="row"><button class="btn go" id="go">${t}</button></div>`;
+  const orig = (r, sentence) => `<div class="origbox"><div class="lab">${r.k} · ${r.title}</div><div style="font-weight:700;font-size:18px;line-height:1.55">\u201c${sentence}\u201d</div></div>`;
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "warm") {
+      talkSeq(["Welcome back. Warm-up first.", "Three questions. Think it through, and look for the evidence."]);
+      S.innerHTML = (PREVIEW ? `<div class="remind" style="margin:0 0 10px">🔧 Mockup only — preview as: ${[["migrate", "🦋 Migration"], ["flood", "🌊 Floods"], ["mars", "🚀 Mars"]].map(([k, l]) => `<button class="btn ${TOPIC === k ? "go" : "ghost"}" data-pv="${k}" style="padding:4px 10px;font-size:14px">${l}</button>`).join(" ")}</div>` : "") + `<div class="warm"><div class="wl">🔥 SPIRAL WARM-UP · 3 QUESTIONS</div><div id="qs"></div></div>`;
+      S.querySelectorAll("[data-pv]").forEach(b => b.onclick = () => { TOPIC = b.dataset.pv; NB.length = 0; startNB().forEach(x => NB.push(x)); render(); });
+      let n = 0; const Q = [D.w1, D.w2, D.w3]; const one = () => n < Q.length ? mc($("qs"), Q[n++], one) : next(); one();
+      return;
+    }
+    if (job === "recap") {
+      talkSeq(["You have four sources you can trust.", "Now comes the part where real experts are made: taking notes in your own words."]);
+      S.innerHTML = notebook() + goBtn("Why my own words?");
+      $("go").onclick = next; return;
+    }
+    if (job === "three") {
+      talkSeq(["There are three ways to use what a source says. Only one is fair.", "Watch out for the middle one. It fools a lot of people."]);
+      S.innerHTML = `<div class="origbox" style="margin-bottom:10px"><div class="lab">📖 Original sentence, from an encyclopedia</div><div style="font-weight:700;font-size:18px">\u201cOctopuses can change the color of their skin in less than a second to hide from predators.\u201d</div></div>
+        <div class="threeway"><div class="tw bad"><div class="t">🚫 COPYING</div><div style="font-weight:700">Octopuses can change the color of their skin in less than a second to hide from predators.</div><div class="remind">Same words, no credit. That's <b>plagiarism</b>: using someone's words as if they were yours.</div></div>
+        <div class="tw bad"><div class="t">🚫 SWAPPING WORDS</div><div style="font-weight:700">Octopuses can switch the shade of their skin in under a second to hide from hunters.</div><div class="remind">A few words changed, but it's still the author's sentence. <b>Still plagiarism.</b></div></div>
+        <div class="tw good"><div class="t">✅ PARAPHRASE</div><div style="font-weight:700">To stay safe, an octopus can make its skin match its surroundings almost instantly <span style="color:#5E5873">(Ocean Encyclopedia)</span>.</div><div class="remind">Your own words AND your own sentence, with the same meaning, plus credit.</div></div></div>` + goBtn("Got it");
+      $("go").onclick = next; return;
+    }
+    if (job === "quote") {
+      talkSeq(["Sometimes the author's exact words are too good to change.", "Then you quote them: copy them exactly, put them in quotation marks, and say who said it."]);
+      S.innerHTML = head("💬 When to quote", "Quote when the exact words are <b>powerful or firsthand</b>, like something an expert saw with their own eyes. Keep quotes short, and use them rarely.<br><br>✅ Dr. Lee wrote that the octopus <b>\u201cvanished against the coral like a magic trick.\u201d</b>") + `<div class="remind">Paraphrase most of the time. Quote only the words worth keeping exactly. <b>Either way, always give credit.</b></div>` + goBtn("Got it");
+      $("go").onclick = next; return;
+    }
+    if (job === "trainIntro") {
+      talkSeq(["Field training first.", "Here's a sentence from the honeybee guest's encyclopedia."]);
+      S.innerHTML = head("🎓 Field training — the honeybee notes", "Find the true paraphrase.") + goBtn("Show me the sentence");
+      $("go").onclick = next; return;
+    }
+    if (job === "training") {
+      talk("Which one is a true paraphrase?");
+      S.innerHTML = `<div class="origbox"><div class="lab">📖 Honeybee encyclopedia</div><div style="font-weight:700;font-size:18px">\u201cA honeybee performs a waggle dance to tell other bees which direction to fly and how far away the flowers are.\u201d</div></div><div class="box" style="margin-top:10px"><div id="qs"></div></div>`;
+      mc($("qs"), D.train, next);
+      return;
+    }
+    if (job === "p1" || job === "p2") {
+      const it = T()[job], r = SRCS().find(x => x.id === it.from);
+      talk(job === "p1" ? "Now your own sources. Find the true paraphrase." : "One more. Watch out for the word-swap trap.");
+      S.innerHTML = orig(r, it.orig) + `<div class="box" style="margin-top:10px"><div id="qs"></div></div>`;
+      mc($("qs"), it, () => { NB.push({ h: "notes", t: it.opts.find(o => o.c).x, src: r.title }); next(); });
+      return;
+    }
+    if (job === "q") {
+      const r = SRCS().find(x => x.id === "jrn");
+      talkSeq(["Your journal source is a primary source, and its author saw things firsthand.", "Which line is worth quoting exactly?"]);
+      S.innerHTML = `<div class="two"><div>${srcHTML(r)}</div><div class="box"><div id="qs"></div></div></div>`;
+      mc($("qs"), T().qQuote, () => { NB.push({ h: "notes", t: `Quote: ${T().qQuote.opts.find(o => o.c).x}`, src: r.author.split(",")[0] }); next(); });
+      return;
+    }
+    if (job === "note") {
+      const r = SRCS().find(x => x.id === "data");
+      talkSeq(["Last note: write one yourself, from the data table.", "Use your own words, and include at least one specific detail from the table."]);
+      const srcText = r.paras.join(" ") + " " + r.rows.map(x => x.join(" ")).join(" ");
+      const draw = (msg) => {
+        S.innerHTML = `<div class="two"><div>${srcHTML(r)}</div><div class="box"><h3>📝 My note</h3><textarea id="tx" rows="5" style="width:100%;box-sizing:border-box;font-family:inherit;font-size:17px;font-weight:600;border:3px solid #BDB4DA;border-radius:12px;padding:10px;background:#fff;color:#211D33">${NOTE}</textarea>
+          <div class="remind">Tell what the table shows, in your own sentence. Include at least one specific detail from it, like a number or a name from the table.</div>
+          <div class="row"><button class="btn go" id="sub">📝 Add to my notes</button></div>${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}</div></div>`;
+        $("sub").onclick = () => {
+          const t = ($("tx").value || "").trim(); NOTE = t; const run = copiedRun(t, srcText);
+          const detail = /\d/.test(t) || /\b(one|two|three|four|five|six|seven|eight|nine|ten|twenty|hundred|half|percent)\b/i.test(t) || r.rows.slice(1).some(row => words(row[0]).some(w => w.length > 3 && words(t).includes(w)));
+          const miss = words(t).length < 8 ? "Write a little more: what does the table show?" : !detail ? "Include at least one specific detail from the table, like a number or a name from it." : run ? `Those words come straight from the source: \u201c${run}.\u201d Say it your own way.` : "";
+          if (miss) { talk(miss); return draw(miss); }
+          NB.push({ h: "notes", t, src: r.title }); talk("That's a real note, in your own words."); next();
+        };
+      };
+      draw(); return;
+    }
+    if (job === "citeTeach") {
+      talkSeq(["Every source you use gets credit in a works-cited list at the end of your report.", "Each one follows the same pattern, so anyone can find your sources."]);
+      S.innerHTML = `<div class="box"><h3>📎 How to write a citation</h3><div class="citepat"><span class="c1">Author's last name, first name.</span> <span class="c2">\u201cTitle.\u201d</span> <span class="c3">Where it was published,</span> <span class="c4">Date.</span></div>
+        <div style="font-weight:700;margin-top:10px">Example: <span class="c1">Lee, Rosa.</span> <span class="c2">\u201cMasters of Disguise.\u201d</span> <span class="c3">Ocean Explorer Magazine,</span> <span class="c4">May 2022.</span></div></div>
+        <div class="remind">No author? Start with the title. Then list all your citations in <b>ABC order</b>.</div>` + goBtn("Got it");
+      $("go").onclick = next; return;
+    }
+    if (job === "cite") {
+      const r = SRCS().find(x => x.id === "news");
+      talk("Which citation for your news article is written correctly?");
+      S.innerHTML = `<div class="two"><div>${srcHTML(r)}</div><div class="box"><div id="qs"></div></div></div>`;
+      mc($("qs"), T().qCite, () => {
+        const list = USE().map(x => x.cite).sort((a, b) => a.replace(/^[^A-Za-z]+/, "").localeCompare(b.replace(/^[^A-Za-z]+/, "")));
+        list.forEach(c => NB.push({ h: "cite", t: c, src: "" })); next(); });
+      return;
+    }
+    if (job === "save") {
+      talkSeq(["Your notes and your works-cited list are in your notebook.", "One last question before you go."]);
+      S.innerHTML = notebook() + `<div class="box" style="margin-top:12px"><div id="qs"></div></div>`;
+      mc($("qs"), D.mission, next);
+      return;
+    }
+    $("board").querySelectorAll(".st")[4].classList.replace("now", "done");
+    talkSeq(["You have notes in your own words, a quote worth keeping, and a works-cited list.", "Last station: On the Air. Time to write your report, and your script for the show."]);
+    S.innerHTML = notebook() + `<div class="box" style="margin-top:12px"><h3>🎙️ Next: On the Air</h3><div style="font-weight:700">Turn your notes into a report, then write the 60 seconds you'll say on Curious Minds.</div></div>`;
+  }
+  talk("Walking into the Curious Minds studio…");
+  setTimeout(render, 900);
+})();
+</script>
+<script>
+/* __bannerfix__ inside the app, a page is shown at its full height, so a centered banner could land far from the question: put it next to the question and scroll there */
+(function(){
+  if (window.parent === window) return;
+  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+    if (n.nodeType !== 1 || !n.classList || !n.classList.contains("whyban")) return;
+    var qs = document.querySelectorAll("#qs, .q"); var a = qs.length ? qs[qs.length - 1] : null;
+    var y = a ? Math.max(0, a.getBoundingClientRect().top + window.scrollY - 20) : 0;
+    n.style.alignItems = "flex-start"; n.style.position = "absolute"; n.style.minHeight = document.documentElement.scrollHeight + "px";
+    var card = n.querySelector(".card"); if (card) card.style.marginTop = y + "px";
+    try { parent.postMessage({ type: "scrollY", y: y }, "*"); } catch (e) {}
+  }); }); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+})();
+</script></body>
+</html>

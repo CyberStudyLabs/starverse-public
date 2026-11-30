@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Museum Wing — The Display Cases</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F6F0E4; --bg2:#F5F8FF; --card:#FFFFFF; --ink:#1E2340; --sub:#5A5F7A; --accent:#9A6B12;
+  --neb:#6832F6; --mint:#2FB673; --ok:#127A4A; --no:#B3281F; --star:#FFD93D; --soft:#F1E8D4; --lilac:#EEF0FF;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ color-scheme:dark; --bg:#1B1A24; --bg2:#141C33; --card:#FFFDF8; } }
+:root[data-theme="dark"]{ color-scheme:dark; --bg:#1B1A24; --bg2:#141C33; --card:#FFFDF8; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+*{ box-sizing:border-box; }
+body{ margin:0; min-height:100%; background:linear-gradient(180deg,var(--bg),var(--bg2)); color:var(--ink); font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:960px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:var(--accent); line-height:1.05; }
+.sub{ font-weight:800; color:var(--sub); margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.board{ background:#fff; border:2px solid #E5D8BC; border-radius:16px; padding:10px 12px; margin:8px 0 10px; }
+.board .lst{ display:flex; gap:6px; flex-wrap:wrap; }
+.board .st{ display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; color:var(--sub); background:var(--soft); }
+.board .st.done{ color:var(--ok); } .board .st.now{ background:var(--accent); color:#fff; }
+.board .what{ margin-top:8px; font-weight:700; font-size:15px; } .board .what b{ color:var(--accent); }
+.steps{ display:flex; gap:6px; margin:4px 0 12px; }
+.dot{ width:16px; height:16px; border-radius:50%; background:#E5D8BC; } .dot.now{ background:var(--star); outline:3px solid var(--accent); } .dot.done{ background:var(--mint); }
+.talk > svg{ flex:0 0 auto; background:#FBF3DF; border:2px solid #E9CF8E; border-radius:18px; padding:4px 3px 0; box-sizing:content-box; }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.bubble{ position:relative; flex:1; background:var(--card); border-radius:18px; padding:12px 16px; font-weight:700; font-size:18px; line-height:1.45; box-shadow:0 4px 14px rgba(40,30,10,.12); }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--card); transform:rotate(45deg); }
+.speak{ border:none; background:var(--soft); color:#7A520A; border-radius:999px; padding:5px 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; margin-top:6px; }
+.panel{ background:var(--card); border-radius:22px; padding:16px; box-shadow:0 4px 14px rgba(40,30,10,.10); }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--soft); color:#7A520A; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.fb{ font-weight:800; font-size:16px; min-height:22px; margin-top:8px; text-align:center; } .fb.ok{ color:var(--ok); } .fb.no{ color:var(--no); }
+.center{ text-align:center; }
+.q{ font-weight:800; font-size:19px; text-align:center; margin-top:12px; }
+.instr{ font-weight:800; font-size:18px; text-align:center; color:#6B4A0C; background:#FBF3DF; border:2px solid #E9CF8E; border-radius:14px; padding:10px 14px; margin:14px auto 0; max-width:680px; }
+.probline{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:30px; text-align:center; margin:14px 0 12px; display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; }
+.order{ display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap; background:#fff; border:3px solid #E5D8BC; border-radius:18px; padding:12px 16px; }
+.order .em{ font-size:40px; } .order .big{ font-family:'Baloo 2'; font-weight:800; font-size:24px; }
+.stage2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px; } @media (max-width:760px){ .stage2{ grid-template-columns:1fr; } }
+.box{ background:#fff; border:3px solid #E5D8BC; border-radius:18px; padding:12px; } .box h3{ margin:0 0 6px; font-size:17px; }
+.cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
+.rcard{ border:3px solid #E5D8BC; background:#fff; border-radius:16px; padding:14px; text-align:left; cursor:pointer; font-family:inherit; color:var(--ink); }
+.rcard.on{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.2); } .rcard .em{ font-size:38px; } .rcard b{ display:block; font-size:18px; margin-top:4px; }
+.rcard:focus-visible{ outline:4px solid var(--neb); }
+.tchip{ border:3px solid #E5D8BC; background:#fff; border-radius:999px; padding:8px 14px; font-family:inherit; font-weight:800; cursor:pointer; color:var(--ink); }
+.tchip.on{ border-color:var(--neb); background:#EEE7FF; }
+.choice{ border:3px solid #E5D8BC; background:#fff; border-radius:14px; padding:9px 16px; font-family:'Baloo 2','Nunito',sans-serif; font-size:19px; font-weight:800; color:var(--ink); cursor:pointer; }
+.choice.right{ border-color:#2FB673; background:#DDF6E8; } .choice.wrong{ border-color:var(--no); background:#FDE4E1; }
+.choice:focus-visible{ outline:4px solid var(--neb); outline-offset:2px; }
+/* stacked fractions */
+.fr{ display:inline-flex; flex-direction:column; align-items:center; line-height:1; vertical-align:middle; font-family:'Baloo 2'; font-weight:800; }
+.fr .n{ padding:0 3px 2px; border-bottom:3px solid currentColor; } .fr .d{ padding:2px 3px 0; }
+/* fraction bars */
+.bars{ display:flex; flex-direction:column; gap:8px; align-items:center; }
+.bar{ display:flex; width:min(560px,100%); height:54px; border:3px solid #14302A; border-radius:8px; overflow:hidden; background:#fff; }
+.bar .pc{ flex:1; border-right:2px solid #14302A; display:flex; align-items:center; justify-content:center; font-family:'Baloo 2'; font-weight:800; font-size:16px; color:#6B4A0C; cursor:default; }
+.bar .pc:last-child{ border-right:none; } .bar .pc.on{ background:#8FE3CF; } .bar .pc.counted{ background:#FFD93D; } .bar .pc.sub{ background:#C9B8FF; }
+.bar.tap .pc{ cursor:pointer; }
+.barlab{ font-weight:800; color:var(--sub); font-size:14px; width:min(560px,100%); text-align:left; }
+.cutter{ display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:8px; }
+.cutter button{ min-width:46px; height:44px; border:none; border-radius:12px; background:var(--lilac); font-family:'Baloo 2'; font-weight:800; font-size:20px; cursor:pointer; color:var(--ink); }
+.cutter button.on{ background:var(--neb); color:#fff; }
+/* number pad */
+.screen{ font-family:'Baloo 2'; font-size:34px; font-weight:800; min-width:150px; height:58px; border-radius:14px; background:var(--lilac); border:3px solid #D7DCF5; display:inline-flex; align-items:center; justify-content:center; color:var(--neb); padding:0 12px; }
+.numpad{ display:inline-grid; grid-template-columns:repeat(5,50px); gap:6px; margin-top:8px; }
+.key{ height:46px; border:none; border-radius:12px; background:var(--lilac); font-family:'Baloo 2'; font-size:22px; font-weight:800; cursor:pointer; color:var(--ink); }
+.key.wide{ grid-column:span 2; } .key.go{ background:var(--neb); color:#fff; } .key:focus-visible{ outline:3px solid var(--neb); }
+/* equation builder */
+.eqrow{ display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+.eslot{ min-width:70px; height:76px; border:3px dashed #E9CF8E; border-radius:14px; background:#FFFBF1; display:flex; align-items:center; justify-content:center; font-size:28px; cursor:pointer; color:var(--ink); font-family:'Baloo 2'; font-weight:800; }
+.eslot.fill{ border-style:solid; border-color:var(--accent); background:#fff; } .eslot:focus-visible{ outline:3px solid var(--neb); }
+.eqsign{ font-family:'Baloo 2'; font-weight:800; font-size:32px; }
+.tilebank{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
+.etile{ min-width:62px; height:70px; border:none; border-radius:12px; background:#FFF4D6; font-family:'Baloo 2'; font-weight:800; font-size:26px; cursor:pointer; color:var(--ink); display:inline-flex; align-items:center; justify-content:center; padding:0 10px; }
+.etile.op{ background:#EDE7FF; color:var(--neb); } .etile.sel{ outline:4px solid var(--neb); transform:translateY(-3px); } .etile:disabled{ opacity:.3; }
+.check{ border:3px solid #E5D8BC; background:#fff; border-radius:16px; padding:12px; margin-top:10px; }
+.check.ok{ border-color:#2FB673; background:#F1FBF5; } .check.fix{ border-color:#FF8A3D; background:#FFF4EA; }
+.help-card{ position:fixed; inset:0; background:rgba(10,30,25,.55); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--card); border-radius:22px; padding:18px; max-width:600px; width:100%; }
+.okbanner{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(10,40,30,.25); z-index:30; }
+.okbanner .card{ background:#127A4A; color:#fff; border-radius:24px; padding:22px 36px; text-align:center; box-shadow:0 12px 40px rgba(0,0,0,.25); animation:pop .25s ease-out; min-width:260px; }
+.okbanner .card .t{ font-family:'Baloo 2'; font-weight:800; font-size:40px; line-height:1; }
+.okbanner .card .s{ font-weight:800; font-size:16px; margin-top:4px; opacity:.9; }
+.okbanner .bar2{ height:8px; background:rgba(255,255,255,.3); border-radius:99px; margin-top:12px; overflow:hidden; }
+.okbanner .bar2 i{ display:block; height:100%; width:0; background:#7CFBB2; animation:fill linear forwards; }
+@keyframes pop{ from{ transform:scale(.8); opacity:0; } to{ transform:scale(1); opacity:1; } }
+@keyframes fill{ to{ width:100%; } }
+.scratch{ display:flex; gap:10px; align-items:center; background:#FFF7DB; border:2px solid #FFD93D; border-radius:14px; padding:10px 14px; font-weight:800; margin-top:12px; color:#6B5000; }
+.nameinput{ font-family:'Baloo 2'; font-weight:800; font-size:26px; padding:10px 16px; border:3px solid #CFE7E0; border-radius:14px; width:min(360px,100%); text-align:center; color:#14302A; background:#FFFFFF; color-scheme:light; caret-color:#6832F6; }
+.nameinput::placeholder{ color:#7A8C86; }
+.nameinput:focus{ outline:none; border-color:var(--neb); }
+@media (prefers-reduced-motion: reduce){ .okbanner .card{ animation:none; } .okbanner .bar2 i{ animation:none; width:100%; } }
+.talk > svg{ flex:none; background:#FBF3DF; border:2px solid #E9CF8E; border-radius:18px; padding:3px; }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>📦 The Display <span style="color:#6832F6">Cases</span></h1><div class="sub" id="subt">Museum Wing · display cases</div></div>
+    <button class="btn ghost help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="66" height="80" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M11 82 Q11 55 35 52 Q59 55 59 82 Z" fill="#2D3B78"/>
+      <path d="M29 53 L35 66 L41 53 Z" fill="#FFFFFF"/><path d="M33.5 56 L35 70 L36.5 56 Z" fill="#9A6B12"/>
+      <rect x="30" y="44" width="10" height="10" rx="3" fill="#EAC59E"/>
+      <ellipse cx="35" cy="34" rx="14" ry="15.5" fill="#EAC59E"/>
+      <path d="M20 31 Q20 15 36 15 Q51 16 50 31 Q46 22 36 23 Q27 22 20 31Z" fill="#141414"/>
+      <rect x="23.5" y="31" width="10" height="7.5" rx="2.5" fill="none" stroke="#1E2340" stroke-width="1.8"/><rect x="36.5" y="31" width="10" height="7.5" rx="2.5" fill="none" stroke="#1E2340" stroke-width="1.8"/><line x1="33.5" y1="34" x2="36.5" y2="34" stroke="#1E2340" stroke-width="1.8"/>
+      <circle cx="28.5" cy="35" r="1.9" fill="#1E1E1E"/><circle cx="41.5" cy="35" r="1.9" fill="#1E1E1E"/>
+      <path d="M30 42.5 Q35 46 40 42.5" stroke="#8A4A36" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--accent)">Field briefing</div>
+    <p style="font-weight:700;font-size:17px;line-height:1.55;margin:8px 0">📦 <b>Volume</b> = how much space is inside, counted in <b>unit cubes</b>.<br>🟦 Bottom layer = length × width = the <b>base</b>.<br>⬆️ Stack layers — the <b>height</b> says how many.<br>🧮 <b>V = l × w × h</b> or <b>V = B × h</b>.<br>📏 Measured in <b>cubic</b> units (cubic inches). Never add the sides!</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+<script>try{var __h=location.hash.slice(1);window.MUSEUM=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.MUSEUM={};}</script><script>
+(function(){
+  window.museumPost = function(m){ try { m.__museum = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var cur = null, miss = 0, seen = new WeakMap();
+  Object.defineProperty(window, "__job", { configurable: true, get: function(){ return cur; }, set: function(v){
+    if (v === cur) return;
+    if (cur) window.museumPost({ type: "log", job: cur, ok: miss === 0 });
+    cur = v; miss = 0;
+  } });
+  function check(el){
+    if (!el || !el.classList || !el.classList.contains("fb")) return;
+    var txt = (el.textContent || "").trim(), sig = el.className + "|" + txt;
+    if (!txt || seen.get(el) === sig) return; seen.set(el, sig);
+    if (el.classList.contains("no")) miss++;
+  }
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){
+      if (m.type === "attributes") check(m.target);
+      else if (m.type === "characterData") check(m.target.parentElement);
+      m.addedNodes && m.addedNodes.forEach(function(n){ if (n.nodeType === 1) { check(n); n.querySelectorAll && n.querySelectorAll(".fb").forEach(check); } else check(n.parentElement); });
+    }); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"], characterData: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.museumPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const HELP = "Volume is how much space is inside — counted in unit cubes. Build the bottom layer first: that's length times width, the base. Then stack the layers: the height tells how many. So volume = length × width × height, or base × height. It's measured in CUBIC units, like cubic inches.";
+  const $ = (id) => document.getElementById(id);
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} };
+  $("speak").onclick = () => read(say);
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+  const BOARD = [["📐", "The floor plan"], ["🔷", "The shape hall"], ["📦", "The display cases"], ["💵", "Payday"], ["🛍️", "Gift shop & budget"], ["🎟️", "Opening night"]];
+  const showBoard = (cur, why) => { $("board").innerHTML = `<div style="font-weight:800;font-size:13px;color:var(--sub);margin-bottom:6px">🏛️ BUILDING THE NEW WING</div><div class="lst">${BOARD.map((b, i) => `<span class="st ${i < cur ? "done" : i === cur ? "now" : ""}">${i < cur ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div><div class="what">Today: <b>${BOARD[cur][1]}</b> — ${why}</div>`; };
+  /* exhibit themes: same math, different wing */
+  const THEMES = {
+    egypt:    { name: "Ancient Egypt", em: "🏺", room: "Tomb Gallery", star: "golden mask", starEm: "👑", names: ["Secrets of the Nile", "The Pharaoh's Treasures", "Sands of Time"] },
+    space:    { name: "Space", em: "🚀", room: "Rocket Hall", star: "moon rock", starEm: "🌑", names: ["Journey to the Stars", "Beyond the Moon", "Mission: Galaxy"] },
+    ocean:    { name: "Ocean", em: "🐙", room: "Deep Sea Room", star: "giant pearl", starEm: "🦪", names: ["Into the Deep", "Secrets of the Sea", "The Coral Kingdom"] },
+    dinos:    { name: "Dinosaurs", em: "🦖", room: "Fossil Hall", star: "T. rex tooth", starEm: "🦷", names: ["Age of Giants", "Dino Discovery", "The Fossil Files"] },
+  };
+  const fr = (n, d, cls = "") => d === 1 ? `<span class="${cls}">${n}</span>` : `<span class="fr ${cls}"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+  const frTxt = (n, d) => d === 1 ? `${n}` : `${n}/${d}`;
+  const frSay = (n, d) => { const W = { 2: "half", 3: "third", 4: "fourth", 5: "fifth", 6: "sixth", 8: "eighth", 10: "tenth", 12: "twelfth", 16: "sixteenth", 24: "twenty-fourth" }; return `${n === 1 ? "one" : n} ${W[d] || d + "th"}${n === 1 ? "" : "s"}`; };
+  function pad(box, { max = 4, onEnter, label = "" }){
+    let v = "";
+    const draw = () => {
+      box.innerHTML = `<div class="center"><div class="screen" aria-live="polite">${v || "&nbsp;"}${label && v ? `<span style="font-size:18px;margin-left:6px">${label}</span>` : ""}</div></div>
+        <div class="center"><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button class="key" data-d="${d}">${d}</button>`).join("")}<button class="key" data-d="del" aria-label="erase">⌫</button><button class="key wide go" data-d="ok">✓ Check</button></div></div><div class="fb no pf"></div>`;
+      box.querySelectorAll(".key").forEach(k => k.onclick = () => {
+        const d = k.dataset.d;
+        if (d === "del") { v = v.slice(0, -1); return draw(); }
+        if (d === "ok") { if (!v) return; const r = onEnter(+v); if (typeof r === "string") { v = ""; draw(); box.querySelector(".pf").textContent = r; talk(r); } return; }
+        if (v.length < max) { v = (v + d).replace(/^0+(\d)/, "$1"); draw(); }
+      });
+    };
+    draw();
+  }
+  function choose(box, opts, right, hint, onRight, yay){
+    box.innerHTML = `<div class="row">${opts.map((o, i) => `<button class="choice" data-i="${i}">${o.html || o}</button>`).join("")}</div><div class="fb fbP"></div>`;
+    const fb = box.querySelector(".fbP"), key = (o) => o.key || o;
+    box.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+      const o = opts[+b.dataset.i];
+      if (key(o) === right) { b.classList.add("right"); fb.className = "fb fbP ok"; fb.textContent = "✓"; box.querySelectorAll(".choice").forEach(x => x.disabled = true); talk(yay); onRight(); }
+      else { b.classList.add("wrong"); fb.className = "fb fbP no"; fb.textContent = typeof hint === "function" ? hint(key(o)) : hint; talk(fb.textContent); }
+    });
+  }
+  /* fraction bars: wholes cut into pieces */
+  function barsHTML(wholes, cut, { on = 0, counted = 0, tap = false, labels = true, sub = 0 } = {}){
+    let k = 0, out = "";
+    for (let w = 0; w < wholes; w++) {
+      out += `${labels ? `<div class="barlab">${wholes > 1 ? `whole ${w + 1}` : "1 whole"}</div>` : ""}<div class="bar${tap ? " tap" : ""}">`;
+      for (let p = 0; p < cut; p++, k++) out += `<div class="pc${k < counted ? " counted" : k < on ? " on" : ""}" data-k="${k}">${k < counted ? k + 1 : ""}</div>`;
+      out += `</div>`;
+    }
+    return `<div class="bars">${out}</div>`;
+  }
+  /* build-the-equation: tap a tile, then tap a slot */
+  function eqBuild(box, { slots, tiles, check, hint, onRight }){
+    // slots: array of "slot" | text between ; tiles: [{k, html}]
+    const fill = {}; let sel = null, miss = 0;
+    const draw = (msg) => {
+      box.innerHTML = `<div class="eqrow">${slots.map((s, i) => s === "slot" ? `<button class="eslot${fill[i] ? " fill" : ""}" data-i="${i}" aria-label="empty spot">${fill[i] ? tiles.find(t => t.k === fill[i]).html : ""}</button>` : `<span class="eqsign">${s}</span>`).join("")}</div>
+        <div class="tilebank">${tiles.map(t => `<button class="etile${t.op ? " op" : ""}${sel === t.k ? " sel" : ""}" data-k="${t.k}" ${Object.values(fill).includes(t.k) ? "disabled" : ""}>${t.html}</button>`).join("")}</div>
+        <div class="row"><button class="btn ghost" id="eqc">Clear</button><button class="btn go" id="eqk" ${slots.every((s, i) => s !== "slot" || fill[i]) ? "" : "disabled"}>✓ Check my equation</button></div><div class="fb no">${msg || ""}</div>`;
+      box.querySelectorAll(".etile").forEach(b => b.onclick = () => { sel = sel === b.dataset.k ? null : b.dataset.k; draw(); });
+      box.querySelectorAll(".eslot").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (sel) { fill[i] = sel; sel = null; } else delete fill[i]; draw(); });
+      box.querySelector("#eqc").onclick = () => { for (const k in fill) delete fill[k]; draw(); };
+      box.querySelector("#eqk").onclick = () => {
+        const seq = slots.map((s, i) => s === "slot" ? fill[i] : null).filter(Boolean);
+        if (check(seq)) return onRight(seq);
+        miss++; const m = hint(seq, miss); talk(m); draw(m);
+      };
+    };
+    draw();
+  }
+  /* big "correct" banner during every pause; blocks taps so double-clicks can't skip ahead */
+  function pause(ms, cb, big){
+    const said = ($("say") && $("say").textContent || "").trim();
+    const msg = said && !/…$/.test(said) ? said : (big ? "Next step coming up…" : "Nice work — moving on…");
+    const t = Math.max(ms, Math.min(6000, 1400 + msg.length * 38));
+    const el = document.createElement("div"); el.className = "okbanner";
+    el.innerHTML = `<div class="card"><div class="t">${big ? "✓ Step complete!" : "✓ Correct!"}</div><div class="s" style="font-size:19px;max-width:520px;line-height:1.4;margin:8px auto 0">${msg}</div><div class="bar2"><i style="animation-duration:${t - 150}ms"></i></div></div>`;
+    document.body.appendChild(el);
+    setTimeout(() => { el.remove(); window.__lastBanner = Date.now(); cb(); }, t);
+  }
+
+  const SCRATCH = `<div class="scratch"><span style="font-size:26px">📝</span>Grab a pencil and scratch paper — you'll want them for the math.</div>`;
+  const BAD = ["poop", "butt", "stupid", "dumb", "hate", "kill", "fart", "damn", "hell", "crap"];
+  function nameBox(box, { label, ideas, onDone }){
+    box.innerHTML = `<div class="q" style="margin-top:0">${label}</div><div class="center" style="margin-top:8px"><input class="nameinput" id="nm" maxlength="20" placeholder="Type a name" autocomplete="off" aria-label="${label}"></div>
+      <div class="center" style="font-weight:700;color:var(--sub);margin-top:8px">Need an idea? Tap one:</div><div class="row" style="margin-top:4px">${ideas.map(n => `<button class="tchip" data-n="${n}">${n}</button>`).join("")}</div>
+      <div class="row"><button class="btn go" id="nok" disabled>✔ That's the name</button></div><div class="fb no" id="nf"></div>`;
+    const inp = box.querySelector("#nm"), okb = box.querySelector("#nok");
+    const clean = () => { inp.value = inp.value.replace(/[^A-Za-z '&-]/g, "").replace(/\s{2,}/g, " ").slice(0, 20); okb.disabled = inp.value.trim().length < 2; };
+    inp.oninput = () => { clean(); box.querySelector("#nf").textContent = ""; };
+    box.querySelectorAll(".tchip").forEach(b => b.onclick = () => { inp.value = b.dataset.n; clean(); });
+    okb.onclick = () => {
+      const SMALL = ["of", "the", "and", "a", "an", "in", "on", "to", "at", "for"];
+      const v = inp.value.trim().split(" ").map((w, i) => i && SMALL.includes(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+      if (BAD.some(w => v.toLowerCase().includes(w))) { box.querySelector("#nf").textContent = "Let's pick a different name."; return; }
+      onDone(v);
+    };
+    inp.focus();
+  }
+  showBoard(2, "Every artifact needs a glass case. Volume tells how much space is inside — counted in cubes.");
+  const TKEY = (window.MUSEUM && window.MUSEUM.theme) || "egypt", TH = THEMES[TKEY], EXH = (window.MUSEUM && window.MUSEUM.name) || TH.names[0];
+  $("subt").textContent = `Museum Wing · ${EXH} ${TH.em}`;
+  const PIECES = {
+    egypt: ["a small jeweled scarab", "a clay oil lamp", "a carved cat statue"],
+    space: ["a model satellite", "an astronaut's glove", "a meteorite chunk"],
+    ocean: ["a giant conch shell", "an old ship's compass", "a coral sculpture"],
+    dinos: ["a raptor claw", "a fossil fern", "a baby dino skull"],
+  }[TKEY];
+  /* isometric unit cubes: l (right) × w (back) × h (up); show up to `n` cubes in fill order (layer by layer) */
+  function iso(l, w, h, n = l * w * h, { ghost = true, size = 26, rot = 0, nums = false, hl = 0, start = 0 } = {}){
+    // cubes are numbered in fill order (bottom layer first); rot turns the case a quarter-turn at a time
+    const r = ((rot % 4) + 4) % 4, VL = r % 2 ? w : l, VW = r % 2 ? l : w;
+    const view = (x, y) => r === 0 ? [x, y] : r === 1 ? [w - 1 - y, x] : r === 2 ? [l - 1 - x, w - 1 - y] : [y, l - 1 - x];
+    const hd = start ? Math.ceil((n - start) / (l * w)) : h, cx = size * .87, cy = size * .5, W = (VL + VW) * cx + 20, H = (VL + VW) * cy + hd * size + 20, ox = VW * cx + 10, oy = 10 + hd * size;
+    const P = (x, y, z) => [ox + (x - y) * cx, oy + (x + y) * cy - z * size];
+    let s = `<svg viewBox="0 0 ${W} ${H}" style="width:${Math.min(W * 1.4, 420)}px;max-width:100%;height:auto;display:block;margin:0 auto" role="img" aria-label="${l} by ${w} by ${h} case">`;
+    if (ghost) { const c = [P(0, 0, 0), P(VL, 0, 0), P(VL, VW, 0), P(0, VW, 0)].map(p => p.join(",")).join(" "), t = [P(0, 0, h), P(VL, 0, h), P(VL, VW, h), P(0, VW, h)].map(p => p.join(",")).join(" ");
+      s += `<polygon points="${c}" fill="#F1E8D4" stroke="#C9B48A"/><polygon points="${t}" fill="none" stroke="#9AB8D8" stroke-dasharray="4 3"/>`;
+      [[0, 0], [VL, 0], [VL, VW], [0, VW]].forEach(([x, y]) => { const a2 = P(x, y, 0), b2 = P(x, y, h); s += `<line x1="${a2[0]}" y1="${a2[1]}" x2="${b2[0]}" y2="${b2[1]}" stroke="#9AB8D8" stroke-dasharray="4 3"/>`; }); }
+    const cubes = []; for (let z = 0; z < h; z++) for (let y = 0; y < w; y++) for (let x = 0; x < l; x++) cubes.push([x, y, z, cubes.length + 1]);
+    const drop = Math.floor(start / (l * w)); const shown = cubes.slice(start, n).map(([x, y, z, id]) => { const [vx, vy] = view(x, y); return [vx, vy, z - drop, id]; }).sort((a2, b2) => a2[2] - b2[2] || (a2[0] + a2[1]) - (b2[0] + b2[1]));
+    const poly = (pts, f) => `<polygon points="${pts.map(p => p.join(",")).join(" ")}" fill="${f}" stroke="#2D3B78" stroke-width="1"/>`;
+    const lab = (pts, id) => { const mx = pts.reduce((a2, p) => a2 + p[0], 0) / 4, my = pts.reduce((a2, p) => a2 + p[1], 0) / 4; return `<text x="${mx}" y="${my + size * .17}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="${size * .46}" fill="#1E2340">${id}</text>`; };
+    shown.forEach(([x, y, z, id]) => {
+      const top = [P(x, y, z + 1), P(x + 1, y, z + 1), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)], left = [P(x, y + 1, z), P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)], right = [P(x + 1, y, z), P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x + 1, y, z + 1)];
+      const base = z === 0 && hl;
+      s += poly(left, base ? "#A98BFF" : "#7FA6E0") + poly(right, base ? "#8B6BEF" : "#5C86C9") + poly(top, base ? "#CDBBFF" : "#B9D2F5");
+      if (nums) s += lab(left, id) + lab(right, id) + lab(top, id);
+    });
+    return s + `</svg>`;
+  }
+
+
+  /* any-angle 3D view (theta in radians around the vertical axis); numbers ride on the faces */
+  function iso3d(l, w, h, n = l * w * h, { theta = 0, size = 30, start = 0 } = {}){
+    const R = Math.hypot(l, w) / 2, cx = size * .87, cy = size * .5, hd = start ? Math.ceil((n - start) / (l * w)) : h;
+    const W = 2 * R * Math.SQRT2 * cx + 24, H = 2 * R * Math.SQRT2 * cy + hd * size + 24, ox = W / 2, oy = 12 + hd * size + R * Math.SQRT2 * cy;
+    const c = Math.cos(theta), sn = Math.sin(theta);
+    const rot = (x, y) => { const X = x - l / 2, Y = y - w / 2; return [X * c - Y * sn, X * sn + Y * c]; };
+    const P = (x, y, z) => { const [a, b] = rot(x, y); return [ox + (a - b) * cx, oy + (a + b) * cy - z * size]; };
+    const drop = Math.floor(start / (l * w));
+    const cubes = []; for (let z = 0; z < h; z++) for (let y = 0; y < w; y++) for (let x = 0; x < l; x++) cubes.push([x, y, z, cubes.length + 1]);
+    const shown = cubes.slice(start, n).map(([x, y, z, id]) => { const [a, b] = rot(x + .5, y + .5); return [x, y, z - drop, id, a + b]; }).sort((A, B) => A[2] - B[2] || A[4] - B[4]);
+    const poly = (pts, f) => `<polygon points="${pts.map(p => p.join(",")).join(" ")}" fill="${f}" stroke="#2D3B78" stroke-width="1"/>`;
+    const lab = (pts, id) => { const mx = pts.reduce((a, p) => a + p[0], 0) / 4, my = pts.reduce((a, p) => a + p[1], 0) / 4; return `<text x="${mx}" y="${my + size * .17}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="${size * .46}" fill="#1E2340">${id}</text>`; };
+    let s = `<svg viewBox="0 0 ${W} ${H}" style="width:${Math.min(W * 1.3, 420)}px;max-width:100%;height:auto;display:block;margin:0 auto" role="img" aria-label="a ${l} by ${w} by ${h} stack of numbered cubes">`;
+    shown.forEach(([x, y, z, id]) => {
+      // the four side faces, each with its outward direction; draw the ones facing the viewer, far ones first
+      const F = [[[x, y, z], [x + 1, y, z], [x + 1, y, z + 1], [x, y, z + 1], [0, -1]], [[x + 1, y, z], [x + 1, y + 1, z], [x + 1, y + 1, z + 1], [x + 1, y, z + 1], [1, 0]], [[x + 1, y + 1, z], [x, y + 1, z], [x, y + 1, z + 1], [x + 1, y + 1, z + 1], [0, 1]], [[x, y + 1, z], [x, y, z], [x, y, z + 1], [x, y + 1, z + 1], [-1, 0]]]
+        .map(f => { const [nx, ny] = f[4], fx = nx * c - ny * sn, fy = nx * sn + ny * c; return { pts: f.slice(0, 4).map(q => P(...q)), facing: fx + fy, shade: fx - fy }; })
+        .filter(f => f.facing > 0.001).sort((A, B) => A.facing - B.facing);
+      F.forEach(f => { s += poly(f.pts, f.shade > 0 ? "#5C86C9" : "#7FA6E0") + lab(f.pts, id); });
+      const top = [P(x, y, z + 1), P(x + 1, y, z + 1), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)];
+      s += poly(top, "#B9D2F5") + lab(top, id);
+    });
+    return s + `</svg>`;
+  }
+  /* animate a quarter turn: redraw the view each frame */
+  function spinner(el, draw){
+    let th = 0, busy = false;
+    el.innerHTML = draw(th);
+    return (dir) => {
+      if (busy) return; busy = true;
+      const from = th, to = th + dir * Math.PI / 2, t0 = performance.now(), dur = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 650;
+      const step = (now) => { const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; th = from + (to - from) * e; el.innerHTML = draw(th); if (k < 1) requestAnimationFrame(step); else busy = false; };
+      requestAnimationFrame(step);
+    };
+  }
+
+  const JOBS = ["why", "pool", "warm", "model", "pick", "build", "formula", "two", "bh", "reverse", "ollie", "team", "end"];
+  let j = 0, CASE = null, PIECE = null;
+  const steps = () => { window.__job = JOBS[j]; $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = (ms = 2600) => { if (ms < 900 || (window.__lastBanner && Date.now() - window.__lastBanner < 500)) { j++; return setTimeout(render, ms < 900 ? ms : 0); } pause(ms, () => { j++; render(); }, true); };
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "why") {
+      talk(`Every artifact in "${EXH}" gets its own glass display case — so visitors can see it, but nobody can touch it. The case has to have enough space inside. That space is called VOLUME, and builders count it in little cubes.`);
+      S.innerHTML = `<div class="stage2" style="margin-top:0"><div class="box"><h3>📦 Today: build the display cases</h3><div style="font-weight:700;line-height:1.8">${TH.starEm} A case for the ${TH.star}<br>📏 Count the space inside in cubes<br>🧮 Find the shortcut: the volume formula</div></div>
+        <div class="box"><h3>📏 Three kinds of measuring</h3><div style="font-weight:700;line-height:1.7">🪢 <b>Length</b> — inches (the rope)<br>🟪 <b>Area</b> — square inches (the carpet)<br>📦 <b>Volume</b> — <b>cubic</b> inches (space inside)</div></div></div>${SCRATCH}
+        <div class="row"><button class="btn go" id="go">📦 Show me volume</button></div>`;
+      $("go").onclick = () => next(300); return;
+    }
+
+    if (job === "pool") {
+      const seen = new Set(); let mode = null;
+      /* a pool, 5 ft long × 3 ft wide × 2 ft deep, drawn the same way as the cases */
+      const pool = (m) => {
+        const l = 5, w = 3, h = 2, size = 30, cx = size * .87, cy = size * .5, ox = w * cx + 16, oy = 16 + h * size, Wd = (l + w) * cx + 32, Hd = (l + w) * cy + h * size + 32;
+        const P = (x, y, z) => [ox + (x - y) * cx, oy + (x + y) * cy - z * size], pts = (a) => a.map(p => P(...p).join(",")).join(" ");
+        let g = `<svg viewBox="0 0 ${Wd} ${Hd}" style="width:min(460px,100%);height:auto;display:block;margin:0 auto" role="img" aria-label="a pool">`;
+        g += `<polygon points="${pts([[0, w, 0], [l, w, 0], [l, w, h], [0, w, h]])}" fill="#E8DCC0" stroke="#9A8A66"/><polygon points="${pts([[l, 0, 0], [l, w, 0], [l, w, h], [l, 0, h]])}" fill="#D9CBA8" stroke="#9A8A66"/>`;
+        if (m === "water") g += `<polygon points="${pts([[0, w, 0], [l, w, 0], [l, w, h * .92], [0, w, h * .92]])}" fill="#5DADE2" opacity=".85"/><polygon points="${pts([[l, 0, 0], [l, w, 0], [l, w, h * .92], [l, 0, h * .92]])}" fill="#3B8FD0" opacity=".85"/><polygon points="${pts([[0, 0, h * .92], [l, 0, h * .92], [l, w, h * .92], [0, w, h * .92]])}" fill="#8FD0F5" opacity=".9"/>`;
+        g += `<polygon points="${pts([[0, 0, h], [l, 0, h], [l, w, h], [0, w, h]])}" fill="${m === "cover" ? "#6832F6" : "none"}" fill-opacity="${m === "cover" ? .55 : 0}" stroke="${m === "fence" ? "#B3281F" : "#9A8A66"}" stroke-width="${m === "fence" ? 7 : 2}" stroke-linejoin="round"/>`;
+        return g + `</svg>`;
+      };
+      const INFO = {
+        fence: ["🪢 Perimeter — the rope fence AROUND the pool", "It only goes along the edge — one direction at a time. So it's measured in <b>feet</b>.", "5 + 3 + 5 + 3 = 16 feet of fence"],
+        cover: ["🟦 Area — the flat COVER on top of the pool", "It covers a flat surface: <b>length × width</b>. So it's measured in <b>square feet</b>.", "5 × 3 = 15 square feet of cover"],
+        water: ["💧 Volume — the WATER that fills the pool", "Now we're measuring <b>length × width × height</b> — the height is new! So it's measured in <b>cubic feet</b>.", "5 × 3 × 2 = 30 cubic feet of water"],
+      };
+      talk("Here's a backyard pool: 5 feet long, 3 feet wide, and 2 feet deep. There are three different ways to measure it. Tap each one.");
+      const draw = () => {
+        S.innerHTML = `<div class="order"><span class="big" style="font-size:20px">🏊 A pool: 5 ft long × 3 ft wide × 2 ft deep</span></div><div style="margin-top:10px">${pool(mode)}</div>
+          <div class="row"><button class="btn ${mode === "fence" ? "go" : "ghost"}" data-m="fence">🪢 The fence</button><button class="btn ${mode === "cover" ? "go" : "ghost"}" data-m="cover">🟦 The cover</button><button class="btn ${mode === "water" ? "go" : "ghost"}" data-m="water">💧 The water</button></div>
+          ${mode ? `<div class="box" style="margin-top:12px"><h3>${INFO[mode][0]}</h3><div style="font-weight:700;font-size:17px;line-height:1.6">${INFO[mode][1]}<br><span style="font-family:'Baloo 2';font-size:22px">${INFO[mode][2]}</span></div></div>` : ""}
+          ${seen.size === 3 ? `<div class="instr">Length → <b>feet</b> · Length × width → <b>square feet</b> · Length × width × <u>height</u> → <b>cubic feet</b></div><div class="row"><button class="btn go" id="go">Got it — show me the cubes</button></div>` : ""}`;
+        S.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { mode = b.dataset.m; seen.add(mode); talk({ fence: "The fence goes around the edge — that's perimeter. It's just a length, so it's measured in feet: 5 + 3 + 5 + 3 = 16 feet.", cover: "The cover lies flat on top — that's area. Length times width, so it's measured in square feet: 5 × 3 = 15 square feet.", water: "The water fills the whole pool — that's volume. Now we measure height too: length times width times height. So it's cubic feet: 5 × 3 × 2 = 30 cubic feet." }[mode]); draw(); });
+        const g = $("go"); if (g) g.onclick = () => next(300);
+      };
+      draw(); return;
+    }
+
+    if (job === "warm") {
+      let lifted = false, turn = null;
+      const go = (msg) => {
+        talk(msg || "Let's start small. This little case is 2 cubes long, 2 cubes wide, and 2 cubes tall. Every cube has a number. Count carefully — how many cubes are in it? You can spin the case to look around the back.");
+        S.innerHTML = `<div class="order"><span class="big" style="font-size:20px">A tiny case: 2 × 2 × 2 cubes</span></div>
+          <div style="margin-top:10px">${lifted ? `<div style="display:flex;gap:24px;justify-content:center;align-items:flex-end;flex-wrap:wrap"><div class="center"><div id="sb"></div><div style="font-weight:800">bottom layer</div></div><div class="center"><div id="st"></div><div style="font-weight:800">top layer (lifted off)</div></div></div>` : `<div id="sp"></div>`}</div>
+          <div class="row"><button class="btn ghost" id="rl" aria-label="spin left">⟲ Spin</button><button class="btn ghost" id="rr" aria-label="spin right">Spin ⟳</button><button class="btn ghost" id="lift">${lifted ? "⬇️ Put the top layer back" : "⬆️ Lift off the top layer"}</button></div>
+          <div class="probline">How many cubes?</div><div id="p"></div>`;
+        if (lifted) { const tb = spinner($("sb"), (th) => iso3d(2, 2, 2, 4, { theta: th, size: 36 })), tt = spinner($("st"), (th) => iso3d(2, 2, 2, 8, { theta: th, size: 36, start: 4 })); turn = (d) => { tb(d); tt(d); }; }
+        else turn = spinner($("sp"), (th) => iso3d(2, 2, 2, 8, { theta: th, size: 46 }));
+        $("rl").onclick = () => turn(-1);
+        $("rr").onclick = () => turn(1);
+        $("lift").onclick = () => { lifted = !lifted; go(say); };
+        pad($("p"), { onEnter: (v) => {
+          if (v === 8) { talk("Yes! 8 cubes — 4 on the bottom layer and 4 on top. One was hiding in the back where you couldn't see it, but it still counts. That's volume: ALL the cubes inside, not just the ones you can see."); return next(3000); }
+          if (v === 7) { talk("One is hiding! Spin the case around and look for a number you didn't see from the front."); return "One is hiding — spin the case to find it!"; }
+          return v === 6 ? "Adding the sides gives 2 + 2 + 2 = 6 — but we're counting cubes. Spin the case, or lift off the top layer, and count." : "Spin the case, or lift off the top layer, and count every cube.";
+        } });
+      };
+      go(); return;
+    }
+
+    if (job === "model") {
+      let n = 0, stage = 0;
+      const tally = () => `<div style="display:flex;flex-direction:column-reverse;gap:4px;min-width:150px">${Array.from({ length: n / 6 }, (_, i) => `<div style="background:${i === 0 ? "#EEE7FF" : "#E6F0FB"};border:2px solid ${i === 0 ? "#A98BFF" : "#9AB8D8"};border-radius:10px;padding:4px 10px;font-weight:800">Layer ${i + 1}: 6 cubes</div>`).join("")}</div>`;
+      const go = () => {
+        const head = `<div class="order"><span class="big" style="font-size:20px">A small case: 3 in long × 2 in wide × 4 in tall</span></div>`;
+        if (stage === 0) {
+          talk("This case is 3 inches long, 2 inches wide, and 4 inches tall. We'll fill it with 1-inch cubes. Start with the bottom layer.");
+          S.innerHTML = head + `<div style="margin-top:10px">${iso(3, 2, 4, 0)}</div><div class="row"><button class="btn go" id="lay">🟦 Fill the bottom layer</button></div>`;
+          $("lay").onclick = () => { n = 6; stage = 1; go(); };
+        } else if (stage === 1) {
+          talk("Look at the bottom layer — it's just like the carpet in the Floor Plan! It covers a flat rectangle, 3 inches by 2 inches. What's the AREA of the bottom?");
+          S.innerHTML = head + `<div style="margin-top:10px">${iso(3, 2, 4, 6, { hl: 1 })}</div><div class="instr">The bottom layer covers a flat 3 in × 2 in rectangle — like the pool cover. That's an <b>area</b>.</div><div class="probline">3 × 2 = ?</div><div id="p"></div>`;
+          pad($("p"), { onEnter: (v) => { if (v === 6) { stage = 2; talk("Yes! 3 × 2 = 6 square inches — the area of the bottom. That's called the BASE. And it holds 6 cubes. Now the case is 4 inches TALL, so we stack the same base again and again, going up."); return pause(3200, go); } return v === 5 ? "That's 3 + 2. Area is length TIMES width." : "Length times width: 3 × 2."; } });
+        } else if (stage === 2) {
+          talk(n < 24 ? `Every layer is the same base — another 6 cubes. Stack layers until you reach the height: 4 inches.` : "4 layers, and every layer is the same 6-cube base. How many cubes in all?");
+          S.innerHTML = head + `<div style="display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:10px"><div>${iso(3, 2, 4, n, { hl: 1 })}</div>${tally()}</div>
+            <div class="center" style="font-weight:800;margin-top:4px">The same base, stacked up the height: ${n / 6} of 4 layers</div>
+            ${n < 24 ? `<div class="row"><button class="btn go" id="lay">⬆️ Stack another layer of 6</button></div>` : `<div class="probline">4 layers × 6 cubes = ?</div><div id="p"></div>`}`;
+          const ly = $("lay"); if (ly) ly.onclick = () => { n += 6; go(); };
+          if (n === 24) pad($("p"), { onEnter: (v) => { if (v === 24) { stage = 3; talk("Yes! 4 layers × 6 cubes = 24 cubic inches."); return pause(2400, go); } return v === 10 ? "That's 4 + 6. Four layers OF six — multiply." : "4 layers, 6 cubes in each: 4 × 6."; } });
+        } else {
+          talk("So here's the shortcut. The base is length × width. The height tells how many layers. Volume = length × width × height — or Base × height.");
+          S.innerHTML = head + `<div style="display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:10px"><div>${iso(3, 2, 4, 24, { hl: 1 })}</div>${tally()}</div>
+            <div class="instr"><b>Base</b> (the area of the bottom) = 3 × 2 = 6 square inches<br><b>Height</b> = 4 layers of that base<br><b>Volume = length × width × height</b> = 3 × 2 × 4 = 24 cubic inches<br>or <b>Volume = Base × height</b> = 6 × 4 = 24 cubic inches</div><div class="row"><button class="btn go" id="go">Got it</button></div>`;
+          $("go").onclick = () => next(300);
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "pick") {
+      let pick = null; const O = [[4, 3, 5, "tall and narrow"], [6, 3, 4, "long and low"], [5, 4, 4, "big and roomy"]];
+      talk(`Design time. The ${TH.star} is about 4 inches tall, so its case must be at least 4 inches tall. Pick its case.`);
+      const draw = () => {
+        S.innerHTML = `<div class="order"><span class="em">${TH.starEm}</span><span class="big" style="font-size:20px">A case for the ${TH.star}</span></div><div class="cards" style="margin-top:12px">${O.map(([l, w, h, d], i) => `<button class="rcard${pick === i ? " on" : ""}" data-i="${i}">${iso(l, w, h, 0, { size: 14 })}<b style="text-align:center">${l} in × ${w} in × ${h} in</b><span style="font-weight:700;color:var(--sub);display:block;text-align:center">${d}</span></button>`).join("")}</div>
+          <div class="row"><button class="btn go" id="ok" ${pick === null ? "disabled" : ""}>📦 Build this case</button></div>`;
+        S.querySelectorAll(".rcard").forEach(b => b.onclick = () => { pick = +b.dataset.i; draw(); });
+        $("ok").onclick = () => { CASE = O[pick].slice(0, 3); window.museumPost && window.museumPost({ type: "case", dims: CASE }); talk(`${CASE.join(" by ")}. How much space is inside? Let's fill it with cubes.`); next(1800); };
+      };
+      draw(); return;
+    }
+
+    if (job === "build") {
+      const [l, w, h] = CASE, B = l * w, V = B * h; let rows = 0, layers = 0, stage = 0;
+      const go = () => {
+        const head = `<div class="order" style="flex-direction:column;gap:4px"><span class="big" style="font-size:19px">${TH.starEm} The ${TH.star}'s case: ${l} in long, ${w} in wide, ${h} in tall.</span><span style="font-weight:800">How many 1-inch cubes fill it?</span></div>`;
+        if (stage === 0) {
+          talk(`Start with the bottom layer. Each row is ${l} cubes long. Tap "Add a row" until the bottom is covered.`);
+          S.innerHTML = head + `<div style="margin-top:10px">${iso(l, w, h, rows * l)}</div><div class="center" style="font-weight:800">${rows} of ${w} rows on the bottom</div>
+            ${rows < w ? `<div class="row"><button class="btn go" id="r">🟦 Add a row</button></div>` : `<div class="probline">Bottom layer: ${w} rows × ${l} cubes = ?</div><div id="p"></div>`}`;
+          const r = $("r"); if (r) r.onclick = () => { rows++; go(); };
+          if (rows === w) pad($("p"), { onEnter: (v) => { if (v === B) { stage = 1; talk(`Yes! ${w} × ${l} = ${B} cubes in the bottom layer. That's the BASE.`); return pause(2400, go); } return v === l + w ? "Count cubes, don't add the sides — rows × cubes in each row." : `${w} rows, ${l} cubes in each row: ${w} × ${l}.`; } });
+        } else if (stage === 1) {
+          talk(`Now stack layers until the case is full. It's ${h} inches tall.`);
+          S.innerHTML = head + `<div style="margin-top:10px">${iso(l, w, h, (layers + 1) * B)}</div><div class="center" style="font-weight:800">${layers + 1} of ${h} layers</div>
+            ${layers + 1 < h ? `<div class="row"><button class="btn go" id="s">⬆️ Stack a layer</button></div>` : `<div class="probline">${h} layers × ${B} cubes = ?</div><div id="p"></div>`}`;
+          const sb = $("s"); if (sb) sb.onclick = () => { layers++; go(); };
+          if (layers + 1 === h) pad($("p"), { onEnter: (v) => { if (v === V) { stage = 2; talk(`Yes! ${h} layers × ${B} cubes = ${V} cubes.`); return pause(2400, go); } return v === B ? "That's just ONE layer. How many layers are there?" : v === l + w + h ? "Adding the sides doesn't count the cubes. Layers × cubes in each layer." : `${h} layers, ${B} cubes in each layer: ${h} × ${B}.`; } });
+        } else {
+          talk(`${V} cubes fill the case. Each one is a CUBIC inch. So the volume is ${V}… what unit?`);
+          S.innerHTML = head + `<div style="margin-top:10px">${iso(l, w, h, V)}</div><div class="q">The volume is ${V}…</div><div id="c"></div>`;
+          choose($("c"), ["inches", "square inches", "cubic inches"], "cubic inches", (o) => o === "inches" ? "Inches measure a LENGTH — like the fence around the pool. The case is filled, like the pool's water." : "Square inches measure a FLAT surface — like the pool cover. A case has height too, like the pool's water.", () => next(2600), `Yes! ${V} cubic inches. Volume counts cubes, so it's always in CUBIC units.`);
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "formula") {
+      const [l, w, h] = CASE, B = l * w, V = B * h;
+      talk("Counting layers IS multiplying. Write the formula with your case's numbers — tap a tile, then a spot.");
+      S.innerHTML = `<div class="order"><span class="big" style="font-size:20px">Your case: ${l} in × ${w} in × ${h} in = ${V} cubic inches</span></div><div class="instr">Volume = length × width × height</div><div id="eq"></div>`;
+      eqBuild($("eq"), { slots: ["V =", "slot", "×", "slot", "×", "slot", "=", "slot"].map(x => x === "V =" ? "V =" : x), tiles: [{ k: "l", html: l }, { k: "w", html: w }, { k: "h", html: h }, { k: "v", html: V }, { k: "p", html: l + w + h }, { k: "b", html: B }],
+        check: (s) => { const nums = s.slice(0, 3).map(k => ({ l, w, h }[k])); return s[3] === "v" && nums.every(x => x !== undefined) && new Set(s.slice(0, 3)).size === 3; },
+        hint: (s) => s.includes("p") ? `${l + w + h} is the sides ADDED. Volume multiplies them.` : s[3] !== "v" ? "The answer goes after the last equal sign: the number of cubes you counted." : "Use each measurement once: length, width, height.",
+        onRight: () => { talk(`Yes! V = ${l} × ${w} × ${h} = ${V} cubic inches. And ${l} × ${w} is your base, ${B} — so it's also V = ${B} × ${h}. Same formula, two ways to write it.`); next(3000); } });
+      return;
+    }
+
+    if (job === "two") {
+      const O = [["2 × 3 × 4", true], ["2 × 2 × 6", true], ["3 × 3 × 3", false], ["1 × 4 × 5", false], ["2 × 2 × 5", false]], pick = new Set();
+      talk(`The jewelry pieces need small cases that hold exactly 24 cubic inches. Pick TWO cases that work. Use your scratch paper!`);
+      const draw = (msg) => {
+        S.innerHTML = `<div class="order"><span class="big" style="font-size:20px">💍 Pick TWO cases with a volume of exactly 24 cubic inches</span></div>
+          <div class="row">${O.map(([t], i) => `<button class="choice${pick.has(i) ? " right" : ""}" data-i="${i}" style="font-size:22px">${t} in</button>`).join("")}</div>
+          <div class="row"><button class="btn go" id="chk" ${pick.size === 2 ? "" : "disabled"}>Check my TWO</button></div><div class="fb no">${msg || ""}</div>`;
+        S.querySelectorAll(".choice").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (pick.has(i)) pick.delete(i); else if (pick.size < 2) pick.add(i); draw(); });
+        $("chk").onclick = () => {
+          const bad = [...pick].find(i => !O[i][1]);
+          if (bad === undefined) { talk("Yes! 2 × 3 × 4 = 24 and 2 × 2 × 6 = 24. Different shapes, same volume."); return next(2800); }
+          const vals = { 2: 27, 3: 20, 4: 20 }, m = `Check ${O[bad][0]}: that's ${vals[bad]} cubic inches, not 24.`; pick.delete(bad); talk(m); draw(m);
+        };
+      };
+      draw(); return;
+    }
+
+    if (job === "bh") {
+      talk(`Sometimes you only know the base. The case for ${PIECES[0]} has a base of 15 square inches and is 6 inches tall. Use Volume = Base × height.`);
+      S.innerHTML = `<div class="order" style="flex-direction:column;gap:4px"><span class="big" style="font-size:19px">📦 The case for ${PIECES[0]}: base = 15 square inches, height = 6 inches.</span><span style="font-weight:800">What's its volume?</span></div>
+        <div style="margin-top:10px">${iso(5, 3, 6, 15)}</div><div class="instr">V = B × h — the base is 15 cubes, and there are 6 layers.</div><div class="probline">V = 15 × 6 = ?</div><div id="p"></div>`;
+      pad($("p"), { onEnter: (v) => { if (v === 90) { talk("Yes! 15 × 6 = 90 cubic inches. 6 layers of 15."); return next(2600); } return v === 21 ? "That's 15 + 6. Volume multiplies: 6 layers of 15 cubes." : "6 layers, 15 cubes in each layer: 15 × 6."; } });
+      return;
+    }
+
+    if (job === "reverse") {
+      talk(`Backwards puzzle! The case for ${PIECES[1]} holds 60 cubic inches. Its base is 4 inches long and 3 inches wide. How tall is it?`);
+      S.innerHTML = `<div class="order" style="flex-direction:column;gap:4px"><span class="big" style="font-size:19px">📦 Volume = 60 cubic inches · base = 4 in × 3 in</span><span style="font-weight:800">How tall is the case?</span></div>
+        <div class="instr">4 × 3 × ? = 60</div><div class="probline">height = ? in</div><div id="p"></div>`;
+      pad($("p"), { onEnter: (v) => { if (v === 5) { talk("Yes! The base is 4 × 3 = 12 cubes, and 12 × 5 = 60. So the case is 5 inches tall."); return next(2800); } return v === 53 ? "That subtracted. Volume multiplies — find the base first (4 × 3), then: base × ? = 60." : "Find the base first: 4 × 3. Then what times the base makes 60?"; } });
+      return;
+    }
+
+    if (job === "ollie") {
+      let stage = 0;
+      const go = () => {
+        if (stage === 0) {
+          talk(`Ollie figured out the case for ${PIECES[2]}. The glass company says his number is way too small.`);
+          S.innerHTML = `<div class="stage2" style="margin-top:0"><div class="box center">${iso(5, 3, 4, 60, { size: 20 })}<div style="font-weight:800">5 in × 3 in × 4 in</div></div><div class="check" style="margin-top:0"><div style="font-weight:800">🧑🏼 Ollie's order:</div><div style="font-weight:800;font-size:20px;margin-top:6px">"Volume = 5 + 3 + 4 = 12 cubic inches."</div></div></div>
+            <div class="q">What did Ollie do wrong?</div><div id="c"></div>`;
+          choose($("c"), ["He ADDED — volume multiplies length × width × height", "He used the wrong units", "Nothing — it's right"], "He ADDED — volume multiplies length × width × height", (o) => o.startsWith("Nothing") ? "Just the bottom layer has 5 × 3 = 15 cubes — already more than 12!" : "The units are right. Look at the operation.", () => { stage = 1; pause(2400, go); }, "Right — adding the sides doesn't count the cubes inside.");
+        } else {
+          talk("Fix Ollie's order.");
+          S.innerHTML = `<div class="probline">V = 5 × 3 × 4 = ?</div><div id="p"></div>`;
+          pad($("p"), { onEnter: (v) => { if (v === 60) { talk("Yes! 5 × 3 × 4 = 60 cubic inches — not 12. Ollie's order is fixed."); return next(2600); } return v === 12 ? "That's Ollie's mistake." : "Base first: 5 × 3 = 15. Then 15 × 4."; } });
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "team") {
+      const C = [
+        { who: "👩🏽‍🦱 Fatima", what: `the case for ${PIECES[0]}`, line: "V = 2 × 5 × 3 = 30 cubic inches", ok: true },
+        { who: "👦🏽 Diego", what: "a 3-inch cube case", dims: [3, 3, 3], line: "I counted the cubes I could see: 19 cubic inches", ok: false, ans: 27, hint: "Some cubes are hidden inside and behind! Use the formula: 3 × 3 × 3." },
+        { who: "👧🏻 Ruby", what: `the case for ${PIECES[1]}`, line: "Base = 12 square inches · V = 12 × 4 = 48 cubic inches", ok: true, odd: true },
+      ];
+      let n = 0;
+      talk("Last job: check the team's case orders. Right, or wrong?");
+      const go = () => {
+        if (n >= C.length) { talk("Every case order checked. The display cases are ready!"); return next(2600); }
+        const c = C[n];
+        S.innerHTML = `<div class="check"><div style="font-weight:800">${c.who}'s order for ${c.what} <span style="color:var(--sub);font-size:14px">(${n + 1} of ${C.length})</span></div>${c.dims ? `<div id="dv" style="margin-top:6px"></div>` : ""}<div style="font-weight:800;font-size:21px;margin:10px 0">${c.line}</div><div id="c1"></div><div id="c2"></div></div>`;
+        if (c.dims) { let split = false; const dv = () => {
+            $("dv").innerHTML = `${split ? `<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">${[0, 1, 2].map(z => `<div class="center"><div id="dz${z}"></div><div style="font-weight:800">layer ${z + 1}</div></div>`).join("")}</div>` : `<div id="dz"></div>`}<div class="row"><button class="btn ghost" id="dl">⟲ Spin</button><button class="btn ghost" id="dr">Spin ⟳</button><button class="btn ghost" id="ds">${split ? "🧱 Put it back together" : "🧱 Split into layers"}</button></div>`;
+            const spins = split ? [0, 1, 2].map(z => spinner($("dz" + z), (th) => iso3d(3, 3, 3, (z + 1) * 9, { theta: th, size: 20, start: z * 9 }))) : [spinner($("dz"), (th) => iso3d(3, 3, 3, 27, { theta: th, size: 30 }))];
+            $("dl").onclick = () => spins.forEach(f => f(-1)); $("dr").onclick = () => spins.forEach(f => f(1)); $("ds").onclick = () => { split = !split; dv(); }; }; dv(); }
+        choose($("c1"), ["✓ Right", "🔧 Wrong"], c.ok ? "✓ Right" : "🔧 Wrong", c.odd ? "Ruby used the other form: V = Base × height. 12 × 4 = 48. Is that right?" : c.ok ? "Check it: 2 × 5 = 10, then 10 × 3." : "Spin it, or split it into layers. Can you see EVERY cube from the outside? What about the one in the very middle?",
+          () => { if (c.ok) { n++; return pause(1800, go); } $("c2").innerHTML = `<div class="q" style="font-size:17px">What's the real volume?</div><div id="p"></div>`; pad($("c2").querySelector("#p"), { onEnter: (v) => { if (v === c.ans) { talk("Yes! 3 × 3 × 3 = 27 cubic inches. 8 cubes were hiding where Diego couldn't see them — and the one in the very center can't be seen from ANY side. That's why we count layers instead of looking."); n++; pause(2600, go); return; } return c.hint; } }); },
+          c.ok ? (c.odd ? "Right! Base × height works just like length × width × height — the base is already length × width." : "Right — 2 × 5 × 3 = 30.") : "Right — something's off.");
+      };
+      go(); return;
+    }
+
+    window.museumPost && window.museumPost({ type: "done" });
+    const [l, w, h] = CASE;
+    talk("The display cases are built! Next: payday for the team.");
+    S.innerHTML = `<div class="box" style="max-width:560px;margin:0 auto"><h3>📦 "${EXH}" display cases</h3><div class="center">${iso(l, w, h, l * w * h, { size: 18 })}</div><div style="font-weight:800;line-height:1.9">${TH.starEm} The ${TH.star}'s case: ${l} × ${w} × ${h} = <span style="color:#127A4A">${l * w * h} cubic inches</span><br>📦 ${PIECES[0]}: <span style="color:#127A4A">90 cubic inches</span><br>📦 ${PIECES[1]}: <span style="color:#127A4A">60 cubic inches</span></div></div>`;
+  }
+  talk("Unpacking the glass cases…");
+  setTimeout(render, 1100);
+})();
+</script>
+</body>
+</html>

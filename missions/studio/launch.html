@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Studio — Launch Day</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: dark;
+  --neb:#6832F6; --orbit:#22D3EE; --star:#FFD93D; --solar:#FF8A3D; --mag:#FF5ACD; --mint:#7CFBB2;
+  --cloud:#F5F8FF; --lilac:#EEF0FF; --ink:#141A33; --sub:#4B5580; --ok:#127A4A; --no:#B3281F; --accent:#FF8A3D;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ color-scheme:light; } }
+:root[data-theme="light"]{ color-scheme:light; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+*{ box-sizing:border-box; }
+body{ margin:0; min-height:100%; background:radial-gradient(1200px 600px at 20% -10%,#2D3B78 0%,#0B1026 55%,#050A1A 100%); color:#E8ECFF; font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:960px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:#fff; line-height:1.05; }
+h1 span{ color:var(--accent); }
+.sub{ font-weight:800; color:#AEB8E8; margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.steps{ display:flex; gap:6px; margin:8px 0 12px; }
+.dot{ width:16px; height:16px; border-radius:50%; background:#2D3768; } .dot.now{ background:var(--star); outline:3px solid var(--accent); } .dot.done{ background:var(--mint); }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.bubble{ position:relative; flex:1; background:var(--cloud); color:var(--ink); border-radius:18px; padding:12px 16px; font-weight:700; font-size:18px; line-height:1.45; }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--cloud); transform:rotate(45deg); }
+.speak{ border:none; background:var(--lilac); color:#3B2BA0; border-radius:999px; padding:5px 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; margin-top:6px; }
+.panel{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:16px; }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--lilac); color:#3B2BA0; } .btn.dark{ background:#2D3768; color:#fff; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.fb{ font-weight:800; font-size:16px; min-height:22px; margin-top:8px; text-align:center; } .fb.ok{ color:var(--ok); } .fb.no{ color:var(--no); }
+.center{ text-align:center; }
+.q{ font-weight:800; font-size:19px; text-align:center; margin-top:12px; }
+.order{ display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap; background:#fff; border:3px solid #D7DCF5; border-radius:18px; padding:12px 16px; }
+.order .em{ font-size:44px; } .order .big{ font-family:'Baloo 2'; font-weight:800; font-size:30px; }
+.stage2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px; } @media (max-width:760px){ .stage2{ grid-template-columns:1fr; } }
+.box{ background:#fff; border:3px solid #D7DCF5; border-radius:18px; padding:12px; }
+.box h3{ margin:0 0 6px; font-size:17px; } .box.locked{ opacity:.45; }
+.entry{ display:flex; align-items:center; justify-content:center; gap:8px; }
+.screen{ font-family:'Baloo 2'; font-size:34px; font-weight:800; min-width:170px; height:58px; border-radius:14px; background:var(--lilac); border:3px solid #D7DCF5; display:flex; align-items:center; justify-content:center; color:var(--neb); padding:0 12px; }
+.numpad{ display:inline-grid; grid-template-columns:repeat(5,50px); gap:6px; margin-top:8px; }
+.key{ height:46px; border:none; border-radius:12px; background:var(--lilac); font-family:'Baloo 2'; font-size:22px; font-weight:800; cursor:pointer; color:var(--ink); }
+.key.wide{ grid-column:span 2; } .key.go{ background:var(--neb); color:#fff; }
+.key:focus-visible{ outline:3px solid var(--neb); }
+.area{ border-collapse:collapse; margin:0 auto; }
+.area th{ font-family:'Baloo 2'; font-weight:800; font-size:22px; color:var(--sub); padding:4px 10px; }
+.area td{ border:3px solid #6832F6; padding:0; }
+.cellbtn{ display:block; min-width:110px; height:64px; border:none; background:#F4F0FF; font-family:'Baloo 2'; font-weight:800; font-size:24px; color:var(--neb); cursor:pointer; }
+.cellbtn.sel{ background:#FFF7DB; outline:3px solid var(--star); outline-offset:-3px; } .cellbtn.done{ background:#DDF6E8; color:var(--ok); }
+.cellbtn:focus-visible{ outline:3px solid var(--neb); outline-offset:-3px; }
+.work3{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; } @media (max-width:760px){ .work3{ grid-template-columns:1fr; } }
+.wcard{ background:#fff; border:3px solid #D7DCF5; border-radius:16px; padding:10px; cursor:pointer; font-family:inherit; color:var(--ink); text-align:center; }
+.wcard.sel{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.2); } .wcard.right{ border-color:#2FB673; background:#F1FBF5; } .wcard.wrong{ border-color:var(--no); background:#FFF3F1; }
+.wcard:focus-visible{ outline:4px solid var(--neb); }
+.mono{ font-family:'Baloo 2'; font-weight:800; font-size:22px; line-height:1.15; text-align:right; display:inline-block; }
+.mono .ln{ border-top:3px solid var(--ink); }
+.chunks{ display:grid; grid-template-columns:auto auto auto; gap:4px 16px; font-family:'Baloo 2'; font-weight:800; font-size:22px; justify-content:center; }
+.chunks .neg{ color:var(--no); } .chunks .grp{ color:var(--neb); }
+.choice{ border:3px solid #D7DCF5; background:#fff; border-radius:14px; padding:9px 16px; font-family:'Baloo 2','Nunito',sans-serif; font-size:20px; font-weight:800; color:var(--ink); cursor:pointer; }
+.choice:focus-visible{ outline:4px solid var(--neb); outline-offset:2px; }
+.choice.right{ border-color:#2FB673; background:#DDF6E8; } .choice.wrong{ border-color:var(--no); background:#FDE4E1; }
+.choice.sel{ border-color:var(--neb); background:#EEE7FF; }
+.help-card{ position:fixed; inset:0; background:rgba(5,10,26,.7); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:18px; max-width:600px; width:100%; }
+.board{ background:rgba(255,255,255,.06); border:2px solid #2D3768; border-radius:16px; padding:10px 12px; margin-bottom:12px; }
+.board .lst{ display:flex; gap:6px; flex-wrap:wrap; }
+.board .st{ display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; color:#AEB8E8; background:#141C40; }
+.board .st.done{ color:#7CFBB2; } .board .st.now{ background:var(--neb); color:#fff; }
+.board .what{ margin-top:8px; font-weight:700; font-size:15px; color:#E8ECFF; }
+.board .what b{ color:var(--star); }
+.expr{ display:flex; flex-wrap:wrap; gap:4px; justify-content:center; align-items:center; font-family:'Baloo 2'; font-weight:800; font-size:34px; background:#fff; border:3px solid #D7DCF5; border-radius:18px; padding:12px; min-height:76px; }
+.tok{ padding:0 4px; } .tok.grp{ color:#B65B12; } .tok.brk{ color:#C2185B; }
+.opbtn{ border:none; background:var(--lilac); color:var(--neb); border-radius:12px; font-family:'Baloo 2'; font-weight:800; font-size:30px; min-width:46px; height:52px; cursor:pointer; }
+.opbtn:hover{ background:#E2D9FF; } .opbtn.bad{ background:#FDE4E1; color:var(--no); } .opbtn:focus-visible{ outline:3px solid var(--neb); }
+.hist{ font-family:'Baloo 2'; font-weight:800; font-size:20px; color:var(--sub); text-align:center; line-height:1.5; margin-top:8px; }
+.slotp{ border:2px dashed #B9AEEA; background:#F7F4FF; border-radius:10px; min-width:26px; height:46px; cursor:pointer; font-family:'Baloo 2'; font-size:30px; font-weight:800; color:#B65B12; }
+.slotp.on{ border-style:solid; border-color:#B65B12; background:#FFF4EA; }
+.tiles{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:10px; }
+.tile{ border:none; border-radius:12px; min-width:48px; height:50px; padding:0 12px; font-family:'Baloo 2'; font-weight:800; font-size:24px; cursor:pointer; background:var(--lilac); color:var(--ink); }
+.tile.var{ background:#FFF4D6; color:#8A5A00; } .tile.grp{ background:#FFE9DA; color:#B65B12; } .tile.op{ background:#EDE7FF; color:var(--neb); }
+.tile:focus-visible{ outline:3px solid var(--neb); }
+.build{ display:flex; flex-wrap:wrap; gap:4px; justify-content:center; align-items:center; min-height:70px; font-family:'Baloo 2'; font-weight:800; font-size:30px; background:#fff; border:3px dashed #B9AEEA; border-radius:16px; padding:10px; }
+.build .v{ color:#8A5A00; } .build .g{ color:#B65B12; } .build .o{ color:var(--neb); }
+.rcard{ border:3px solid #D7DCF5; background:#fff; border-radius:16px; padding:12px 14px; text-align:left; cursor:pointer; font-family:inherit; color:var(--ink); }
+.rcard.on{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.2); } .rcard b{ font-size:17px; } .rcard:focus-visible{ outline:4px solid var(--neb); }
+.demo{ display:grid; grid-template-columns:1fr 1fr; gap:14px; } @media (max-width:700px){ .demo{ grid-template-columns:1fr; } }
+.check{ border:3px solid #D7DCF5; background:#fff; border-radius:16px; padding:12px; margin-top:10px; }
+.check.ok{ border-color:#2FB673; background:#F1FBF5; } .check.fix{ border-color:var(--solar); background:#FFF4EA; }
+.tbl{ border-collapse:collapse; margin:0 auto; font-weight:800; font-size:18px; }
+.tbl th, .tbl td{ border:2px solid #D7DCF5; padding:6px 12px; text-align:center; background:#fff; min-width:54px; }
+.tbl th{ background:var(--lilac); } .tbl td.done{ background:#DDF6E8; color:#127A4A; } .tbl td.cur{ background:#FFF7DB; outline:3px solid var(--star); outline-offset:-3px; }
+.gbox{ background:#0F1636; border-radius:16px; padding:8px; display:inline-block; }
+.gbox svg{ display:block; max-width:100%; height:auto; touch-action:none; }
+.nudge{ display:flex; flex-direction:column; gap:6px; }
+.nudge button{ width:54px; height:44px; border:none; border-radius:12px; background:var(--lilac); font-size:22px; font-weight:800; cursor:pointer; color:var(--ink); }
+.arr{ display:inline-grid; gap:6px; background:#0F1636; padding:12px; border-radius:14px; }
+.arr .d{ width:22px; height:22px; border-radius:50%; background:#7CFBB2; display:flex; align-items:center; justify-content:center; font-size:13px; }
+.arr.bad .d.last{ background:#FF8A3D; } .arr.line .d{ background:#22D3EE; }
+.stepper{ display:inline-flex; align-items:center; gap:8px; background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:6px 10px; font-weight:800; }
+.stepper button{ width:42px; height:42px; border-radius:10px; border:none; background:var(--lilac); font-size:22px; font-weight:800; cursor:pointer; color:var(--ink); }
+.stepper .v{ font-family:'Baloo 2'; font-size:28px; min-width:30px; text-align:center; }
+.bugcard{ border:3px solid #FFB4A8; background:#FFF4F2; border-radius:16px; padding:12px 14px; }
+.bugcard h3{ margin:0 0 4px; color:#B3281F; }
+.chip{ display:inline-block; border-radius:999px; padding:4px 12px; font-weight:800; font-size:14px; margin:2px; }
+.chip.p{ background:#E6FBFF; color:#0E7490; } .chip.c{ background:#E2F6EA; color:#127A4A; } .chip.u{ background:var(--lilac); color:var(--sub); }
+.cl{ display:grid; gap:8px; }
+.cli{ display:flex; align-items:center; gap:10px; background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:10px 14px; font-weight:800; }
+.cli.done{ border-color:#2FB673; background:#F1FBF5; } .cli.now{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.15); }
+.cli .ic{ font-size:26px; } .cli .st{ margin-left:auto; font-size:14px; }
+.slot{ width:56px; height:52px; border-radius:12px; border:3px solid #D7DCF5; background:#fff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; color:var(--neb); font-family:'Baloo 2'; font-weight:800; font-size:28px; }
+.slot.on{ border-color:var(--neb); box-shadow:0 0 0 3px rgba(104,50,246,.2); }
+.pair{ display:inline-flex; align-items:center; gap:4px; font-family:'Baloo 2'; font-size:30px; font-weight:800; }
+.gridbox{ background:#0F1636; border-radius:16px; padding:8px; display:inline-block; } .gridbox svg{ display:block; max-width:100%; height:auto; }
+.poster{ border-radius:22px; padding:22px; color:#fff; background:linear-gradient(150deg,#2D3B78,#6832F6 55%,#FF5ACD); text-align:center; }
+.poster h2{ font-family:'Baloo 2'; font-size:44px; margin:4px 0; line-height:1; }
+.poster .rule{ display:inline-block; background:rgba(255,255,255,.15); border-radius:12px; padding:6px 12px; font-family:'Baloo 2'; font-weight:800; font-size:20px; margin:4px; }
+.bigbtn{ font-family:'Baloo 2'; font-weight:800; font-size:30px; padding:18px 40px; border-radius:999px; border:none; background:linear-gradient(90deg,#FF8A3D,#FF5ACD); color:#fff; cursor:pointer; box-shadow:0 8px 24px rgba(255,90,205,.4); }
+.probline{ font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:30px; text-align:center; margin:16px 0 14px; color:var(--ink); }
+.instr{ font-weight:800; font-size:20px; text-align:center; color:#3B2BA0; background:#EEE7FF; border:2px solid #C9B8FF; border-radius:14px; padding:10px 14px; margin:14px auto 0; max-width:640px; }
+.talk > svg{ flex:none; background:#E8ECFF; border:2px solid #AEB8E8; border-radius:18px; padding:3px; }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>🚀 Launch <span>Day</span></h1><div class="sub">Game Studio · Turbo Rush 🏎️</div></div>
+    <button class="btn dark help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="66" height="80" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M14 82 Q12 56 35 54 Q58 56 56 82 Z" fill="#6832F6"/><rect x="29" y="46" width="12" height="10" fill="#B07A57"/>
+      <circle cx="35" cy="36" r="16" fill="#B07A57"/><path d="M18 34 Q16 12 35 12 Q54 12 52 34 Q48 22 35 22 Q22 22 18 34Z" fill="#1C2444"/>
+      <rect x="15" y="30" width="6" height="12" rx="3" fill="#22D3EE"/><rect x="49" y="30" width="6" height="12" rx="3" fill="#22D3EE"/><path d="M18 30 Q35 4 52 30" stroke="#22D3EE" stroke-width="3" fill="none"/>
+      <circle cx="29" cy="38" r="2.4" fill="#141A33"/><circle cx="41" cy="38" r="2.4" fill="#141A33"/><path d="M29 44 Q35 49 41 44" stroke="#5A2E1E" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--neb)">Field briefing: everything you built</div>
+    <p style="font-weight:700;font-size:17px;line-height:1.55;margin:8px 0">🗺️ Ordered pairs: (x, y) — right first, then up.<br>🌍 Ballpark first, then exact. Area model: break numbers into parts.<br>🧮 Grouping first → × and ÷ left to right → + and − left to right.<br>📈 Multiplying rule y = 6x: put the level in for x.<br>🐞 Undo with the opposite operation, then plug it back in to check.</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+
+<script>try{var __h=location.hash.slice(1);window.STUDIO=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.STUDIO={};}</script><script>
+(function(){
+  var D = window.STUDIO || {};
+  var GEN = {
+    racing:  { genre: "Racing game", em: "🏎️", title: "Turbo Rush", stat: "top speed", icon: "⚡", item: "⚡", items: "boost pads", tree: "trackside trees", prize: ["trophy podium", "🏆", 5, 5] },
+    farm:    { genre: "Cozy farm game", em: "🌻", title: "Harvest Hollow", stat: "harvest size", icon: "🥕", item: "🥕", items: "carrot patches", tree: "apple trees", prize: ["golden egg", "🥚", 9, 9] },
+    mystery: { genre: "Mystery adventure", em: "🕵️", title: "The Clocktower Case", stat: "flashlight power", icon: "🔦", item: "🔎", items: "clues", tree: "garden hedges", prize: ["secret map", "🗺️", 8, 9] },
+    rhythm:  { genre: "Rhythm game", em: "🎵", title: "Beat Blast", stat: "combo meter", icon: "🎵", item: "💡", items: "spotlights", tree: "potted palms", prize: ["gold record", "📀", 5, 9] },
+  };
+  var g = GEN[D.genre] || GEN.racing, title = D.title || g.title;
+  window.studioV = { title: title, em: g.em, genre: g.genre, stat: g.stat, Stat: g.stat[0].toUpperCase() + g.stat.slice(1), icon: g.icon, item: g.item, items: g.items, tree: g.tree };
+  var SCORE = {
+    A: { words: "Triple the coins, then add a 20-point starter bonus.", T: [3, "*", "c", "+", 20] },
+    B: { words: "Add a 20-point starter bonus to the coins, then split it evenly between 2 teammates.", T: ["(", "c", "+", 20, ")", "/", 2] },
+    C: { words: "Add the coins and stars, triple that, add a 20-point starter — and double everything if you finished without crashing.", T: [2, "*", "[", 3, "*", "(", "c", "+", "s", ")", "+", 20, "]"] },
+  };
+  var sc = SCORE[D.scoreK] || SCORE.C, T = D.scoreT || sc.T;
+  var SYMS = { "*": "×", "/": "÷", "+": "+", "-": "−", c: "coins", s: "stars" };
+  var GROW = { A: ["adding", 6, "y = x + 6"], B: ["multiplying", 6, "y = 6x"], C: ["multiplying", 3, "y = 3x"] }, gr = GROW[D.growK] || GROW.B;
+  window.studioME = { title: title, em: g.em, genre: g.genre, stat: g.stat, prize: g.prize[0], trophyEm: g.prize[1], trophy: [g.prize[2], g.prize[3]],
+    scoreWords: sc.words, scoreT: T, scoreShow: T.map(function(t){ return SYMS[t] || t; }).join(" ").replace(/\( /g, "(").replace(/ \)/g, ")").replace(/\[ /g, "[").replace(/ \]/g, "]"),
+    growKind: gr[0], grow: gr[1], growShow: gr[2], coins: D.coins || 245 };
+
+  var css = document.createElement("style"); css.textContent = ".okbanner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,10,26,.35);z-index:30}.okbanner .card{background:#127A4A;color:#fff;border-radius:24px;padding:22px 36px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3);animation:okpop .25s ease-out;min-width:260px;font-family:Nunito,system-ui,sans-serif}.okbanner .t{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:40px;line-height:1}.okbanner .s{font-weight:800;font-size:16px;margin-top:4px;opacity:.9}.okbanner .b2{height:8px;background:rgba(255,255,255,.3);border-radius:99px;margin-top:12px;overflow:hidden}.okbanner .b2 i{display:block;height:100%;width:0;background:#7CFBB2;animation:okfill linear forwards}@keyframes okpop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}@keyframes okfill{to{width:100%}}"; document.head.appendChild(css);
+  window.pause = function(ms, cb, big){ var sy = document.getElementById("say"); var said = (sy && sy.textContent || "").trim(); var msg = said && !/…$/.test(said) ? said : (big ? "Next step coming up…" : "Nice work — moving on…"); var t = Math.max(ms, Math.min(6000, 1400 + msg.length * 38)); var el = document.createElement("div"); el.className = "okbanner"; el.innerHTML = '<div class="card"><div class="t">' + (big ? "✓ Step complete!" : "✓ Correct!") + '</div><div class="s" style="font-size:19px;max-width:520px;line-height:1.4;margin:8px auto 0">' + msg + '</div><div class="b2"><i style="animation-duration:' + (t - 150) + 'ms"></i></div></div>'; document.body.appendChild(el); setTimeout(function(){ el.remove(); window.__lastBanner = Date.now(); cb(); }, t); };
+  window.studioPost = function(m){ try { m.__studio = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  // log each station job once it's finished: first try = no wrong answers anywhere in that job
+  var cur = null, miss = 0, seen = new WeakMap();
+  Object.defineProperty(window, "__job", { configurable: true, get: function(){ return cur; }, set: function(v){
+    if (v === cur) return;
+    if (cur) window.studioPost({ type: "log", job: cur, ok: miss === 0 });
+    cur = v; miss = 0;
+    if (v === "end") window.studioPost({ type: "done" });
+  } });
+  function check(el){
+    if (!el || !el.classList || !el.classList.contains("fb")) return;
+    var txt = (el.textContent || "").trim(), sig = el.className + "|" + txt;
+    if (!txt || seen.get(el) === sig) return; seen.set(el, sig);
+    if (el.classList.contains("no")) miss++;
+  }
+  function start(){
+    document.querySelectorAll(".sub").forEach(function(e){ if (/Game Studio ·/.test(e.textContent) && D.genre) e.textContent = "Game Studio · " + title + " " + g.em; });
+    new MutationObserver(function(ms){ ms.forEach(function(m){
+      if (m.type === "attributes") check(m.target);
+      else if (m.type === "characterData") check(m.target.parentElement);
+      m.addedNodes && m.addedNodes.forEach(function(n){ if (n.nodeType === 1) { check(n); n.querySelectorAll && n.querySelectorAll(".fb").forEach(check); } else check(n.parentElement); });
+    }); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"], characterData: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.studioPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const BOARD = [["🗺️", "Map the level"], ["🌍", "Build the world"], ["🧮", "Write the scoring rules"], ["📈", "Design leveling up"], ["🐞", "Fix the bugs"], ["🚀", "Launch day", "Every system you built gets one final test with real numbers. Then the world gets to play your game."]];
+  const CUR = 5;
+  $("board").innerHTML = `<div style="font-weight:800;font-size:13px;color:#AEB8E8;margin-bottom:6px">📋 PRODUCTION BOARD</div><div class="lst">${BOARD.map((b, i) => `<span class="st ${i < CUR ? "done" : i === CUR ? "now" : ""}">${i < CUR ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div><div class="what">Today's step: <b>${BOARD[CUR][1]}</b> — ${BOARD[CUR][2]}</div>`;
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} };
+  $("speak").onclick = () => read(say);
+  const HELP = "Ordered pairs: x first, right, then y, up. Ballpark first, then exact. Grouping first, then times and divide left to right, then plus and minus left to right. Multiplying rule y equals 6 x: put the level in for x. Undo with the opposite operation, then plug it back in to check.";
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+
+  /* everything he made in earlier stations (sample values here; the real build carries his choices) */
+  const ME = window.studioME;
+  const SYM = { "*": "×", "/": "÷", "+": "+", "-": "−" };
+  const fmt = (n) => n.toLocaleString("en-US");
+
+  function pad(box, { max = 5, onEnter }){
+    let v = "";
+    const draw = () => {
+      box.innerHTML = `<div class="entry"><div class="screen" aria-live="polite">${v ? fmt(+v) : "&nbsp;"}</div></div>
+        <div class="center"><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button class="key" data-d="${d}">${d}</button>`).join("")}<button class="key" data-d="del" aria-label="erase">⌫</button><button class="key wide go" data-d="ok">✓ Check</button></div></div>`;
+      box.querySelectorAll(".key").forEach(k => k.onclick = () => {
+        const d = k.dataset.d;
+        if (d === "del") { v = v.slice(0, -1); return draw(); }
+        if (d === "ok") { if (!v) return; if (onEnter(+v) === "clear") { v = ""; draw(); } return; }
+        if (v.length < max) { v = (v + d).replace(/^0+(\d)/, "$1"); draw(); }
+      });
+    };
+    draw();
+  }
+  /* pad that names the mistake */
+  const calc = (a, op, b) => op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : a / b;
+  const OPN = { "+": "adding", "-": "subtracting", "*": "multiplying", "/": "dividing" }, PAST = { "+": "added", "-": "subtracted", "*": "multiplied", "/": "divided" };
+  function smartPad(box, { a, op, b, onRight, undo }){
+    const ans = calc(a, op, b);
+    box.innerHTML = `<div class="sp"></div><div class="fb no spf"></div>`;
+    pad(box.querySelector(".sp"), { onEnter: (v) => {
+      if (v === ans) { onRight(v); return; }
+      const other = ["+", "-", "*", "/"].filter(o => o !== op).find(o => calc(a, o, b) === v);
+      const msg = other ? (undo ? `Check your operation — you ${PAST[other]}. To undo ${undo}, you need the opposite.` : `Check your operation — that's ${a} ${SYM[other]} ${b}, but this step is ${a} ${SYM[op]} ${b}.`) : Math.abs(v - ans) <= Math.max(10, ans * 0.15) ? `So close — check your ${OPN[op]}: ${a} ${SYM[op]} ${b}.` : "Read it again — are you using the right numbers?";
+      box.querySelector(".spf").textContent = msg; talk(msg); return "clear";
+    } });
+  }
+  function choose(box, opts, right, hint, onRight, yay){
+    box.innerHTML = `<div class="row">${opts.map(o => `<button class="choice" data-o="${o}">${o}</button>`).join("")}</div><div class="fb fbP"></div>`;
+    const fb = box.querySelector(".fbP");
+    box.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+      if (b.dataset.o === right) { b.classList.add("right"); fb.className = "fb fbP ok"; fb.textContent = "✓"; box.querySelectorAll(".choice").forEach(x => x.disabled = true); talk(yay); onRight(); }
+      else { b.classList.add("wrong"); fb.className = "fb fbP no"; fb.textContent = typeof hint === "function" ? hint(b.dataset.o) : hint; talk(fb.textContent); }
+    });
+  }
+  function pairEntry(box, ans, onRight, yay){
+    let v = ["", ""], f = 0;
+    const draw = (msg) => {
+      box.innerHTML = `<div class="center"><span class="pair">(<button class="slot${f === 0 ? " on" : ""}" data-f="0" aria-label="x">${v[0] || "x"}</button>,<button class="slot${f === 1 ? " on" : ""}" data-f="1" aria-label="y">${v[1] || "y"}</button>)</span>
+        <div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button class="key" data-d="${d}">${d}</button>`).join("")}</div></div>
+        <div class="row" style="margin-top:8px"><button class="btn ghost" id="pclr">Clear</button><button class="btn go" id="pok">Check</button></div></div><div class="fb no">${msg || ""}</div>`;
+      box.querySelectorAll(".slot").forEach(b => b.onclick = () => { f = +b.dataset.f; draw(); });
+      box.querySelectorAll(".key").forEach(k => k.onclick = () => { v[f] = (v[f] + k.dataset.d).slice(-2).replace(/^0(\d)/, "$1"); if (f === 0 && v[0].length) f = 1; draw(); });
+      box.querySelector("#pclr").onclick = () => { v = ["", ""]; f = 0; draw(); };
+      box.querySelector("#pok").onclick = () => {
+        const x = +v[0], y = +v[1];
+        if (x === ans[0] && y === ans[1]) { talk(yay); box.innerHTML = `<div class="center"><span class="pair" style="color:#127A4A">(${x}, ${y}) ✓</span></div>`; return onRight(); }
+        const m = x === ans[1] && y === ans[0] ? "Flipped! x comes first — how far RIGHT — then y, how far UP." : "Count from the origin: right first, then up.";
+        talk(m); v = ["", ""]; f = 0; draw(m);
+      };
+    };
+    draw();
+  }
+  /* small grid of his map */
+  const N = 10, GS = 34, GP = 34, gx = (x) => GP + x * GS, gy = (y) => GP + (N - y) * GS;
+  function mapSVG(marks, clickable){
+    let s = `<svg width="${GP * 2 + N * GS}" height="${GP * 2 + N * GS}" viewBox="0 0 ${GP * 2 + N * GS} ${GP * 2 + N * GS}"><rect x="${gx(0)}" y="${gy(10)}" width="${N * GS}" height="${N * GS}" fill="#1E5C2E"/><rect x="${gx(1)}" y="${gy(9)}" width="${gx(9) - gx(1)}" height="${gy(1) - gy(9)}" fill="none" stroke="#555B6E" stroke-width="24"/>`;
+    for (let i = 0; i <= N; i++) s += `<line x1="${gx(i)}" y1="${gy(0)}" x2="${gx(i)}" y2="${gy(N)}" stroke="rgba(255,255,255,.18)"/><line x1="${gx(0)}" y1="${gy(i)}" x2="${gx(N)}" y2="${gy(i)}" stroke="rgba(255,255,255,.18)"/><text x="${gx(i)}" y="${gy(0) + 20}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="14" fill="#AEB8E8">${i}</text><text x="${gx(0) - 14}" y="${gy(i) + 5}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="14" fill="#AEB8E8">${i}</text>`;
+    s += `<line x1="${gx(0)}" y1="${gy(0)}" x2="${gx(N)}" y2="${gy(0)}" stroke="#22D3EE" stroke-width="3"/><line x1="${gx(0)}" y1="${gy(0)}" x2="${gx(0)}" y2="${gy(N)}" stroke="#FF5ACD" stroke-width="3"/>`;
+    marks.forEach(m => s += `<circle cx="${gx(m[0])}" cy="${gy(m[1])}" r="13" fill="#141C40" stroke="#FFD93D" stroke-width="2"/><text x="${gx(m[0])}" y="${gy(m[1]) + 6}" text-anchor="middle" font-size="16">${m[2]}</text>`);
+    if (clickable) for (let x = 0; x <= N; x++) for (let y = 0; y <= N; y++) s += `<g class="pt" data-x="${x}" data-y="${y}" style="cursor:pointer"><circle cx="${gx(x)}" cy="${gy(y)}" r="11" fill="transparent"/></g>`;
+    return s + `</svg>`;
+  }
+
+  /* step-by-step solver for his scoring rule: tap the next operation, type its value */
+  const isOpen = (t) => t === "(" || t === "[", isClose = (t) => t === ")" || t === "]";
+  const nextOp = (T) => {
+    let best = -1, bd = -1, d = 0;
+    T.forEach((t, i) => { if (isOpen(t)) { d++; if (d > bd) { bd = d; best = i; } } else if (isClose(t)) d--; });
+    let lo = 0, hi = T.length;
+    if (best >= 0) { lo = best + 1; let dd = 0; for (let i = best + 1; i < T.length; i++) { if (isOpen(T[i])) dd++; if (isClose(T[i])) { if (dd === 0) { hi = i; break; } dd--; } } }
+    if (best >= 0 && hi - lo === 1) return { drop: [best, hi] };
+    for (const g of [["*", "/"], ["+", "-"]]) for (let i = lo; i < hi; i++) if (g.includes(T[i])) return { i };
+    return null;
+  };
+  function solver(box, T0, onDone){
+    let T = T0.slice(), pick = null; const hist = [];
+    const show = (T) => T.map(t => SYM[t] || t).join(" ");
+    const draw = () => {
+      let n = nextOp(T); while (n && n.drop) { T.splice(n.drop[1], 1); T.splice(n.drop[0], 1); n = nextOp(T); }
+      box.innerHTML = `<div class="hist">${hist.map((h, k) => `<div>${k ? "= " : ""}${h}</div>`).join("")}</div><div class="expr">${hist.length ? '<span class="tok" style="color:var(--sub)">=</span>' : ""}${T.map((t, i) => typeof t === "number" ? `<span class="tok">${t}</span>` : isOpen(t) || isClose(t) ? `<span class="tok grp">${t}</span>` : `<button class="opbtn" data-i="${i}">${SYM[t]}</button>`).join("")}</div><div id="sv"></div><div class="fb no" id="svf"></div>`;
+      if (!n) return onDone(T[0]);
+      if (pick === null) box.querySelector("#sv").innerHTML = `<div style="text-align:center;font-weight:700;color:var(--sub);margin-top:6px">👆 Tap the operation the computer does FIRST</div>`;
+      else { const a = T[pick - 1], op = T[pick], b = T[pick + 1]; box.querySelector("#sv").innerHTML = `<div class="probline">${a} ${SYM[op]} ${b} = ?</div><div id="svp"></div>`; smartPad(box.querySelector("#svp"), { a, op, b, onRight: (r) => { hist.push(show(T)); T.splice(pick - 1, 3, r); pick = null; talk(`${a} ${SYM[op]} ${b} = ${r}. What's next?`); draw(); } }); }
+      box.querySelectorAll(".opbtn").forEach(btn => btn.onclick = () => {
+        const i = +btn.dataset.i;
+        if (i === n.i) { pick = i; talk("Right one — work it out."); return draw(); }
+        const m = "Not that one yet — grouping first, then × and ÷, then + and −."; pick = null; draw(); box.querySelector("#svf").textContent = m; talk(m);
+      });
+    };
+    draw();
+  }
+
+  const CHECKS = [["🗺️", "Map"], ["🌍", "World"], ["🧮", "Scoring"], ["📈", "Leveling"], ["🐞", "Bugs"]];
+  const JOBS = ["intro", "map", "world", "scoring", "leveling", "bugs", "launch"];
+  let j = 0;
+  const steps = () => { window.__job = JOBS[j]; $("steps").innerHTML = JOBS.map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = (ms = 2600) => { if (ms < 900 || (window.__lastBanner && Date.now() - window.__lastBanner < 500)) { j++; return setTimeout(render, ms < 900 ? ms : 0); } pause(ms, () => { j++; render(); }, true); };
+  const checklist = (cur) => `<div class="cl">${CHECKS.map((c, i) => `<div class="cli${i < cur ? " done" : i === cur ? " now" : ""}"><span class="ic">${c[0]}</span>${c[1]} check<span class="st">${i < cur ? "✅ passed" : i === cur ? "🔎 testing…" : "⏳"}</span></div>`).join("")}</div>`;
+  const header = (k, title) => `<div class="order"><span class="em">${CHECKS[k][0]}</span><span class="big" style="font-size:20px">${title}</span></div>`;
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "intro") {
+      talk(`It's LAUNCH DAY for ${ME.title}! Before any game goes live, the team runs one last launch checklist. Every system you built gets a final test with real numbers from the first players. All five pass — the game launches.`);
+      S.innerHTML = `<div class="stage2" style="margin-top:0;align-items:start"><div>${checklist(-1)}</div>
+        <div class="box"><h3>${ME.em} ${ME.title}</h3><div style="font-weight:700;line-height:1.7">Genre: ${ME.genre}<br>Your scoring rule: <b>${ME.scoreShow}</b><br>Your growth rule: <b>${ME.growShow}</b></div></div></div>
+        <div class="row"><button class="btn go" id="go">🔎 Start the checklist</button></div>`;
+      $("go").onclick = () => next(300); return;
+    }
+
+    if (job === "map") {
+      let stage = 1;
+      const go = () => {
+        S.innerHTML = header(0, stage === 1 ? `The store page needs the ${ME.prize}'s location` : "Day-one update: a secret coin") + `<div class="stage2"><div class="center"><div class="gridbox" id="gm">${mapSVG(stage === 1 ? [[...ME.trophy, ME.trophyEm]] : [[...ME.trophy, ME.trophyEm]], stage === 2)}</div></div><div id="side"></div></div>`;
+        if (stage === 1) {
+          talk(`The game store wants a "Find the ${ME.prize}!" tip on the ${ME.title} page. Type the ${ME.prize}'s ordered pair.`);
+          $("side").innerHTML = `<div class="q" style="margin-top:0">Where is the ${ME.prize} ${ME.trophyEm}?</div><div id="pe"></div>`;
+          pairEntry($("pe"), ME.trophy, () => { stage = 2; pause(1800, go); }, `(${ME.trophy[0]}, ${ME.trophy[1]}) — store page updated.`);
+        } else {
+          talk("For launch day, we're hiding a secret coin on the map at (3, 7). Plot it.");
+          $("side").innerHTML = `<div class="q" style="margin-top:0">Plot the secret coin 🪙 at <span style="color:var(--neb)">(3, 7)</span></div><div class="fb no" id="mf"></div>`;
+          $("gm").querySelectorAll(".pt").forEach(g => g.onclick = () => {
+            const x = +g.dataset.x, y = +g.dataset.y;
+            if (x === 3 && y === 7) { $("gm").innerHTML = mapSVG([[...ME.trophy, ME.trophyEm], [3, 7, "🪙"]]); talk("Secret coin hidden. Map check passed!"); return next(2600); }
+            const m = x === 7 && y === 3 ? "Flipped! Right 3 first, then up 7." : `That's (${x}, ${y}). Right 3, then up 7.`; $("mf").textContent = m; talk(m);
+          });
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "world") {
+      const C = ME.coins, TOT = C * 15, low = C * 10, high = C * 20; let lo = null, hi = null, est = null;
+      const PA = String(C).split("").map((d, i, s) => +d * 10 ** (s.length - 1 - i)).filter(Boolean);
+      talk(`Day-one update: we're adding 3 bonus levels, so the game now has 15 levels. Each level still has your ${C} coins. How many coins in the whole game now? Trap it between a LOW and a HIGH estimate first.`);
+      S.innerHTML = header(1, `15 levels × ${C} coins each`) + `<div class="stage2"><div class="box" id="bp"></div><div class="box locked" id="ex"><h3>🧮 Step 2 · Exact</h3><div style="font-weight:700;color:var(--sub)">🔒 Estimate first.</div></div></div>`;
+      const est3 = () => {
+        if (lo === null) { $("bp").innerHTML = `<h3>🎯 Step 1 · Estimate</h3><div class="instr" style="font-size:17px;margin-top:4px">15 is more than 10. So ${C} × 10 is a LOW estimate.</div><div class="probline">Low: ${C} × 10 = ?</div><div id="bpp"></div>`; smartPad($("bpp"), { a: C, op: "*", b: 10, onRight: (v) => { lo = v; talk(`Low: ${fmt(v)}. Now the high one.`); est3(); } }); }
+        else if (hi === null) { $("bp").innerHTML = `<h3>🎯 Step 1 · Estimate</h3><div style="font-weight:800;color:#127A4A">Low: ${fmt(lo)} ✓</div><div class="instr" style="font-size:17px">15 is less than 20. So ${C} × 20 is a HIGH estimate. (Tip: double your low.)</div><div class="probline">High: ${C} × 20 = ?</div><div id="bpp"></div>`; smartPad($("bpp"), { a: C, op: "*", b: 20, onRight: (v) => { hi = v; talk(`High: ${fmt(v)}. Pick a number in between.`); est3(); } }); }
+        else {
+          $("bp").innerHTML = `<h3>🎯 Step 1 · Estimate</h3><div style="font-weight:800;color:#127A4A">Low: ${fmt(lo)} ✓ · High: ${fmt(hi)} ✓</div><div class="instr" style="font-size:17px">Pick any number between ${fmt(lo)} and ${fmt(hi)}.</div><div class="probline">My estimate: ?</div><div id="bpp"></div><div class="fb no" id="bpf"></div>`;
+          pad($("bpp"), { onEnter: (n) => { if (n > lo && n < hi) { est = n; $("bp").innerHTML = `<h3>🎯 Step 1 · Estimate</h3><div style="font-weight:800;line-height:1.6;color:#127A4A">Low: ${fmt(lo)}<br>My estimate: ${fmt(n)}<br>High: ${fmt(hi)}</div>`; exact(); return; } const m = `Pick a number BETWEEN ${fmt(lo)} and ${fmt(hi)}.`; $("bpf").textContent = m; talk(m); return "clear"; } });
+        }
+      };
+      const exact = () => {
+        $("ex").classList.remove("locked"); let k = 0; const got = [];
+        talk(`Now the exact total. Break ${C} into ${PA.join(" + ")}, multiply each part by 15, then add.`);
+        const step = () => {
+          if (k < PA.length) {
+            $("ex").innerHTML = `<h3>🧮 Step 2 · Exact</h3><div style="font-weight:800;font-size:18px;line-height:1.6">${PA.slice(0, k).map((p, q) => `<div>${p} × 15 = <span style="color:#127A4A">${fmt(got[q])}</span></div>`).join("")}</div><div class="probline">${PA[k]} × 15 = ?</div><div id="xp"></div>`;
+            smartPad($("xp"), { a: PA[k], op: "*", b: 15, onRight: (v) => { got.push(v); k++; step(); } });
+          } else {
+            const last = got[got.length - 1], rest = TOT - last;
+            $("ex").innerHTML = `<h3>🧮 Step 2 · Exact</h3><div style="font-weight:800;font-size:18px;line-height:1.6">${PA.map((p, q) => `<div>${p} × 15 = ${fmt(got[q])}</div>`).join("")}</div><div class="probline">${got.map(fmt).join(" + ")} = ?</div><div id="xp"></div>`;
+            smartPad($("xp"), { a: rest, op: "+", b: last, onRight: (v) => {
+              const W = 560, x = (n) => 70 + (n - lo) / (hi - lo) * (W - 140);
+              const mark = (n, lab, col, up) => `<line x1="${x(n)}" y1="44" x2="${x(n)}" y2="${up ? 26 : 62}" stroke="${col}" stroke-width="3"/><circle cx="${x(n)}" cy="44" r="7" fill="${col}"/><text x="${x(n)}" y="${up ? 18 : 80}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="14" fill="${col}">${lab}</text>`;
+              $("ex").innerHTML = `<h3>✅ It makes sense</h3><svg viewBox="0 0 ${W} 92" style="width:100%;height:auto"><line x1="70" y1="44" x2="${W - 70}" y2="44" stroke="#24204A" stroke-width="3"/>${mark(lo, `low ${fmt(lo)}`, "#5B6B8E", true)}${mark(hi, `high ${fmt(hi)}`, "#5B6B8E", true)}${mark(est, `estimate ${fmt(est)}`, "#B65B12", false)}${mark(TOT, `exact ${fmt(TOT)}`, "#127A4A", Math.abs(x(est) - x(TOT)) < 90)}</svg><div class="expr" style="background:#DDF6E8;border-color:#2FB673;margin-top:6px">${fmt(TOT)} coins ✓</div>`;
+              talk(`${fmt(TOT)} coins — right inside your trap. World check passed!`); next(3800);
+            } });
+          }
+        };
+        step();
+      };
+      est3(); return;
+    }
+
+    if (job === "scoring") {
+      const v = { c: 9, s: 4 };
+      talk(`The first real player just finished a level with 9 coins and 4 stars — and didn't crash! Run YOUR scoring rule to see how many level-up points they get.`);
+      S.innerHTML = header(2, "First player: 9 coins, 4 stars, no crash") + `<div class="center" style="font-weight:800;margin-top:8px">Your rule: ${ME.scoreShow}</div><div style="margin-top:10px" id="sv"></div>`;
+      solver($("sv"), ME.scoreT.map(t => t === "c" ? v.c : t === "s" ? v.s : t), (ans) => { talk(`${ans} level-up points! Your rule scored the very first player. Scoring check passed!`); $("sv").insertAdjacentHTML("beforeend", `<div class="center"><div class="expr" style="display:inline-flex;background:#DDF6E8;border-color:#2FB673">First player → ${ans} points ✓</div></div>`); next(3200); });
+      return;
+    }
+
+    if (job === "leveling") {
+      let stage = 1; const add = ME.growKind === "adding", g = ME.grow;
+      const go = () => {
+        if (stage === 1) {
+          talk(`A player just reached level 8! Your growth rule is ${ME.growShow}. What's their ${ME.stat} now?`);
+          S.innerHTML = header(3, `A player reached level 8 · rule ${ME.growShow}`) + `<div class="instr">Your rule is ${ME.growShow}. Put 8 in for x.</div><div class="probline">y = ${add ? `8 + ${g}` : `${g} × 8`} = ?</div><div id="p"></div>`;
+          smartPad($("p"), add ? { a: 8, op: "+", b: g, onRight: (v) => { talk(`${v} at level 8.`); stage = 2; pause(1800, go); } } : { a: g, op: "*", b: 8, onRight: (v) => { talk(`${v} at level 8.`); stage = 2; pause(1800, go); } });
+        } else {
+          const target = add ? 30 : 60, lvl = add ? target - g : target / g;
+          talk(`Players want to know: what level gets a ${ME.stat} of ${target}? Run your rule backwards.`);
+          S.innerHTML = header(3, `What level gets a ${ME.stat} of ${target}?`) + `<div class="instr">${add ? `What level + ${g} = ${target}? Undo the + ${g} by subtracting.` : `${g} × what level = ${target}? Undo the × ${g} by dividing.`}</div><div class="probline">${add ? `${target} − ${g}` : `${target} ÷ ${g}`} = ?</div><div id="p"></div>`;
+          smartPad($("p"), add ? { a: target, op: "-", b: g, undo: `adding ${g}`, onRight: (v) => { talk(`Level ${v}! Leveling check passed!`); next(2800); } } : { a: target, op: "/", b: g, undo: `multiplying by ${g}`, onRight: (v) => { talk(`Level ${v}! Leveling check passed!`); next(2800); } });
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "bugs") {
+      let st = 0;
+      const hist = ["x + 4 × 25 = 260"];
+      const story = `<div class="bugcard" style="padding:10px 14px"><h3>🐞 Launch-day bug: Nia's save file</h3><div style="font-weight:700;line-height:1.7"><b style="color:var(--neb)">x</b> stands for Nia's starting XP — it got erased!<br>⭐ She finished 4 races, earning 25 XP each.<br>🏁 She has 260 XP now.</div></div>`;
+      const show = (x) => { S.innerHTML = header(4, "One last bug report") + story + `<div class="hist" style="margin:8px 0 6px">${hist.map((h, k) => `<div>${k ? "→ " : ""}${h}</div>`).join("")}</div>${x}`; };
+      const one = () => {
+        if (st === 0) { talk("A bug came in during launch. Nia's starting XP got erased. Here's her equation. Step 1: the races. 4 × 25 = ?"); show(`<div class="probline">4 × 25 = ?</div><div id="p"></div>`); smartPad($("p"), { a: 4, op: "*", b: 25, onRight: () => { hist.push("x + 100 = 260"); st = 1; setTimeout(one, 500); } }); }
+        else if (st === 1) { talk("x + 100 = 260. How do we undo + 100?"); show(`<div class="q">How do we undo + 100?</div><div id="c"></div>`); choose($("c"), ["+ 100", "− 100", "÷ 100"], "− 100", "What's the opposite of adding?", () => { hist.push("x = 260 − 100"); st = 2; pause(1400, one); }, "Subtract! x = 260 − 100."); }
+        else if (st === 2) { talk("x = 260 − 100. Work it out."); show(`<div class="probline">x = 260 − 100 = ?</div><div id="p"></div>`); smartPad($("p"), { a: 260, op: "-", b: 100, undo: "adding 100", onRight: () => { hist.push("x = 160"); st = 3; setTimeout(one, 500); } }); }
+        else { talk("Check it: put 160 back in. 160 + 4 × 25 = ?"); show(`<div class="probline">Check: 160 + 4 × 25 = ?</div><div id="p"></div>`); smartPad($("p"), { a: 160, op: "+", b: 100, onRight: () => { talk("260 ✓ — Nia's XP is restored. Bug check passed! Every system is GO."); next(3000); } }); }
+      };
+      one(); return;
+    }
+
+    // launch
+    let launched = false;
+    const draw = () => {
+      S.innerHTML = launched
+        ? `<div class="poster"><div style="font-size:64px">${ME.em}</div><div style="font-weight:800;letter-spacing:2px;opacity:.85">NOW AVAILABLE</div><h2>${ME.title}</h2><div style="font-weight:800;opacity:.9">A ${ME.genre.toLowerCase()} · 15 levels · ${fmt(ME.coins * 15)} coins to collect</div>
+            <div style="margin-top:12px"><span class="rule">🧮 Score: ${ME.scoreShow}</span><span class="rule">📈 Growth: ${ME.growShow}</span></div>
+            <div style="margin-top:12px;font-weight:800">Designed by: you · Game Studio</div></div>
+          <div class="center" style="margin-top:12px"><span style="display:inline-block;background:#7CFBB2;color:#0B3D27;border-radius:999px;padding:6px 14px;font-weight:800">✓ Poster saved to your Gallery</span></div>`
+        : `<div>${checklist(5)}</div><div class="center" style="margin-top:18px"><button class="bigbtn" id="lb">🚀 LAUNCH ${ME.title.toUpperCase()}</button></div>`;
+      const lb = $("lb"); if (lb) lb.onclick = () => { launched = true; studioPost({ type: "gallery", item: { kind: "game", title: ME.title, line: `A ${ME.genre.toLowerCase()} · score: ${ME.scoreShow} · growth: ${ME.growShow}`, em: ME.em } }); studioPost({ type: "done" }); talk(`3… 2… 1… ${ME.title} is LIVE! You mapped it, built the world, wrote the scoring rule, designed how players grow, and fixed the bugs. That's a whole game — and it's yours.`); draw(); };
+    };
+    talk("All five checks passed. The launch button is yours.");
+    draw();
+  }
+
+  talk("Loading launch control…");
+  setTimeout(render, 1200);
+})();
+</script>
+</body>
+</html>

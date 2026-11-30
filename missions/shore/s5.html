@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Saving the Shoreline — Station 5</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{ color-scheme:dark; --bg:#0B1026; --navy:#2D3B78; --neb:#6832F6; --star:#FFD93D; --mint:#7CFBB2; --cloud:#F5F8FF; --lilac:#EEF0FF; --ink:#141A33; --sub:#4B5580; --ok:#127A4A; --no:#B3281F;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+:root[data-theme="light"]{ color-scheme:light; }
+*{ box-sizing:border-box; } html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+body{ margin:0; min-height:100%; background:radial-gradient(1200px 600px at 20% -10%,#2D3B78 0%,#0B1026 55%,#050A1A 100%); color:#E8ECFF; font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:960px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:#fff; line-height:1.05; } h1 span{ color:var(--star); }
+.sub{ font-weight:800; color:#AEB8E8; margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.board{ background:rgba(255,255,255,.06); border:2px solid #2D3768; border-radius:16px; padding:10px 12px; margin:8px 0 12px; }
+.board .lst{ display:flex; gap:6px; flex-wrap:wrap; }
+.board .st{ padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; color:#AEB8E8; background:#141C40; }
+.board .st.done{ color:#7CFBB2; } .board .st.now{ background:var(--neb); color:#fff; }
+.board .what{ margin-top:8px; font-weight:700; font-size:15px; } .board .what b{ color:var(--star); }
+.steps{ display:flex; gap:6px; margin:0 0 12px; } .dot{ width:16px; height:16px; border-radius:50%; background:#2D3768; } .dot.now{ background:var(--star); outline:3px solid var(--neb); } .dot.done{ background:var(--mint); }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.talk > svg{ flex:none; background:#E8ECFF; border:2px solid #AEB8E8; border-radius:18px; padding:3px; }
+.bubble{ position:relative; flex:1; background:var(--cloud); color:var(--ink); border-radius:18px; padding:12px 16px; font-weight:700; font-size:18px; line-height:1.5; }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--cloud); transform:rotate(45deg); }
+.speak{ border:none; background:var(--lilac); color:#3B2BA0; border-radius:999px; padding:5px 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; margin-top:6px; }
+.panel{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:16px; }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--lilac); color:#3B2BA0; } .btn.dark{ background:#2D3768; color:#fff; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.box{ background:#fff; border:3px solid #D7DCF5; border-radius:18px; padding:12px 14px; }
+.box h3{ margin:0 0 6px; font-size:18px; }
+.doc{ background:#FFFDF6; border:3px solid #E5D8BC; border-radius:16px; padding:14px 16px; font-size:17px; line-height:1.6; font-weight:600; }
+.doc .lab{ font-size:13px; font-weight:800; color:#8A6A2A; letter-spacing:.5px; text-transform:uppercase; }
+.doc h3{ margin:2px 0 8px; font-family:'Baloo 2'; font-size:22px; }
+.doc p{ margin:0 0 8px; }
+.q{ font-weight:800; font-size:19px; margin:14px 0 8px; }
+.opts{ display:grid; gap:8px; }
+.opt{ text-align:left; border:3px solid #D7DCF5; background:#fff; border-radius:14px; padding:11px 14px; font-family:inherit; font-size:17px; font-weight:700; color:var(--ink); cursor:pointer; }
+.opt:hover{ border-color:#B9AEEA; } .opt.wrong{ border-color:var(--no); background:#FDE4E1; } .opt.right{ border-color:#2FB673; background:#DDF6E8; }
+.opt:disabled{ cursor:default; } .opt:focus-visible{ outline:4px solid var(--neb); }
+.coach{ margin-top:10px; background:#FFF4D6; border:2px solid #F1C84B; border-radius:14px; padding:10px 14px; font-weight:800; color:#6B4E00; }
+.why{ margin-top:10px; background:#E2F6EA; border:3px solid #2FB673; border-radius:14px; padding:12px 14px; font-weight:800; color:#0F5132; font-size:17px; line-height:1.5; }
+.why b{ font-family:'Baloo 2'; font-size:20px; }
+.two{ display:grid; grid-template-columns:1.05fr 1fr; gap:14px; align-items:start; } @media (max-width:820px){ .two{ grid-template-columns:1fr; } }
+.stamps{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; } @media (max-width:700px){ .stamps{ grid-template-columns:1fr; } }
+.stamp{ border-radius:16px; padding:12px; border:3px solid; background:#fff; }
+.stamp .t{ font-family:'Baloo 2'; font-weight:800; font-size:20px; letter-spacing:1px; }
+.stamp.imp{ border-color:#B3281F; } .stamp.imp .t{ color:#B3281F; }
+.stamp.exp{ border-color:#C77700; } .stamp.exp .t{ color:#A36000; }
+.stamp.pos{ border-color:#2D3B78; } .stamp.pos .t{ color:#2D3B78; }
+.chip{ display:inline-block; border-radius:8px; padding:3px 9px; font-weight:800; font-size:13px; letter-spacing:.5px; border:2px solid; transform:rotate(-2deg); }
+.chip.imp{ color:#B3281F; border-color:#B3281F; background:#FDE4E1; } .chip.exp{ color:#A36000; border-color:#C77700; background:#FFF1DA; } .chip.pos{ color:#2D3B78; border-color:#2D3B78; background:#E8ECFF; }
+.pieces{ display:grid; gap:8px; } .piece{ text-align:left; border:3px solid #D7DCF5; background:#fff; border-radius:12px; padding:10px 12px; font-family:inherit; font-size:16px; font-weight:700; color:var(--ink); cursor:pointer; }
+.piece.sel{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.18); } .piece.bad{ border-color:var(--no); background:#FDE4E1; }
+.bins{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; } @media (max-width:700px){ .bins{ grid-template-columns:1fr; } }
+.bin{ border:3px dashed #B9AEEA; border-radius:16px; padding:10px; min-height:110px; background:#F8F7FF; cursor:pointer; text-align:left; font-family:inherit; color:var(--ink); }
+.bin h4{ margin:0 0 6px; } .bin .in{ font-weight:700; font-size:14px; background:#fff; border:2px solid #D7DCF5; border-radius:10px; padding:6px 8px; margin-top:6px; }
+.toks{ display:grid; gap:8px; } .tok{ text-align:left; border:3px solid #E5D8BC; background:#FFFDF6; border-radius:12px; padding:10px 12px; font-family:inherit; font-size:17px; font-weight:700; color:var(--ink); cursor:pointer; }
+.tok.right{ border-color:#2FB673; background:#DDF6E8; } .tok.wrong{ border-color:var(--no); background:#FDE4E1; }
+.fact{ display:flex; gap:12px; align-items:flex-start; background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:10px 12px; margin-top:8px; font-weight:700; font-size:16px; }
+.fact .ic{ font-size:28px; } .fact.new{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.15); }
+.remind{ background:#EEE7FF; border:2px solid #C9B8FF; border-radius:14px; padding:8px 12px; font-weight:800; color:#3B2BA0; margin-top:10px; font-size:15px; }
+.wall{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+.card{ background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:8px 10px; font-weight:800; }
+.card small{ display:block; font-weight:700; color:var(--sub); }
+.help-card{ position:fixed; inset:0; background:rgba(5,10,26,.7); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:18px; max-width:580px; width:100%; }
+.line{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; min-height:60px; background:#fff; border:3px dashed #B9AEEA; border-radius:14px; padding:8px; }
+.lk{ display:inline-block; margin:2px; }
+.line .lk{ background:#EEE7FF; border:2px solid #C9B8FF; border-radius:10px; padding:6px 8px; font-weight:800; font-size:14px; }
+.park .lk{ border:2px solid #F1C84B; border-radius:10px; padding:6px 8px; font-weight:800; font-size:14px; }
+.park{ background:#FFF4D6; border:3px dashed #F1C84B; border-radius:14px; padding:8px; min-height:50px; }
+.cardbtns{ display:flex; gap:6px; margin-top:6px; }
+.cardbtns button{ border:none; border-radius:999px; padding:6px 10px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+
+.evbox{ background:#FFFBF0; border:3px solid #C9A36B; border-radius:14px; padding:10px 12px; margin-top:4px; }
+.evh{ font-weight:800; color:#8A6A2A; font-size:13px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:6px; }
+.evi{ background:#fff; border:2px solid #E5D3A8; border-radius:10px; padding:8px 10px; margin-top:6px; font-weight:600; font-size:15.5px; line-height:1.5; }
+.evl{ font-weight:800; font-size:13px; color:#6B5539; margin-bottom:2px; }
+.scale{ display:flex; align-items:center; gap:10px; font-weight:800; color:#5A3E10; margin-bottom:8px; } .scale .arr{ flex:1; height:6px; border-radius:99px; background:linear-gradient(90deg,#B3281F,#2D3B78,#C77700); position:relative; } .scale .arr::after{ content:""; position:absolute; right:-6px; top:-6px; border:9px solid transparent; border-left:12px solid #C77700; }
+.wallgrid{ grid-template-columns:minmax(240px,.75fr) 1.45fr !important; } @media (max-width:820px){ .wallgrid{ grid-template-columns:1fr !important; } }
+.wallgrid .bins{ gap:8px; } .wallgrid .in{ font-size:13.5px; }
+.speak.more{ background:var(--pin,#C0392B); color:#fff; }
+mark.hl{ background:#FFF1A8; padding:1px 3px; border-radius:4px; font-weight:800; color:inherit; }
+details.full{ margin-top:6px; font-size:14.5px; } details.full summary{ cursor:pointer; font-weight:800; color:#8A6A2A; }
+.evbox{ background:#FFFBF0; border:3px solid #C9A36B; border-radius:14px; padding:10px 12px; margin-top:4px; }
+.evh{ font-weight:800; color:#8A6A2A; font-size:13px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:6px; }
+.evi{ background:#fff; border:2px solid #E5D3A8; border-radius:10px; padding:8px 10px; margin-top:6px; font-weight:600; font-size:15.5px; line-height:1.5; }
+.evl{ font-weight:800; font-size:13px; color:#6B5539; margin-bottom:2px; }
+.eqn{ display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:8px; align-items:stretch; } @media (max-width:760px){ .eqn{ grid-template-columns:1fr; } .eqo{ text-align:center; } }
+.eqb{ background:var(--paper,#fff); border:3px solid #E5D3A8; border-radius:14px; padding:10px 12px; font-weight:800; font-size:17px; line-height:1.4; }
+.eqb.hot{ border-color:#2FB673; background:#E9F8EF; } .eql{ font-size:13px; letter-spacing:.5px; color:#8A6A2A; margin-bottom:4px; }
+.eqo{ font-family:"Baloo 2"; font-weight:800; font-size:34px; color:#C0392B; align-self:center; }
+.doc h5{ font-family:"Baloo 2"; font-size:18px; color:#0E5E7E; margin:12px 0 4px; }
+.tl{ background:#EEF7F9; border:2px solid #9DC3CE; border-radius:12px; padding:8px 12px; margin:10px 0; } .tlh{ font-weight:800; color:#0E5E7E; margin-bottom:4px; } .tlr{ display:grid; grid-template-columns:90px 1fr; gap:8px; padding:4px 0; border-top:1px dashed #9DC3CE; font-size:15px; }
+.sb{ background:#FFF4D6; border-left:6px solid #E0B86B; border-radius:10px; padding:10px 12px; margin:10px 0; font-size:15.5px; } .sbh{ font-weight:800; color:#8A6A2A; margin-bottom:4px; }
+.whyban{ position:fixed; inset:0; background:rgba(10,40,55,.55); display:flex; align-items:center; justify-content:center; padding:20px; z-index:40; }
+.whyban .card{ background:#E2F6EA; border:4px solid #2FB673; border-radius:22px; padding:20px 22px; max-width:620px; width:100%; box-shadow:0 14px 40px rgba(0,0,0,.3); animation:wbpop .2s ease-out; }
+.whyban .card .why{ margin:0; border:none; background:transparent; padding:0; font-size:19px; }
+@keyframes wbpop{ from{ transform:scale(.92); opacity:0 } to{ transform:scale(1); opacity:1 } }
+@media (prefers-reduced-motion: reduce){ .whyban .card{ animation:none; } }
+.faded{ position:relative; } .faded > .doc{ opacity:.18; filter:blur(1.5px); max-height:420px; overflow:hidden; transition:opacity .2s; }
+.faded.open > .doc{ opacity:1; filter:none; max-height:none; overflow:visible; }
+.showart{ position:sticky; top:10px; z-index:2; display:block; margin:0 auto 8px; }
+.vlog{ background:#14303D; color:#EAF6FA; border-radius:12px; padding:10px 12px; margin:8px 0; } .vh{ font-weight:800; color:#FFD27A; margin-bottom:6px; } .vrow{ display:grid; grid-template-columns:44px 1fr; gap:8px; padding:6px 0; border-top:1px solid #2C4C5A; font-size:15.5px; font-weight:600; } .ts{ font-family:monospace; color:#9DC3CE; } .vst{ color:#BFE6F2; } .vlog b{ color:#FFD27A; }
+.tbl{ margin:10px 0; } .tblh{ font-family:"Baloo 2"; font-weight:800; font-size:15px; text-align:center; color:#14303D; } .tbl table{ width:100%; border-collapse:collapse; font-size:15px; } .tbl th{ background:#0E5E7E; color:#fff; padding:6px 8px; text-align:left; } .tbl td{ border:2px solid #CFE3E8; padding:6px 8px; font-weight:700; background:#fff; }
+.gfx{ background:#F3FAFB; border:2px solid #9DC3CE; border-radius:14px; padding:10px; display:grid; gap:10px; align-content:start; } .gfxh{ font-weight:800; color:#0E5E7E; }
+.splitread{ align-items:start; } .splitread .gfx{ position:sticky; top:8px; max-height:92vh; overflow:auto; }
+.rpt{ background:#fff; border:2px solid #E6D3A8; border-radius:12px; padding:10px 14px; margin:10px 0; } .rptby{ font-size:12.5px; font-weight:800; color:#8A6A2A; text-transform:uppercase; letter-spacing:.4px; } .rpth{ font-family:"Baloo 2"; font-size:19px; margin:2px 0 6px; color:#0E5E7E; }
+.chainrow{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:15px; } .chainrow b{ background:#E9F6F9; border:2px solid #9DC3CE; border-radius:10px; padding:4px 8px; } .chainrow span{ font-weight:800; color:#E8613C; }
+.car{ background:#F3FAFB; border:2px solid #9DC3CE; border-radius:14px; padding:10px; } .cartabs{ display:flex; gap:6px; flex-wrap:wrap; } .ctab{ border:2px solid #9DC3CE; background:#fff; border-radius:10px; min-width:40px; padding:6px 10px; font-family:inherit; font-weight:800; font-size:16px; color:#0E5E7E; cursor:pointer; } .ctab.seen{ background:#E3F2F8; } .ctab.on{ background:#0E5E7E; color:#fff; border-color:#0E5E7E; } .carnav{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.rpt.ad{ background:#FFF4E8; border-color:#F2A65A; }
+.nbk{ background:#FFFDF7; border:3px solid #E0B86B; border-radius:16px; padding:12px; } .nbkh{ font-family:"Baloo 2"; font-weight:800; font-size:19px; color:#8A6A2A; margin-bottom:8px; }
+.nbgrid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; } @media (max-width:760px){ .nbgrid{ grid-template-columns:1fr; } }
+.nbsec{ background:#fff; border:2px solid #E6D3A8; border-radius:12px; padding:8px 10px; } .nbsec.empty{ background:#FAF6EC; border-style:dashed; }
+.nbl{ font-weight:800; color:#0E5E7E; font-size:15px; margin-bottom:4px; } .nbsec.empty .nbl{ color:#A79570; }
+.nbe{ font-weight:700; font-size:14px; padding:3px 0; border-top:1px dashed #EFE3C8; } .nbe:first-of-type{ border-top:none; } .nbe.dim{ color:#B9A985; font-style:italic; } .nbs{ color:#8A6A2A; font-weight:700; font-size:12.5px; }
+/* ===== coastal field-station theme: sea, sand, coral ===== */
+:root{ color-scheme:light; --sea:#0E5E7E; --sea2:#147FA6; --sand:#F6E9CF; --paper:#FFFDF7; --coral:#E8613C; --ink:#14303D; --sub:#4E6A75; --pin:#E8613C; }
+body{ background:linear-gradient(180deg,#BFE6F2 0%,#E3F4F7 34%,#F6E9CF 62%,#EFDDB8 100%); color:var(--ink); }
+.top{ background:linear-gradient(180deg,var(--sea2),var(--sea)); border-radius:16px; padding:10px 14px; box-shadow:0 4px 0 rgba(0,0,0,.18); }
+h1{ color:#FFFFFF; } h1 span{ color:#FFD27A; } .sub{ color:#D6F1F8; }
+.btn.dark{ background:#0A4660; color:#fff; }
+.board{ background:var(--paper); border:2px solid #CFE3E8; color:var(--ink); box-shadow:0 3px 0 rgba(0,0,0,.10); }
+.board > div:first-child{ color:var(--sea) !important; }
+.board .st{ background:#EEF7F9; color:var(--sub); border:2px solid #CFE3E8; } .board .st.done{ color:#1E7A45; border-color:#9ED8B4; } .board .st.now{ background:var(--sea); color:#fff; border-color:var(--sea); }
+.board .what{ color:var(--ink); } .board .what b{ color:var(--coral); }
+.dot{ background:#E3EEF1; border:2px solid #9DC3CE; } .dot.done{ background:#2FB673; border-color:#1E7A45; } .dot.now{ background:var(--coral); outline:3px solid #FFD27A; }
+.talk > svg{ background:#E6F4F8; border:2px solid #9DC3CE; }
+.bubble{ background:var(--paper); border-left:6px solid var(--sea2); box-shadow:0 3px 0 rgba(0,0,0,.10); }
+.bubble::before{ background:var(--paper); }
+.panel{ background:#FFFFFF; border:2px solid #CFE3E8; box-shadow:0 4px 0 rgba(0,0,0,.08); }
+.box{ background:var(--paper); border-color:#CFE3E8; }
+.remind{ background:#E9F6F9; border-color:#9DC3CE; color:#0A4660; }
+.opt, .piece, .tok, .card, .fact{ background:#FFFFFF; border-color:#CFE3E8; }
+.bin{ background:#F3FAFB; border-color:#9DC3CE; }
+.doc{ background:#FFFDF7; border-color:#E6D3A8; }
+.btn.go{ background:var(--coral); } .btn.ghost{ background:#E9F6F9; color:#0A4660; }
+.speak{ background:#E9F6F9; color:#0A4660; } .speak.more{ background:var(--coral); color:#fff; }
+.help-card .inner{ background:var(--paper); }
+.nb{ background:#FFF8E6; border:3px dashed #E0B86B; border-radius:14px; padding:10px 12px; }
+.nbc{ display:inline-block; background:#fff; border:2px solid #E0B86B; border-radius:10px; padding:6px 10px; margin:4px; font-weight:700; font-size:14px; }
+.report{ background:#fff; border:2px solid #CFE3E8; border-radius:12px; padding:18px 20px; box-shadow:0 6px 18px rgba(14,94,126,.12); }
+.report h2{ font-family:'Baloo 2'; margin:0; color:var(--sea); } .report h4{ margin:14px 0 4px; color:var(--coral); letter-spacing:.5px; text-transform:uppercase; font-size:13px; }
+.slot{ display:inline-block; min-width:160px; border-bottom:3px solid var(--sea2); margin:0 4px; padding:2px 6px; font-weight:800; color:var(--sea); }
+.choicegrid{ display:grid; gap:6px; margin-top:6px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>🌊 Saving the <span>Shoreline</span></h1><div class="sub">Station 5 · Who Wrote This, and Why?</div></div>
+    <button class="btn dark help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="66" height="80" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M10 84 Q10 55 35 52 Q60 55 60 84 Z" fill="#7A8B4E"/>
+      <path d="M27 53 L35 64 L43 53 Z" fill="#5E6E39"/><rect x="18" y="62" width="8" height="5" rx="1.5" fill="#C9A24A"/>
+      <rect x="30" y="44" width="10" height="10" rx="3" fill="#F2C9A8"/>
+      <ellipse cx="35" cy="35" rx="13" ry="14.5" fill="#F2C9A8"/>
+      <path d="M22 36 Q22 52 35 53 Q48 52 48 36 Q44 44 35 44 Q26 44 22 36 Z" fill="#9A4E2A"/>
+      <path d="M29 42.5 Q35 46 41 42.5" stroke="#6E2F16" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="30" cy="33" r="1.9" fill="#1E1E1E"/><circle cx="40" cy="33" r="1.9" fill="#1E1E1E"/>
+      <path d="M26.5 29 Q30 27.5 33 29" stroke="#7A3A1C" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M37 29 Q40 27.5 43.5 29" stroke="#7A3A1C" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <ellipse cx="35" cy="22.5" rx="25" ry="4.5" fill="#8A6A3A"/>
+      <path d="M24 22 Q25 10 35 9 Q45 10 46 22 Z" fill="#A9844E"/>
+      <path d="M31 9.5 L35 6.5 L39 9.5" fill="none" stroke="#8A6A3A" stroke-width="2"/>
+      <rect x="24" y="19" width="22" height="3" fill="#5E4520"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--neb)">Field notes: author's purpose</div>
+    <p style="font-weight:700;font-size:17px;line-height:1.6;margin:8px 0">ℹ️ <b>To inform</b> — gives facts. Wants you to <b>know</b> something.<br>📣 <b>To persuade</b> — convinces. Wants you to <b>think</b> or <b>do</b> something.<br>🎭 <b>To entertain</b> — tells a story. Wants you to <b>enjoy</b> or <b>feel</b> something.<br>🔍 The purpose decides what the author puts <b>in</b> — and leaves <b>out</b>.<br>✅ For facts, rely most on sources written to inform.</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+<script>try{var __h=location.hash.slice(1);window.SHORE=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.SHORE={};}</script><script>
+(function(){
+  window.shorePost = function(m){ try { m.__shore = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var cur = null, miss = 0, seen = new WeakSet();
+  window.__setJob = function(v){ if (v === cur) return; if (cur) window.shorePost({ type: "log", job: cur, ok: miss === 0 }); cur = v; miss = 0; };
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+      if (n.nodeType !== 1) return; var list = n.classList && n.classList.contains("coach") ? [n] : (n.querySelectorAll ? Array.prototype.slice.call(n.querySelectorAll(".coach")) : []);
+      list.forEach(function(c){ if (!seen.has(c)) { seen.add(c); miss++; } });
+    }); }); }).observe(document.documentElement, { subtree: true, childList: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.shorePost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const D = {"v1": {"q": "Why does Fire Mountain Tours mention that hundreds of visitors hike near the south side each week?", "fb": "The tour company wants the station near ITS trail. Mentioning the hikers makes the south side sound like the place with the most people — even though far fewer people live there.", "opts": [{"x": "To make the south side seem like the place where the station would help the most people", "c": 1}, {"x": "To show that the tour company has more customers than any other business", "co": "Is the letter bragging about business, or asking for something? What does it ask the county to do?"}, {"x": "To explain why first-time visitors should not hike the lava trail", "co": "Does the tour company want people to stop hiking? What does it want instead?"}, {"x": "To prove that the lava's path passed closest to the trailhead", "co": "Does the letter say how close the lava came to the trail? Check the observatory memo."}]}, "v2": {"q": "Which detail does the tour company's letter leave out that would weaken its request?", "fb": "The observatory memo shows the east side has 140 homes, less than half a mile from the lava's path — far more homes, and much closer, than the south side. The tour company never mentions it.", "opts": [{"x": "That the east side has more homes and is much closer to the lava's path", "c": 1}, {"x": "That many visitors do not know the warning signs of an eruption", "co": "The letter says that. What would HURT the tour company's request if readers knew it?"}, {"x": "That tourism brings jobs to the whole island", "co": "That's in the letter, and it helps their side. What would weaken it?"}, {"x": "That guides work hard to keep hikers safe", "co": "That helps the tour company's side. Which fact from the memo works against them?"}]}, "v3": {"q": "Which source should Ranger Cole rely on to compare all four parts of Kalani Acres fairly?", "fb": "The observatory memo gives the homes and distance for every area, explains what each location would do, and doesn't choose. The other two each argue for their own side.", "opts": [{"x": "The observatory memo, because it describes every area without choosing one", "c": 1}, {"x": "The resident's blog, because she lived through the eruption on the east side", "co": "Her experience matters — but does she describe all four areas? Which source does?"}, {"x": "The tour company's letter, because its guides know the area well", "co": "The letter argues for the south side. Which source compares all four areas?"}, {"x": "The resident's blog, because it uses numbers from the observatory", "co": "It uses SOME of the numbers — the ones that help her side. Which source gives all of them?"}]}, "g1": {"q": "Why does Linda Garza include the detail that seawater filled her living room up to the light switches?", "fb": "The detail lets readers picture how high the water rose inside a real home. It makes the danger to the families behind Section C feel real — which supports her request.", "opts": [{"x": "To help readers picture how dangerous the flooding was for families", "c": 1}, {"x": "To report the exact height that Ike's surge reached across the island", "co": "It's one house — not a measurement of the whole island. Why tell readers about her living room?"}, {"x": "To show that her street flooded worse than any street behind Section B", "co": "Does Linda compare her street to Section B's streets? What does the detail make readers feel?"}, {"x": "To blame the city for not warning families before Hurricane Ike", "co": "Does she say anything about warnings? What does the detail help readers imagine?"}]}, "g2": {"q": "Linda writes, “Some people seem to care more about turtles than about families.” She most likely includes this sentence to —", "fb": "Framing the other side as caring about turtles MORE than families makes their view sound heartless — without actually answering their reasons. That's a persuasion move, not a fact.", "opts": [{"x": "make the people who want to protect the nests seem less reasonable", "c": 1}, {"x": "explain why the turtle patrol found the most nests in Section B", "co": "Does that sentence explain anything about nests? How does it make the OTHER side sound?"}, {"x": "show readers that she has changed her mind about wildlife", "co": "She says she loves wildlife — has she changed her mind? What is the sentence doing to the other side?"}, {"x": "point out that both sides want the same thing in the end", "co": "Does the sentence bring the two sides together, or push them apart?"}]}, "g3": {"q": "Which TWO sentences from the newsletter show that it is trying to influence the council, even though it is full of facts?", "opts": ["“Fishing piers at Sections A and D welcomed 120,000 anglers.”", "“These beaches are the front door of our island's economy.”", "“Last year, more than 400,000 people visited the west end beaches.”", "“the Visitors Center reminds the council that a strong economy keeps the whole island strong.”", "“beach houses along Sections A and D were rented 85 percent of the year.”"], "right": [1, 3], "why": {"0": "That's a statistic — a fact. Which sentences tell the council what to THINK about the facts?", "2": "That's a fact, too. Which sentences push the council toward a view?", "4": "Another fact. Look for sentences that tell the council what matters most."}, "fb": "“The front door of our island's economy” and the reminder to the council aren't statistics — they tell the council what to think about the statistics. That's where the newsletter shows what it wants."}, "g4": {"q": "Why might a reader consider the newsletter one-sided, even though it includes many statistics?", "fb": "Every number is about tourism at Sections A and D. It never mentions the homes, the erosion, or the nests — the facts that would point the council somewhere else.", "opts": [{"x": "Its numbers cover only the tourist beaches and leave out homes, erosion, and nests", "c": 1}, {"x": "Its statistics were probably invented by the Visitors Center", "co": "Is there any evidence the numbers are false? A source can be one-sided with TRUE facts."}, {"x": "It openly argues that Section A should be rebuilt before the others", "co": "Does it ever say that openly? What does it quietly leave out?"}, {"x": "It includes too few numbers to support any of its ideas", "co": "It has plenty of numbers. What KIND of numbers are missing?"}]}, "g5": {"q": "How is the city engineer's memo different from the other three sources?", "fb": "The memo gives a strength AND a weakness for every section — and says outright that it makes no recommendation. That's what a truly informative source looks like.", "opts": [{"x": "It explains strengths and weaknesses of every section without choosing one", "c": 1}, {"x": "It is the only source that includes numbers about the sections", "co": "Linda, Sam, and the newsletter all use numbers. What makes the memo different?"}, {"x": "It is the only source that mentions the turtle nests in Section B", "co": "Sam's blog is all about the nests. What does the memo do that no one else does?"}, {"x": "It argues that Section C should be rebuilt because it protects the most homes", "co": "Reread the memo's last paragraph. Does it choose a section?"}]}, "g6": {"q": "Sam Whitley mentions that Kemp's ridleys are the most endangered sea turtle in the world most likely to —", "fb": "“The most endangered” raises the stakes: losing Section B wouldn't be losing just any beach — it could hurt a species that's already close to disappearing.", "opts": [{"x": "suggest that losing Section B's nests would be far more serious than an ordinary loss", "c": 1}, {"x": "explain why Kemp's ridleys nest only in Section B", "co": "Does Sam say they nest ONLY there? Why mention how endangered they are?"}, {"x": "show that he has studied sea turtles for many years", "co": "Does that fact tell us about Sam, or about the turtles? Why does it matter to his request?"}, {"x": "compare Kemp's ridleys with other kinds of sea turtles", "co": "Does Sam describe other kinds of turtles? What does “most endangered” add to his argument?"}]}, "g7": {"q": "With which statement would BOTH Linda Garza and Sam Whitley most likely agree?", "fb": "They want different sections — but both say the city must act now. Linda says the council has “one chance” before hurricane season; Sam's title is “Section B Can't Wait.”", "opts": [{"x": "The city needs to act on the dunes before it is too late", "c": 1}, {"x": "Homes should be protected before wildlife", "co": "Would Sam agree with that? Look for something BOTH of them say."}, {"x": "Turtle nests can safely be moved to a new beach", "co": "That's Linda's claim. Would Sam agree? Look for a point they share."}, {"x": "Section C should be rebuilt before Section B", "co": "Sam asks for Section B first. What do they both believe about TIMING?"}]}, "g8": {"q": "Sam writes, “Homes can be raised or repaired. A species cannot be built back.” What does the word species mean?", "fb": "A species is a group of living things of the same kind — like Kemp's ridley sea turtles. If a species disappears, it can't be rebuilt the way a house can.", "opts": [{"x": "A group of living things that are all the same kind", "c": 1}, {"x": "A single animal that lives on the beach", "co": "Can ONE animal be “built back”? Sam is talking about something bigger. What word does he use earlier — “the most endangered sea turtle”?"}, {"x": "A beach where animals lay their eggs", "co": "Is Sam talking about the beach, or the turtles? Reread the sentence before it."}, {"x": "A nest that has been moved to safety", "co": "Is he talking about one nest? What can never be “built back”?"}]}, "g8p": {"t": "tap", "q": "PROVE IT: Tap the sentence that is the best clue to what species means.", "toks": ["“Kemp's ridleys are the most endangered sea turtle in the world”", "“Section B had six nests last season”", "“In 2015, Section B was 130 feet wide”", "“Please rebuild Section B first.”"], "ok": [{"set": [0]}], "co": "Which sentence talks about a whole KIND of animal?", "fb": "Kemp's ridleys are one kind of sea turtle — one species. That's your clue."}, "g9": {"q": "Which source would be MOST useful for the “Problems With Each Option” section of your report?", "fb": "The engineer's memo names a weakness for every single section. The others only point out problems with the sections they DON'T want.", "opts": [{"x": "The engineer's memo, because it names a weakness for every section", "c": 1}, {"x": "Linda's letter, because it describes the most serious problem", "co": "Linda describes Section C's problem — but what about the problems with C itself? Which source lists problems for EVERY option?"}, {"x": "Sam's blog, because it explains what will happen to Section B", "co": "Sam covers B's problems. Does he mention the problems with choosing B?"}, {"x": "The newsletter, because it includes the most statistics", "co": "More numbers doesn't mean more balance. Which source names a weakness for each section?"}]}};
+  const $ = (id) => document.getElementById(id);
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} };
+
+  /* Haddad talks in short pieces: tap ▸ for the next one */
+  function talkSeq(raw, onEnd){
+    /* short lines ride together in one bubble; only longer talk gets a Next ▸ */
+    const lines = []; raw.forEach(t => { const last = lines[lines.length - 1]; if (last !== undefined && (last + " " + t).length <= 210) lines[lines.length - 1] = last + " " + t; else lines.push(t); });
+    let i = 0;
+    const show = () => {
+      say = lines[i]; const el = $("say"); el.textContent = lines[i];
+      if (i < lines.length - 1) { const b = document.createElement("button"); b.className = "speak more"; b.textContent = "Next ▸"; b.style.marginLeft = "8px"; b.onclick = () => { i++; show(); }; el.appendChild(document.createTextNode(" ")); el.appendChild(b); }
+      else if (onEnd) onEnd();
+      /* the screen's main button waits until she's finished */
+      setTimeout(() => { const g = $("go"); if (g) { g.disabled = i < lines.length - 1; g.title = g.disabled ? "Tap Next ▸ in Detective Haddad's bubble first" : ""; } }, 0);
+    };
+    show();
+  }
+  /* evidence: just the line that matters, with the full statement one tap away */
+  const evi = (label, key, full) => `<div class="evi"><div class="evl">${label}</div><mark class="hl">${key}</mark>${full ? `<details class="full"><summary>Read the full statement</summary>${full}</details>` : ""}</div>`;
+  $("speak").onclick = () => read(say);
+  const HELP = "To inform means giving facts so you know something. To persuade means convincing you to think or do something. To entertain means telling a story so you enjoy or feel something. The author's purpose decides what they put in and what they leave out. For facts, rely most on sources written to inform.";
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+
+  const BOARD = [["🗂️", "Get the facts", "Figure out what happened, in order — and which facts actually matter."], ["🎭", "Meet the people", "Learn who everyone is from what they DO."], ["🗺️", "Walk the scene", "Use WHERE and WHEN to see who could have been there."], ["🧪", "The clue lab", "Read between the lines of what people said."], ["💛", "Find the motive", "Figure out WHY it happened — and what the story means."], ["🏁", "Close the case", "Finish the story, start to end."]];
+  const board = (cur) => { $("board").innerHTML = `<div style="font-weight:800;font-size:13px;color:#AEB8E8;margin-bottom:6px">📌 THE CASE BOARD</div><div class="lst">${BOARD.map((b, i) => `<span class="st ${i < cur ? "done" : i === cur ? "now" : ""}">${i < cur ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div>${cur >= 0 ? `<div class="what">Today: <b>${BOARD[cur][1]}</b> — ${BOARD[cur][2]}</div>` : ""}`; };
+
+  /* ---------- question runners: the why stays up until he taps Next ---------- */
+  function mc(box, it, onDone){
+    let done = false;
+    const seed = [...it.q].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    window.__qn = (window.__qn || 0) + 1; const POS = [1, 3, 2, 1, 2, 3, 0, 3, 1, 2]; const ci = it.opts.findIndex(o => o.c); const ord = it.opts.map((o, i) => i).filter(i => i !== ci).sort((a, b) => ((Math.imul(a + 1, 2654435761) ^ seed) >>> 0) % 997 - ((Math.imul(b + 1, 2654435761) ^ seed) >>> 0) % 997); if (ci >= 0) ord.splice(Math.min(POS[window.__qn % POS.length], ord.length), 0, ci);
+    box.innerHTML = `${it.ev ? `<div class="evbox"><div class="evh">📎 Evidence for this question</div>${it.ev}</div>` : ""}<div class="q">${it.q}</div><div class="opts">${ord.map(i => `<button class="opt" data-i="${i}">${it.opts[i].x}</button>`).join("")}</div><div id="fbk"></div>`;
+    box.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      if (done) return;
+      const o = it.opts[+b.dataset.i];
+      if (o.c) { done = true; b.classList.add("right"); box.querySelectorAll(".opt").forEach(x => x.disabled = true);
+        box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Yes.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; }
+      else { b.classList.add("wrong"); b.disabled = true; const c = o.co || "Not this one. Reread the question — what is it really asking?"; box.querySelector("#fbk").innerHTML = `<div class="coach">🧭 ${c}</div>`; talk(c); }
+    });
+  }
+  function sortIt(box, it, onDone){
+    const where = {}; let sel = null, bad = [];
+    const cls = (k) => { const n = it.bins[k] || ""; return /IMPOSSIBLE/.test(n) ? "imp" : /NEEDS/.test(n) ? "exp" : /POSSIBLE/.test(n) ? "pos" : k === 0 ? "pos" : "exp"; };
+    const draw = (msg) => {
+      const left = it.pieces.map((p, i) => i).filter(i => !where[i]);
+      box.innerHTML = `<div class="q">${it.q}</div><div style="font-weight:700;color:var(--sub)">Tap a card, then tap 📌 Pin here under where it goes. Changed your mind? Tap ✕ to take a card back.</div>
+        <div class="pieces" style="margin-top:8px">${left.map(i => `<button class="piece${sel === i ? " sel" : ""}${bad.includes(i) ? " bad" : ""}" data-i="${i}">${it.pieces[i].x}</button>`).join("") || `<div style="font-weight:800;color:var(--ok)">All sorted.</div>`}</div>
+        <div class="bins" style="grid-template-columns:repeat(${it.bins.length > 3 ? 2 : it.bins.length},1fr)">${it.bins.map((bn, k) => `<div class="bin" style="cursor:default"><h4><span class="chip ${cls(k)}">${bn}</span></h4><button class="btn ${sel === null ? "ghost" : "go"} pinhere" data-b="${k}" style="width:100%;padding:8px 10px;font-size:14px" ${sel === null ? "disabled" : ""}>📌 Pin here</button>${it.pieces.map((p, i) => where[i] === bn ? `<div class="in" style="display:flex;gap:6px;align-items:flex-start;justify-content:space-between"><span>${p.x}</span><button data-r="${i}" aria-label="take this card back" title="Take it back" style="border:none;background:#FDE4E1;color:#B3281F;border-radius:8px;font-weight:800;cursor:pointer;padding:2px 7px;flex:none">✕</button></div>` : "").join("")}</div>`).join("")}</div>
+        ${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div class="row">${Object.keys(where).length ? '<button class="btn ghost" id="clr">↺ Clear the board</button>' : ""}${left.length ? "" : '<button class="btn go" id="chk">✓ Check</button>'}</div><div id="fbk"></div>`;
+      box.querySelectorAll(".piece").forEach(b => b.onclick = () => { sel = +b.dataset.i; draw(msg); });
+      box.querySelectorAll(".pinhere").forEach(b => b.onclick = () => { if (sel === null) return; where[sel] = it.bins[+b.dataset.b]; sel = null; bad = []; draw(); });
+      box.querySelectorAll("[data-r]").forEach(b => b.onclick = (e) => { e.stopPropagation(); delete where[+b.dataset.r]; draw(); });
+      const cl = box.querySelector("#clr"); if (cl) cl.onclick = () => { Object.keys(where).forEach(k => delete where[k]); sel = null; bad = []; draw(); };
+      const ck = box.querySelector("#chk"); if (ck) ck.onclick = () => {
+        const wrong = it.pieces.map((p, i) => i).filter(i => where[i] !== it.pieces[i].bin);
+        if (!wrong.length) { box.querySelectorAll(".row").forEach(r => r.remove()); box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Sorted.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; return; }
+        bad = wrong; wrong.forEach(i => delete where[i]); const c = it.pieces[wrong[0]].co || "Some cards came back. Use the cover-up test: hide the fact — does anything else in the story change?"; talk(c); draw(c);
+      };
+    };
+    draw();
+  }
+  function tapIt(box, it, onDone){
+    const okSets = it.ok.map(o => o.set[0]); let done = false;
+    window.__tn = (window.__tn || 0) + 1; const TP = [2, 1, 3, 0, 2, 3, 1, 3, 2, 1]; const tc = okSets[0]; const tord = it.toks.map((t, i) => i).filter(i => i !== tc); if (tc >= 0 && tc < it.toks.length) tord.splice(Math.min(TP[window.__tn % TP.length], tord.length), 0, tc);
+    box.innerHTML = `<div class="q">${it.q}</div><div class="toks">${tord.map(i => `<button class="tok" data-i="${i}">${it.toks[i]}</button>`).join("")}</div><div id="fbk"></div>`;
+    box.querySelectorAll(".tok").forEach(b => b.onclick = () => {
+      if (done) return;
+      const hit = okSets.indexOf(+b.dataset.i);
+      if (hit >= 0) { done = true; b.classList.add("right"); const msg = it.ok[hit].note || it.fb; box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ That's your proof.</b> ${msg}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(msg); box.querySelector("#nx").onclick = onDone; }
+      else { b.classList.add("wrong"); const c = it.co || "Look again."; box.querySelector("#fbk").innerHTML = `<div class="coach">🧭 ${c}</div>`; talk(c); }
+    });
+  }
+  /* order: put the driving events in order, park the noise */
+  function orderIt(box, it, onDone){
+    const line = [], parked = [], hist = []; let msg = "";
+    /* cards come out shuffled, so he has to use the report's times to put them in order */
+    const mixed = it.pieces.map((p, i) => i).sort((a, b) => ((a * 7 + 3) % 11) - ((b * 7 + 3) % 11));
+    const draw = () => {
+      const left = mixed.filter(i => !line.includes(i) && !parked.includes(i));
+      box.innerHTML = `<div class="q">${it.q}</div><div style="font-weight:700;color:var(--sub)">For each card: add it to ${(it.lineLabel || "the driving line").toLowerCase()} (in order), or park it as "${it.stickerLabel.toLowerCase()}."</div>
+        <div style="font-weight:800;margin-top:10px">🔗 ${it.lineLabel || "The driving line"}</div><div class="line">${line.map((i, n) => `${n ? "→" : ""}<span class="lk">${it.pieces[i].x}</span>`).join(" ") || '<span style="color:var(--sub);font-weight:700">empty — add the first event</span>'}</div>
+        <div style="font-weight:800;margin-top:10px">🅿️ ${it.stickerLabel}</div><div class="park">${parked.map(i => `<span class="lk" style="background:#fff;border-color:#F1C84B">${it.pieces[i].x}</span>`).join(" ") || '<span style="color:#8A6A2A;font-weight:700">nothing parked yet</span>'}</div>
+        <div class="pieces" style="margin-top:10px">${left.map(i => `<div class="piece" style="cursor:default">${it.pieces[i].x}<div class="cardbtns"><button data-a="${i}" style="background:#EEE7FF;color:#3B2BA0">🔗 Add to the line</button><button data-p="${i}" style="background:#FFF4D6;color:#6B4E00">🅿️ Not this story</button></div></div>`).join("")}</div>
+        <div class="row">${line.length || parked.length ? '<button class="btn ghost" id="undo">↩ Undo</button>' : ""}${left.length ? "" : `<button class="btn go" id="chk">✓ Check my ${it.lineLabel ? "chain" : "line"}</button>`}</div>
+        ${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div id="fbk"></div>`;
+      box.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { line.push(+b.dataset.a); hist.push("l"); msg = ""; draw(); });
+      box.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { parked.push(+b.dataset.p); hist.push("p"); msg = ""; draw(); });
+      const u = box.querySelector("#undo"); if (u) u.onclick = () => { const h = hist.pop(); if (h === "p") parked.pop(); else line.pop(); draw(); };
+      const ck = box.querySelector("#chk"); if (ck) ck.onclick = () => {
+        const noiseIn = line.find(i => it.pieces[i].sticker), mattersOut = parked.find(i => !it.pieces[i].sticker);
+        if (noiseIn !== undefined || mattersOut !== undefined) { msg = noiseIn !== undefined ? it.stickerCo : it.co; line.length = 0; parked.length = 0; hist.length = 0; talk(msg); return draw(); }
+        if (line.join() !== it.correct.join()) { msg = "Right events — but check the ORDER. Which one happened first? Use the times in the report."; line.length = 0; parked.length = 0; hist.length = 0; talk(msg); return draw(); }
+        box.querySelector(".row").innerHTML = ""; box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Clean line.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone;
+      };
+    };
+    draw();
+  }
+  /* meter: for each event, does the tension rise or stay flat? */
+  function meterIt(box, it, onDone){
+    const pts = [20]; let k = 0;
+    const svg = () => { const W = 520, H = 170, dx = (W - 40) / it.cards.length; let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><rect width="${W}" height="${H}" rx="12" fill="#0F1636"/><text x="12" y="20" font-family="Nunito" font-weight="800" font-size="12" fill="#AEB8E8">TENSION</text>`;
+      s += `<polyline points="${pts.map((p, i) => `${20 + i * dx},${H - 20 - p}`).join(" ")}" fill="none" stroke="#FFD93D" stroke-width="4" stroke-linejoin="round"/>` + pts.map((p, i) => `<circle cx="${20 + i * dx}" cy="${H - 20 - p}" r="6" fill="#FF8A3D" stroke="#fff" stroke-width="2"/>`).join(""); return s + `</svg>`; };
+    const draw = (msg) => {
+      if (k >= it.cards.length) { box.innerHTML = `<div class="q">${it.q}</div>${svg()}<div class="why"><b>✓ Still climbing.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; return; }
+      const c = it.cards[k];
+      box.innerHTML = `<div class="q">${it.q}</div>${svg()}<div class="fact new" style="margin-top:10px"><span class="ic">🃏</span><span>${c.x}</span></div><div class="q" style="font-size:17px">Does this make the problem worse — or does the line stay flat?</div>
+        <div class="row" style="margin-top:4px"><button class="btn go" data-k="rise">📈 Tension rises</button><button class="btn ghost" data-k="flat">➖ Stays flat</button></div>${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}`;
+      box.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+        if (b.dataset.k !== c.kind) { const m = c.co || (c.kind === "rise" ? "Does this make the mystery harder or scarier? Then the line goes up." : "Does this tighten the problem at all? If not, the line stays flat."); talk(m); return draw(m); }
+        pts.push(c.kind === "rise" ? pts[pts.length - 1] + 30 : pts[pts.length - 1]); if (c.co) talk(c.co); k++; draw();
+      });
+    };
+    draw();
+  }
+  const run = (box, items, onDone) => { let k = 0; const one = () => { if (k >= items.length) return onDone(); const it = items[k++]; ({ sort: sortIt, tap: tapIt, order: orderIt, meter: meterIt }[it.t] || mc)(box, it, one); }; one(); };
+  const docHTML = (d) => `<div class="doc"><div class="lab">${d.label || ""}</div><h3>📄 ${d.title}</h3>${d.paras.map(p => `<p>${p}</p>`).join("")}</div>`;
+  const PEOPLE = { rivera: ["Ms. Rivera", "notices what others miss"], coachp: ["Coach Park", "carries the whole show"], priya: ["Priya Nair", "documents by instinct"], bell: ["Mr. Bell", "trusts the record"], dev: ["Dev Okafor", "explains before he's asked"] };
+  const wallHTML = (stamps) => `<div class="wall">${Object.keys(PEOPLE).map(k => `<div class="card">${PEOPLE[k][0]}<small>${PEOPLE[k][1]}</small>${stamps && stamps[k] ? `<div style="margin-top:6px"><span class="chip ${stamps[k][0]}">${stamps[k][1]}</span></div>` : ""}</div>`).join("")}</div>`;
+  function map(hi = []){
+    const H = (k) => hi.includes(k);
+    return `<svg viewBox="0 0 520 300" style="width:100%;max-width:520px;height:auto;display:block;margin:0 auto" role="img" aria-label="map of the school courtyard">
+      <rect x="0" y="0" width="520" height="300" rx="14" fill="#FFFBF0" stroke="#D9C08F" stroke-width="2"/>
+      <rect x="20" y="20" width="200" height="120" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="120" y="86" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#5B3A1E">GYM</text>
+      <rect x="300" y="20" width="200" height="70" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="400" y="52" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="17" fill="#5B3A1E">FRONT OFFICE</text><text x="400" y="72" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#6B5539">sign-in sheet</text>
+      <rect x="300" y="100" width="200" height="40" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="400" y="126" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="16" fill="#5B3A1E">B-HALL</text>
+      <rect x="20" y="160" width="300" height="120" rx="10" fill="#D8F0D0" stroke="#2E7D32" stroke-width="3"/><text x="170" y="196" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="18" fill="#1E5C24">COURTYARD</text>
+      <text x="170" y="240" text-anchor="middle" font-size="30">🐢</text><text x="170" y="266" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#1E5C24">Turbo's enclosure</text>
+      <rect x="95" y="144" width="60" height="16" rx="4" fill="${H("gymdoor") ? "#FFD27A" : "#8D6E4F"}" stroke="#5B3A1E"/><text x="125" y="156" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="10" fill="#1E1E1E">gym doors</text>
+      <rect x="320" y="200" width="14" height="44" rx="3" fill="${H("gate") ? "#FFD27A" : "#8D6E4F"}" stroke="#5B3A1E"/><text x="327" y="192" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#1E1E1E">side gate</text>
+      <rect x="360" y="170" width="140" height="110" rx="10" fill="#E5E1D8" stroke="#6B7285" stroke-width="2" stroke-dasharray="6 4"/><text x="430" y="196" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="15" fill="#3F4558">PARKING LOOP</text>
+      ${H("car") ? `<text x="430" y="248" text-anchor="middle" font-size="30">🚗</text>` : ""}
+      ${H("rain") ? `<text x="268" y="190" font-size="26">🌧️</text>` : ""}
+    </svg>`;
+  }
+
+  /* select-all options are shown in a shuffled order (fixed per question), so the right answers never sit in the same spots */
+  function __po(q, opts){ let h = [...String(q)].reduce((x, c) => (Math.imul(x, 31) + c.charCodeAt(0)) >>> 0, 2166136261); const rnd = () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; const a = opts.map((o, i) => [o, i]); for (let k = a.length - 1; k > 0; k--) { const r = Math.floor(rnd() * (k + 1)); [a[k], a[r]] = [a[r], a[k]]; } return a; }
+  function pickAll(box, { q, opts, right, hintMiss, hintExtra, fb, onDone, exact }){
+    const on = new Set();
+    const draw = (msg) => {
+      box.innerHTML = `<div class="q">${q}</div><div class="opts">${__po(q, opts).map(([o, i]) => `<button class="opt" data-i="${i}" style="${on.has(i) ? "border-color:#147FA6;background:#E3F2F8" : ""}">${on.has(i) ? "☑" : "☐"} ${o}</button>`).join("")}</div>${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div class="row"><button class="btn go" id="chk" ${exact ? (on.size === exact ? "" : "disabled") : (on.size ? "" : "disabled")}>✓ Check</button></div><div id="fbk"></div>`;
+      box.querySelectorAll(".opt").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (on.has(i)) on.delete(i); else if (!exact || on.size < exact) on.add(i); draw(); });
+      box.querySelector("#chk").onclick = () => {
+        const extra = [...on].find(i => !right.includes(i)), miss = exact ? undefined : right.find(i => !on.has(i));
+        if (extra !== undefined) { on.delete(extra); const m = hintExtra(extra); talk(m); return draw(m); }
+        if (miss !== undefined) { const m = hintMiss(miss); talk(m); return draw(m); }
+        box.querySelectorAll(".opt").forEach(x => x.disabled = true); box.querySelector(".row").remove();
+        box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Yes.</b> ${fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(fb); box.querySelector("#nx").onclick = onDone;
+      };
+    };
+    draw();
+  }
+
+  /* right-answer feedback pops up as a banner over a dimmed screen; Next closes it */
+  new MutationObserver((ms) => ms.forEach(m => m.addedNodes.forEach(n => {
+    if (n.nodeType !== 1) return;
+    const w = n.classList && n.classList.contains("why") ? n : n.querySelector && n.querySelector(".why");
+    if (!w || w.closest(".whyban")) return;
+    const row = w.nextElementSibling && w.nextElementSibling.classList.contains("row") ? w.nextElementSibling : null;
+    const ov = document.createElement("div"); ov.className = "whyban"; const card = document.createElement("div"); card.className = "card"; ov.appendChild(card);
+    card.appendChild(w); if (row) { card.appendChild(row); row.querySelectorAll("button").forEach(b => b.addEventListener("click", () => ov.remove(), { capture: true })); }
+    document.body.appendChild(ov); const b0 = card.querySelector("button"); if (b0) b0.focus();
+  }))).observe(document.getElementById("stage"), { childList: true, subtree: true });
+  /* read the text first, then answer with it faded to the side (one tap brings it back) */
+  function readThenAsk(S, doc, start, label){
+    S.innerHTML = doc + `<div class="row"><button class="btn go" id="go">${label || "I've read it — start the questions"}</button></div>`;
+    $("go").onclick = () => {
+      S.innerHTML = `<div class="two"><div class="faded" id="fd"><button class="btn ghost showart" id="sa">📄 Show the article</button>${doc}</div><div id="qs"></div></div>`;
+      $("sa").onclick = () => { const f = $("fd"); f.classList.toggle("open"); $("sa").textContent = f.classList.contains("open") ? "📄 Hide the article" : "📄 Show the article"; };
+      start($("qs")); window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  }
+
+  /* the field notebook: the same headings as the report; he files each find under the right one */
+  const HEADS = [["issue", "🎯 The Issue"], ["bg", "📘 Background"], ["data", "📊 The Data"], ["options", "🗂️ The Options"], ["problems", "⚠️ Problems With Each Option"], ["counter", "🛠️ How to Counteract Them"], ["cause", "➡️ What's Causing It"], ["sources", "🔎 Sources"], ["rec", "✅ My Recommendation"]];
+  const HL = Object.fromEntries(HEADS);
+  function nbView(nb, title){
+    return `<div class="nbk"><div class="nbkh">${title || "📒 Field notebook — your report in progress"}</div><div class="nbgrid">${HEADS.map(([k, l]) => { const e = nb.filter(x => x.h === k);
+      return `<div class="nbsec${e.length ? "" : " empty"}"><div class="nbl">${e.length ? "✓ " : ""}${l}</div>${e.length ? e.map(x => `<div class="nbe">${x.t}${x.src ? ` <span class="nbs">— ${x.src}</span>` : ""}</div>`).join("") : '<div class="nbe dim">nothing yet</div>'}</div>`; }).join("")}</div></div>`;
+  }
+  function fileIt(box, cards, extra, onDone){
+    const bins = [...new Set(cards.map(c => HL[c.h]).concat(extra ? [HL[extra]] : []))].sort((a, b) => HEADS.findIndex(h => h[1] === a) - HEADS.findIndex(h => h[1] === b));
+    sortIt(box, { q: "File each find under the right heading in your notebook.", bins,
+      fb: "Filed. Every heading in your notebook is a section of your report — so you're writing the report as you go.",
+      pieces: cards.map(c => ({ x: c.t, bin: HL[c.h], co: c.co })) }, () => { cards.forEach(c => NB.push({ h: c.h, t: c.t, src: c.src })); onDone(); });
+  }
+  const STATIONS = [["🌀", "The Storm That Took the Dunes"], ["📘", "The Dune Guide"], ["📊", "Reading the Data"], ["📝", "The Patrol Reports"], ["🔎", "Who Wrote This, and Why?"], ["📋", "The Field Report"]];
+  $("board").innerHTML = `<div style="font-weight:800;font-size:13px;margin-bottom:6px">🌊 THE ASSIGNMENT · 6 STATIONS</div><div class="lst">${STATIONS.map((b, i) => `<span class="st ${i < 4 ? "done" : i === 4 ? "now" : ""}">${i < 4 ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div><div class="what">Today: <b>Who Wrote This, and Why?</b> — every author has a purpose, and it changes what they tell you.</div>`;
+  const NOTE = ["🌀 Dunes soak up the force of waves before they reach houses", "🌀 Homes behind healthy dunes often had less damage", "🐢 Turtles nest on the open beach in front of the dunes, spring into summer", "📊 Section C: 310 homes, dune below the surge line", "📊 Section B: narrowed from 130 ft to 40 ft, 6 nests", "🛠️ Rebuild in the fall, after the last nests hatch"];
+  const NB = (window.SHORE && window.SHORE.nb) ? window.SHORE.nb : [{"h": "issue", "t": "Galveston's dunes protect the homes behind them from storm surge, but hurricanes like Ike can flatten them in a single night.", "src": "your central idea"}, {"h": "issue", "t": "The city can rebuild only ONE section before hurricane season.", "src": "Gulf Coast News"}, {"h": "bg", "t": "Dunes soak up the force of waves before they reach houses.", "src": "Gulf Coast News"}, {"h": "bg", "t": "Homes behind healthy dunes often had less damage.", "src": "Gulf Coast News"}, {"h": "bg", "t": "📎 Diagram: how a dune stops a storm", "src": "Dune Guide"}, {"h": "bg", "t": "📎 Timeline: a rebuilt dune takes 3–5 years to grow strong", "src": "Dune Guide"}, {"h": "problems", "t": "Turtles nest on the open beach in front of the dunes, spring into summer.", "src": "Dune Guide sidebar"}, {"h": "bg", "t": "Erosion: the slow wearing away of sand by wind and waves.", "src": "Dune Guide"}, {"h": "data", "t": "📎 Line graph: Section B narrowed from 130 ft to 40 ft — the fastest.", "src": "Shoreline report"}, {"h": "data", "t": "Sections B and C have dunes shorter than a 10-ft storm surge.", "src": "Shoreline report"}, {"h": "options", "t": "Section B: shrinking fastest, lowest dune, most nests (6), 120 homes.", "src": "Shoreline report"}, {"h": "options", "t": "Section C: most homes (310), 7-ft dune, narrowing more slowly.", "src": "Shoreline report"}, {"h": "problems", "t": "Rebuilding means six weeks of heavy equipment on the beach.", "src": "Shoreline report"}, {"h": "cause", "t": "Low dunes → waves reach them directly → more sand washed away → a narrower beach → waves hit even harder.", "src": "Report B"}, {"h": "counter", "t": "Rebuild in the fall, after the last nests hatch.", "src": "Report C"}, {"h": "counter", "t": "Volunteers walk ahead of the bulldozers to mark new nests.", "src": "Report C"}, {"h": "problems", "t": "Heavy equipment during nesting season could crush nests.", "src": "Report C"}, {"h": "problems", "t": "Section B's erosion speeds up every year it waits.", "src": "Report B"}, {"h": "counter", "t": "Sand fences trap blowing sand and help a dune grow while it waits.", "src": "Dune Guide"}];
+  const notebook = () => nbView(NB);
+  let SOURCES = null;
+  const rptHTML = (r) => `<div class="rpt ${r.cls || ""}"><div class="rptby">${r.by}</div><h4 class="rpth">${r.title}</h4>${r.paras.map(p => `<p>${p}</p>`).join("")}</div>`;
+  function carousel(el, reps, { onAllSeen } = {}){
+    let i = 0; const seen = new Set([0]);
+    const draw = () => {
+      el.innerHTML = `<div class="car"><div class="cartabs">${reps.map((r, n) => `<button class="ctab${n === i ? " on" : ""}${seen.has(n) ? " seen" : ""}" data-n="${n}">${r.k}</button>`).join("")}</div>
+        ${rptHTML(reps[i])}<div class="carnav"><button class="btn ghost" id="cp" ${i === 0 ? "disabled" : ""}>◀ Back</button><span style="font-weight:800;color:#4E6A75">${i + 1} of ${reps.length}</span><button class="btn ghost" id="cn" ${i === reps.length - 1 ? "disabled" : ""}>Next ▶</button></div></div>`;
+      el.querySelectorAll(".ctab").forEach(b => b.onclick = () => go(+b.dataset.n));
+      el.querySelector("#cp").onclick = () => go(i - 1); el.querySelector("#cn").onclick = () => go(i + 1);
+    };
+    const go = (n) => { i = Math.max(0, Math.min(reps.length - 1, n)); seen.add(i); draw(); if (seen.size === reps.length && onAllSeen) onAllSeen(); };
+    draw(); return { go, cur: () => i };
+  }
+  function readCarousel(S, reps, start, label){
+    S.innerHTML = `<div id="car"></div><div class="row"><button class="btn go" id="go" disabled>${label}</button></div><div class="center" id="hint" style="font-weight:700;color:#4E6A75">Read every source to unlock the questions.</div>`;
+    carousel($("car"), reps, { onAllSeen: () => { $("go").disabled = false; $("hint").textContent = ""; } });
+    $("go").onclick = () => {
+      S.innerHTML = `<div class="two"><div id="car2"></div><div id="qs"></div></div>`;
+      const c = carousel($("car2"), reps); let last = "";
+      new MutationObserver(() => { const q = $("qs").querySelector(".q"); if (!q || q.textContent === last) return; last = q.textContent; const n = reps.findIndex(r => (r.match || []).some(w => last.toLowerCase().includes(w))); if (n >= 0 && n !== c.cur()) c.go(n); }).observe($("qs"), { childList: true, subtree: true });
+      start($("qs")); window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  }
+  const VREP = [
+    { k: "🏠 Resident", match: ["resident", "akana", "blog"], by: "Blog · Leilani Akana, east side of Kalani Acres", title: "Put the Station Where We Live", paras: ["I still hear my neighbor pounding on my door the morning the lava came. We had one hour to pack eighteen years of our lives into a car. Nobody from the county called us.", "The observatory's own numbers show why. The east side has 140 homes — more than any other part of Kalani Acres — and the lava's path passed less than half a mile from our streets. We were the closest, and we were the last to know.", "The county has money for one warning station. I am asking them to put it on the east side, where the danger came first and the most families live."] },
+    { k: "🌋 Tour company", match: ["tour", "fire mountain"], cls: "ad", by: "Letter · Fire Mountain Tours", title: "Visitors Need Warnings, Too", paras: ["Every week, hundreds of visitors hike the lava trail that starts near the south side of Kalani Acres. Many of them are on the Big Island for the first time and do not know the warning signs of an eruption.", "Our guides work hard to keep hikers safe, but a warning station near the trail parking lot would give guides and visitors the news first. Tourism brings jobs to the whole island, and a safe trail keeps visitors coming back.", "We ask the county to place the new station on the south side, near the trailhead, where the most people gather each week."] },
+    { k: "🔬 Observatory", match: ["observatory", "memo"], by: "Memo · Volcano Observatory", title: "Comparing the Four Areas", paras: ["This memo compares the four parts of Kalani Acres so the county can make an informed choice.", "The east side has the most homes (140) and is closest to the lava's path, less than half a mile away. The south side has 80 homes, 1½ miles away, and the trailhead used by tour groups. The north side has 55 homes, one mile away. The west side has 30 homes, two miles away.", "A station on the east side would warn the most residents soonest. A station on the south side would reach visitors on the trail but would be farther from most homes. The observatory does not recommend a location; the county must weigh these needs."] },
+  ];
+  const GREP = [
+    { k: "🏠 Letter", match: ["linda", "garza", "letter"], by: "Letter to the editor · Linda Garza, homeowner behind Section C", title: "Protect the Families of Section C", paras: ["I have lived behind Section C for twenty-two years. During Hurricane Ike, seawater poured over the dune in front of our street and filled my living room up to the light switches. My neighbors on both sides lost everything they owned. It took my family almost two years to move back home, and the elementary school on our street stayed closed for months.", "Fifteen years later, our dune is still only seven feet tall. The city's own report says a strong storm can push a surge of about ten feet. That means the next big hurricane will roll right over it. There are 310 homes behind Section C — more than Sections A, B, and D combined.", "Some people seem to care more about turtles than about families. I love wildlife too, but a nest can be moved, and a family's home cannot. The council has one chance to rebuild before hurricane season. I urge them to spend it where the most people live."] },
+    { k: "🐢 Blog", match: ["sam", "whitley", "blog"], by: "Blog · Sam Whitley, turtle patrol volunteer", title: "Section B Can't Wait", paras: ["Last July, I watched a Kemp's ridley hatchling, no bigger than a cookie, scramble across Section B toward the waves. Kemp's ridleys are the most endangered sea turtle in the world, and the Texas coast is one of the few places they nest.", "Section B had six nests last season, more than any other section on the west end. Mother turtles often return to the beaches where they have nested before, so those nests could mean even more next year — if the beach is still there. Each nest holds about a hundred eggs, and volunteers spend hundreds of hours every season finding, marking, and guarding them.", "But the beach is disappearing. In 2015, Section B was 130 feet wide. Today it is 40. At that rate, the water could reach the dunes within a few years. Homes can be raised or repaired. A <b>species</b> cannot be built back. Please rebuild Section B first."] },
+    { k: "🏖️ Newsletter", match: ["newsletter", "visitors center"], cls: "ad", by: "Newsletter · Galveston Visitors Center", title: "The West End by the Numbers", paras: ["Last year, more than 400,000 people visited the west end beaches. Visitors spent an estimated $90 million at west end restaurants, rental homes, and shops. Fishing piers at Sections A and D welcomed 120,000 anglers, and beach houses along Sections A and D were rented 85 percent of the year.", "These beaches are the front door of our island's economy. Restaurants, rental companies, and bait shops depend on them. When the dunes are tall and green, visitors stay longer and come back. Sections A and D are the beaches visitors photograph, share, and return to year after year. The west end also hosts the island's summer fishing tournament, which brought 6,000 visitors to Section D last June.", "As the city plans its dune rebuilding, the Visitors Center reminds the council that a strong economy keeps the whole island strong."] },
+    { k: "🏛️ Memo", match: ["engineer", "memo"], by: "Memo · Office of the City Engineer, to the City Council", title: "Comparing the Four Sections", paras: ["This memo summarizes the strengths and weaknesses of each section so the council can compare them fairly. The cost of rebuilding is about the same for all four sections, so cost should not decide the choice.", "Section A has the tallest dune (12 feet) and narrows slowly. Rebuilding it would add little protection right now. Section B is narrowing fastest and has the lowest dune (4 feet) and the most turtle nests (6). Rebuilding it would slow the erosion and protect the nesting beach. However, it protects 120 homes, and the work would have to avoid nesting season.", "Section C protects the most homes (310), and its 7-foot dune is shorter than a strong storm surge. Rebuilding it would protect the most people. However, Section B's erosion would continue for at least another year. Section D has a 10-foot dune and slow erosion, making it a lower priority.", "Whichever section is not chosen this year would be first in line for rebuilding next year. This office does not make a recommendation. Each choice involves trade-offs the council must weigh."] },
+  ];
+
+  const JOBS = ["recap", "why", "purposes", "include", "trainIntro", "training", "files", "sources", "sort", "save", "wrap"];
+  let j = 0;
+  const steps = () => { window.__setJob && window.__setJob(JOBS[j]); if (j === JOBS.length - 1 && !window.__doneSent) { window.__doneSent = 1; setTimeout(() => { window.shorePost && window.shorePost({ type: "nb", nb: NB }); window.shorePost && window.shorePost({ type: "done" }); }, 0); } $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = () => { j++; render(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const head = (t, s) => `<div class="box" style="margin-bottom:12px"><h3>${t}</h3><div style="font-weight:700;line-height:1.6">${s}</div></div>`;
+  const goBtn = (t) => `<div class="row"><button class="btn go" id="go">${t}</button></div>`;
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "recap") {
+      talkSeq(["Welcome back, analyst. Your report is almost ready.", "But before you trust a source, you need to know who wrote it — and why."]);
+      S.innerHTML = notebook() + goBtn("Next");
+      $("go").onclick = next; return;
+    }
+    if (job === "why") {
+      talkSeq(["Lots of people have written about Galveston's beaches.", "A homeowner, a turtle volunteer, a tourism office, and the city. They don't all want the same thing."]);
+      S.innerHTML = head("🔎 Today's job", "Figure out each author's <b>purpose</b> — why they wrote — and how that purpose changes what they tell you.") + goBtn("How do I find the purpose?");
+      $("go").onclick = next; return;
+    }
+    if (job === "purposes") {
+      talkSeq(["You already know inform, persuade, and entertain.", "An analyst digs deeper: what EXACTLY does this author want — and how are they trying to get it?"]);
+      S.innerHTML = `<div class="box"><h3>🔍 Three questions to ask every source</h3><div style="font-weight:700;line-height:1.8">1️⃣ <b>Who wrote it?</b> What do they care about most?<br>2️⃣ <b>What do they want?</b> Not just "to persuade" — persuade <i>whom</i>, to do <i>what</i>?<br>3️⃣ <b>What did they leave out?</b> Which facts would hurt their side?</div></div>
+        <div class="remind">Most real writing mixes purposes. A personal story can be told to persuade. A page full of numbers can be written to sell something.</div>` + goBtn("Got it");
+      $("go").onclick = next; return;
+    }
+    if (job === "include") {
+      talkSeq(["Here's the tricky part:", "a source can be full of TRUE facts and still be one-sided."]);
+      S.innerHTML = `<div class="two"><div class="box"><h3>📄 A note from the principal</h3><div style="font-weight:700;line-height:1.6">"Starting next month, the school day will be 30 minutes longer. Students will get more time for reading and science, and test scores at schools with longer days have gone up."</div><div class="remind">Every fact may be true — but it only gives the <b>benefits</b>. It's trying to win parents over.</div></div>
+        <div class="box"><h3>📰 A news article</h3><div style="font-weight:700;line-height:1.6">"The longer day adds time for reading and science. Some parents worry it will cut into sports and family time, and bus routes will change."</div><div class="remind">It gives <b>both sides</b>. A truly informative source shows more than one side.</div></div></div>` + goBtn("Got it");
+      $("go").onclick = next; return;
+    }
+    if (job === "trainIntro") {
+      talkSeq(["Field training first.", "Three people wrote about where my warning station should go. They didn't agree."]);
+      S.innerHTML = head("🌋 Field training — Kalani Acres", "Three sources about where the new warning station should go: a resident, a tour company, and the observatory.") + goBtn("🔎 Open the sources");
+      $("go").onclick = next; return;
+    }
+    if (job === "training") {
+      talk("Read all three sources. Ask: who wrote it, what do they want, and what did they leave out?");
+      readCarousel(S, VREP, (box) => { let n = 0; const Q = [D.v1, D.v2, D.v3]; const one = () => n < Q.length ? mc(box, Q[n++], one) : next(); one(); }, "I've read them — start the questions");
+      return;
+    }
+    if (job === "files") {
+      talkSeq(["Nice work. Now the Galveston sources.", "Four authors, one decision — and only one of them shows every side."]);
+      S.innerHTML = head("📂 Galveston · File 5", "Four sources about which section to rebuild: a homeowner, a turtle volunteer, the Visitors Center, and the city engineer.") + goBtn("🔎 Open the sources");
+      $("go").onclick = next; return;
+    }
+    if (job === "sources") {
+      talk("Read all four sources. Ask: who wrote it, what do they want, and what did they leave out?");
+      readCarousel(S, GREP, (box) => {
+        const Q = [
+          (k) => mc(box, D.g1, k), (k) => mc(box, D.g2, k),
+          (k) => pickAll(box, { ...D.g3, exact: 2, hintExtra: (i) => D.g3.why[i], hintMiss: () => "", onDone: k }),
+          (k) => mc(box, D.g4, k), (k) => mc(box, D.g5, k), (k) => mc(box, D.g6, k), (k) => mc(box, D.g7, k),
+          (k) => mc(box, D.g8, k), (k) => tapIt(box, D.g8p, k),
+          (k) => mc(box, D.g9, k),
+        ];
+        let n = 0; const one = () => n < Q.length ? Q[n++](one) : next(); one();
+      }, "I've read them — start the questions");
+      return;
+    }
+    if (job === "sort") {
+      talkSeq(["Your report needs a Sources section.", "Sort the sources that weigh in on the decision: which show more than one side, and which only show one?"]);
+      S.innerHTML = `<div id="qs"></div>`;
+      sortIt($("qs"), { q: "Sort the sources that weigh in on the decision.", bins: ["⚖️ Balanced — shows more than one side", "🎯 One-sided — uses facts to support one choice"],
+        fb: "The engineer's memo and the city's shoreline report give facts about every section, good and bad. Linda, Sam, and the Visitors Center each use TRUE facts — but only the ones that help their side. You can still use them; just don't use them alone.",
+        pieces: [{ x: "🏛️ The city engineer's memo", bin: "⚖️ Balanced — shows more than one side", co: "The memo gives a strength and a weakness for every section, and chooses none. Which side is that?" },
+          { x: "🏠 Linda Garza's letter", bin: "🎯 One-sided — uses facts to support one choice", co: "Linda's facts are real — but does she mention any problem with choosing Section C?" },
+          { x: "📊 The city's shoreline report", bin: "⚖️ Balanced — shows more than one side", co: "The shoreline report gives data for all four sections. Does it push one?" },
+          { x: "🐢 Sam Whitley's blog", bin: "🎯 One-sided — uses facts to support one choice", co: "Does Sam ever mention the 310 homes behind Section C?" },
+          { x: "🏖️ The Visitors Center newsletter", bin: "🎯 One-sided — uses facts to support one choice", co: "Its numbers are about which beaches only? What does it leave out?" }] }, () => { SOURCES = true; NB.push({ h: "sources", t: "⚖️ Balanced: the city engineer's memo, the city's shoreline report", src: "" }, { h: "sources", t: "🎯 One-sided: Linda Garza's letter, Sam Whitley's blog, the Visitors Center newsletter", src: "" }); next(); });
+      return;
+    }
+    if (job === "save") {
+      talkSeq(["Last step before your report.", "The engineer's memo names a weakness for every choice. File them."]);
+      S.innerHTML = notebook() + `<div class="box" style="margin-top:12px"><div id="qs"></div></div>`;
+      fileIt($("qs"), [{ h: "options", t: "Sections A and D: tall dunes, slow erosion — a lower priority.", src: "Engineer's memo", co: "Does this describe a choice the city could make, or a problem?" }, { h: "problems", t: "If Section C goes first, Section B keeps eroding for at least another year.", src: "Engineer's memo", co: "Is this describing a section, or what could go wrong with one choice?" }, { h: "problems", t: "If Section B goes first, the 310 homes behind Section C stay behind a dune below the surge.", src: "Engineer's memo", co: "Is this a solution, or a problem that comes with one choice?" }, { h: "counter", t: "The section not chosen this year would be first in line next year.", src: "Engineer's memo", co: "Is this a problem — or a way to soften the downside of either choice?" }], "counter", next);
+      return;
+    }
+    $("board").querySelectorAll(".st")[4].classList.replace("now", "done");
+    talkSeq(["Every heading is filled except one: your recommendation.", "Next station: the Field Report. Time to decide."]);
+    S.innerHTML = nbView(NB, "📋 Your report so far") + `<div class="box" style="margin-top:12px"><h3>📋 Next: The Field Report</h3><div style="font-weight:700">Every heading but one is filled. Time to make your recommendation.</div></div>`;
+  }
+  talk("Opening the field station…");
+  setTimeout(render, 900);
+})();
+</script>
+<script>
+/* __bannerfix__ inside the app, a page is shown at its full height, so a centered banner could land far from the question: put it next to the question and scroll there */
+(function(){
+  if (window.parent === window) return;
+  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+    if (n.nodeType !== 1 || !n.classList || !n.classList.contains("whyban")) return;
+    var qs = document.querySelectorAll("#qs, .q"); var a = qs.length ? qs[qs.length - 1] : null;
+    var y = a ? Math.max(0, a.getBoundingClientRect().top + window.scrollY - 20) : 0;
+    n.style.alignItems = "flex-start"; n.style.position = "absolute"; n.style.minHeight = document.documentElement.scrollHeight + "px";
+    var card = n.querySelector(".card"); if (card) card.style.marginTop = y + "px";
+    try { parent.postMessage({ type: "scrollY", y: y }, "*"); } catch (e) {}
+  }); }); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+})();
+</script></body>
+</html>

@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Story Corner — Grade 2</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: light;
+  --leaf:#1F7A80; --leaf-d:#155A5F; --sun:#F2C14E; --clay:#D9603B;
+  --wood:#A9743E; --wood-d:#7A4F24; --glass:#DFF3FF;
+  --paper:#FFFCF5; --ink:#2A2330; --sub:#655C6B; --line:#E5D9C3;
+  --hint:#FFF4D2; --hint-b:#E9CD7A; --good:#E4F6EC; --good-b:#9AD3B5;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{ box-sizing:inherit; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+body{ margin:0; min-height:100%; font-family:"Nunito",ui-rounded,"Segoe UI",system-ui,sans-serif; font-size:19px; line-height:1.5; font-weight:700; color:var(--ink);
+  background:linear-gradient(180deg,#FDF1E3 0%,#FBE8D8 45%,#EADFF0 100%) fixed; }
+main{ max-width:960px; margin:0 auto; padding:12px 12px 48px; }
+button{ font:inherit; color:inherit; }
+:focus-visible{ outline:3px solid #1B6FD1; outline-offset:2px; }
+h2,h3,p{ margin:0; }
+[hidden]{ display:none !important; }
+
+/* header, trail, guide */
+.top{ display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--leaf); color:#fff; border-radius:18px; padding:10px 16px; border-bottom:5px solid var(--sun); }
+.top h1{ font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:clamp(24px,5vw,34px); line-height:1.05; margin:0; }
+.top .where{ font-size:16px; font-weight:800; color:#DDF3E7; }
+.trail{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 2px 4px; min-height:38px; }
+.dots{ display:flex; gap:6px; }
+.dots i{ width:14px; height:14px; border-radius:50%; background:#EFE4C8; border:2px solid #C9B58A; }
+.dots i.done{ background:#2FA36B; border-color:#1F7A4E; } .dots i.now{ background:var(--sun); border-color:var(--clay); }
+.guide{ display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:end; margin:6px 0 10px; }
+.guide svg{ width:70px; height:84px; background:#F4EEF7; border:3px solid #CDBFD8; border-radius:16px; display:block; }
+.bubble{ background:#fff; border:3px solid var(--line); border-left:7px solid var(--sun); border-radius:18px; padding:10px 14px; font-size:21px; font-weight:800; line-height:1.35; }
+.readme{ border:none; background:#FFF1C9; color:#5E4708; border-radius:999px; padding:4px 12px; font-size:15px; font-weight:800; cursor:pointer; margin-top:6px; }
+
+/* buttons */
+.btn{ border:none; background:var(--leaf); color:#fff; border-radius:999px; padding:12px 24px; min-height:48px; font-size:19px; font-weight:800; cursor:pointer; box-shadow:0 4px 0 var(--leaf-d); }
+.btn:active{ transform:translateY(2px); box-shadow:0 2px 0 var(--leaf-d); }
+.btn[disabled]{ opacity:.45; cursor:default; }
+.btn.quiet{ background:#FFF1C9; color:#5E4708; box-shadow:0 4px 0 #E6CF8C; }
+.btn.small{ padding:6px 14px; min-height:38px; font-size:16px; }
+.row{ display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px; }
+
+.stage{ background:#fff; border:3px solid var(--line); border-radius:22px; padding:14px; }
+.card{ background:var(--paper); border:3px solid var(--line); border-radius:16px; padding:12px 14px; }
+.card h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:24px; line-height:1.15; margin-bottom:4px; }
+.center{ text-align:center; }
+.big{ font-size:60px; line-height:1.1; }
+.ask{ font-size:21px; font-weight:800; line-height:1.35; margin:2px 2px 8px; }
+.how{ color:var(--sub); font-size:16px; margin:10px 2px 0; }
+.coach{ background:var(--hint); border:3px solid var(--hint-b); border-radius:14px; padding:10px 14px; margin-top:12px; font-size:19px; }
+.coach::before{ content:"🧭 "; }
+.win{ display:flex; gap:10px; align-items:center; background:var(--good); border:3px solid var(--good-b); border-radius:14px; padding:10px 14px; margin-top:12px; font-size:20px; font-weight:800; }
+.win::before{ content:"✓"; flex:none; width:30px; height:30px; border-radius:50%; background:#2FA36B; color:#fff; display:grid; place-items:center; font-size:18px; }
+
+/* pages she reads */
+.page{ background:#FFFEF9; border:3px solid var(--line); border-radius:16px; padding:14px 16px; }
+.page h2{ font-family:"Baloo 2","Nunito",sans-serif; font-size:28px; line-height:1.15; color:var(--clay); margin:4px 0 6px; }
+.page h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:23px; color:var(--leaf-d); margin:10px 0 2px; }
+.page p{ font-size:20px; line-height:1.65; font-weight:600; margin:0 0 8px; }
+.page b{ font-weight:900; }
+.readbtn{ border:3px solid #E8C44C; background:#FFF0B8; color:#5E4708; border-radius:999px; padding:5px 14px; font-size:16px; font-weight:800; cursor:pointer; }
+.tiny{ background:#FFFBEA; border:3px solid #EBD27A; border-radius:14px; padding:10px 14px; font-size:20px; font-weight:700; line-height:1.55; margin-bottom:12px; }
+.pic{ background:#F6EFDC; border-radius:12px; text-align:center; font-size:44px; line-height:1.3; padding:4px; }
+.peek{ margin-top:12px; text-align:center; } .peek .page{ text-align:left; margin-top:10px; }
+
+/* pieces and places */
+.piece{ display:inline-block; background:#fff; border:3px solid #D9C79E; border-radius:14px; padding:9px 13px; font-size:18px; font-weight:800; line-height:1.3; text-align:left; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; box-shadow:0 3px 0 #E6D8B5; max-width:100%; }
+.piece.sel{ border-color:var(--leaf); background:#E7F5EC; transform:translateY(-2px); box-shadow:0 5px 0 #BFDCCB; }
+.piece.lifting{ opacity:.3; }
+.piece.ghost{ position:fixed; z-index:50; pointer-events:none; transform:rotate(-2deg) scale(1.03); box-shadow:0 10px 24px rgba(60,40,10,.28); margin:0; }
+.fixed{ display:inline-block; background:#F1FAF4; border:3px solid #BFDCCB; border-radius:14px; padding:9px 13px; font-size:18px; font-weight:800; line-height:1.3; }
+[data-slot]{ transition:background .15s, border-color .15s; }
+[data-slot].over{ background:#FFF1BF !important; border-color:var(--sun) !important; }
+.pile{ display:flex; flex-wrap:wrap; gap:10px; padding:12px; margin-top:12px; background:#FBF6E9; border:3px dashed #D9C79E; border-radius:16px; }
+.pile:empty{ display:none; }
+.held{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+.empty{ color:#A9997A; font-size:15px; font-weight:700; }
+
+/* the spectrum */
+.spectrum{ position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:26px; }
+.spectrum .track{ position:absolute; left:10%; right:10%; top:13px; height:10px; border-radius:6px; background:linear-gradient(90deg,#7DB4E0,#2FA36B 50%,#E8B93C); }
+.stop{ position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; gap:2px; border:3px dashed transparent; border-radius:16px; padding:0 4px 8px; min-height:150px; }
+.stop .dot{ width:36px; height:36px; border-radius:50%; background:#fff; border:6px solid; z-index:1; }
+.stop.gen .dot{ border-color:#7DB4E0; } .stop.right .dot{ border-color:#2FA36B; } .stop.spec .dot{ border-color:#E8B93C; }
+.stop b{ font-size:18px; } .stop small{ font-size:14px; color:var(--sub); margin-bottom:6px; }
+.stop .held{ flex-direction:column; align-items:center; width:100%; min-height:52px; border:3px dashed #D9C79E; border-radius:12px; padding:5px; }
+.offtray{ margin-top:10px; border:3px dashed #D9C79E; border-radius:14px; padding:8px 10px; background:#FAF6EC; }
+.offtray small{ color:var(--sub); font-size:14px; } .offtray .held{ justify-content:flex-start; margin-top:6px; min-height:46px; }
+
+/* the display she builds */
+.display{ background:#FFFDF6; border:10px solid var(--wood); border-radius:20px; box-shadow:0 0 0 3px var(--wood-d); padding:14px; margin-top:6px; }
+.dtitle{ font-family:"Baloo 2","Nunito",sans-serif; font-size:22px; color:var(--leaf-d); margin:0 0 6px; }
+.signhang{ display:flex; justify-content:center; margin-bottom:12px; }
+.sign{ background:var(--leaf); color:#fff; border:4px solid var(--leaf-d); border-radius:14px; padding:6px 20px; font-family:"Baloo 2","Nunito",sans-serif; font-size:clamp(20px,4vw,27px); font-weight:800; line-height:1.2; text-align:center; }
+.sign.blank{ background:#EAF3EC; color:#8AA596; border-style:dashed; }
+.tablewrap{ display:flex; flex-direction:column; align-items:center; }
+.tabletop{ width:min(600px,100%); min-height:70px; background:#C98A4B; border:4px solid var(--wood-d); border-radius:12px; padding:8px; display:flex; align-items:center; justify-content:center; text-align:center; }
+.legs{ display:grid; grid-template-columns:repeat(3,1fr); gap:5%; width:min(540px,92%); }
+.leg{ min-height:128px; background:#B57A3E; border:4px solid var(--wood-d); border-top:none; border-radius:0 0 10px 10px; padding:8px 6px; display:flex; align-items:flex-start; justify-content:center; text-align:center; }
+.tabletop .empty, .leg .empty{ color:#FCEBD3; font-size:15px; }
+.tablewrap.wobble{ animation:wob .45s ease-in-out 2; transform-origin:50% 100%; }
+@keyframes wob{ 25%{ transform:rotate(-2.5deg); } 75%{ transform:rotate(2.5deg); } }
+.shelf{ margin-top:16px; border-bottom:10px solid var(--wood); border-radius:0 0 6px 6px; padding:6px 6px 8px; display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; min-height:64px; }
+.shelfname{ font-size:15px; color:var(--sub); width:100%; }
+.tcard{ background:#fff; border:3px solid #E6D8B5; border-radius:12px; padding:7px 10px; font-size:16px; font-weight:800; line-height:1.3; text-align:center; }
+
+/* parts a visitor can be pointed to */
+.part{ cursor:pointer; }
+.part:hover{ box-shadow:0 0 0 4px rgba(242,179,61,.55); }
+.part.answer{ box-shadow:0 0 0 5px #2FA36B !important; }
+.part.nope{ animation:nope .35s; }
+@keyframes nope{ 25%{ transform:translateX(-5px); } 75%{ transform:translateX(5px); } }
+
+/* visitors */
+.visit{ margin-bottom:10px; }
+.vline{ display:flex; gap:6px; justify-content:center; font-size:26px; margin-bottom:6px; }
+.vline span{ opacity:.45; } .vline .now{ opacity:1; transform:scale(1.25); } .vline .happy{ opacity:1; }
+.vcard{ display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:center; }
+.vface{ font-size:54px; line-height:1; } .vface.joy{ animation:joy .5s ease-out; }
+@keyframes joy{ 40%{ transform:translateY(-10px) scale(1.1); } }
+.vsay{ background:#EAF4FF; border:3px solid #A9CDEE; border-radius:18px; border-bottom-left-radius:4px; padding:10px 14px; font-size:21px; font-weight:800; line-height:1.35; }
+.vsay.yes{ background:var(--good); border-color:var(--good-b); }
+.swap{ font-size:22px; line-height:2; margin-top:8px; }
+.blank{ display:inline-block; min-width:150px; min-height:46px; vertical-align:middle; border:3px dashed #C9B58A; border-radius:12px; padding:2px 6px; text-align:center; }
+
+/* panel pieces (the text features display) */
+.holder{ display:block; border:3px dashed #D9C79E; border-radius:12px; padding:5px 8px; min-height:50px; margin:8px 0 4px; }
+.holder.t{ min-height:58px; }
+.ptitle{ font-family:"Baloo 2","Nunito",sans-serif; font-size:clamp(24px,5vw,30px); line-height:1.15; color:var(--clay); display:block; margin:2px 0 4px; }
+.phead{ font-family:"Baloo 2","Nunito",sans-serif; font-size:23px; line-height:1.2; color:var(--leaf-d); display:inline-block; border-bottom:3px solid var(--sun); margin:10px 0 2px; }
+.ptext{ font-size:19px; font-weight:600; line-height:1.6; margin:0 0 6px; }
+.sec{ display:grid; grid-template-columns:1fr minmax(170px,240px); gap:12px; align-items:start; }
+.fig{ margin:0; background:#F6EFDC; border-radius:12px; padding:6px; }
+.capslot{ min-height:46px; border:3px dashed #D9C79E; border-radius:10px; padding:4px; margin-top:6px; }
+.pcap{ display:block; font-size:15px; font-style:italic; font-weight:800; color:#5B4B33; line-height:1.35; padding:2px 4px; text-align:left; background:none; border:none; }
+.word{ border:none; background:none; padding:0 2px; margin:0; font:inherit; font-weight:600; cursor:pointer; border-radius:6px; border-bottom:3px dotted #C9B58A; }
+.word.on, .pbold{ font-weight:900; text-transform:uppercase; border-bottom-color:transparent; }
+.diag{ display:grid; grid-template-columns:minmax(200px,300px) 1fr; gap:12px; align-items:center; background:#F6EFDC; border-radius:14px; padding:8px; margin-top:10px; }
+.eleph{ position:relative; } .eleph svg{ display:block; width:100%; height:auto; }
+.pin{ position:absolute; transform:translate(-50%,-50%); display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; border-radius:999px; border:3px dashed var(--clay); background:rgba(255,255,255,.88); font-size:14px; font-weight:900; padding:2px 8px; cursor:pointer; color:var(--clay); }
+.pin.set{ border-style:solid; background:#fff; color:var(--ink); }
+.lablist{ font-size:16px; line-height:1.4; } .lablist div{ margin:4px 0; }
+.plab{ display:block; text-align:left; background:none; border:none; padding:2px 4px; font-size:16px; line-height:1.4; border-radius:8px; }
+
+/* trains and dominoes */
+.train{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px; }
+.car{ border:3px solid var(--leaf); border-radius:14px 14px 8px 8px; background:#F3FAF5; padding:6px; min-height:104px; display:flex; flex-direction:column; gap:4px; align-items:center; text-align:center; }
+.sig{ font-size:15px; font-weight:900; color:#fff; background:var(--leaf); border-radius:999px; padding:1px 12px; }
+.chain{ display:flex; flex-wrap:wrap; align-items:stretch; gap:6px; margin-top:8px; }
+.tile{ flex:1 1 150px; border:3px solid var(--clay); border-radius:12px; background:#FDF4EC; padding:6px; min-height:86px; display:flex; align-items:center; justify-content:center; text-align:center; }
+.so{ align-self:center; font-size:16px; font-weight:900; color:#fff; background:var(--clay); border-radius:999px; padding:1px 12px; border:none; }
+.tile.fall{ background:#FCE2C6; } .tile.stuck{ animation:nope .35s 2; }
+.aside{ margin-top:10px; border:3px dashed #D9C79E; border-radius:14px; padding:8px 10px; background:#FAF6EC; }
+.aside small{ color:var(--sub); font-size:14px; } .aside .held{ justify-content:flex-start; margin-top:6px; min-height:44px; }
+.scene{ position:relative; height:130px; border-radius:14px; overflow:hidden; background:linear-gradient(#DFF3FF 0 64%,#CFE7B4 64%); }
+.scene .cap{ position:absolute; left:0; right:0; bottom:4px; text-align:center; font-size:16px; font-weight:800; }
+.flowers{ position:absolute; left:3%; top:38px; font-size:30px; letter-spacing:-6px; }
+.hive{ position:absolute; right:5%; top:22px; width:56px; }
+.hive i{ display:block; height:16px; margin:0 auto 2px; border-radius:10px; background:#E0A12B; border:2px solid #B07A14; }
+.hive i:nth-child(1){ width:60%; } .hive i:nth-child(2){ width:85%; } .hive i:nth-child(3){ width:100%; }
+.bee{ position:absolute; left:76%; top:30px; font-size:30px; transition:left 1.1s ease-in-out, top 1.1s ease-in-out; }
+.bee.dance{ animation:dance 1.3s ease-in-out; }
+@keyframes dance{ 0%,100%{ transform:translate(0,0) rotate(0); } 15%{ transform:translate(-9px,-6px) rotate(-20deg); } 35%{ transform:translate(0,4px) rotate(20deg); } 55%{ transform:translate(9px,-6px) rotate(-20deg); } 75%{ transform:translate(0,4px) rotate(20deg); } }
+.mate{ position:absolute; left:80%; top:48px; font-size:19px; opacity:0; transition:left 1.3s ease-in-out, top 1.3s ease-in-out, opacity .25s; }
+.el{ position:absolute; top:42px; font-size:46px; line-height:1; }
+.el.near{ left:5%; transform:scaleX(-1); } .el.far{ right:5%; }
+.el.near.stomp{ animation:stomp .5s ease-in 2; }
+@keyframes stomp{ 0%,100%{ transform:scaleX(-1) translateY(0); } 40%{ transform:scaleX(-1) translateY(-14px); } }
+.el.far.feel{ animation:feel .8s ease-out; }
+@keyframes feel{ 30%{ transform:rotate(-8deg); } 60%{ transform:rotate(0); } }
+.scene.shake{ animation:quake .12s linear 6; }
+@keyframes quake{ 50%{ transform:translateY(2px); } }
+.ripple{ position:absolute; top:88px; left:16%; font-size:20px; opacity:0; transition:left 1.5s linear, opacity .2s; }
+.heard{ position:absolute; right:13%; top:12px; font-size:24px; opacity:0; transition:opacity .3s; }
+
+/* the feature tour */
+.glow{ outline:4px solid var(--sun); outline-offset:3px; border-radius:8px; background:#FFF6D8; animation:pulse 1.2s ease-in-out infinite; cursor:pointer; }
+@keyframes pulse{ 50%{ outline-color:#F7D98F; } }
+
+/* stickers, the hall, the fact files */
+.stickers{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:8px; }
+.stk{ font-size:38px; width:64px; height:64px; background:#fff; border:3px solid var(--line); border-radius:16px; cursor:pointer; }
+.stk.on{ border-color:var(--sun); background:#FFF6D8; transform:scale(1.08); }
+.hall{ background:linear-gradient(180deg,#FFF3D6,#F4E2B8); border:3px solid #C9A86A; border-radius:18px; padding:14px; }
+.hall.open{ background:linear-gradient(180deg,#FFE8A3,#F4E2B8); }
+.hallsign{ text-align:center; font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:24px; color:var(--leaf-d); margin-bottom:12px; }
+.cases{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.case{ position:relative; border:5px solid var(--wood); border-radius:14px; background:linear-gradient(180deg,var(--glass),#F5FBFF); padding:20px 6px 8px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.case .in{ font-size:60px; line-height:1.1; min-height:70px; }
+.case.soon{ background:#EFEAE0; } .case.soon .in{ font-size:36px; opacity:.6; padding-top:12px; }
+.case.next{ box-shadow:0 0 0 5px rgba(242,179,61,.7); animation:beckon 1.6s ease-in-out infinite; }
+@keyframes beckon{ 50%{ box-shadow:0 0 0 10px rgba(242,179,61,.3); } }
+.case b{ font-size:16px; text-align:center; line-height:1.2; } .case small{ font-size:14px; color:var(--sub); }
+.badge{ position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:var(--leaf); color:#fff; font-size:14px; font-weight:800; border-radius:999px; padding:2px 12px; white-space:nowrap; }
+.case .stuck-on{ position:absolute; top:-10px; right:-8px; font-size:30px; transform:rotate(12deg); }
+.crowd{ text-align:center; font-size:34px; letter-spacing:6px; margin-top:12px; }
+.files{ margin-top:14px; background:#FFFDF5; border:3px solid #8BB174; border-radius:16px; padding:12px; }
+.files h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:22px; color:var(--leaf-d); margin-bottom:8px; }
+.filegrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
+.file{ position:relative; background:#fff; border:3px solid var(--line); border-left:8px solid #8BB174; border-radius:12px; padding:10px 12px; font-size:16px; line-height:1.45; }
+.file b{ display:block; font-size:18px; color:var(--leaf-d); } .file .stuck-on{ position:absolute; top:-12px; right:-6px; font-size:32px; transform:rotate(12deg); }
+.movein{ font-size:90px; line-height:1; animation:movein .9s ease-out; }
+@keyframes movein{ 0%{ transform:translateX(-120px) scale(.4); opacity:0; } 70%{ transform:translateX(8px) scale(1.08); opacity:1; } }
+
+.overlay{ position:fixed; inset:0; background:rgba(30,25,15,.55); display:grid; place-items:center; padding:16px; z-index:60; }
+.overlay .card{ max-width:560px; background:#fff; }
+
+@media (max-width:640px){
+  .sec, .diag{ grid-template-columns:1fr; } .train{ grid-template-columns:repeat(2,1fr); } .cases{ grid-template-columns:1fr; }
+  .guide svg{ width:56px; height:68px; } .bubble{ font-size:19px; }
+}
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{ animation:none !important; transition:none !important; } }
+button.case{ font:inherit; color:inherit; }
+button.ptitle, button.pcap, button.plab, button.pbold{ background:none; border:none; }
+button.ptitle{ padding:0; text-align:left; }
+button.phead{ background:none; border:none; border-bottom:3px solid var(--sun); padding:0; }
+button.pbold{ padding:0 2px; font-size:inherit; border-radius:6px; }
+.piece.mini{ padding:2px 8px; font-size:14px; border-radius:999px; box-shadow:none; }
+.pin .piece.mini{ border:none; background:none; padding:0 2px; }
+
+/* ===== the Story Corner ===== */
+.display{ background:#FFFDF7; border:4px solid #C9B58A; border-radius:16px; box-shadow:none; padding:14px; margin-top:6px; }
+/* poems: lines, stanzas, and a beat you can see */
+.poem{ display:grid; gap:12px; }
+.stanza{ border:3px solid var(--leaf); border-radius:14px; padding:8px 10px 10px; background:#F3FBFB; }
+.sthandle{ display:inline-block; background:var(--leaf); color:#fff; border:none; border-radius:999px; padding:1px 12px; font-size:14px; font-weight:900; margin-bottom:4px; }
+.pline{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; font-size:21px; font-weight:800; line-height:1.5; min-height:48px; border-radius:10px; padding:2px 6px; }
+.pline.hole{ border:3px dashed #A9CFCF; background:#fff; } .pline.now{ background:#FFF6D8; }
+.syl{ display:inline-block; border-radius:6px; padding:0; transition:transform .12s, background .12s, color .12s; }
+.syl.hit{ transform:scale(1.16); color:#A8421F; background:#FFDFA6; }
+.beats{ display:inline-flex; gap:4px; margin-left:auto; } .beats i{ width:14px; height:14px; border-radius:50%; background:#E3EEEE; border:2px solid #A9CFCF; transition:transform .12s; }
+.beats i.on{ background:var(--clay); border-color:#A8421F; transform:scale(1.3); } .beats i.over{ background:#D9534F; border-color:#9E2F2B; }
+.rhyme-ok{ background:#C9EDD6; } .rhyme-no{ background:#F9CFC8; }
+button.ptxt, button.pend{ background:none; border:none; padding:0 2px; font-size:21px; font-weight:800; text-align:left; border-radius:6px; }
+/* the picture she builds */
+.picwrap{ display:grid; grid-template-columns:minmax(230px,1fr) 1fr; gap:12px; align-items:start; }
+.picture svg{ display:block; width:100%; height:auto; border:8px solid #8A5A2B; border-radius:8px; background:#fff; }
+.pslots{ display:grid; gap:6px; } .pslot{ display:flex; align-items:center; gap:8px; min-height:52px; border:3px dashed #CDBFD8; border-radius:12px; padding:4px 8px; background:#fff; }
+.pslot > b{ font-size:15px; min-width:96px; }
+.wordtap{ border:none; background:none; padding:0 1px; font:inherit; font-weight:800; cursor:pointer; border-radius:6px; }
+.wordtap.rep{ background:#FFDFA6; color:#A8421F; }
+/* shelves, signs, books */
+.shelves{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.shelfbox{ background:#F7EBD7; border:4px solid var(--wood); border-radius:12px; padding:8px; }
+.shsign{ display:block; width:100%; background:var(--leaf); color:#fff; border:none; border-radius:10px; padding:4px 8px; text-align:center; font-family:"Baloo 2","Nunito",sans-serif; font-size:21px; font-weight:800; }
+.clueslot{ min-height:92px; border:3px dashed #C9A86A; border-radius:10px; padding:5px; display:flex; flex-direction:column; gap:5px; margin:6px 0; background:#fff; }
+.cluechip2{ display:block; background:#fff; border:3px solid #E6D8B5; border-radius:10px; padding:4px 8px; font-size:15px; font-weight:800; text-align:left; width:100%; }
+.bookslot{ min-height:96px; border-bottom:10px solid var(--wood); padding:4px; display:flex; flex-wrap:wrap; gap:6px; align-items:flex-end; }
+.book{ display:flex; gap:8px; align-items:flex-start; text-align:left; } .book .cov{ font-size:32px; line-height:1; } .book small{ display:block; font-size:14.5px; font-weight:700; line-height:1.35; color:var(--sub); }
+.bookmini{ display:inline-flex; align-items:center; gap:4px; background:#fff; border:3px solid #E6D8B5; border-radius:10px; padding:3px 8px; font-size:15px; font-weight:800; }
+.book.back{ animation:nope .35s 2; }
+/* the bookmark, the recordings */
+.bm{ background:#FFF6D8; border:4px solid var(--sun); border-radius:12px 12px 44px 44px; padding:10px 10px 22px; text-align:center; max-width:360px; margin:0 auto; }
+.bm h4{ margin:0 0 4px; font-family:"Baloo 2","Nunito",sans-serif; font-size:20px; }
+.bmslot{ min-height:66px; border:3px dashed #E0B94A; border-radius:10px; padding:5px; display:flex; align-items:center; justify-content:center; background:#fff; }
+.twocol{ display:grid; grid-template-columns:1.3fr 1fr; gap:12px; align-items:start; }
+.recs{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.rec{ display:block; width:100%; background:#fff; border:3px solid var(--line); border-radius:14px; padding:10px; font-size:18px; font-weight:600; line-height:1.5; text-align:left; }
+.rec b.pn{ background:#FFDFA6; border-radius:5px; padding:0 3px; font-weight:900; }
+.who{ min-height:50px; border:3px dashed #CDBFD8; border-radius:12px; margin-top:8px; padding:4px; display:flex; align-items:center; justify-content:center; font-weight:800; }
+.who.set{ border-style:solid; background:#F4EEF7; }
+/* the play */
+.script .sname{ font-weight:900; } .script .sdir{ font-style:italic; color:#6B5B7A; } .script p{ font-size:19px; margin:0 0 6px; }
+button.sline{ display:block; width:100%; text-align:left; background:none; border:none; padding:1px 4px; font:inherit; font-weight:600; font-size:19px; line-height:1.5; border-radius:8px; }
+.theater{ border:10px solid #7A2E3A; border-radius:16px 16px 8px 8px; background:#3A2A40; padding:8px; }
+.backdrop{ position:relative; height:170px; border-radius:8px; overflow:hidden; display:flex; align-items:flex-end; justify-content:space-around; padding-bottom:6px; background:#5A4A62; }
+.backdrop.grass{ background:linear-gradient(#FBE6A2 0 58%,#A9CE6B 58%); } .backdrop.snow{ background:linear-gradient(#CFE2F6 0 58%,#fff 58%); } .backdrop.castle{ background:linear-gradient(#2B2A4A 0 62%,#6B6B78 62%); }
+.pupslot{ min-width:86px; min-height:86px; border:3px dashed rgba(255,255,255,.7); border-radius:14px; display:flex; align-items:center; justify-content:center; }
+.pup{ font-size:56px; line-height:1; } .pup.talk{ animation:joy .5s ease-out; }
+.bdslot{ position:absolute; left:6px; top:6px; right:6px; min-height:44px; border:3px dashed rgba(255,255,255,.7); border-radius:10px; display:flex; align-items:center; justify-content:center; color:#fff; }
+.said{ position:absolute; left:8px; right:8px; top:8px; background:#fff; border:3px solid #A9CDEE; border-radius:14px; padding:6px 10px; font-size:17px; font-weight:800; line-height:1.3; text-align:center; }
+.said.act{ background:#F4EEF7; border-color:#CDBFD8; font-style:italic; } .said.huh{ border-color:#D9534F; background:#FDECEA; }
+.linebins{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; } .linebin{ border:3px dashed #CDBFD8; border-radius:12px; padding:6px; min-height:110px; background:#fff; display:flex; flex-direction:column; gap:5px; } .linebin > b{ font-size:16px; }
+/* the welcome sign: a map, a list, a tablet */
+.poster{ background:#FFFDF7; border:6px solid var(--leaf); border-radius:16px; padding:12px; }
+.poster h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:26px; color:var(--leaf-d); text-align:center; }
+.maptiles{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.mtile{ display:flex; flex-direction:column; align-items:center; gap:3px; width:100%; background:#F3FBFB; border:3px solid #A9CFCF; border-radius:12px; padding:6px; text-align:center; min-height:132px; font-size:16px; font-weight:800; }
+.mtile .mpic{ font-size:40px; line-height:1.1; } .mslot{ align-self:stretch; min-height:44px; border:3px dashed #A9CFCF; border-radius:10px; display:flex; align-items:center; justify-content:center; background:#fff; padding:2px; }
+.pinchip{ display:inline-grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--clay); color:#fff; font-weight:900; font-size:17px; }
+.piece.pinpiece{ border-radius:999px; padding:4px 10px; }
+.prog{ display:block; width:100%; text-align:left; background:#fff; border:3px solid var(--line); border-radius:10px; padding:5px 10px; margin:5px 0; font-size:17px; font-weight:800; }
+.tablet{ border:10px solid #2A2330; border-radius:18px; background:#fff; padding:8px; max-width:330px; margin:10px auto 0; }
+.tablet h4{ margin:0 0 6px; text-align:center; font-size:16px; }
+.tbtn{ display:block; width:100%; text-align:left; background:#F4EEF7; border:3px solid #CDBFD8; border-radius:10px; padding:5px 10px; margin:4px 0; font-size:16px; font-weight:800; }
+.tmenu{ margin-left:18px; width:calc(100% - 18px); background:#fff; }
+/* the corner itself, and the program */
+.corner{ background:linear-gradient(#F8EAD8 0 72%,#C98A4B 72%); border:3px solid #C9B58A; border-radius:18px; padding:14px 14px 22px; }
+.corner.open{ background:linear-gradient(#FFE8A3 0 72%,#C98A4B 72%); }
+.cornersign{ text-align:center; font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:24px; color:var(--leaf-d); margin-bottom:12px; }
+.nooks{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+.nook{ position:relative; background:rgba(255,255,255,.8); border:3px dashed #C9B58A; border-radius:14px; padding:16px 6px 8px; text-align:center; cursor:pointer; font:inherit; color:inherit; display:flex; flex-direction:column; align-items:center; gap:2px; }
+.nook .it{ font-size:46px; line-height:1.1; min-height:54px; } .nook b{ font-size:15px; line-height:1.2; } .nook small{ font-size:13px; color:var(--sub); }
+.nook.full{ border-style:solid; background:#fff; } .nook.soon .it{ opacity:.3; filter:grayscale(1); }
+.nook.next{ box-shadow:0 0 0 5px rgba(242,193,78,.75); animation:beckon 1.6s ease-in-out infinite; }
+.nook .stuck-on{ position:absolute; top:-10px; right:-8px; font-size:28px; transform:rotate(12deg); }
+.files{ border-color:#8FC3C7; } .files h3{ color:var(--leaf-d); } .file{ border-left-color:#8FC3C7; } .file b{ color:var(--leaf-d); }
+textarea{ width:100%; font:inherit; font-size:21px; border:3px solid #CDBFD8; border-radius:12px; padding:10px; background:#fff; color:var(--ink); }
+@media (max-width:640px){ .picwrap, .twocol, .recs, .shelves, .linebins{ grid-template-columns:1fr; } .nooks{ grid-template-columns:repeat(2,1fr); } }
+.syl.rep{ background:#FFDFA6; color:#A8421F; }
+button.pupbtn{ background:none; border:none; padding:0; }
+button.bdslot{ background:rgba(255,255,255,.88); color:var(--ink); font-weight:800; border-style:solid; border-color:#fff; font-size:16px; }
+.sent{ border:none; background:none; padding:1px 2px; margin:0; font:inherit; font-weight:600; text-align:left; cursor:pointer; border-radius:6px; border-bottom:3px dotted #C9B58A; display:inline; }
+.got{ background:#FFF1B8; border-radius:6px; }
+.bcols{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+
+/* the guide's bubble glows when the instruction changes */
+.bubble{ background:#FFFBEA; }
+.bubble.fresh{ animation:fresh 1.1s ease-out 2; }
+@keyframes fresh{ 0%{ box-shadow:0 0 0 0 rgba(242,179,61,.95); transform:scale(1); } 25%{ transform:scale(1.015); } 100%{ box-shadow:0 0 0 14px rgba(242,179,61,0); transform:scale(1); } }
+mark.tgt{ background:#FFE08A; color:#7A3B00; border-radius:6px; padding:0 4px; font-weight:900; }
+/* the answer banner */
+.winpop{ position:fixed; inset:0; z-index:70; background:rgba(25,40,30,.5); display:flex; align-items:center; justify-content:center; padding:16px; }
+.wincard{ background:#fff; border:5px solid #2FA36B; border-radius:22px; padding:18px 20px 16px; max-width:520px; width:100%; text-align:center; box-shadow:0 14px 40px rgba(0,0,0,.25); animation:winin .35s ease-out; }
+.winstar{ font-size:46px; line-height:1; } .wintext{ font-size:22px; font-weight:800; line-height:1.4; margin:8px 0 14px; color:var(--ink); }
+@keyframes winin{ from{ transform:scale(.85); opacity:0; } to{ transform:scale(1); opacity:1; } }
+/* the end tour */
+.tour{ display:grid; gap:14px; margin-top:14px; } .tour > section{ background:#fff; border:3px solid var(--line); border-radius:16px; padding:10px; }
+.tour > section > h3{ font-family:"Baloo 2","Nunito",sans-serif; font-size:22px; margin-bottom:6px; color:var(--leaf-d); }
+.tour .part, .tour button{ pointer-events:none; }
+.choices{ display:grid; gap:8px; margin:8px 0 10px; } .choice{ text-align:left; background:#fff; border:3px solid var(--line); border-radius:14px; padding:10px 14px; font-size:19px; font-weight:800; cursor:pointer; }
+.choice.on{ border-color:var(--leaf); background:#E6F4F4; }
+.pline.given{ background:#FFF6D8; } .pline.target{ box-shadow:0 0 0 4px rgba(242,193,78,.6); } .pline.later{ opacity:.5; min-height:38px; }
+.yboot{ width:34px; height:26px; vertical-align:middle; }
+.remindbar{ background:#FFF6D8; border:3px solid var(--sun); border-radius:14px; padding:8px 12px; margin-bottom:10px; font-size:16px; font-weight:700; line-height:1.5; } .remindbar span{ color:#C9A86A; margin:0 4px; }
+.exrow{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px; } .excard{ background:#FFF6D8; border:3px solid var(--sun); border-radius:12px; padding:6px 10px; font-size:15px; line-height:1.4; } .excard b{ display:block; font-size:15.5px; }
+.tour .picwrap{ grid-template-columns:1fr 1fr; }
+@media (max-width:640px){ .exrow, .tour .picwrap{ grid-template-columns:1fr; } }
+/* the "why" and its Next live only on the pop-up banner, never on the page */
+#stage .win, #stage .win + .row{ display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div><h1>The Story Corner</h1><div class="where" id="where">The Story Corner</div></div>
+    <button class="btn quiet small" id="helpBtn">❓ Help</button>
+  </header>
+  <div class="trail" id="trail"></div>
+  <div class="guide">
+    <svg viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M10 84 Q10 55 35 52 Q60 55 60 84 Z" fill="#8E3B46"/>
+      <path d="M28 53 L35 64 L42 53 Z" fill="#F4F1EA"/>
+      <path d="M30.5 57 L33.5 70 M39.5 57 L36.5 70" stroke="#1F7A80" stroke-width="1.6"/><rect x="30.5" y="69" width="9" height="9" rx="1.5" fill="#F2C14E"/>
+      <rect x="30" y="44" width="10" height="10" rx="3" fill="#C08A5E"/>
+      <ellipse cx="35" cy="33" rx="13" ry="14.5" fill="#C08A5E"/>
+      <path d="M21.5 30 Q21 16 35 16 Q49 16 48.5 30 Q46 23 39 22 Q30 21 26 24 Q22.5 26 21.5 30 Z" fill="#2B1D14"/>
+      <circle cx="30" cy="32" r="1.9" fill="#111"/><circle cx="40" cy="32" r="1.9" fill="#111"/>
+      <circle cx="30" cy="32" r="4.8" fill="none" stroke="#3A2F2A" stroke-width="1.4"/><circle cx="40" cy="32" r="4.8" fill="none" stroke="#3A2F2A" stroke-width="1.4"/><path d="M34.8 32 h0.4" stroke="#3A2F2A" stroke-width="1.4"/>
+      <path d="M26.5 25.8 Q30 24.4 33 25.8" stroke="#2B1D14" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M37 25.8 Q40 24.4 43.5 25.8" stroke="#2B1D14" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M30.5 40.5 Q35 43.5 39.5 40.5" stroke="#5C2A1A" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="readme" id="readme">🔊 Read to me</button></div>
+  </div>
+  <section class="stage" id="stage"></section>
+  <div class="peek" id="peek"></div>
+  <div class="overlay" id="help" hidden><div class="card">
+    <h3>Library notes</h3>
+    <p>📜 A poem has <b>lines</b> and <b>stanzas</b>, <b>rhyme</b>, and a <b>beat</b>.</p>
+    <p>🎨 Poets pick words that make pictures in your mind.</p>
+    <p>📚 <b>Fables</b>: talking animals and a lesson. <b>Fairy tales</b>: magic and royalty.</p>
+    <p>🔖 A <b>lesson</b> is an idea you can use in your own life.</p>
+    <p>🎧 <b>I, me, my</b>: the teller is inside the story. <b>He, she, they</b>: outside.</p>
+    <p>🎭 In a play, a <b>NAME:</b> shows who speaks. Words in <b>( )</b> tell what to do.</p>
+    <p>✋ To move a piece, drag it. Or tap it, then tap where it goes.</p>
+    <div class="row"><button class="btn quiet" id="helpRead">🔊 Read to me</button><button class="btn" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+<script>try{var __h=location.hash.slice(1);window.SC=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.SC={};}</script><script>
+(function(){
+  window.scPost = function(m){ try { m.__sc = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var cur = null, miss = 0, seen = new WeakSet();
+  window.__setJob = function(v){ if (v === cur) return; if (cur) window.scPost({ type: "log", job: cur, ok: miss === 0 }); cur = v; miss = 0; };
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+      if (n.nodeType !== 1) return; var list = n.classList && n.classList.contains("coach") ? [n] : (n.querySelectorAll ? Array.prototype.slice.call(n.querySelectorAll(".coach")) : []);
+      list.forEach(function(c){ if (!seen.has(c)) { seen.add(c); miss++; } });
+    }); }); }).observe(document.documentElement, { subtree: true, childList: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.scPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script><script>
+(function(){
+"use strict";
+const $ = (id) => document.getElementById(id);
+const S = $("stage");
+const sleep = (ms) => new Promise(r => setTimeout(r, window.__fast ? 20 : ms));
+let SAID = "";
+const speak = (t, rate) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g, " ")); u.rate = rate || 0.78; speechSynthesis.speak(u); } catch (e) {} };
+const glow = () => { const b = $("say").closest(".bubble"); b.classList.remove("fresh"); void b.offsetWidth; b.classList.add("fresh"); };
+const rivera = (t) => { if (t !== SAID) glow(); SAID = t; $("say").textContent = t; };
+$("readme").onclick = () => speak(SAID);
+
+/* what she has finished; the app hands this back in and hears about changes */
+const SAVED = window.SC || {};
+const ST = { done: SAVED.done || {}, stick: SAVED.stick || {}, why: SAVED.why || "", intro: !!SAVED.intro };
+const post = (m) => { if (window.scPost) window.scPost(m); };
+const toTop = () => { window.scrollTo(0, 0); try { if (window.parent !== window) parent.postMessage({ type: "scrollY", y: 0 }, "*"); } catch (e) {} };
+const save = () => post({ type: "state", state: ST });
+
+/* ---------- placing things: drag a piece, or tap it and then tap a place ---------- */
+const DND = { cb: null, sel: null, drag: null };
+const setBoard = (cb) => { DND.cb = cb; DND.sel = null; };
+function tapAt(target){
+  if (!DND.cb) return;
+  const p = target.closest("[data-piece]");
+  if (p) {
+    const id = p.dataset.piece;
+    if (DND.sel && DND.sel !== id && DND.cb.placed(id)) { const s = p.closest("[data-slot]"); const was = DND.sel; DND.sel = null; if (s) DND.cb.place(was, s.dataset.slot); return; }
+    if (DND.cb.placed(id)) { DND.sel = null; DND.cb.take(id); return; }
+    DND.sel = DND.sel === id ? null : id; DND.cb.redraw(); return;
+  }
+  const s = target.closest("[data-slot]");
+  if (s && DND.sel) { const was = DND.sel; DND.sel = null; DND.cb.place(was, s.dataset.slot); }
+}
+const clearOver = () => document.querySelectorAll(".over").forEach(x => x.classList.remove("over"));
+document.addEventListener("pointerdown", (e) => {
+  if (!DND.cb) return;
+  const p = e.target.closest("[data-piece]");
+  if (p) DND.drag = { id: p.dataset.piece, el: p, x0: e.clientX, y0: e.clientY, moved: false, ghost: null };
+});
+document.addEventListener("pointermove", (e) => {
+  const d = DND.drag; if (!d) return;
+  if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) {
+    d.moved = true; const r = d.el.getBoundingClientRect();
+    const g = d.el.cloneNode(true); g.removeAttribute("data-piece"); g.classList.add("ghost"); g.style.width = r.width + "px";
+    document.body.appendChild(g); d.ghost = g; d.dx = d.x0 - r.left; d.dy = d.y0 - r.top; d.el.classList.add("lifting");
+  }
+  if (d.moved) {
+    d.ghost.style.left = (e.clientX - d.dx) + "px"; d.ghost.style.top = (e.clientY - d.dy) + "px";
+    clearOver(); const t = document.elementFromPoint(e.clientX, e.clientY); const s = t && t.closest("[data-slot]"); if (s) s.classList.add("over");
+  }
+});
+const endDrag = (e, cancelled) => {
+  const d = DND.drag; DND.drag = null;
+  if (d && d.moved) {
+    d.ghost.remove(); d.el.classList.remove("lifting"); clearOver();
+    if (cancelled || !DND.cb) return;
+    const t = document.elementFromPoint(e.clientX, e.clientY); const s = t && t.closest("[data-slot]");
+    if (s) { DND.sel = null; DND.cb.place(d.id, s.dataset.slot); }
+    return;
+  }
+  if (!cancelled) tapAt(e.target);
+};
+document.addEventListener("pointerup", (e) => endDrag(e, false));
+document.addEventListener("pointercancel", (e) => endDrag(e, true));
+document.addEventListener("click", (e) => { if (e.detail === 0) tapAt(e.target); });   /* keyboard */
+
+/* a correct answer pops up a banner with the why, and a Next button */
+function popWin(w){
+  if (w.dataset.popped || !document.body.contains(w)) return; const nb = $("next"); if (!nb) return; w.dataset.popped = 1;
+  const ov = document.createElement("div"); ov.className = "winpop";
+  ov.innerHTML = `<div class="wincard" role="dialog" aria-live="polite"><div class="winstar">⭐</div><div class="wintext">${w.innerHTML}</div><button class="btn" id="winok">${nb.textContent} ➜</button></div>`;
+  document.body.appendChild(ov);
+  /* the banner replaces the message and Next button underneath it */
+  w.style.display = "none"; const row = nb.closest(".row"); if (row) row.style.visibility = "hidden";
+  if (window.parent !== window) { const y = Math.max(0, w.getBoundingClientRect().top + window.scrollY - 300); ov.style.position = "absolute"; ov.style.minHeight = document.documentElement.scrollHeight + "px"; ov.querySelector(".wincard").style.marginTop = y + "px"; try { parent.postMessage({ type: "scrollY", y: y }, "*"); } catch (e) {} }
+  const ok = ov.querySelector("#winok"); ok.onclick = () => { ov.remove(); if (document.body.contains(nb)) nb.click(); }; ok.focus({ preventScroll: true });
+}
+new MutationObserver(() => { const w = document.querySelector("#stage .win:not([data-popped])"); if (w) setTimeout(() => popWin(w), window.__fast ? 0 : 650); }).observe(S, { childList: true, subtree: true });
+/* in a visitor's question, [[word]] marks where to point */
+const tgt = (q) => q.replace(/\[\[(.+?)\]\]/g, '<mark class="tgt">$1</mark>');
+const untgt = (q) => q.replace(/\[\[|\]\]/g, "");
+
+function board(multi){
+  const many = new Set(multi || []), where = {};
+  return { where,
+    at: (s) => Object.keys(where).filter(p => where[p] === s),
+    placed: (p) => where[p] !== undefined,
+    place(p, s){ if (!many.has(s)) Object.keys(where).forEach(q => { if (where[q] === s && q !== p) delete where[q]; }); delete where[p]; where[p] = s; },
+    take(p){ delete where[p]; } };
+}
+const pieceBtn = (id, text, cls) => `<button class="piece${DND.sel === id ? " sel" : ""}${cls ? " " + cls : ""}" data-piece="${id}">${text}</button>`;
+const partBtn = (id, cls, inner) => `<button class="part ${cls}" data-part="${id}">${inner}</button>`;
+const nextRow = (label) => `<div class="row"><button class="btn" id="next">${label || "Next"}</button></div>`;
+const coachBox = (m) => m ? `<div class="coach">${m}</div>` : "";
+const HOW = `<p class="how">Drag each piece to where it belongs. Or tap a piece, then tap a place.</p>`;
+
+const pageHTML = (pg) => `<article class="page"><button class="readbtn" data-read>🔊 Read it to me</button><h2>${pg.title}</h2>${pg.body}</article>`;
+const wireRead = (root, pg) => root.querySelectorAll("[data-read]").forEach(b => b.onclick = () => speak(pg.title + ". " + pg.body));
+function setPeek(pg){
+  const w = $("peek"); if (!pg) { w.innerHTML = ""; return; }
+  w.innerHTML = `<button class="btn quiet small" id="peekBtn">📖 See the page again</button><div id="peekBox" hidden></div>`;
+  $("peekBtn").onclick = () => { const box = $("peekBox"); box.hidden = !box.hidden; if (!box.hidden) { box.innerHTML = pageHTML(pg); wireRead(box, pg); } $("peekBtn").textContent = box.hidden ? "📖 See the page again" : "📖 Hide the page"; };
+}
+/* ---------- small screens ---------- */
+const tell = (line, html, label) => (next) => { rivera(line); S.innerHTML = html + nextRow(label); $("next").onclick = next; };
+const readPage = (line, pg) => (next) => { rivera(line); setPeek(null); S.innerHTML = pageHTML(pg) + nextRow("I read it"); wireRead(S, pg); $("next").onclick = () => { setPeek(pg); next(); }; };
+
+/* ---------- visitors: she answers by pointing to her display ---------- */
+const visitors = (displayFn, list, opt) => (next) => {
+  let i = 0, solved = false, msg = "", hit = null; setPeek(null);
+  function draw(){
+    const v = list[i];
+    const body = v.swap
+      ? `<div class="card swap">${v.swap.before}<span class="blank" data-slot="blank">${solved ? `<span class="fixed">${v.swap.chips.find(c => c.ok).x}</span>` : ""}</span>${v.swap.after}</div>` + (solved ? "" : `<div class="pile">${v.swap.chips.map(c => pieceBtn("chip-" + c.x, c.x)).join("")}</div>`)
+      : displayFn();
+    S.innerHTML = `<div class="visit"><div class="vline">${list.map((x, n) => `<span class="${n < i || (n === i && solved) ? "happy" : n === i ? "now" : ""}">${n < i || (n === i && solved) ? "😊" : x.face}</span>`).join("")}</div>
+      <div class="vcard"><div class="vface${solved ? " joy" : ""}">${v.face}</div><div class="vsay${solved ? " yes" : ""}"><span>${solved ? v.yes : tgt(v.q)}</span> <button class="readme" id="vread">🔊</button></div></div></div>` +
+      body + coachBox(msg) +
+      (solved ? `<div class="win">${v.why}</div>` + nextRow(i < list.length - 1 ? "Next kid" : "Wave goodbye") : `<p class="how">${v.swap ? "Drag the words that fit into the sentence." : opt.ask}</p>`);
+    $("vread").onclick = () => speak(solved ? v.yes : untgt(v.q));
+    if (solved) {
+      if (hit) S.querySelectorAll(`[data-part="${hit}"]`).forEach(e => e.classList.add("answer"));
+      $("next").onclick = () => { i++; solved = false; msg = ""; hit = null; if (i >= list.length) return next(); enter(); };
+      return;
+    }
+    if (!v.swap) S.querySelectorAll("[data-part]").forEach(el => el.onclick = () => {
+      const p = el.dataset.part;
+      if (v.ok.includes(p)) { solved = true; hit = p; msg = ""; rivera(v.why); draw(); }
+      else { msg = (v.no && v.no[p]) || v.hint; rivera(msg); draw(); S.querySelectorAll(`[data-part="${p}"]`).forEach(e => e.classList.add("nope")); }
+    });
+  }
+  function enter(){
+    const v = list[i]; toTop();
+    rivera(v.swap ? "Help me answer this one. Which words fit in the sentence?" : i === 0 ? opt.first : "Here comes someone else.");
+    if (v.swap) setBoard({ placed: () => false, take: () => {}, redraw: draw, place: (p) => { const c = v.swap.chips.find(k => "chip-" + k.x === p); if (c.ok) { solved = true; msg = ""; setBoard(null); rivera(v.why); } else { msg = c.co; rivera(msg); } draw(); } });
+    else setBoard(null);
+    draw();
+  }
+  enter();
+};
+
+
+
+const P = (t) => `<p>${t}</p>`;
+const N = (face, q, ok, yes, why, more) => Object.assign({ face, q, ok, yes, why, hint: "That part tells something else. Which part answers the question?" }, more || {});
+
+/* ---------- poems: a * marks a beat. The beat is heard AND seen ---------- */
+const TEMPO = 860;
+const lineSpans = (line) => line.split(" ").map(w => w.split("*").map((p, i) => p ? `<span class="syl${i > 0 ? " b" : ""}">${p}</span>` : "").join("")).join(" ");
+const plainLine = (line) => line.replace(/\*/g, "");
+const beatsOf = (line) => (line.match(/\*/g) || []).length;
+const dots = (n) => `<span class="beats">${"<i></i>".repeat(n)}</span>`;
+async function pulse(row){
+  const syl = [...row.querySelectorAll(".syl.b")], box = row.querySelector(".beats"); row.classList.add("now");
+  for (let k = 0; k < syl.length; k++) {
+    let d = box && box.children[k]; if (box && !d) { d = document.createElement("i"); d.className = "over"; box.appendChild(d); }
+    syl[k].classList.add("hit"); if (d) d.classList.add("on"); await sleep(TEMPO * 0.55); syl[k].classList.remove("hit"); await sleep(TEMPO * 0.45);
+  }
+  row.classList.remove("now");
+}
+
+/* ---------- station 1: the poem wall, one rhyming pair at a time ---------- */
+const POEM1 = { title: "The Reading Chair",
+  stanzas: [[["f", "a1", "*Come sit *down in the *reading *chair,", "air"], ["s", "a2"], ["f", "a3", "A *dragon’s *cave, a *pirate *ship,", "ip"], ["s", "a4"]],
+            [["f", "b1", "So *pick a *story, *big or *small,", "all"], ["s", "b2"], ["f", "b3", "Then *turn the *page and *off you *go", "oh"], ["s", "b4"]]],
+  strips: { any: ["A *book can *take you *any*where.", "air"], long: ["A *book can *take you to *lots and *lots of *places, *even *there.", "air"], fun: ["A *book is *fun to *read at *home.", "ome"],
+            trip: ["The *moon and *back in *one quick *trip.", "ip"], ride: ["The *moon and *back in *one quick *ride.", "ide"],
+            wall: ["And *find a *spot a*long the *wall.", "all"], way: ["And *read it *all a*long the *way.", "ay"], big: ["And *find a *spot a*long the *big, *long, *library *wall.", "all"],
+            know: ["To *places *only *readers *know.", "oh"], doo: ["To *see what *all the *dragons *do.", "oo"] },
+  pairs: [{ slot: "a2", given: "a1", right: "any", choices: ["long", "any", "fun"] }, { slot: "a4", given: "a3", right: "trip", choices: ["trip", "ride"] },
+          { slot: "b2", given: "b1", right: "wall", choices: ["way", "big", "wall"] }, { slot: "b4", given: "b3", right: "know", choices: ["doo", "know"] }] };
+const lastWord = (line) => plainLine(line).split(" ").pop().replace(/[^a-z’]/gi, "");
+const givenOf = (id) => POEM1.stanzas.flat().find(l => l[1] === id);
+const poemBuild = (next) => {
+  let k = 0, msg = "", busy = false, won = false; const B = board([]); let heard = null;
+  const pair = () => POEM1.pairs[k];
+  const lineFor = () => `Pair ${k + 1} of 4. Which line goes with “${plainLine(givenOf(pair().given)[2]).replace(/[,.]$/, "")}”? It must rhyme, and keep the beat. Tap a line to hear it.`;
+  rivera(lineFor());
+  const cb = { place: (p, s) => { B.place(p, s); if (msg) rivera(lineFor()); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed,
+    redraw: () => { if (DND.sel && DND.sel !== heard) speak(plainLine(POEM1.strips[DND.sel][0]), 0.72); heard = DND.sel; draw(); } };
+  function draw(){
+    const pr = pair(), cur = won ? null : pr.slot, curGiven = won ? null : pr.given;
+    S.innerHTML = `<div class="display"><h3 class="dtitle">${POEM1.title}</h3><div class="poem">${POEM1.stanzas.map((st, n) => `<div class="stanza"><span class="sthandle">Stanza ${n + 1}</span>${st.map(ln => {
+        if (ln[0] === "f") return `<div class="pline${ln[1] === curGiven ? " given" : ""}" data-row="${ln[1]}"><span>${lineSpans(ln[2])}</span>${dots(4)}</div>`;
+        const done = POEM1.pairs.findIndex(p => p.slot === ln[1]) < k || won, p = POEM1.pairs.find(q => q.slot === ln[1]);
+        if (done) return `<div class="pline" data-row="${ln[1]}"><span>${lineSpans(POEM1.strips[p.right][0])}</span>${dots(4)}</div>`;
+        if (ln[1] !== cur) return `<div class="pline later"><span class="empty">later</span></div>`;
+        const id = B.at(cur)[0];
+        return `<div class="pline${id ? "" : " hole"} target" data-row="${cur}" data-slot="${cur}">${id ? (busy ? `<span>${lineSpans(POEM1.strips[id][0])}</span>` : pieceBtn(id, lineSpans(POEM1.strips[id][0]))) + dots(4) : `<span class="empty">which line goes here?</span>`}</div>`; }).join("")}</div>`).join("")}</div></div>
+      <div class="pile">${(won || busy) ? "" : pr.choices.filter(c => !B.placed(c)).map(c => pieceBtn(c, plainLine(POEM1.strips[c][0]))).join("")}</div>` + coachBox(msg) +
+      (won ? `<div class="win">Four beats in every line, and the end words rhyme. That is how this poem is built!</div>` + nextRow() + `<div class="row" style="margin-top:6px"><button class="btn quiet" id="whole">▶ Hear the whole poem</button></div>`
+        : busy ? "" : B.at(cur).length ? `<div class="row"><button class="btn" id="play">▶ Read these two lines</button></div>` : `<p class="how">Drag a line into the empty spot. Or tap a line, then tap the spot.</p>`);
+    if (won) { $("next").onclick = next; $("whole").onclick = wholePoem; return; }
+    const b = $("play"); if (b) b.onclick = play;
+  }
+  async function play(){
+    const pr = pair(), id = B.at(pr.slot)[0], g = givenOf(pr.given);
+    busy = true; msg = ""; setBoard(null); draw();
+    const r1 = S.querySelector(`[data-row="${pr.given}"]`); speak(plainLine(g[2]), 0.72); await pulse(r1); await sleep(250);
+    const r2 = S.querySelector(`[data-row="${pr.slot}"]`); speak(plainLine(POEM1.strips[id][0]), 0.72); await pulse(r2);
+    const tooMany = beatsOf(POEM1.strips[id][0]) !== 4, rhymes = POEM1.strips[id][1] === g[3];
+    if (!tooMany) { [r1, r2].map(r => [...r.querySelectorAll(".syl")].pop()).forEach(e => e.classList.add(rhymes ? "rhyme-ok" : "rhyme-no")); await sleep(900); }
+    busy = false;
+    if (id === pr.right) {
+      k++; B.take(id);
+      if (k >= POEM1.pairs.length) { won = true; setBoard(null); rivera("The poem is finished! Every line has four beats, and the end words rhyme."); return draw(); }
+      rivera("Yes! Those two lines rhyme and keep the beat. " + lineFor()); setBoard(cb); return draw();
+    }
+    msg = tooMany ? "That line has too many beats! Every line in this poem has four. Watch the dots, and listen."
+      : id === "doo" ? "“Go” and “do” LOOK alike at the end. But say them out loud. Do they SOUND alike?"
+      : `“${lastWord(g[2])}” and “${lastWord(POEM1.strips[id][0])}” do not rhyme. Say them out loud. Which line ends with the same sound?`;
+    B.take(id); rivera(msg); setBoard(cb); draw();
+  }
+  async function wholePoem(){
+    const btn = $("whole"); btn.disabled = true;
+    for (const st of POEM1.stanzas) for (const ln of st) { const row = S.querySelector(`[data-row="${ln[1]}"]`); if (!row) return; const text = ln[0] === "f" ? ln[2] : POEM1.strips[POEM1.pairs.find(p => p.slot === ln[1]).right][0]; speak(plainLine(text), 0.72); await pulse(row); await sleep(150); }
+    btn.disabled = false;
+  }
+  setBoard(cb); draw();
+};
+const poemDisplay = () => `<div class="display"><h3 class="dtitle">${POEM1.title}</h3><div class="poem">${POEM1.stanzas.map((st, n) => `<div class="stanza">${partBtn("stanza", "sthandle", "Stanza " + (n + 1))}${st.map(ln => {
+    const text = plainLine(ln[0] === "f" ? ln[2] : POEM1.strips[POEM1.pairs.find(p => p.slot === ln[1]).right][0]), w = text.split(" "), end = w.pop();
+    return `<div class="pline">${partBtn("line", "ptxt", w.join(" "))}${partBtn("w-" + end.replace(/[^a-z]/gi, "").toLowerCase(), "pend", end)}</div>`; }).join("")}</div>`).join("")}</div></div>`;
+
+/* ---------- station 2: a picture made from the poem's words ---------- */
+const POEM2 = ["*Drip, *drip, *drip on the *window *glass.", "*Drip, *drip, *drip on the *soft green *grass.", "The *rain comes *down in *silver *strings", "from a *sky as *gray as *pigeon *wings.", "I *pull on my *boots, bright *yellow and *tall,", "and *jump in the *roundest *puddle of *all."];
+const ARTSLOTS = [["sky", "The sky"], ["rain", "The rain"], ["ground", "The ground"], ["feet", "On my feet"], ["water", "By my feet"]];
+const ART = {
+  gray: { slot: "sky", icon: "☁️", x: "a gray, cloudy sky" }, sunny: { icon: "☀️", x: "a sunny blue sky", co: "The poem says the sky is “as gray as pigeon wings.” Is a sunny sky gray?" },
+  birds: { icon: "🐦", x: "pigeons flying by", co: "The poem says the sky is the COLOR of pigeon wings. Does it say any pigeons are there?" },
+  lines: { slot: "rain", icon: "🌧️", x: "long, thin lines of rain" }, violin: { icon: "🎻", x: "strings from a violin", co: "The poem does not mean real strings. What looks like long silver strings when it rains?" },
+  grass: { slot: "ground", icon: "🌱", x: "soft green grass" }, boots: { slot: "feet", icon: `<svg class="yboot" viewBox="0 0 40 30" aria-hidden="true"><g fill="#F4C430" stroke="#C99A12" stroke-width="1.5"><path d="M4 2 h9 v18 h7 q3 0 3 4 v4 h-19 z"/><path d="M21 2 h9 v18 h7 q3 0 3 4 v4 h-19 z"/></g></svg>`, x: "tall yellow boots" },
+  sandals: { icon: "🩴", x: "red sandals", co: "What does the poem say I pull on? Look for the color word." }, puddle: { slot: "water", icon: "💧", x: "one big, round puddle" } };
+const FRAG = {
+  gray: `<rect width="320" height="132" fill="#A9B2BF"/><ellipse cx="78" cy="34" rx="52" ry="18" fill="#8D97A6"/><ellipse cx="226" cy="28" rx="64" ry="20" fill="#939DAC"/>`,
+  sunny: `<rect width="320" height="132" fill="#8FD0F5"/><circle cx="262" cy="38" r="24" fill="#F7C948"/>`,
+  birds: `<rect width="320" height="132" fill="#E6ECF3"/><path d="M50 50 q10 -12 20 0 q10 -12 20 0 M150 34 q10 -12 20 0 q10 -12 20 0 M236 60 q10 -12 20 0 q10 -12 20 0" stroke="#59616E" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  lines: `<g stroke="#F4F8FC" stroke-width="3" stroke-linecap="round">${[30, 70, 110, 150, 190, 230, 270, 304].map((x, i) => `<path d="M${x} ${12 + (i % 3) * 10} l-10 88"/>`).join("")}</g>`,
+  violin: `<text x="160" y="98" font-size="72" text-anchor="middle">🎻</text>`,
+  grass: `<rect y="132" width="320" height="68" fill="#7DBB5B"/><g stroke="#5E9E40" stroke-width="3" stroke-linecap="round">${[20, 60, 96, 250, 292].map(x => `<path d="M${x} 152 l-4 -12 M${x + 8} 152 l4 -12"/>`).join("")}</g>`,
+  boots: `<g fill="#F4C430" stroke="#C99A12" stroke-width="2"><path d="M108 104 h18 v48 h16 q6 0 6 8 v6 h-40 z"/><path d="M146 104 h18 v48 h16 q6 0 6 8 v6 h-40 z"/></g>`,
+  sandals: `<g fill="#D7263D"><rect x="108" y="158" width="38" height="9" rx="4"/><rect x="152" y="158" width="38" height="9" rx="4"/><path d="M114 158 l10 -12 l10 12 M158 158 l10 -12 l10 12" stroke="#D7263D" stroke-width="4" fill="none"/></g>`,
+  puddle: `<ellipse cx="240" cy="178" rx="56" ry="14" fill="#6FB7E9" stroke="#4E97CC" stroke-width="2"/>` };
+const artSVG = (at) => `<svg viewBox="0 0 320 200" role="img" aria-label="The picture for the poem"><rect width="320" height="200" fill="#FBF7EE"/>${["sky", "ground", "rain", "water", "feet"].map(s => at(s) ? FRAG[at(s)] : "").join("")}</svg>`;
+const poem2HTML = (mode) => `<div class="poem"><div class="stanza">${POEM2.map((l, n) => mode === "parts" ? `<div class="pline">${partBtn("l" + n, "ptxt", plainLine(l))}</div>`
+  : mode === "words" ? `<div class="pline">${plainLine(l).split(" ").map(w => `<button class="wordtap" data-word="${w.replace(/[^a-z]/gi, "").toLowerCase()}">${w}</button>`).join(" ")}</div>`
+  : `<div class="pline" data-row="p${n}"><span>${mode === "lit" ? lineSpans(l).replace(/<span class="syl b">([Dd]rip,?)<\/span>/g, '<span class="syl b rep">$1</span>') : lineSpans(l)}</span>${dots(beatsOf(l))}</div>`).join("")}</div></div>`;
+const pictureBuild = (next) => {
+  const line = "Make the picture for the wall. Put in only what the poem’s words tell you."; rivera(line);
+  const B = board([]); let msg = "", phase = "pic";
+  const pc = (id) => phase === "pic" ? pieceBtn(id, ART[id].icon + " " + ART[id].x) : `<span class="tcard">${ART[id].icon} ${ART[id].x}</span>`;
+  function draw(){
+    const pile = ["violin", "grass", "sunny", "puddle", "gray", "sandals", "lines", "birds", "boots"].filter(id => !B.placed(id)), full = ARTSLOTS.every(s => B.at(s[0]).length);
+    S.innerHTML = `<div class="display"><h3 class="dtitle">Drip, Drip, Drip</h3>${poem2HTML(phase === "rep" ? "words" : phase === "done" ? "lit" : "plain")}</div>` +
+      (phase === "pic" ? `<div class="picwrap" style="margin-top:10px"><div class="picture">${artSVG(s => B.at(s)[0])}</div><div class="pslots">${ARTSLOTS.map(([s, name]) => `<div class="pslot" data-slot="${s}"><b>${name}</b>${B.at(s).map(pc).join("") || `<span class="empty">what goes here?</span>`}</div>`).join("")}</div></div><div class="pile">${pile.map(pc).join("")}</div>`
+        : `<div class="picture" style="max-width:420px;margin:10px auto 0">${artSVG(s => B.at(s)[0])}</div>`) + coachBox(msg) +
+      (phase === "done" ? `<div class="win">Drip, drip, drip! The word repeats like a drum, so the poem sounds like the rain.</div>` + nextRow() : phase === "rep" ? `<p class="how">Tap a word in the poem that comes again and again.</p>` : full ? `<div class="row"><button class="btn" id="check">Hang the picture</button></div>` : HOW);
+    if (phase === "done") { $("next").onclick = next; return; }
+    if (phase === "rep") S.querySelectorAll("[data-word]").forEach(b => b.onclick = async () => {
+      if (b.dataset.word !== "drip") { msg = ["the", "on", "in", "a", "and", "as"].includes(b.dataset.word) ? "That little word shows up a few times. But one word comes again and again, like a drum. Which one?" : `“${b.dataset.word}” is only here once. Which word comes again and again, like a drum?`; rivera(msg); return draw(); }
+      phase = "done"; msg = ""; rivera("You found it! Listen to the drum."); draw(); const btn = $("next"); btn.disabled = true;
+      for (const n of [0, 1]) { speak(plainLine(POEM2[n]), 0.85); await pulse(S.querySelector(`[data-row="p${n}"]`)); } btn.disabled = false; });
+    const c = $("check"); if (c) c.onclick = () => {
+      const bad = ARTSLOTS.map(s => [s[0], B.at(s[0])[0]]).find(([s, id]) => ART[id].slot !== s);
+      if (bad) { const a = ART[bad[1]]; msg = a.co || `“${a.x}” does not go there. Where does it belong in the picture?`; B.take(bad[1]); rivera(msg); return draw(); }
+      phase = "rep"; msg = ""; setBoard(null); rivera("The picture matches the words! Now find the word that repeats like a drum."); draw();
+    };
+  }
+  setBoard({ place: (p, s) => { B.place(p, s); if (msg) rivera(line); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: B.placed, redraw: draw });
+  draw();
+};
+const DONEART = { sky: "gray", rain: "lines", ground: "grass", feet: "boots", water: "puddle" };
+const picDisplay = () => `<div class="display"><h3 class="dtitle">Drip, Drip, Drip</h3><div class="picwrap"><div>${poem2HTML("parts")}</div><div class="picture">${artSVG(s => DONEART[s])}</div></div></div>`;
+
+/* ---------- station 3: the tale shelves ---------- */
+const KINDS = [["fable", "Fables"], ["fairy", "Fairy tales"], ["folk", "Folktales"]];
+const CLUES = { magic: ["magic", "fairy"], lesson: ["ends with a lesson", "fable"], long: ["everyday people from long ago", "folk"], animals: ["animals that talk and act like people", "fable"], royal: ["kings, queens, princes, or princesses", "fairy"], smart: ["a smart way to solve a problem", "folk"] };
+const BOOKS = {
+  tort: { cov: "🐢", t: "The Tortoise and the Hare", x: "A slow tortoise races a fast hare who stops for a nap. The hare learns that slow and steady wins the race.", shelf: "fable", co: "The animals talk and act like people, and it ends with a lesson. Which shelf has those clues?" },
+  peng: { cov: "🐧", t: "Penny Penguin’s Birthday", x: "Penny the penguin has a birthday party with cake and balloons. It is a brand-new book, and nobody learns a lesson.", shelf: "cart", co: "The penguin book has an animal. But does it end with a lesson? And is it an old tale at all?" },
+  cind: { cov: "👠", t: "Cinderella", x: "A fairy godmother waves her wand, and a pumpkin turns into a coach. Cinderella rides it to the prince’s ball.", shelf: "fairy", co: "Cinderella has a magic wand and a prince. Which shelf has those clues?" },
+  turn: { cov: "🥕", t: "The Enormous Turnip", x: "Long ago, a farmer could not pull up his giant turnip. His family and the animals all pulled together, and out it popped.", shelf: "folk", co: "The turnip story has a farmer from long ago, and a smart way to fix his problem. Which shelf has those clues?" },
+  frog: { cov: "🐸", t: "The Frog Prince", x: "A princess makes a promise to a talking frog. Then magic turns the frog back into a prince.", shelf: "fairy", co: "The frog talks. But look at the other clues: magic, a princess, and a prince." } };
+const TALEHINT = `<div class="remindbar">📋 <b>Fable:</b> animals that talk + a lesson <span>·</span> <b>Fairy tale:</b> magic + kings, queens, princes, princesses <span>·</span> <b>Folktale:</b> everyday people from long ago + a smart way to solve a problem</div>`;
+const TALEEX = `<div class="exrow">${[["Fable", "🐜 The Ant and the Grasshopper", "Ant works all summer while Grasshopper sings. Grasshopper learns to plan ahead."], ["Fairy tale", "👑 Sleeping Beauty", "A fairy’s magic spell puts a princess to sleep for a hundred years."], ["Folktale", "🍲 Stone Soup", "Long ago, hungry travelers used a smart trick to get a whole village to share."]].map(k => `<div class="excard"><b>${k[0]}: ${k[1]}</b><span>${k[2]}</span></div>`).join("")}</div>`;
+const shelfHTML = (o) => (o.phase === "signs" ? TALEEX : TALEHINT) + `<div class="shelves">${KINDS.map(([k, name]) => `<div class="shelfbox">${o.ask ? partBtn("sh-" + k, "shsign", name) : `<span class="shsign">${name}</span>`}
+    <div class="clueslot"${o.phase === "signs" ? ` data-slot="sign-${k}"` : ""}>${o.phase === "signs" ? (o.B.at("sign-" + k).map(c => pieceBtn(c, CLUES[c][0])).join("") || `<span class="empty">clue cards go here</span>`)
+      : Object.keys(CLUES).filter(c => CLUES[c][1] === k).map(c => o.ask ? partBtn("cl-" + c, "cluechip2", CLUES[c][0]) : `<span class="cluechip2">${CLUES[c][0]}</span>`).join("")}</div>
+    ${o.phase === "signs" ? "" : `<div class="bookslot"${o.phase === "books" ? ` data-slot="sh-${k}"` : ""}>${o.books(k)}</div>`}</div>`).join("")}</div>`;
+const shelfBuild = (next) => {
+  let phase = "signs", msg = "", won = false, B = board(["sign-fable", "sign-fairy", "sign-folk"]);
+  let line = "Make a sign for each shelf. Put two clue cards under each kind of tale."; rivera(line);
+  const mini = (id) => won ? `<span class="bookmini">${BOOKS[id].cov} ${BOOKS[id].t}</span>` : pieceBtn(id, BOOKS[id].cov + " " + BOOKS[id].t, "mini");
+  function draw(){
+    const pile = phase === "signs" ? Object.keys(CLUES).filter(c => !B.placed(c)) : Object.keys(BOOKS).filter(b => !B.placed(b));
+    S.innerHTML = shelfHTML({ phase, B, books: (k) => B.at("sh-" + k).map(mini).join("") }) +
+      (phase === "books" ? `<div class="aside" data-slot="sh-cart"><b>🛒 New books cart</b> <small>not an old tale</small><div class="held">${B.at("sh-cart").map(mini).join("")}</div></div>` : "") +
+      `<div class="pile">${won ? "" : pile.map(id => phase === "signs" ? pieceBtn(id, CLUES[id][0]) : pieceBtn(id, `<span class="book"><span class="cov">${BOOKS[id].cov}</span><span><b>${BOOKS[id].t}</b><small>${BOOKS[id].x}</small></span></span>`)).join("")}</div>` + coachBox(msg) +
+      (won ? `<div class="win">Every book is on the right shelf. You sorted them by their clues, not just by what they are about.</div>` + nextRow() : pile.length ? HOW : `<div class="row"><button class="btn" id="check">${phase === "signs" ? "Check the signs" : "Push the shelves in"}</button></div>`);
+    if (won) { $("next").onclick = next; return; }
+    const c = $("check"); if (c) c.onclick = () => {
+      if (phase === "signs") {
+        const bad = Object.keys(CLUES).filter(k => B.where[k] !== "sign-" + CLUES[k][1]);
+        if (bad.length) { msg = `Look at the three example tales again. Which kind of tale has “${CLUES[bad[0]][0]}”?`; bad.forEach(k => B.take(k)); rivera(msg); return draw(); }
+        phase = "books"; msg = ""; B = board(["sh-fable", "sh-fairy", "sh-folk", "sh-cart"]); line = "The signs are up! Now read each book’s back cover, and put it on the right shelf."; rivera(line); setBoard(cb()); return draw();
+      }
+      const bad = Object.keys(BOOKS).filter(k => B.where[k] !== "sh-" + BOOKS[k].shelf);
+      if (bad.length) { msg = BOOKS[bad[0]].co; bad.forEach(k => B.take(k)); rivera("A book slid back out! " + msg); return draw(); }
+      won = true; msg = ""; setBoard(null); rivera("The Tale Shelves are ready for readers!"); draw();
+    };
+  }
+  const cb = () => ({ place: (p, s) => { B.place(p, s); if (msg) rivera(line); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: (p) => B.placed(p), redraw: draw });
+  setBoard(cb()); draw();
+};
+const shelfDisplay = () => shelfHTML({ ask: true, books: (k) => Object.keys(BOOKS).filter(b => BOOKS[b].shelf === k).map(b => partBtn("bk-" + b, "bookmini", BOOKS[b].cov + " " + BOOKS[b].t)).join("") });
+
+/* ---------- station 4: the lesson bookmark ---------- */
+const FABLE = [
+  ["One hot afternoon, a lion was sleeping in the tall grass.", "A little mouse ran across his paw and woke him up."],
+  ["The lion caught the mouse under one big paw.", "“Please let me go,” squeaked the mouse. “Someday I will help you.”"],
+  ["The lion laughed.", "“You? You are too small to help anyone.”", "But he lifted his paw and let her go."],
+  ["A few days later, hunters caught the lion in a net of ropes.", "He roared and pulled, but he could not get out."],
+  ["The mouse heard him.", "She ran to the net and chewed the ropes, one by one, until the lion was free."],
+  ["“I was wrong,” said the lion. “Even a little friend can be a big help.”"]];
+const FLAT = FABLE.flat();
+const PAGES = { fable: { title: "The Lion and the Mouse", body: FABLE.map(p => P(p.join(" "))).join("") } };
+const LESSONS = {
+  retell: ["A mouse chewed a lion out of a net.", "“A mouse and a net? I do not have a net! How does that help me?”", "That tells what HAPPENED in the story. A lesson is an idea Sam can use in his own life."],
+  topic: ["Friends", "“Friends… what about friends? I do not know what to do.”", "One word is a topic. A lesson is a whole idea that tells you something."],
+  truth: ["Always tell the truth.", "“But nobody lied to anybody. That does not fit my problem.”", "Did anyone lie in the story? A lesson has to come from what really happened in it."],
+  small: ["Even a small friend can be a big help.", "“Oh! My little brother can help after all. I will let him carry the bread!”", ""] };
+const fableHTML = (mode, got) => `<article class="page"><h2>The Lion and the Mouse</h2>${FABLE.map(p => `<p>${p.map(s => { const n = FLAT.indexOf(s);
+  return mode === "tap" ? `<button class="sent" data-n="${n}">${s}</button>` : mode === "parts" ? partBtn("s" + n, "sent", s) : `<span class="${got === n ? "got" : ""}">${s}</span>`; }).join(" ")}</p>`).join("")}</article>`;
+const bookmark = (inner) => `<div class="bm"><h4>🔖 The lesson of this story</h4>${inner}</div>`;
+const bookmarkBuild = (next) => {
+  const line = "This fable needs a bookmark that tells its lesson. Put the lesson on the bookmark, then try it out."; rivera(line); setPeek(null);
+  let phase = "pick", msg = "", sam = "", proof = null; const B = board([]);
+  const cb = { place: (p, s) => { B.place(p, s); sam = ""; if (msg) rivera(line); msg = ""; draw(); }, take: (p) => { B.take(p); sam = ""; draw(); }, placed: B.placed, redraw: () => draw() };
+  function draw(){
+    const on = B.at("bm")[0], pile = ["retell", "small", "topic", "truth"].filter(k => !B.placed(k));
+    S.innerHTML = `<div class="twocol">${fableHTML(phase === "proof" ? "tap" : "plain", proof)}<div>` +
+      bookmark(phase === "pick" ? `<div class="bmslot" data-slot="bm">${on ? pieceBtn(on, LESSONS[on][0]) : `<span class="empty">the lesson goes here</span>`}</div>` : `<span class="tcard">${LESSONS.small[0]}</span>`) +
+      (phase === "pick" ? `<div class="vcard" style="margin-top:10px"><div class="vface">👦🏽</div><div class="vsay${sam && on === "small" ? " yes" : ""}">${sam || "Sam says: My little brother wants to help me carry the groceries. But he is so small!"}</div></div><div class="pile">${pile.map(k => pieceBtn(k, LESSONS[k][0])).join("")}</div>` : "") + `</div></div>` + coachBox(msg) +
+      (phase === "done" ? `<div class="win">The mouse was tiny, and she still saved the lion. That moment is where the story SHOWS its lesson.</div>` + nextRow()
+        : phase === "proof" ? `<p class="how">Tap the part of the story that SHOWS the lesson.</p>` : on ? `<div class="row"><button class="btn" id="check">Read the bookmark to Sam</button></div>` : HOW);
+    if (phase === "done") { $("next").onclick = next; return; }
+    if (phase === "proof") S.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { const n = +b.dataset.n;
+      if (n === 10 || n === 11) { proof = n; phase = "done"; msg = ""; rivera("That is the proof. The lesson comes right out of what happened."); }
+      else { msg = n < 7 ? "That is from before the lion needed help. Where does a SMALL friend turn out to be a BIG help?" : "Close! Find the part where the little mouse does something big for the lion."; rivera(msg); }
+      draw(); });
+    const c = $("check"); if (c) c.onclick = () => {
+      sam = "Sam says: " + LESSONS[on][1];
+      if (on !== "small") { msg = LESSONS[on][2]; rivera(msg); B.take(on); return draw(); }
+      msg = ""; rivera("It helped Sam! A lesson is something you can use in your own life."); draw();
+      $("check").textContent = "Next"; $("check").onclick = () => { phase = "proof"; setBoard(null); rivera("Now show where the lesson comes from. Tap the part of the story that SHOWS it."); draw(); };
+    };
+  }
+  setBoard(cb); draw();
+};
+const fableDisplay = () => `<div class="twocol">${fableHTML("parts")}<div>${bookmark(partBtn("bm", "tcard", LESSONS.small[0]))}</div></div>`;
+
+/* ---------- station 5: who is telling it? ---------- */
+const RECS = [
+  { id: "A", who: "out", x: "The lion caught the mouse under his paw. She begged him to let her go. He laughed, but he lifted his paw.", co: "Look for I, me, or my. The first one only says he and she. Is the teller inside the story, or outside it?" },
+  { id: "B", who: "mouse", x: "I ran across the lion’s paw, and he caught me. I begged him to let me go. He laughed at me, but he lifted his paw.", co: "One of them says “I ran across the lion’s paw.” Who ran across the paw?" },
+  { id: "C", who: "lion", x: "A little mouse woke me from my nap. I caught her under my paw. She said she would help me someday, and I laughed.", co: "One of them says “I caught her under my paw.” Who has the big paw?" },
+  { id: "D", who: "out", x: "The mouse squeaked, “Please let me go! I will help you someday.” The lion laughed at her.", co: "In the last one, the “I” is inside the talking marks. That is the mouse talking. Who tells the REST of it?" }];
+const TELLERS = { mouse: "🐭 The mouse tells it", out: "📖 Someone outside the story tells it", lion: "🦁 The lion tells it" };
+const pronouns = (t) => t.replace(/\b(I|me|my|he|she|him|her|his|He|She)\b/g, `<b class="pn">$1</b>`);
+const tellerBuild = (next) => {
+  const line = "Each recording tells the same story. Label who is telling each one. Look for words like I, me, he, and she."; rivera(line);
+  const got = {}; let msg = "", won = false; const lit = new Set();
+  function draw(){
+    const full = RECS.every(r => got[r.id]);
+    S.innerHTML = `<div class="recs">${RECS.map(r => `<div class="rec" data-slot="rec-${r.id}">🎧 ${lit.has(r.id) || won ? pronouns(r.x) : r.x}<div class="who${got[r.id] ? " set" : ""}">${got[r.id] ? (won ? TELLERS[got[r.id]] : `<button class="piece mini" data-clear="${r.id}">${TELLERS[got[r.id]]} ✕</button>`) : `<span class="empty">who is telling it?</span>`}</div></div>`).join("")}</div>
+      <div class="pile">${won ? "" : Object.keys(TELLERS).map(k => pieceBtn(k, TELLERS[k])).join("")}</div>` + coachBox(msg) +
+      (won ? `<div class="win">I, me, and my mean the teller is INSIDE the story. He, she, and they mean the teller is outside it.</div>` + nextRow() : full ? `<div class="row"><button class="btn" id="check">Check the labels</button></div>` : `<p class="how">Drag a label onto each recording. You can use a label more than once.</p>`);
+    if (won) { $("next").onclick = next; return; }
+    S.querySelectorAll("[data-clear]").forEach(b => b.onclick = (e) => { e.stopPropagation(); delete got[b.dataset.clear]; draw(); });
+    const c = $("check"); if (c) c.onclick = () => {
+      const bad = RECS.filter(r => got[r.id] !== r.who);
+      if (bad.length) { msg = bad[0].co; bad.forEach(r => { lit.add(r.id); delete got[r.id]; }); rivera(msg); return draw(); }
+      won = true; msg = ""; setBoard(null); rivera("Every recording has the right teller!"); draw();
+    };
+  }
+  setBoard({ placed: () => false, take: () => {}, redraw: draw, place: (p, s) => { got[s.slice(4)] = p; if (msg) rivera(line); msg = ""; draw(); } });
+  draw();
+};
+const tellerDisplay = () => `<div class="recs">${RECS.map(r => `<button class="part rec" data-part="rec-${r.id}">🎧 ${r.x}<span class="who set">${TELLERS[r.who]}</span></button>`).join("")}</div>`;
+
+/* ---------- station 6: the puppet stage ---------- */
+const PLAY = [["dir", "d1", "Lion is asleep. Mouse runs across his paw."], ["say", "lion", "Who woke me up?", "k1"], ["say", "mouse", "Please let me go! Someday I will help you.", "k2"], ["say", "lion", "You are too small to help anyone."],
+  ["dir", "d2", "Lion laughs and lifts his paw. Later, Lion is stuck in a net."], ["say", "lion", "Help! I cannot get out!", "k3"], ["say", "mouse", "Hold still. I will chew the ropes.", "k4"], ["dir", "d3", "Mouse chews. The net falls open.", "k5"], ["say", "lion", "Thank you, little friend."]];
+const PUPS = { bear: "🐻", mouse: "🐭", king: "🤴", lion: "🦁" }, NAMES = { lion: "LION", mouse: "MOUSE" };
+const DROPS = { snow: "❄️ a snowy mountain", grass: "🌾 the tall grass on a sunny day", castle: "🏰 a castle at night" };
+const scriptHTML = (ask) => { const row = (id, cls, inner) => ask ? partBtn(id, "sline " + cls, inner) : `<p class="${cls}">${inner}</p>`;
+  return `<article class="page script"><h2>The Lion and the Mouse: A Play</h2>${row("chars", "", "<b>Characters:</b> LION, MOUSE")}${row("setting", "", "<b>Setting:</b> The tall grass, on a hot afternoon")}
+    ${PLAY.map((p, i) => p[0] === "dir" ? row(p[1], "sdir", `(${p[2]})`) : row("ln" + i, "", `<span class="sname">${NAMES[p[1]]}:</span> ${p[2]}`)).join("")}</article>`; };
+const stageBuild = (next) => {
+  const LINES = { cast: "Get the puppet show ready! Read the list of characters, and put the right puppets on the stage.", drop: "Now the background. Find the Setting in the script, and pick the one that matches.", lines: "Last step. Give each puppet its lines. If nobody SAYS it, put it under “Do it.”" };
+  let phase = "cast", msg = "", won = false, busy = false, B = board([]); rivera(LINES.cast);
+  const cardText = (k) => { const p = PLAY.find(x => x[3] === k); return p[0] === "dir" ? `(${p[2]})` : p[2]; };
+  const cb = () => ({ place: (p, s) => { B.place(p, s); if (msg) rivera(LINES[phase]); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: (p) => B.placed(p), redraw: draw });
+  let cast = [], drop = "";
+  function stage(){
+    return `<div class="theater"><div class="backdrop ${drop}" id="bd">${phase === "drop" ? `<div class="bdslot" data-slot="bd">${B.at("bd").map(k => pieceBtn(k, DROPS[k])).join("") || `<span>the background goes here</span>`}</div>` : ""}
+      ${phase === "cast" ? [0, 1].map(n => `<div class="pupslot" data-slot="pu${n}">${B.at("pu" + n).map(k => pieceBtn(k, `<span class="pup">${PUPS[k]}</span>`)).join("")}</div>`).join("") : cast.map(k => `<span class="pup" id="pup-${k}">${PUPS[k]}</span>`).join("")}</div></div>`;
+  }
+  function draw(){
+    const pile = phase === "cast" ? Object.keys(PUPS).filter(k => !B.placed(k)) : phase === "drop" ? Object.keys(DROPS).filter(k => !B.placed(k)) : ["k3", "k5", "k1", "k4", "k2"].filter(k => !B.placed(k));
+    const ready = phase === "cast" ? B.at("pu0").length && B.at("pu1").length : phase === "drop" ? B.at("bd").length : !pile.length;
+    const bin = (id, name) => `<div class="linebin" data-slot="bin-${id}"><b>${name}</b>${B.at("bin-" + id).map(k => (won || busy) ? `<span class="tcard">${cardText(k)}</span>` : pieceBtn(k, cardText(k))).join("")}</div>`;
+    S.innerHTML = `<div class="twocol">${scriptHTML(false)}<div>${stage()}</div></div>` +
+      (phase === "lines" ? `<div class="linebins">${bin("lion", "🦁 Lion says")}${bin("mouse", "🐭 Mouse says")}${bin("act", "🎬 Do it. Nobody says it.")}</div>` : "") +
+      `<div class="pile">${(won || busy) ? "" : pile.map(k => phase === "cast" ? pieceBtn(k, `<span class="pup">${PUPS[k]}</span>`) : phase === "drop" ? pieceBtn(k, DROPS[k]) : pieceBtn(k, cardText(k))).join("")}</div>` + coachBox(msg) +
+      (won ? `<div class="win">What a show! A name with a colon shows who speaks. Words inside ( ) show what to do.</div>` + nextRow() : busy ? "" : ready ? `<div class="row"><button class="btn" id="check">${phase === "cast" ? "Check the puppets" : phase === "drop" ? "Check the background" : "▶ Start the show"}</button></div>` : HOW);
+    if (won) { $("next").onclick = next; return; }
+    const c = $("check"); if (c) c.onclick = () => {
+      if (phase === "cast") {
+        const on = [B.at("pu0")[0], B.at("pu1")[0]], bad = on.filter(k => !NAMES[k]);
+        if (bad.length) { msg = "Read the list of characters at the top of the play. Is that puppet on the list?"; bad.forEach(k => B.take(k)); rivera(msg); return draw(); }
+        cast = on; phase = "drop"; msg = ""; B = board([]); rivera(LINES.drop); setBoard(cb()); return draw();
+      }
+      if (phase === "drop") {
+        const k = B.at("bd")[0];
+        if (k !== "grass") { msg = "Find the word “Setting” in the script. What does it say about where the play happens?"; B.take(k); rivera(msg); return draw(); }
+        drop = "grass"; phase = "lines"; msg = ""; B = board(["bin-lion", "bin-mouse", "bin-act"]); rivera(LINES.lines); setBoard(cb()); return draw();
+      }
+      show();
+    };
+  }
+  async function show(){
+    busy = true; msg = ""; setBoard(null); draw(); const bd = $("bd"); let fail = null;
+    const say = async (who, text, cls) => { const el = document.createElement("div"); el.className = "said " + (cls || ""); el.textContent = (who ? NAMES[who] + ": " : "") + text; bd.appendChild(el);
+      if (who) { const p = $("pup-" + who); if (p) { p.classList.remove("talk"); void p.offsetWidth; p.classList.add("talk"); } speak(text); }
+      await sleep(cls === "huh" ? 1500 : 1700); el.remove(); };
+    for (const p of PLAY) {
+      const k = p[3], where = k ? B.where[k].slice(4) : (p[0] === "dir" ? "act" : p[1]);
+      if (p[0] === "dir") { if (where === "act") await say(null, `(${p[2]})`, "act"); else { await say(where, p[2], "huh"); fail = { k, why: "dir" }; break; } }
+      else if (where === "act") { await say(null, `(${p[2]})`, "act huh"); fail = { k, why: "act", text: p[2] }; break; }
+      else if (where !== p[1]) { await say(where, p[2], "huh"); fail = { k, why: "who", text: p[2] }; break; }
+      else await say(where, p[2]);
+    }
+    busy = false;
+    if (!fail) { won = true; rivera("Bravo! The puppets said their own lines and did what the script told them to do."); return draw(); }
+    msg = fail.why === "dir" ? "The puppet said a stage direction out loud! Words inside ( ) tell what the puppets DO. Nobody says them."
+      : fail.why === "act" ? `“${fail.text}” has a name and a colon in front of it in the script. That means somebody SAYS it.`
+      : `Huh? Look at the script. Whose name comes right before “${fail.text}”?`;
+    B.take(fail.k); rivera(msg); setBoard(cb()); draw();
+  }
+  setBoard(cb()); draw();
+};
+const stageDisplay = () => `<div class="twocol">${scriptHTML(true)}<div><div class="theater"><div class="backdrop grass">${partBtn("backdrop", "bdslot", "🌾 the tall grass on a sunny day")}${partBtn("pu-lion", "pup pupbtn", "🦁")}${partBtn("pu-mouse", "pup pupbtn", "🐭")}</div></div></div></div>`;
+
+/* ---------- station 7: the welcome sign. words and pictures work together ---------- */
+const MAP = [["wall", "📜", "Poem Wall"], ["shelf", "📚", "Tale Shelves"], ["listen", "🎧", "Listening Corner"], ["stage", "🎭", "Puppet Stage"]];
+const PROG = [["1", "2:00", "Poem time", "wall"], ["2", "2:15", "Fable time", "shelf"], ["3", "2:30", "Puppet show", "stage"]];
+const TABLET = [["tb-find", "🔍 Find a book", ""], ["tb-listen", "🔊 Listen to a story", ""], ["tb-poems", "Poems", "tmenu"], ["tb-fables", "Fables", "tmenu"], ["tb-fairy", "Fairy tales", "tmenu"], ["tb-folk", "Folktales", "tmenu"], ["tb-back", "⬅ Back", ""]];
+const posterHTML = (o) => `<div class="poster"><h3>Welcome to the Story Corner!</h3>${o.why ? `<p class="center" style="font-size:19px">${o.why}</p>` : ""}
+  <div class="twocol" style="grid-template-columns:1fr 1.3fr;margin-top:8px"><div><b>Today</b>${PROG.map(p => { const inner = `<span class="pinchip">${p[0]}</span> ${p[1]} · ${p[2]}`; return o.ask ? partBtn("pr" + p[0], "prog", inner) : `<span class="prog">${inner}</span>`; }).join("")}</div>
+  <div class="maptiles">${MAP.map(([id, pic, name]) => { const pin = PROG.find(p => p[3] === id);
+    const inner = `<span class="mpic">${pic}</span>` + (o.phase === "labels" ? `<div class="mslot" data-slot="lab-${id}">${o.B.at("lab-" + id).map(k => pieceBtn(k, MAP.find(m => "lb-" + m[0] === k)[2])).join("") || `<span class="empty">label</span>`}</div>` : `<span>${name}</span>`) +
+      (o.phase === "pins" ? `<div class="mslot" data-slot="pin-${id}">${o.B.at("pin-" + id).map(k => pieceBtn(k, `<span class="pinchip">${k.slice(3)}</span>`, "pinpiece")).join("") || `<span class="empty">number?</span>`}</div>` : (o.phase === "labels" || !pin) ? "" : `<span class="pinchip">${pin[0]}</span>`);
+    return o.ask ? `<button class="part mtile" data-part="m-${id}">${inner}</button>` : `<div class="mtile">${inner}</div>`; }).join("")}</div></div></div>`;
+const tabletHTML = () => `<div class="tablet"><h4>📱 Book Finder</h4>${TABLET.map(([id, t, cls]) => (id === "tb-poems" ? `<div style="font-size:15px;margin:6px 0 0 4px">☰ Kinds of books</div>` : "") + partBtn(id, "tbtn " + cls, t)).join("")}</div>`;
+const signBuild = (next) => {
+  const LINES = { labels: "The sign needs a map. Put each label on the picture it names.", pins: "Now show WHERE each thing happens. Put each number on the right place on the map.", why: "Last, tell kids why they should come. Tap a sentence you like, or write your own." };
+  let phase = "labels", msg = "", B = board([]), text = ST.why || ""; rivera(LINES.labels);
+  const cb = () => ({ place: (p, s) => { B.place(p, s); if (msg) rivera(LINES[phase]); msg = ""; draw(); }, take: (p) => { B.take(p); draw(); }, placed: (p) => B.placed(p), redraw: draw });
+  function draw(){
+    if (phase === "why") {
+      const WHYS = ["Come to the Story Corner because there is a puppet show!", "Come to the Story Corner because you can listen to stories on headphones.", "Come to the Story Corner because there are fables, fairy tales, and folktales."];
+      S.innerHTML = posterHTML({}) + `<div class="card" style="margin-top:10px"><h3>✍️ Why should kids come?</h3><p>Tap one, or write your own:</p><div class="choices">${WHYS.map((x, n) => `<button class="choice${text === x ? " on" : ""}" data-t="${n}">${x}</button>`).join("")}</div><textarea id="tx" rows="2" placeholder="Come to the Story Corner because …">${text.replace(/</g, "&lt;")}</textarea></div>` + coachBox(msg) + `<div class="row"><button class="btn" id="next">Put it on the sign</button></div>`;
+      S.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { text = WHYS[+b.dataset.t]; msg = ""; speak(text); draw(); });
+      $("tx").oninput = () => { text = $("tx").value; S.querySelectorAll(".choice").forEach(c => c.classList.toggle("on", c.textContent === text)); };
+      $("next").onclick = () => { text = $("tx").value.trim(); if (text.split(/\s+/).filter(Boolean).length < 5) { msg = "Tap one of the sentences, or write a little more. What is fun about the Story Corner?"; rivera(msg); return draw(); } ST.why = text; save(); next(); };
+      return;
+    }
+    const pile = phase === "labels" ? ["lb-stage", "lb-wall", "lb-listen", "lb-shelf"].filter(k => !B.placed(k)) : ["pin2", "pin3", "pin1"].filter(k => !B.placed(k));
+    S.innerHTML = posterHTML({ phase, B }) + `<div class="pile">${pile.map(k => phase === "labels" ? pieceBtn(k, MAP.find(m => "lb-" + m[0] === k)[2]) : pieceBtn(k, `<span class="pinchip">${k.slice(3)}</span>`, "pinpiece")).join("")}</div>` + coachBox(msg) +
+      (pile.length ? HOW : `<div class="row"><button class="btn" id="check">${phase === "labels" ? "Check the labels" : "Check the numbers"}</button></div>`);
+    const c = $("check"); if (c) c.onclick = () => {
+      if (phase === "labels") {
+        const bad = MAP.filter(m => B.where["lb-" + m[0]] !== "lab-" + m[0]);
+        if (bad.length) { msg = "Look closely at each picture. Which part of the Story Corner does it show?"; bad.forEach(m => B.take("lb-" + m[0])); rivera(msg); return draw(); }
+        phase = "pins"; msg = ""; B = board([]); rivera(LINES.pins); setBoard(cb()); return draw();
+      }
+      const bad = PROG.filter(p => B.where["pin" + p[0]] !== "pin-" + p[3]);
+      if (bad.length) { msg = `Number ${bad[0][0]} is ${bad[0][2]}. Which part of the Story Corner is for that?`; bad.forEach(p => B.take("pin" + p[0])); rivera(msg); return draw(); }
+      phase = "why"; msg = ""; setBoard(null); rivera(LINES.why); draw();
+    };
+  }
+  setBoard(cb()); draw();
+};
+const signDisplay = () => posterHTML({ ask: true, why: ST.why.replace(/</g, "&lt;") }) + tabletHTML();
+
+/* ---------- the program, and the end of a station ---------- */
+const STICKERS = ["⭐", "📚", "🦉", "🌈", "🎈", "💜"];
+const STATIONS = [
+  { id: "s1", title: "The Poem Wall", label: "Station 1 · How poems look and sound", it: "📜", line: () => "📜 A poem on the wall: “The Reading Chair,” in two stanzas." },
+  { id: "s2", title: "Poem Pictures", label: "Station 2 · Words that make pictures", it: "🖼️", line: () => "🖼️ A rainy-day picture for the poem “Drip, Drip, Drip.”" },
+  { id: "s3", title: "The Tale Shelves", label: "Station 3 · Kinds of tales", it: "📚", line: () => "📚 Three shelves: fables, fairy tales, and folktales." },
+  { id: "s4", title: "Lesson Bookmarks", label: "Station 4 · The lesson of a story", it: "🔖", line: () => "🔖 Fable of the day: The Lion and the Mouse. Even a small friend can be a big help." },
+  { id: "s5", title: "The Listening Corner", label: "Station 5 · Who is telling it?", it: "🎧", line: () => "🎧 One story, told three ways: by the mouse, by the lion, and by a storyteller." },
+  { id: "s6", title: "The Puppet Stage", label: "Station 6 · Plays have parts", it: "🎭", line: () => "🎭 A puppet show: The Lion and the Mouse." },
+  { id: "s7", title: "The Welcome Sign", label: "Station 7 · Words and pictures together", it: "🪧", line: () => "🪧 The welcome sign: " + (ST.why ? ST.why.replace(/</g, "&lt;") : "a map and today’s plan.") }
+];
+const progHTML = (title) => { const done = STATIONS.filter(s => ST.done[s.id]);
+  return `<div class="files"><h3>${title || "The Opening Day Program"}</h3>${done.length ? `<div class="filegrid">${done.map(s => `<div class="file"><span class="stuck-on">${ST.stick[s.id] || ""}</span><b>${s.title}</b><div>${s.line()}</div></div>`).join("")}</div>` : `<p class="empty" style="font-size:17px">Finish a station to add to the program.</p>`}</div>`; };
+const finish = (st) => (next) => {
+  rivera("That part of the Story Corner is ready! Pick a sticker for the program."); let pick = null;
+  const draw = () => {
+    S.innerHTML = `<div class="file" style="max-width:520px;margin:10px auto 0"><span class="stuck-on">${pick || ""}</span><b>${st.title}</b><div>${st.line()}</div></div><div class="stickers">${STICKERS.map(x => `<button class="stk${pick === x ? " on" : ""}" data-k="${x}">${x}</button>`).join("")}</div>
+      <div class="row"><button class="btn" id="open" ${pick ? "" : "disabled"}>Add it to the program</button></div>`;
+    S.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { pick = b.dataset.k; draw(); });
+    $("open").onclick = () => {
+      ST.done[st.id] = 1; ST.stick[st.id] = pick; save(); post({ type: "station", id: st.id });
+      rivera(`It is on the program. And look: ${st.title.toLowerCase()} is in the Story Corner now!`);
+      S.innerHTML = `<div class="center" style="padding:16px"><div class="movein">${st.it}</div></div>` + nextRow("Back to the Story Corner"); $("next").onclick = next;
+    };
+  };
+  draw();
+};
+
+STATIONS[0].steps = [
+  tell("A poem is not built like a story. It has lines, and groups of lines called stanzas.",
+    `<div class="card"><h3>How a poem is built</h3><div class="poem" style="margin-top:6px"><div class="stanza"><span class="sthandle">one stanza</span><div class="pline">The cat sat down upon the <b>mat</b>, <span class="how" style="margin:0">← one line</span></div><div class="pline">And in the sun she had a <b>chat</b>.</div></div></div><p style="margin-top:8px">A <b>stanza</b> is a group of lines. It is not a paragraph!</p><p><b>Rhyme</b>: words that end with the same SOUND, like mat and chat.</p><p><b>Beat</b>: the steady thump you can clap as you read.</p></div>`, "Got it"),
+  poemBuild,
+  visitors(poemDisplay, [
+    N("👧🏽", "Which part is one whole [[STANZA]]? Point to it.", ["stanza"], "A whole group of lines. That is a stanza!", "A stanza is a group of lines in a poem.", { hint: "That is just one piece. A stanza is a whole GROUP of lines. Tap its name tag.", no: { line: "That is one line. A stanza is a whole group of lines. Tap its name tag." } }),
+    N("👦🏻", "Now can you point to just one [[LINE]]?", ["line"], "One row of words. That is a line!", "A line is one row of words in a poem.", { hint: "A line is one row of words.", no: { stanza: "That is a whole stanza. A line is just one row of words." } }),
+    N("🧒🏾", "Which [[word]] rhymes with CHAIR?", ["w-anywhere"], "Chair, anywhere. They sound the same at the end!", "Rhyming words end with the same sound, even when they are spelled differently.", { hint: "Say “chair” out loud. Which end word has the same ending sound?" })
+  ], { ask: "Tap the part of your poem that answers.", first: "Here come some kids from Room 12! Your poem wall has the answers." }),
+];
+STATIONS[1].steps = [
+  tell("Poets pick words that make a picture in your mind. Good readers build the picture from what the words SAY.",
+    `<div class="card"><h3>Words make pictures</h3><p>🎨 <b>Describing words</b> tell how things look, sound, or feel: <b>soft</b>, <b>green</b>, <b>tiny</b>.</p><p>🥁 <b>Repeating words</b> come again and again, like a drum.</p><p>🤔 Sometimes a poem says one thing and means another. “The moon is a cookie” does not mean you can eat it!</p></div>`, "Got it"),
+  (next) => { rivera("Here is a new poem for the wall. Read it, or listen, and picture it in your mind."); S.innerHTML = `<div class="display"><button class="readbtn" id="rd">🔊 Read it to me</button><h3 class="dtitle">Drip, Drip, Drip</h3>${poem2HTML("plain")}</div>` + nextRow("I can picture it");
+    $("rd").onclick = async () => { for (let n = 0; n < POEM2.length; n++) { const row = S.querySelector(`[data-row="p${n}"]`); if (!row) return; speak(plainLine(POEM2[n]), 0.85); await pulse(row); } }; $("next").onclick = next; },
+  pictureBuild,
+  visitors(picDisplay, [
+    N("👧🏻", "I love the puddle in your picture! Which [[line of the poem]] told you to make it round?", ["l5"], "“The roundest puddle of all.” I see it!", "The words of the poem made that part of the picture.", { hint: "Find the line with the puddle in it." }),
+    N("👦🏾", "Why is the sky gray in your picture? Which [[line]] says so?", ["l3"], "“A sky as gray as pigeon wings.” That is a very gray sky!", "The poem compares the sky to pigeon wings to show its color.", { hint: "Which line tells the color of the sky?" }),
+    N("🧒🏼", "Which [[line]] tells what the rain LOOKS like?", ["l2"], "Silver strings! The rain looks like long, shiny strings.", "The rain is not really strings. It only looks like them.", { hint: "Find the line that says how the rain comes down." }),
+    { face: "👦🏽", q: "Why does the poem say drip, drip, drip so many times?", swap: { before: "The poet repeats “drip” so the poem sounds like ", after: ".", chips: [{ x: "a door closing", co: "Does a door go drip, drip, drip? Think about the poem." }, { x: "rain falling", ok: true }, { x: "a dog barking", co: "Does a dog go drip, drip, drip? Think about the poem." }] }, yes: "It sounds just like rain. Drip, drip, drip!", why: "Repeating a word can make a poem sound like what it is about." }
+  ], { ask: "Tap the line of the poem that answers.", first: "Here come some kids! Your poem and your picture have the answers." }),
+];
+STATIONS[2].steps = [
+  tell("Some stories are very old. People told them out loud long before they were in books, and each kind has its own clues.",
+    `<div class="shelves">${[["Fable", "🐜 The Ant and the Grasshopper", "Ant works all summer while Grasshopper sings. In winter, Grasshopper learns to plan ahead."], ["Fairy tale", "👑 Sleeping Beauty", "A fairy’s magic spell puts a princess to sleep for one hundred years."], ["Folktale", "🍲 Stone Soup", "Long ago, hungry travelers said they could make soup from a stone. Their smart idea got a whole village to share."]].map(k => `<div class="card"><h3>${k[0]}</h3><p><b>${k[1]}</b></p><p style="font-size:17px">${k[2]}</p></div>`).join("")}</div>`, "Got it"),
+  shelfBuild,
+  visitors(shelfDisplay, [
+    N("👧🏽", "I want a story with magic and a princess. Which [[shelf]] should I look on?", ["sh-fairy", "bk-cind", "bk-frog"], "Fairy tales! That is just what I wanted.", "Magic and royalty are the clues for a fairy tale.", { hint: "Read the clue cards. Which shelf has magic and princesses?" }),
+    N("👦🏻", "I want a short story where animals talk and somebody learns a lesson. Which [[shelf]]?", ["sh-fable", "bk-tort"], "A fable! I will try the tortoise one.", "Talking animals plus a lesson are the clues for a fable.", { hint: "Read the clue cards. Which shelf has talking animals and a lesson?" }),
+    N("🧒🏾", "The penguin birthday book has an animal in it. Why is it NOT a fable? Point to the [[clue card]] it is missing.", ["cl-lesson"], "Oh! Nobody learns a lesson in it. So it is not a fable.", "A story is not a fable just because it has an animal.", { hint: "A fable needs two clues. Which one does the penguin book not have?", no: { "cl-animals": "The penguin book does have an animal. Which OTHER clue is it missing?" } })
+  ], { ask: "Tap the shelf, clue, or book that answers.", first: "Here come some kids! Your shelves and signs have the answers." }),
+];
+STATIONS[3].steps = [
+  tell("Fables teach a lesson. A lesson is what a character learns that YOU could use, too.",
+    `<div class="card"><h3>What is a lesson?</h3><p>✅ A lesson is a whole idea you can use in your own life.</p><p>❌ It is not just what happened in the story.</p><p>❌ It is not just one word, like “friends.”</p></div>`, "Got it"),
+  readPage("Here is our fable of the day. Read it, and think about what the lion learns.", PAGES.fable),
+  bookmarkBuild,
+  visitors(fableDisplay, [
+    N("👧🏻", "What is the [[LESSON]] of this story? Point to it.", ["bm", "s11"], "Even a small friend can be a big help. I like that!", "The lesson is the big idea the story teaches.", { hint: "That tells what happened. Where is the big idea you could use in your own life?" }),
+    N("👦🏾", "And what [[HAPPENED]] at the end? Point to that sentence.", ["s10"], "The mouse chewed the ropes and set him free!", "What happened is different from the lesson. One is the story, and one is the idea.", { hint: "Find the sentence that tells what the mouse DID at the end.", no: { bm: "That is the lesson. Which sentence tells what HAPPENED?" } }),
+    N("🧒🏼", "Why did the lion laugh at the mouse?", ["s5"], "He thought she was too small to help anyone. He was wrong!", "The lion’s own words show what he was thinking.", { hint: "Find what the lion SAID right after he laughed." })
+  ], { ask: "Tap the bookmark or the sentence that answers.", first: "Here come some kids! The story and your bookmark have the answers." }),
+];
+STATIONS[4].steps = [
+  tell("Every story has a teller. Sometimes the teller is IN the story. Sometimes the teller is outside it.",
+    `<div class="bcols" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="card"><h3>Inside the story</h3><p>The teller says <b>I</b>, <b>me</b>, <b>my</b>.</p><p>“<b>I</b> lost <b>my</b> hat.”</p></div><div class="card"><h3>Outside the story</h3><p>The teller says <b>he</b>, <b>she</b>, <b>they</b>.</p><p>“<b>She</b> lost <b>her</b> hat.”</p></div></div><p class="how">Careful! Words inside “talking marks” are a character talking, not the teller.</p>`, "Got it"),
+  tellerBuild,
+  visitors(tellerDisplay, [
+    N("👧🏽", "I want to hear the story the way the MOUSE tells it. Which [[recording]] do I play?", ["rec-B"], "“I ran across the lion’s paw.” That is the mouse!", "I, me, and my show who is telling the story.", { hint: "Who would say “I ran across the lion’s paw”?" }),
+    N("👦🏻", "Which [[recording]] is told by someone who is NOT in the story at all?", ["rec-A", "rec-D"], "Just he and she. Nobody in the story is telling it!", "An outside teller says he, she, and they.", { hint: "Find one where the teller never says I, me, or my." }),
+    N("🧒🏾", "Which [[recording]] does the LION tell?", ["rec-C"], "“I caught her under my paw.” That is the lion talking!", "The same story sounds different when someone else tells it.", { hint: "Who would say “I caught her under my paw”?" })
+  ], { ask: "Tap the recording that answers.", first: "Here come some kids with headphones! Help them pick a recording." }),
+];
+STATIONS[5].steps = [
+  tell("A play is a story that people act out. It is written in a special way, called a script.",
+    `<div class="card"><h3>How to read a play</h3><p>📋 The <b>characters</b> are listed at the top.</p><p>🌾 The <b>setting</b> tells where and when it happens.</p><p>🗣️ A <b>NAME:</b> with a colon shows who speaks. You do not read the name out loud!</p><p>🎬 Words inside <b>( )</b> tell what to DO. Nobody says them.</p></div>`, "Got it"),
+  stageBuild,
+  visitors(stageDisplay, [
+    N("👧🏻", "Who says, “Hold still. I will chew the ropes”? Point to the [[puppet]].", ["pu-mouse"], "The mouse! Her name is right before that line.", "A name with a colon shows who speaks.", { hint: "Find that line in the script. Whose name comes right before it?", no: { ln6: "That is the line. Now point to the PUPPET who says it." } }),
+    N("👦🏾", "Where does this play happen? Point to the [[setting]].", ["setting", "backdrop"], "In the tall grass, on a hot afternoon!", "The setting tells where and when a play happens.", { hint: "Look near the top of the script for the word “Setting.”" }),
+    N("🧒🏼", "How does the lion get out of the net? Nobody says it out loud! Point to the [[stage direction]].", ["d3"], "The mouse chews, and the net falls open. It is in the ( )!", "Stage directions tell what happens, even when nobody says it.", { hint: "Look at the words inside ( ). They tell what the puppets DO." })
+  ], { ask: "Tap the part of the script, or the stage, that answers.", first: "Here come some kids for the show! Your script and stage have the answers." }),
+];
+STATIONS[6].steps = [
+  tell("Some things you read use words AND pictures together. You need both to get the whole message.",
+    `<div class="card"><h3>Words + pictures</h3><p>🗺️ A <b>map</b> shows WHERE things are.</p><p>🏷️ A <b>label</b> names a part of a picture.</p><p>📱 On a screen, <b>buttons</b> and <b>menus</b> are part of what you read.</p></div>`, "Got it"),
+  signBuild,
+  visitors(signDisplay, [
+    N("👧🏽", "Where is the puppet stage? Point to it on the [[map]].", ["m-stage"], "Right there on the map. Thanks!", "The map shows WHERE things are.", { hint: "Look at the map. Which picture is labeled Puppet Stage?" }),
+    N("👦🏻", "What [[time]] is the puppet show?", ["pr3"], "2:30! I will be there.", "The list tells WHEN. The map tells WHERE.", { hint: "The map shows where. Which part of the sign tells WHEN?" }),
+    N("🧒🏾", "It is 2:00 right now. Where on the [[map]] should I go?", ["m-wall"], "Number 1 is Poem time, and number 1 is on the Poem Wall. Off I go!", "She needed the words AND the picture together.", { hint: "First find 2:00 in the list. Then find its number on the map.", no: { pr1: "That tells WHAT happens at 2:00. Now find its number on the map to see WHERE." } }),
+    N("🧒🏼", "I want to HEAR a story on the tablet. Which [[button]] do I tap?", ["tb-listen"], "The one with the speaker! Now I can listen.", "Buttons and menus are part of reading a screen.", { hint: "Which button has a speaker on it?" })
+  ], { ask: "Tap the part of the sign, or the tablet, that answers.", first: "Here come some kids! Your welcome sign has the answers." }),
+];
+STATIONS.forEach(st => st.steps.push(finish(st)));
+
+/* ---------- getting around ---------- */
+function trail(label, n, total){
+  $("where").textContent = label || "Getting ready for Opening Day";
+  $("trail").innerHTML = (label ? `<button class="btn quiet small" id="toHub">← The Story Corner</button>` : "") + (total ? `<div class="dots">${Array.from({ length: total }, (_, i) => `<i class="${i < n ? "done" : i === n ? "now" : ""}"></i>`).join("")}</div>` : "");
+  const b = $("toHub"); if (b) b.onclick = corner;
+}
+function run(st){
+  let i = 0; setPeek(null);
+  const go = () => { if (i >= st.steps.length) return corner(); setBoard(null); trail(st.label, i, st.steps.length); toTop(); if (window.__setJob) window.__setJob(st.id + ":" + i); st.steps[i](() => { i++; go(); }); };
+  go();
+}
+const cornerHTML = (open) => { const nx = STATIONS.findIndex(s => !ST.done[s.id]);
+  return `<div class="corner${open ? " open" : ""}"><div class="cornersign">The Story Corner</div><div class="nooks">${STATIONS.map((s, i) => { const k = ST.done[s.id] ? "full" : i === nx ? "next" : "soon";
+    return `<button class="nook ${k}" data-st="${s.id}">${k === "next" ? `<span class="badge">▶ Next up</span>` : ""}${k === "full" && ST.stick[s.id] ? `<span class="stuck-on">${ST.stick[s.id]}</span>` : ""}<span class="it">${s.it}</span><b>${i + 1}. ${s.title}</b><small>${k === "full" ? "ready" : k === "next" ? "tap to start" : "not yet"}</small></button>`; }).join("")}</div>${open ? `<div class="crowd">🧒🏽 👧🏻 🧒🏾 👦🏼 👧🏿 🎉</div>` : ""}</div>`; };
+function corner(){
+  setPeek(null); setBoard(null); trail("", 0, 0); toTop();
+  const n = STATIONS.filter(s => ST.done[s.id]).length, nx = STATIONS.find(s => !ST.done[s.id]);
+  rivera(n === 0 ? "Let’s start with the Poem Wall. Tap the glowing spot!" : nx ? `Nice work! Next up: ${nx.title}.` : "The whole Story Corner is ready. Time for Opening Day!");
+  S.innerHTML = cornerHTML(false) + (nx ? "" : `<div class="row"><button class="btn" id="grand">🎉 Open the Story Corner</button></div>`) + progHTML();
+  S.querySelectorAll("[data-st]").forEach(b => b.onclick = () => run(STATIONS.find(s => s.id === b.dataset.st)));
+  const g = $("grand"); if (g) g.onclick = () => {
+    post({ type: "final", program: STATIONS.map(s => s.line()) }); trail("Opening Day", 0, 0);
+    rivera("The Story Corner is open! The kids love everything you set up. Thank you, helper!");
+    S.innerHTML = cornerHTML(true) + `<div class="tour">
+      <section><h3>📜 The Poem Wall</h3>${poemDisplay()}</section>
+      <section><h3>🖼️ Poem Pictures</h3>${picDisplay()}</section>
+      <section><h3>📚 The Tale Shelves</h3>${shelfDisplay()}</section>
+      <section><h3>🔖 Lesson Bookmarks</h3>${bookmark(`<span class="tcard">${LESSONS.small[0]}</span>`)}</section>
+      <section><h3>🎭 The Puppet Stage</h3><div class="theater" style="max-width:520px;margin:0 auto"><div class="backdrop grass"><span class="pup">🦁</span><span class="pup">🐭</span></div></div></section>
+      <section><h3>🪧 The Welcome Sign</h3>${posterHTML({ why: ST.why.replace(/</g, "&lt;") })}</section></div>` + progHTML("The Opening Day Program, all finished") + `<p class="center" style="margin-top:12px;color:#155A5F">Your Story Corner is saved in your Gallery.</p>` + nextRow("Back to the Story Corner"); $("next").onclick = corner;
+  };
+}
+function intro(){
+  trail("Welcome to the library", 0, 0); $("trail").innerHTML = "";
+  const screens = [
+    tell("Hi! I’m Mr. Rivera, the school librarian. Our library is getting a brand-new Story Corner!", `<div class="card center"><div class="big">📚🛋️</div><h3>A corner just for stories</h3><p>Poems, old tales, and even a puppet stage.</p></div>`, "Hi, Mr. Rivera"),
+    tell("Right now the corner is empty, and Opening Day is coming. I need a helper to set everything up.", `<div class="card"><h3>Your job</h3><p>🔨 Set up one part of the Story Corner at each station.</p><p>🙋 Help the kids who stop by.</p><p>📋 Add each part to the Opening Day program.</p></div>`, "To the Story Corner")];
+  let i = 0; const go = () => { if (i >= screens.length) { ST.intro = true; save(); return corner(); } screens[i](() => { i++; go(); }); }; go();
+}
+const HELPTEXT = "A poem has lines and stanzas, rhyme, and a beat. Poets pick words that make pictures in your mind. Fables have talking animals and a lesson. Fairy tales have magic and royalty. A lesson is an idea you can use in your own life. I, me, and my mean the teller is inside the story. In a play, a name with a colon shows who speaks, and words inside parentheses tell what to do. Words and pictures work together.";
+$("helpBtn").onclick = () => { $("help").hidden = false; };
+$("helpClose").onclick = () => { $("help").hidden = true; };
+$("helpRead").onclick = () => speak(HELPTEXT);
+setTimeout(() => ST.intro ? corner() : intro(), 50);
+})();
+</script>
+</body>
+</html>

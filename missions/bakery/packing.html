@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Bakery — Packing Room</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#FFF4E6; --bg2:#FDE7CF; --card:#FFFFFF; --ink:#3A2416; --sub:#7A5A44; --line:#E8CDB0;
+  --neb:#6832F6; --mint:#2FB673; --ok:#1D7A4C; --no:#B3281F; --star:#FFD93D;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ color-scheme:dark; --bg:#2A1C14; --bg2:#33231A; --card:#FFF8EE; --ink:#3A2416; --sub:#7A5A44; --line:#6B4A33; }
+}
+:root[data-theme="dark"]{ color-scheme:dark; --bg:#2A1C14; --bg2:#33231A; --card:#FFF8EE; --ink:#3A2416; --sub:#7A5A44; --line:#6B4A33; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+*{ box-sizing:border-box; }
+body{ margin:0; min-height:100%; background:linear-gradient(180deg,var(--bg),var(--bg2)); color:var(--ink); font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:880px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:#B4572A; line-height:1.05; }
+.sub{ font-weight:800; color:var(--sub); margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.help{ margin-left:auto; }
+.steps{ display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 12px; }
+.dot{ width:18px; height:18px; border-radius:50%; background:#EAD3BA; }
+.dot.now{ background:var(--star); outline:3px solid #B4572A; } .dot.done{ background:var(--mint); }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.bubble{ position:relative; flex:1; background:var(--card); border-radius:20px; padding:14px 16px; font-weight:800; font-size:19px; line-height:1.45; box-shadow:0 4px 14px rgba(120,70,30,.15); }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--card); transform:rotate(45deg); }
+.speak{ border:none; background:#FFE9C7; color:#7A4A2A; border-radius:999px; padding:6px 12px; font-family:inherit; font-weight:800; font-size:14px; cursor:pointer; margin-top:8px; }
+.panel{ background:var(--card); border-radius:22px; padding:16px; box-shadow:0 4px 14px rgba(120,70,30,.12); }
+.ticket{ display:inline-flex; flex-direction:column; align-items:center; background:#FFFDF6; border:3px dashed #D9A066; border-radius:12px; padding:8px 18px; font-family:inherit; color:var(--ink); }
+.ticket .lab{ font-weight:800; font-size:14px; color:var(--sub); }
+.ticket .n{ font-family:'Baloo 2','Nunito',sans-serif; font-size:44px; font-weight:800; line-height:1; color:#B4572A; }
+.ticket.pick{ cursor:pointer; border-style:solid; }
+.ticket.pick:focus-visible, .add:focus-visible, .choice:focus-visible, .opt:focus-visible, .sym:focus-visible, .tile:focus-visible, .slot:focus-visible{ outline:4px solid var(--neb); outline-offset:3px; }
+.ticket.right{ border-color:var(--ok); background:#DDF6E8; } .ticket.wrong{ border-color:var(--no); background:#FDE4E1; }
+.shelfbtns{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin:14px 0; }
+.add{ border:none; border-radius:18px; background:#FFF1DE; padding:10px 14px 8px; cursor:grab; font-family:inherit; font-weight:800; font-size:16px; color:var(--ink); min-width:110px; box-shadow:0 3px 0 rgba(120,70,30,.25); touch-action:none; user-select:none; }
+.add small{ display:block; font-size:13px; color:var(--sub); }
+.counter{ min-height:140px; background:#F6E2C8; border-radius:16px; padding:12px; display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; justify-content:center; border:3px solid #E5C59F; transition:box-shadow .15s, border-color .15s; }
+.counter.hot{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.25); }
+.counter .empty{ font-weight:800; color:var(--sub); align-self:center; }
+.grp{ display:flex; flex-wrap:wrap; gap:6px; align-items:flex-end; max-width:100%; }
+.it{ border:none; background:transparent; padding:0; cursor:pointer; }
+.it.new{ animation:pop .5s ease; } @keyframes pop{ 0%{ transform:scale(.3) } 70%{ transform:scale(1.15) } 100%{ transform:scale(1) } }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:14px 24px; font-family:inherit; font-weight:800; font-size:18px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:#FFF1DE; color:#7A4A2A; }
+.btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.btn:disabled{ opacity:.45; cursor:not-allowed; }
+.choices{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:12px; align-items:center; }
+.choice{ border:3px solid #E5C59F; background:#FFFDF6; border-radius:16px; padding:10px 22px; font-family:'Baloo 2','Nunito',sans-serif; font-size:32px; font-weight:800; color:var(--ink); cursor:pointer; min-width:96px; }
+.choice.wrong{ border-color:var(--no); background:#FDE4E1; } .choice.right{ border-color:var(--ok); background:#DDF6E8; }
+.fb{ font-weight:800; font-size:17px; min-height:24px; margin-top:10px; text-align:center; }
+.fb.ok{ color:var(--ok); } .fb.no{ color:var(--no); }
+.center{ text-align:center; }
+.cust{ display:flex; gap:12px; align-items:center; background:#FFF6EA; border-radius:16px; padding:10px 14px; margin-bottom:10px; }
+.cust .face{ font-size:40px; } .cust .q{ font-weight:800; font-size:18px; }
+.dec{ display:grid; grid-template-columns:200px 1fr; gap:18px; align-items:center; }
+@media (max-width:600px){ .dec{ grid-template-columns:1fr !important; } }
+.optrow{ margin-bottom:12px; } .optrow .lab{ font-weight:800; margin-bottom:6px; }
+.opt{ border:3px solid #E5C59F; background:#FFFDF6; border-radius:14px; padding:8px 12px; font-family:inherit; font-weight:800; font-size:15px; cursor:pointer; margin:0 6px 6px 0; display:inline-flex; align-items:center; gap:6px; color:var(--ink); }
+.opt.on{ border-color:var(--neb); background:#EEE7FF; }
+.sw{ width:20px; height:20px; border-radius:50%; display:inline-block; border:2px solid rgba(0,0,0,.15); }
+.supply{ background:#E9D3B6; border-radius:16px; padding:10px; border:3px dashed #B98A5A; }
+.supply .lab{ font-weight:800; color:#7A4A2A; margin-bottom:6px; text-align:center; }
+.ghost-drag{ position:fixed; pointer-events:none; z-index:50; transform:translate(-50%,-50%) scale(1.15); filter:drop-shadow(0 8px 10px rgba(0,0,0,.3)); }
+.expr{ display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; min-height:70px; background:#F6E2C8; border-radius:14px; padding:10px; margin:10px 0; border:3px solid #E5C59F; }
+.slot{ min-width:90px; height:58px; border-radius:12px; border:3px dashed #B98A5A; display:flex; align-items:center; justify-content:center; font-family:'Baloo 2','Nunito',sans-serif; font-size:30px; font-weight:800; background:#FFFDF6; cursor:pointer; color:var(--ink); }
+.slot.filled{ border-style:solid; border-color:#B4572A; }
+.plus{ font-family:'Baloo 2'; font-size:32px; font-weight:800; color:#B4572A; }
+.tile{ border:3px solid #E5C59F; background:#FFFDF6; border-radius:12px; padding:6px 16px; font-family:'Baloo 2','Nunito',sans-serif; font-size:28px; font-weight:800; cursor:pointer; color:var(--ink); }
+.tile:disabled{ opacity:.3; cursor:default; }
+.sym{ width:76px; height:76px; border-radius:16px; border:3px solid #E5C59F; background:#FFFDF6; font-family:'Baloo 2','Nunito',sans-serif; font-size:44px; font-weight:800; cursor:pointer; color:var(--ink); }
+.sym.right{ border-color:var(--ok); background:#DDF6E8; } .sym.wrong{ border-color:var(--no); background:#FDE4E1; }
+.help-card{ position:fixed; inset:0; background:rgba(40,20,10,.5); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--card); border-radius:22px; padding:18px; max-width:520px; width:100%; }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>🍪 The Packing Room</h1><div class="sub" id="subt">Bea's Bakery · your first job</div></div>
+    <button class="btn ghost help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+
+  <div class="talk">
+    <svg width="70" height="84" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M14 82 Q12 56 35 54 Q58 56 56 82 Z" fill="#F3EDE4" stroke="#D9C9B3" stroke-width="2"/>
+      <rect x="29" y="46" width="12" height="10" fill="#C98E62"/>
+      <circle cx="35" cy="36" r="16" fill="#C98E62"/>
+      <path d="M17 26 Q17 6 35 8 Q53 6 53 26 Q48 18 35 19 Q22 18 17 26 Z" fill="#fff" stroke="#E8DCCB" stroke-width="2"/>
+      <ellipse cx="35" cy="10" rx="14" ry="7" fill="#fff" stroke="#E8DCCB" stroke-width="2"/>
+      <circle cx="29" cy="37" r="2.4" fill="#3A2416"/><circle cx="41" cy="37" r="2.4" fill="#3A2416"/>
+      <path d="M29 43 Q35 48 41 43" stroke="#7A3E2A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+
+  <section class="panel" id="stage"></section>
+
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:#B4572A">How we pack cookies</div>
+    <div style="display:flex;gap:16px;align-items:flex-end;justify-content:center;margin:12px 0;flex-wrap:wrap" id="helpPics"></div>
+    <p style="font-weight:800;font-size:18px;line-height:1.5;margin:6px 0">A <b>box</b> holds 100 cookies. A <b>bag</b> holds 10. A <b>single</b> is just 1.<br>For 253: 2 boxes, 5 bags, 3 singles.</p>
+    <div class="row" style="justify-content:center"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it!</button></div>
+  </div></div>
+</main>
+
+<script>try{var __h=location.hash.slice(1);window.BAKERY=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.BAKERY={};}</script><script>
+(function(){
+  var css = document.createElement("style"); css.textContent = ".okbanner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,30,40,.3);z-index:30}.okbanner .card{background:#127A4A;color:#fff;border-radius:24px;padding:22px 36px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25);animation:okpop .25s ease-out;min-width:260px;font-family:Nunito,system-ui,sans-serif}.okbanner .t{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:40px;line-height:1}.okbanner .s{font-weight:800;font-size:19px;max-width:520px;line-height:1.4;margin:8px auto 0;opacity:.95}.okbanner .b2{height:8px;background:rgba(255,255,255,.3);border-radius:99px;margin-top:12px;overflow:hidden}.okbanner .b2 i{display:block;height:100%;width:0;background:#7CFBB2;animation:okfill linear forwards}@keyframes okpop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}@keyframes okfill{to{width:100%}}@media (prefers-reduced-motion: reduce){.okbanner .card{animation:none}.okbanner .b2 i{animation:none;width:100%}}.talk > svg{flex:none;background:#FFFFFF;border:2px solid #D7DCF5;border-radius:18px;padding:3px}"; (document.head || document.documentElement).appendChild(css);
+  window.pause = function(ms, cb, big){ var sy = document.getElementById("say"); var said = (sy && sy.textContent || "").trim(); var msg = said && !/…$/.test(said) ? said : (big ? "Next step coming up…" : "Nice work — moving on…"); var t = Math.max(ms, Math.min(6000, 1400 + msg.length * 38)); var el = document.createElement("div"); el.className = "okbanner"; el.innerHTML = '<div class="card"><div class="t">' + (big ? "✓ Step complete!" : "✓ Correct!") + '</div><div class="s">' + msg + '</div><div class="b2"><i style="animation-duration:' + (t - 150) + 'ms"></i></div></div>'; document.body.appendChild(el); setTimeout(function(){ el.remove(); window.__lastBanner = Date.now(); cb(); }, t); };
+})();
+</script>
+<script>
+(function(){
+  var B = window.BAKERY || {}; var c = B.cookie || { dough: 0, frost: 1, spr: 1, name: 0 };
+  var DOUGH = ["#D9A066", "#F3D9A4", "#6B3E26", "#F2A7B8"], FROST = [null, "#FF8FB8", "#7CC8FF", "#B58CFF", "#8EE6B8"], SPR = [null, "rainbow", "stars", "#5A3420"];
+  var NAMES = ["Sparkle Bites", "Moon Cookies", "Happy Rounds", "Star Crunchers"];
+  window.bakeryName = NAMES[c.name] || "Sparkle Bites";
+  window.bakeryDough = DOUGH[c.dough] || "#D9A066";
+  window.bakeryPost = function(m){ try { m.__bakery = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  window.bakeryCookieInner = function(){
+    var d = DOUGH[c.dough], f = FROST[c.frost], sp = SPR[c.spr], rb = ["#FF5A5A", "#FFD93D", "#22D3EE", "#7CFBB2", "#B58CFF"], s = '<circle cx="10" cy="10" r="9.2" fill="' + d + '" stroke="rgba(0,0,0,.12)"/>';
+    if (f) s += '<path d="M3.5 9 Q5 4 10 3.6 Q15 4 16.5 9 Q15 14 10 15.5 Q5 14 3.5 9 Z" fill="' + f + '"/>';
+    if (!f && c.dough === 0) s += '<circle cx="7" cy="7" r="1.6" fill="#5A3420"/><circle cx="13" cy="9" r="1.6" fill="#5A3420"/><circle cx="9" cy="13" r="1.6" fill="#5A3420"/>';
+    var pts = [[7, 7], [13, 7], [10, 11.5], [6.5, 12.5], [13.5, 12.5]];
+    if (sp === "stars") pts.forEach(function(p){ var x = p[0], y = p[1], r = 1.9, dd = ""; for (var k = 0; k < 10; k++) { var a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .45 : r; dd += (k ? "L" : "M") + (x + rr * Math.cos(a)).toFixed(2) + " " + (y + rr * Math.sin(a)).toFixed(2); } s += '<path d="' + dd + 'Z" fill="#FFD93D" stroke="#C99A00" stroke-width=".25"/>'; });
+    else if (sp) pts.forEach(function(p, i){ s += '<rect x="' + (p[0] - .9) + '" y="' + (p[1] - .4) + '" width="1.8" height=".8" rx=".4" transform="rotate(' + i * 37 + ' ' + p[0] + ' ' + p[1] + ')" fill="' + (sp === "rainbow" ? rb[i % 5] : sp) + '"/>'; });
+    return s;
+  };
+  /* every green "✓" after zero red tries is a first-try success; log it for the grown-ups */
+  var miss = 0, seen = new WeakMap();
+  function check(el){
+    if (!el || !el.classList || !el.classList.contains("fb")) return;
+    var st = el.classList.contains("ok") ? "ok" : el.classList.contains("no") ? "no" : "", txt = (el.textContent || "").trim(), sig = st + "|" + txt;
+    if (!st || !txt || seen.get(el) === sig) return; seen.set(el, sig);
+    if (st === "no") miss++; else { window.bakeryPost({ type: "log", job: window.__job || "", ok: miss === 0 }); miss = 0; }
+  }
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){
+      if (m.type === "attributes") check(m.target);
+      else if (m.type === "characterData") check(m.target.parentElement);
+      m.addedNodes && m.addedNodes.forEach(function(n){ if (n.nodeType === 1) { check(n); n.querySelectorAll && n.querySelectorAll(".fb").forEach(check); } else check(n.parentElement); });
+    }); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"], characterData: true });
+    document.querySelectorAll(".sub").forEach(function(e){ e.textContent = e.textContent.replace("Sparkle Bites", window.bakeryName); });
+    var send = function(){ var m = document.querySelector("main"); var hh = m ? Math.ceil(m.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.bakeryPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {} };
+  $("speak").onclick = () => read(say);
+
+  /* ---------- her cookie ---------- */
+  const DOUGH = [["Chocolate chip", "#D9A066"], ["Sugar", "#F3D9A4"], ["Double chocolate", "#6B3E26"], ["Strawberry", "#F2A7B8"]];
+  const FROST = [["No frosting", null], ["Pink", "#FF8FB8"], ["Blue", "#7CC8FF"], ["Purple", "#B58CFF"], ["Mint", "#8EE6B8"]];
+  const SPRINK = [["No sprinkles", null], ["Rainbow", "rainbow"], ["Gold stars", "#FFD93D"], ["Chocolate", "#5A3420"]];
+  const NAMES = ["Sparkle Bites", "Moon Cookies", "Happy Rounds", "Star Crunchers"];
+  const me = Object.assign({ dough: 0, frost: 1, spr: 1, name: 0 }, (window.BAKERY || {}).cookie || {});
+  const cookieInner = () => {
+    const d = DOUGH[me.dough][1], f = FROST[me.frost][1], sp = SPRINK[me.spr][1];
+    const rb = ["#FF5A5A", "#FFD93D", "#22D3EE", "#7CFBB2", "#B58CFF"];
+    const pts = [[7, 7], [13, 6], [6, 12], [12, 12], [10, 9], [14, 10]];
+    let s = `<circle cx="10" cy="10" r="9.2" fill="${d}" stroke="rgba(0,0,0,.12)"/>`;
+    if (f) s += `<path d="M3.5 9 Q5 4 10 3.6 Q15 4 16.5 9 Q15 14 10 15.5 Q5 14 3.5 9 Z" fill="${f}"/>`;
+    if (!f && me.dough === 0) s += `<circle cx="7" cy="7" r="1.6" fill="#5A3420"/><circle cx="13" cy="9" r="1.6" fill="#5A3420"/><circle cx="9" cy="13" r="1.6" fill="#5A3420"/>`;
+    const star = (x, y, r) => { let d = ""; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; d += (k ? "L" : "M") + (x + rr * Math.cos(a)).toFixed(2) + " " + (y + rr * Math.sin(a)).toFixed(2); } return `<path d="${d}Z" fill="#FFD93D" stroke="#C99A00" stroke-width=".25"/>`; };
+    if (sp && me.spr === 2) [[7, 7], [13, 7], [10, 11.5], [6.5, 12.5], [13.5, 12.5]].forEach(([x, y]) => { s += star(x, y, 1.9); });
+    else if (sp) pts.forEach(([x, y], i) => { s += `<rect x="${x - .9}" y="${y - .4}" width="1.8" height=".8" rx=".4" transform="rotate(${i * 37} ${x} ${y})" fill="${sp === "rainbow" ? rb[i % 5] : sp}"/>`; });
+    return s;
+  };
+  const cookieSVG = (size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 20 20">${cookieInner()}</svg>`;
+  const sticker = (x, y, size) => `<g transform="translate(${x},${y}) scale(${size / 20})">${cookieInner()}</g>`;
+  const crateSVG = () => `<svg width="64" height="56" viewBox="0 0 64 56"><rect x="2" y="8" width="60" height="46" rx="4" fill="#8A5A34"/><rect x="2" y="8" width="60" height="8" fill="#6B4527"/><line x1="2" y1="30" x2="62" y2="30" stroke="#6B4527" stroke-width="3"/>${sticker(4, 33, 17)}<text x="40" y="47" text-anchor="middle" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="14" fill="#FFE7C2">1,000</text></svg>`;
+  const boxSVG = (s = 1) => `<svg width="${48 * s}" height="${44 * s}" viewBox="0 0 48 44"><rect x="2" y="8" width="44" height="34" rx="4" fill="#C77D3E"/><path d="M2 12 L24 2 L46 12" fill="#E39A57"/>${sticker(4, 18, 14)}<text x="32" y="33" text-anchor="middle" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="13" fill="#fff">100</text></svg>`;
+  const bagSVG = (s = 1) => `<svg width="${28 * s}" height="${40 * s}" viewBox="0 0 28 40"><path d="M4 10 Q4 4 14 4 Q24 4 24 10 L26 38 L2 38 Z" fill="#E9B872"/><rect x="9" y="2" width="10" height="5" rx="2" fill="#B4572A"/>${sticker(8, 12, 12)}<text x="14" y="35" text-anchor="middle" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="9" fill="#7A4A2A">10</text></svg>`;
+  const drawItem = { c: () => crateSVG(), x: () => boxSVG(), g: () => bagSVG(), s: () => cookieSVG(26) };
+  const NAMEOF = { c: "crate", x: "box", g: "bag", s: "single" };
+  const VAL = { c: 1000, x: 100, g: 10, s: 1 };
+  const cap = (w) => w[0].toUpperCase() + w.slice(1);
+
+  const HELP = "A box holds 100 cookies. A bag holds 10. A single is just 1. For 253: 2 boxes, 5 bags, 3 singles.";
+  $("helpBtn").onclick = () => {
+    $("helpPics").innerHTML = `<div class="center">${boxSVG(1.4)}<div style="font-weight:800">box = 100</div></div><div class="center">${bagSVG(1.4)}<div style="font-weight:800">bag = 10</div></div><div class="center">${cookieSVG(34)}<div style="font-weight:800">single = 1</div></div>`;
+    $("help").classList.remove("hidden"); read(HELP);
+  };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+
+  function counterHTML(cnt, newest){
+    const keys = ["c", "x", "g", "s"];
+    if (!keys.some(k => cnt[k])) return `<span class="empty">The counter is empty</span>`;
+    return keys.map(k => `<div class="grp">${Array.from({ length: cnt[k] }, (_, i) => `<button class="it${newest === k && i === cnt[k] - 1 ? " new" : ""}" data-k="${k}" aria-label="${NAMEOF[k]}">${drawItem[k]()}</button>`).join("")}</div>`).join("");
+  }
+
+  /* drag a supply item onto a target (a plain tap also counts) */
+  function makeDraggable(btn, getTarget, onDrop){
+    btn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      let ghost = null, moved = false; const sx = e.clientX, sy = e.clientY;
+      const inside = (ev) => { const r = getTarget().getBoundingClientRect(); return ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom; };
+      const move = (ev) => {
+        if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) { moved = true; ghost = document.createElement("div"); ghost.className = "ghost-drag"; ghost.innerHTML = drawItem[btn.dataset.k](); document.body.appendChild(ghost); }
+        if (ghost) { ghost.style.left = ev.clientX + "px"; ghost.style.top = ev.clientY + "px"; getTarget().classList.toggle("hot", inside(ev)); }
+      };
+      const up = (ev) => {
+        document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up);
+        getTarget().classList.remove("hot");
+        if (ghost) { ghost.remove(); if (inside(ev)) onDrop(btn.dataset.k); } else onDrop(btn.dataset.k);
+      };
+      document.addEventListener("pointermove", move); document.addEventListener("pointerup", up);
+    });
+    btn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onDrop(btn.dataset.k); } });
+  }
+
+  const JOBS = ["decorate", "pack346", "read207", "customers", "supply", "phone", "pack1050", "end"];
+  let j = 0;
+  const steps = () => { window.__job = JOBS[j]; $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = (ms = 1800) => { if (ms < 900 || (window.__lastBanner && Date.now() - window.__lastBanner < 500)) { j++; return setTimeout(render, ms < 900 ? ms : 0); } pause(ms, () => { j++; render(); }, true); };
+  const pickRight = (b, msg) => { b.classList.add("right"); $("fb").className = "fb ok"; $("fb").textContent = msg; };
+  const pickWrong = (b, msg) => { b.classList.add("wrong"); $("fb").className = "fb no"; $("fb").textContent = msg || "Not quite — try again."; };
+
+  function render(){
+    steps();
+    const st = $("stage"), job = JOBS[j], CK = NAMES[me.name];
+
+    if (job === "decorate") {
+      talk("Every baker here has their very own cookie. Let's make yours! Pick the dough, the frosting, and the sprinkles — then give it a name.");
+      const opt = (key, list) => list.map(([nm, col], i) => `<button class="opt${me[key] === i ? " on" : ""}" data-key="${key}" data-i="${i}"><span class="sw" style="background:${col === "rainbow" ? "conic-gradient(#FF5A5A,#FFD93D,#22D3EE,#7CFBB2,#B58CFF,#FF5A5A)" : col || "#fff"}"></span>${nm}</button>`).join("");
+      st.innerHTML = `<div class="dec">
+          <div class="center"><div id="bigCookie"></div><div style="font-family:'Baloo 2';font-weight:800;font-size:22px;color:#B4572A" id="cname"></div></div>
+          <div>
+            <div class="optrow"><div class="lab">Dough</div>${opt("dough", DOUGH)}</div>
+            <div class="optrow"><div class="lab">Frosting</div>${opt("frost", FROST)}</div>
+            <div class="optrow"><div class="lab">Sprinkles</div>${opt("spr", SPRINK)}</div>
+            <div class="optrow"><div class="lab">Name</div>${NAMES.map((n, i) => `<button class="opt${me.name === i ? " on" : ""}" data-key="name" data-i="${i}">${n}</button>`).join("")}</div>
+          </div></div>
+        <div class="row" style="justify-content:center"><button class="btn go" id="bake">🍪 Bake my cookies!</button></div>`;
+      const paint = () => { $("bigCookie").innerHTML = cookieSVG(170); $("cname").textContent = NAMES[me.name]; };
+      st.querySelectorAll(".opt").forEach(b => b.onclick = () => { me[b.dataset.key] = +b.dataset.i; st.querySelectorAll(`.opt[data-key="${b.dataset.key}"]`).forEach(x => x.classList.toggle("on", x === b)); paint(); });
+      paint();
+      $("bake").onclick = () => { bakeryPost({ type: "cookie", cookie: { ...me, nameText: NAMES[me.name] } }); $("subt").textContent = `Bea's Bakery · home of ${NAMES[me.name]}`; talk(`${NAMES[me.name]}! Those are going to sell fast. Every bag and box gets your cookie sticker. Let's pack some orders!`); next(2400); };
+      return;
+    }
+
+    if (job === "pack346" || job === "pack1050") {
+      const target = job === "pack346" ? 346 : 1050, crate = target > 999;
+      const cnt = { c: 0, x: 0, g: 0, s: 0 }; let tries = 0;
+      talk(crate ? `The school called — they need 1,050 ${CK}! That's so many we need a CRATE. A crate holds 1,000. Pack it!` : `First order! Pack 346 ${CK}. Drag a box, a bag, or a single onto the counter — or just tap it. Tap one on the counter to take it back.`);
+      st.innerHTML = `
+        <div class="center"><div class="ticket"><span class="lab">ORDER</span><span class="n">${target.toLocaleString()}</span><span class="lab">cookies</span></div></div>
+        <div class="shelfbtns">${(crate ? ["c", "x", "g", "s"] : ["x", "g", "s"]).map(k => `<button class="add" data-k="${k}">${drawItem[k]()}<br>${cap(NAMEOF[k])}<small>${VAL[k].toLocaleString()}</small></button>`).join("")}</div>
+        <div class="counter" id="counter"></div>
+        <div class="row" style="justify-content:center"><button class="btn go" id="ready">Ready to ship!</button></div>
+        <div class="fb" id="fb"></div>`;
+      const draw = (newest) => { $("counter").innerHTML = counterHTML(cnt, newest); $("counter").querySelectorAll(".it").forEach(b => b.onclick = () => { cnt[b.dataset.k]--; $("fb").textContent = ""; draw(); }); };
+      st.querySelectorAll(".add").forEach(b => makeDraggable(b, () => $("counter"), (k) => { if (cnt[k] < 9) cnt[k]++; $("fb").textContent = ""; draw(k); }));
+      draw();
+      $("ready").onclick = () => {
+        const total = cnt.c * 1000 + cnt.x * 100 + cnt.g * 10 + cnt.s;
+        if (total === target) {
+          $("fb").className = "fb ok"; $("fb").textContent = "✓ Perfect! Exactly " + target.toLocaleString() + ".";
+          talk(crate ? "One crate, zero boxes, five bags. 1,050 — and the zero boxes didn't trick you!" : "3 boxes, 4 bags, 6 singles. That's 346. Beautiful packing!");
+          next(2400);
+        } else {
+          tries++; $("fb").className = "fb no";
+          $("fb").textContent = total > target ? "Hmm, too many cookies. What could you take back?" : "Not enough cookies yet. What's missing?";
+          if (tries >= 2) talk(crate ? "1,050 is 1 thousand, 0 hundreds, 5 tens, and 0 ones. So: 1 crate, no boxes, 5 bags." : "346 means 3 hundreds, 4 tens, 6 ones. So: 3 boxes, 4 bags, 6 singles.");
+        }
+      };
+      return;
+    }
+
+    if (job === "read207") {
+      talk("I packed this order myself. How many cookies is it?");
+      st.innerHTML = `<div class="counter" style="min-height:100px">${counterHTML({ c: 0, x: 2, g: 0, s: 7 })}</div><div class="choices">${[270, 207, 27].map(n => `<button class="choice" data-n="${n}">${n}</button>`).join("")}</div><div class="fb" id="fb"></div>`;
+      st.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+        if (+b.dataset.n === 207) { pickRight(b, "✓ 207!"); talk("207 — two boxes, NO bags, seven singles. That zero holds the tens spot."); next(2200); }
+        else { pickWrong(b); talk("Count the boxes first — that's hundreds. No bags means zero tens. Then the singles."); }
+      });
+      return;
+    }
+
+    if (job === "customers") {
+      const C = [
+        { face: "👨🏽", who: "Mr. Diaz", want: "BIGGER", q: "I'm feeding my whole soccer team. Which order is BIGGER?", a: 408, b: 480, ans: 480, hint: "Both have 4 boxes. Now look at the bags — the tens. Which has more?", yay: "480! Same boxes, but 8 bags beats 0 bags." },
+        { face: "👵🏻", who: "Ms. Kim", want: "SMALLER", q: "Just a little snack for me, dear. Which order is SMALLER?", a: 351, b: 315, ans: 315, hint: "Same 3 boxes. Look at the bags next — which has fewer?", yay: "315 — fewer bags means fewer cookies." },
+        { face: "🧔🏾", who: "Coach Ray", want: "BIGGER", q: "Big game tonight! Which order is BIGGER?", a: 906, b: 960, ans: 960, hint: "Same 9 boxes. 0 bags or 6 bags?", yay: "960. Six bags of extra cookies for the team!" },
+      ];
+      let ci = 0;
+      const one = () => {
+        if (ci >= C.length) return twins();
+        const c = C[ci];
+        talk(`${c.who}: "${c.q}"`);
+        st.innerHTML = `<div class="cust"><span class="face">${c.face}</span><span class="q">${c.who} wants the <u>${c.want}</u> order</span></div>
+          <div class="choices">${[c.a, c.b].map(n => `<button class="ticket pick" data-n="${n}"><span class="lab">ORDER</span><span class="n">${n}</span><span class="lab">cookies</span></button>`).join("")}</div><div class="fb" id="fb"></div>`;
+        st.querySelectorAll(".pick").forEach(btn => btn.onclick = () => {
+          if (+btn.dataset.n === c.ans) { pickRight(btn, "✓ Happy customer!"); talk(c.yay); ci++; pause(2000, one); }
+          else { pickWrong(btn, "Not that one — try again."); talk(c.hint); }
+        });
+      };
+      const twins = () => {
+        const R = [
+          { l: 250, r: { x: 2, g: 4, s: 10 }, rv: 250, sym: "=", hint: "Count Leo's side carefully. 10 singles make one more bag!", yay: "The SAME! 10 singles make a bag, so Leo has 250 too. Sneaky!" },
+          { l: 702, rv: 720, sym: "<", hint: "Same 7 boxes. 0 bags or 2 bags? The open side faces the bigger number.", yay: "702 is less than 720. Nice!" },
+        ];
+        let ri = 0;
+        const round = () => {
+          if (ri >= R.length) { talk("Every customer got exactly what they wanted. You're a natural!"); return next(2200); }
+          const r = R[ri];
+          const right = r.r ? `<div class="counter" style="min-height:90px;width:230px;gap:8px;padding:8px">${counterHTML({ c: 0, ...r.r })}</div>` : `<div class="ticket"><span class="lab">ORDER</span><span class="n">${r.rv}</span><span class="lab">cookies</span></div>`;
+          talk(ri === 0 ? `The twins, Lila and Leo: "Is my order bigger, smaller, or the SAME as my brother's?" Tap the sign that makes it true.` : "Another pair! Tap the sign that makes it true.");
+          st.innerHTML = `<div class="cust"><span class="face">👧🏻👦🏻</span><span class="q">Lila & Leo · tap the right sign</span></div>
+            <div class="choices" style="flex-wrap:nowrap;overflow-x:auto;justify-content:center"><div class="center"><div style="font-weight:800;color:var(--sub);font-size:14px">LILA</div><div class="ticket"><span class="lab">ORDER</span><span class="n">${r.l}</span><span class="lab">cookies</span></div></div>
+            <div style="display:flex;flex-direction:column;gap:8px">${["<", "=", ">"].map(s => `<button class="sym" data-s="${s}" aria-label="${s === "<" ? "less than" : s === ">" ? "greater than" : "equal to"}">${s}</button>`).join("")}</div>
+            <div class="center"><div style="font-weight:800;color:var(--sub);font-size:14px">LEO</div>${right}</div></div><div class="fb" id="fb"></div>`;
+          st.querySelectorAll(".sym").forEach(b => b.onclick = () => {
+            if (b.dataset.s === r.sym) { pickRight(b, `✓ ${r.l} ${r.sym} ${r.rv}`); talk(r.yay); ri++; pause(2400, round); }
+            else { pickWrong(b); talk(r.hint); }
+          });
+        };
+        round();
+      };
+      one();
+      return;
+    }
+
+    if (job === "supply") {
+      const cnt = { c: 0, x: 3, g: 4, s: 6 };
+      const CH = [
+        { act: "add", k: "g", say: `Mr. Diaz called back: "One more BAG, please!" Drag a bag from the supply box onto his order.`, opts: [356, 347, 446], ans: 356, hint: "A bag is 10 cookies. Which number is 10 more than 346?", yay: "356 — ten more! Only the tens changed." },
+        { act: "add", k: "x", say: `"Actually… one more BOX too!" Drag a box onto the order.`, opts: [456, 366, 357], ans: 456, hint: "A box is 100 cookies. Which place goes up — hundreds, tens, or ones?", yay: "456 — a hundred more! Only the hundreds changed." },
+        { act: "remove", k: "x", say: `Uh oh — his team got smaller. "Take ONE BOX back, please." Tap a box on his order to put it back.`, opts: [446, 356, 455], ans: 356, hint: "Taking away a box is 100 fewer. Which place goes down?", yay: "Back to 356 — a hundred less." },
+      ];
+      let ci = 0;
+      const one = () => {
+        if (ci >= CH.length) { talk("Mr. Diaz is all set! You changed that order three times and never lost track."); return next(2200); }
+        const c = CH[ci]; let acted = false;
+        talk(c.say);
+        st.innerHTML = `<div class="dec" style="grid-template-columns:210px 1fr">
+            <div class="supply"><div class="lab">📦 Supply box</div><div class="shelfbtns" style="margin:0">${["x", "g", "s"].map(k => `<button class="add" data-k="${k}" style="min-width:84px">${drawItem[k]()}<small>${NAMEOF[k]}</small></button>`).join("")}</div></div>
+            <div><div style="font-weight:800;margin-bottom:6px">👨🏽 Mr. Diaz's order</div><div class="counter" id="counter"></div></div></div>
+          <div id="pickArea" class="hidden"><div style="font-weight:800;font-size:18px;text-align:center;margin-top:12px">How many cookies now?</div><div class="choices">${c.opts.map(n => `<button class="choice" data-n="${n}">${n}</button>`).join("")}</div></div>
+          <div class="fb" id="fb"></div>`;
+        const draw = (newest) => {
+          $("counter").innerHTML = counterHTML(cnt, newest);
+          $("counter").querySelectorAll(".it").forEach(b => b.onclick = () => {
+            if (c.act !== "remove" || acted) return;
+            if (b.dataset.k !== c.k) { $("fb").className = "fb no"; $("fb").textContent = `That's a ${NAMEOF[b.dataset.k]}. He asked to take back a ${NAMEOF[c.k]}.`; return; }
+            cnt[c.k]--; acted = true; $("fb").textContent = ""; draw(); $("pickArea").classList.remove("hidden");
+          });
+        };
+        st.querySelectorAll(".supply .add").forEach(b => makeDraggable(b, () => $("counter"), (k) => {
+          if (c.act !== "add" || acted) return;
+          if (k !== c.k) { $("fb").className = "fb no"; $("fb").textContent = `That's a ${NAMEOF[k]}. He asked for a ${NAMEOF[c.k]}.`; return; }
+          cnt[k]++; acted = true; $("fb").textContent = ""; draw(k); $("pickArea").classList.remove("hidden");
+        }));
+        draw();
+        st.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+          if (+b.dataset.n === c.ans) { pickRight(b, "✓ " + c.ans + "!"); talk(c.yay); ci++; pause(2200, one); }
+          else { pickWrong(b, "Not quite — look at the counter again."); talk(c.hint); }
+        });
+      };
+      one();
+      return;
+    }
+
+    if (job === "phone") {
+      const TILES = [4, 400, 20, 2, 1, 40, 200, 10, 100];
+      const want = [400, 20, 1];
+      let filled = [null, null, null], stage2 = false;
+      talk(`☎️ Ring ring! "Hi, I'd like four hundred twenty-one ${CK}, please." Build the order with number tiles — hundreds, then tens, then ones.`);
+      const draw = (msg, cls) => {
+        st.innerHTML = `<div class="center"><div class="ticket" style="border-style:solid"><span class="lab">PHONE ORDER</span><span class="n" style="font-size:28px">four hundred twenty-one</span></div></div>
+          <div class="expr">${filled.map((f, i) => `${i ? '<span class="plus">+</span>' : ""}<button class="slot${f ? " filled" : ""}" data-i="${i}" aria-label="${["hundreds", "tens", "ones"][i]} spot">${f ?? ""}</button>`).join("")}</div>
+          ${!stage2 ? `<div class="choices">${TILES.map(t => `<button class="tile" data-t="${t}" ${filled.includes(t) ? "disabled" : ""}>${t}</button>`).join("")}</div>
+            <div class="row" style="justify-content:center"><button class="btn go" id="chk" ${filled.includes(null) ? "disabled" : ""}>Check my tiles</button></div>`
+            : `<div style="font-weight:800;font-size:18px;text-align:center;margin-top:8px">Now write it as one number for the order ticket:</div><div class="choices">${[412, 4201, 421].map(n => `<button class="choice" data-n="${n}">${n}</button>`).join("")}</div>`}
+          <div class="fb ${cls || ""}" id="fb">${msg || ""}</div>`;
+        st.querySelectorAll(".tile").forEach(b => b.onclick = () => { const i = filled.indexOf(null); if (i >= 0) { filled[i] = +b.dataset.t; draw(); } });
+        st.querySelectorAll(".slot").forEach(b => b.onclick = () => { if (!stage2) { filled[+b.dataset.i] = null; draw(); } });
+        const chk = $("chk"); if (chk) chk.onclick = () => {
+          if (filled.every((f, i) => f === want[i])) { stage2 = true; talk("400 + 20 + 1. That's the order in expanded form. Now squeeze it into one number."); draw("✓ 400 + 20 + 1", "ok"); }
+          else { talk("Four HUNDRED is 400. Twenty is 20 — two tens. One is 1. Tap a tile in the line to take it back."); draw("Not quite — check each spot.", "no"); }
+        };
+        st.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+          if (+b.dataset.n === 421) { pickRight(b, "✓ 421"); talk("421! Four hundred twenty-one, 400 + 20 + 1, and 421 — the same order, three ways."); next(2600); }
+          else { pickWrong(b); talk("Hundreds digit first, then tens, then ones. 400 gives the 4, 20 gives the 2, 1 gives the 1."); }
+        });
+      };
+      draw();
+      return;
+    }
+
+    talk(`You packed every order! ${CK} are the talk of the town. Next stop — the Order Counter.`);
+    st.innerHTML = `<div class="center" style="padding:20px"><div>${cookieSVG(110)}</div><div style="font-family:'Baloo 2';font-weight:800;font-size:32px;color:#B4572A">Packing Room done!</div></div><div class="row"><button class="btn go" onclick="bakeryPost({type:'back'})">🏠 Back to the bakery</button></div>`; bakeryPost({ type: "done" });
+  }
+
+  if ((window.BAKERY || {}).cookie) $("subt").textContent = `Bea's Bakery · home of ${NAMES[me.name]}`;
+  talk("Hi! I'm Bea. Welcome to my bakery! Cookies leave here in boxes of 100, bags of 10, or one at a time.");
+  setTimeout(render, 2400);
+})();
+</script>
+</body>
+</html>

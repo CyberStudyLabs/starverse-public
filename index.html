@@ -51,6 +51,7 @@ h2.sec{ font-family:"Baloo 2",sans-serif; font-size:30px; margin:0 0 10px; text-
 .gpick{ display:grid; gap:10px; margin-top:12px; }
 .gpick button{ display:flex; align-items:center; gap:14px; text-align:left; background:var(--mist); border:2px solid #4252A0; border-radius:18px; padding:12px 16px; }
 .gpick .gn{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:34px; line-height:1; min-width:44px; text-align:center; color:var(--star); }
+.gpick button.soon{ opacity:.45; cursor:default; color:var(--cloud); }
 .gpick small{ display:block; color:var(--soft); font-weight:700; font-size:14px; }
 .mlist2{ list-style:none; margin:10px 0 0; padding:0; display:grid; gap:8px; text-align:left; }
 .mlist2 li{ display:flex; gap:10px; background:var(--space); border:2px solid var(--mist); border-radius:14px; padding:8px 10px; font-weight:700; }
@@ -162,7 +163,7 @@ function render(){
   const dec = new Date().getMonth() === 11;
   if (dec) { const x = h(`<button class="act santa"><span class="ribbon">Open all December</span><div class="ic">🎅</div><div class="nm">Santa’s Workshop</div><div class="what">Help the elves with holiday math. Hang an ornament for every station.</div></button>`); x.onclick = pickWorkshop; aw.append(x); }
   const v = h(`<button class="act vault"><div class="ic">🔐</div><div class="nm">Star Vault</div><div class="what">A few quick games every day. Win them all to open the vault.</div></button>`); v.onclick = pickVault; aw.append(v);
-  const m = h(`<button class="act miss"><span class="ribbon soon">Coming soon</span><div class="ic">🚀</div><div class="nm">Missions</div><div class="what">Big projects where you build something real, and the skills are the moves.</div></button>`); m.onclick = pickMissions; aw.append(m);
+  const m = h(`<button class="act miss"><div class="ic">🚀</div><div class="nm">Missions</div><div class="what">Big projects where you build something real: a case file, a drone, a newspaper, a museum wing.</div></button>`); m.onclick = pickMissions; aw.append(m);
   const f = $("#foot"); f.innerHTML = "";
   if (home) {
     const b = h('<button class="pill">🔐 Grown-ups</button>'); b.onclick = askPin; f.append(b);
@@ -177,23 +178,16 @@ function render(){
 
 function gradeModal(title, list, onPick){
   const ov = modal(`<h3>${title}</h3><p>What grade are you in?</p><div class="gpick"></div><div class="row"><button class="btn ghost no">Back</button></div>`);
-  list.forEach(g => { const b = h(`<button><span class="gn">${g.n}</span><span><b>Grade ${g.n}</b>${g.sub ? `<small>${g.sub}</small>` : ""}</span></button>`); b.onclick = () => { ov.remove(); onPick(g.n); }; $(".gpick", ov).append(b); });
+  list.forEach(g => { const b = h(`<button${g.soon ? ' class="soon" disabled' : ""}><span class="gn">${g.n}</span><span><b>Grade ${g.n}</b>${g.soon ? "<small>Coming soon</small>" : g.sub ? `<small>${g.sub}</small>` : ""}</span></button>`); if (!g.soon) b.onclick = () => { ov.remove(); onPick(g.n); }; $(".gpick", ov).append(b); });
   $(".no", ov).onclick = () => ov.remove();
 }
 function pickVault(){
   const home = HOME();
-  gradeModal("🔐 Star Vault", GRADES.map(g => { const st = status(g), streak = home && (st.last === today || st.last === yest) ? st.streak : 0; return { n: g.grade, sub: st.text + (home ? " · ⭐ " + streak + "-day streak" : "") }; }),
+  gradeModal("🔐 Star Vault", GRADES.map(g => { const st = status(g), streak = home && (st.last === today || st.last === yest) ? st.streak : 0; return { n: g.grade, sub: st.text + (home ? " · ⭐ " + streak + "-day streak" : "") }; }).concat([{ n: 3, soon: true }, { n: 4, soon: true }]).sort((x, y) => x.n - y.n),
     n => { location.href = "vault/index.html?kid=g" + n; });
 }
 function pickWorkshop(){ gradeModal("🎅 Santa’s Workshop", [2, 3, 4, 5].map(n => ({ n })), n => { location.href = "workshop/index.html?grade=" + n; }); }
-function pickMissions(){
-  gradeModal("🚀 Missions", [2, 5].map(n => ({ n })), n => {
-    const M = MISSIONS[n], li = M.reading.concat(M.math).filter(x => !/One more on the way/.test(x[1]));
-    const ov = modal(`<h3>Grade ${n} Missions</h3><p>These are being built now. Check back soon!</p><ul class="mlist2"></ul><div class="row"><button class="btn">OK</button></div>`);
-    li.forEach(([e, t]) => { const x = h("<li><span></span><span></span></li>"); x.firstChild.textContent = e; x.lastChild.textContent = t; $(".mlist2", ov).append(x); });
-    $(".btn", ov).onclick = () => ov.remove();
-  });
-}
+function pickMissions(){ gradeModal("🚀 Missions", [2, 3, 4, 5].map(n => n === 3 || n === 4 ? { n, soon: true } : { n, sub: "Reading and Math Missions" }), n => { location.href = "app/index.html?kid=g" + n; }); }
 let mg = 2;
 function renderMissions(){
   const m = MISSIONS[mg], c = $("#mcols"); c.innerHTML = "";
@@ -278,6 +272,7 @@ function askPin(){
 function grownMenu(){
   const ov = modal(`<h3>Grown-ups</h3><div class="gopts">
     <a href="vault/index.html?grownups=1">📊 Star Vault: help requests, skills, reading checks</a>
+    <a href="app/index.html?grownups=1">🚀 Missions: progress, Gallery, and capstone reports</a>
     <button class="cp">🔑 Change the PIN</button>
     <button class="off">🏫 Turn saving off</button></div>
     <div class="row"><button class="btn ghost no">Close</button></div>`);
@@ -295,7 +290,7 @@ function changePin(){
     });
   });
 }
-function wipe(){ ["starvault_v1", "starverse_pin", "sv_mode"].forEach(ls.del); ["starvault_v1", "sv_class_t", "starverse_unlock"].forEach(ss.del); }
+function wipe(){ ["starvault_v1", "starworkshop_v1", "starverse_v1", "starverse_pin", "sv_mode"].forEach(ls.del); ["starvault_v1", "starworkshop_v1", "starverse_v1", "sv_class_t", "starverse_unlock"].forEach(ss.del); }
 function turnOff(){
   const ov = modal(`<h3>Turn saving off?</h3><p>This erases the streaks, prizes, Gallery, and Grown-ups records saved on this device, and switches back to Classroom mode.</p>
     <div class="row"><button class="btn warn yes">Erase and turn off</button><button class="btn ghost no">Keep saving</button></div>`);

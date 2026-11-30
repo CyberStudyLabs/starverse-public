@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Riverbend Vote — Station 6</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{ color-scheme:dark; --bg:#0B1026; --navy:#2D3B78; --neb:#6832F6; --star:#FFD93D; --mint:#7CFBB2; --cloud:#F5F8FF; --lilac:#EEF0FF; --ink:#141A33; --sub:#4B5580; --ok:#127A4A; --no:#B3281F;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+:root[data-theme="light"]{ color-scheme:light; }
+*{ box-sizing:border-box; } html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+body{ margin:0; min-height:100%; background:radial-gradient(1200px 600px at 20% -10%,#2D3B78 0%,#0B1026 55%,#050A1A 100%); color:#E8ECFF; font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:960px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:#fff; line-height:1.05; } h1 span{ color:var(--star); }
+.sub{ font-weight:800; color:#AEB8E8; margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.board{ background:rgba(255,255,255,.06); border:2px solid #2D3768; border-radius:16px; padding:10px 12px; margin:8px 0 12px; }
+.board .lst{ display:flex; gap:6px; flex-wrap:wrap; }
+.board .st{ padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; color:#AEB8E8; background:#141C40; }
+.board .st.done{ color:#7CFBB2; } .board .st.now{ background:var(--neb); color:#fff; }
+.board .what{ margin-top:8px; font-weight:700; font-size:15px; } .board .what b{ color:var(--star); }
+.steps{ display:flex; gap:6px; margin:0 0 12px; } .dot{ width:16px; height:16px; border-radius:50%; background:#2D3768; } .dot.now{ background:var(--star); outline:3px solid var(--neb); } .dot.done{ background:var(--mint); }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.talk > svg{ flex:none; background:#E8ECFF; border:2px solid #AEB8E8; border-radius:18px; padding:3px; }
+.bubble{ position:relative; flex:1; background:var(--cloud); color:var(--ink); border-radius:18px; padding:12px 16px; font-weight:700; font-size:18px; line-height:1.5; }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--cloud); transform:rotate(45deg); }
+.speak{ border:none; background:var(--lilac); color:#3B2BA0; border-radius:999px; padding:5px 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; margin-top:6px; }
+.panel{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:16px; }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--lilac); color:#3B2BA0; } .btn.dark{ background:#2D3768; color:#fff; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.box{ background:#fff; border:3px solid #D7DCF5; border-radius:18px; padding:12px 14px; }
+.box h3{ margin:0 0 6px; font-size:18px; }
+.doc{ background:#FFFDF6; border:3px solid #E5D8BC; border-radius:16px; padding:14px 16px; font-size:17px; line-height:1.6; font-weight:600; }
+.doc .lab{ font-size:13px; font-weight:800; color:#8A6A2A; letter-spacing:.5px; text-transform:uppercase; }
+.doc h3{ margin:2px 0 8px; font-family:'Baloo 2'; font-size:22px; }
+.doc p{ margin:0 0 8px; }
+.q{ font-weight:800; font-size:19px; margin:14px 0 8px; }
+.opts{ display:grid; gap:8px; }
+.opt{ text-align:left; border:3px solid #D7DCF5; background:#fff; border-radius:14px; padding:11px 14px; font-family:inherit; font-size:17px; font-weight:700; color:var(--ink); cursor:pointer; }
+.opt:hover{ border-color:#B9AEEA; } .opt.wrong{ border-color:var(--no); background:#FDE4E1; } .opt.right{ border-color:#2FB673; background:#DDF6E8; }
+.opt:disabled{ cursor:default; } .opt:focus-visible{ outline:4px solid var(--neb); }
+.coach{ margin-top:10px; background:#FFF4D6; border:2px solid #F1C84B; border-radius:14px; padding:10px 14px; font-weight:800; color:#6B4E00; }
+.why{ margin-top:10px; background:#E2F6EA; border:3px solid #2FB673; border-radius:14px; padding:12px 14px; font-weight:800; color:#0F5132; font-size:17px; line-height:1.5; }
+.why b{ font-family:'Baloo 2'; font-size:20px; }
+.two{ display:grid; grid-template-columns:1.05fr 1fr; gap:14px; align-items:start; } @media (max-width:820px){ .two{ grid-template-columns:1fr; } }
+.stamps{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; } @media (max-width:700px){ .stamps{ grid-template-columns:1fr; } }
+.stamp{ border-radius:16px; padding:12px; border:3px solid; background:#fff; }
+.stamp .t{ font-family:'Baloo 2'; font-weight:800; font-size:20px; letter-spacing:1px; }
+.stamp.imp{ border-color:#B3281F; } .stamp.imp .t{ color:#B3281F; }
+.stamp.exp{ border-color:#C77700; } .stamp.exp .t{ color:#A36000; }
+.stamp.pos{ border-color:#2D3B78; } .stamp.pos .t{ color:#2D3B78; }
+.chip{ display:inline-block; border-radius:8px; padding:3px 9px; font-weight:800; font-size:13px; letter-spacing:.5px; border:2px solid; transform:rotate(-2deg); }
+.chip.imp{ color:#B3281F; border-color:#B3281F; background:#FDE4E1; } .chip.exp{ color:#A36000; border-color:#C77700; background:#FFF1DA; } .chip.pos{ color:#2D3B78; border-color:#2D3B78; background:#E8ECFF; }
+.pieces{ display:grid; gap:8px; } .piece{ text-align:left; border:3px solid #D7DCF5; background:#fff; border-radius:12px; padding:10px 12px; font-family:inherit; font-size:16px; font-weight:700; color:var(--ink); cursor:pointer; }
+.piece.sel{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.18); } .piece.bad{ border-color:var(--no); background:#FDE4E1; }
+.bins{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; } @media (max-width:700px){ .bins{ grid-template-columns:1fr; } }
+.bin{ border:3px dashed #B9AEEA; border-radius:16px; padding:10px; min-height:110px; background:#F8F7FF; cursor:pointer; text-align:left; font-family:inherit; color:var(--ink); }
+.bin h4{ margin:0 0 6px; } .bin .in{ font-weight:700; font-size:14px; background:#fff; border:2px solid #D7DCF5; border-radius:10px; padding:6px 8px; margin-top:6px; }
+.toks{ display:grid; gap:8px; } .tok{ text-align:left; border:3px solid #E5D8BC; background:#FFFDF6; border-radius:12px; padding:10px 12px; font-family:inherit; font-size:17px; font-weight:700; color:var(--ink); cursor:pointer; }
+.tok.right{ border-color:#2FB673; background:#DDF6E8; } .tok.wrong{ border-color:var(--no); background:#FDE4E1; }
+.fact{ display:flex; gap:12px; align-items:flex-start; background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:10px 12px; margin-top:8px; font-weight:700; font-size:16px; }
+.fact .ic{ font-size:28px; } .fact.new{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.15); }
+.remind{ background:#EEE7FF; border:2px solid #C9B8FF; border-radius:14px; padding:8px 12px; font-weight:800; color:#3B2BA0; margin-top:10px; font-size:15px; }
+.wall{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+.card{ background:#fff; border:3px solid #D7DCF5; border-radius:14px; padding:8px 10px; font-weight:800; }
+.card small{ display:block; font-weight:700; color:var(--sub); }
+.help-card{ position:fixed; inset:0; background:rgba(5,10,26,.7); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--cloud); color:var(--ink); border-radius:22px; padding:18px; max-width:580px; width:100%; }
+.line{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; min-height:60px; background:#fff; border:3px dashed #B9AEEA; border-radius:14px; padding:8px; }
+.lk{ display:inline-block; margin:2px; }
+.line .lk{ background:#EEE7FF; border:2px solid #C9B8FF; border-radius:10px; padding:6px 8px; font-weight:800; font-size:14px; }
+.park .lk{ border:2px solid #F1C84B; border-radius:10px; padding:6px 8px; font-weight:800; font-size:14px; }
+.park{ background:#FFF4D6; border:3px dashed #F1C84B; border-radius:14px; padding:8px; min-height:50px; }
+.cardbtns{ display:flex; gap:6px; margin-top:6px; }
+.cardbtns button{ border:none; border-radius:999px; padding:6px 10px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+
+.evbox{ background:#FFFBF0; border:3px solid #C9A36B; border-radius:14px; padding:10px 12px; margin-top:4px; }
+.evh{ font-weight:800; color:#8A6A2A; font-size:13px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:6px; }
+.evi{ background:#fff; border:2px solid #E5D3A8; border-radius:10px; padding:8px 10px; margin-top:6px; font-weight:600; font-size:15.5px; line-height:1.5; }
+.evl{ font-weight:800; font-size:13px; color:#6B5539; margin-bottom:2px; }
+.scale{ display:flex; align-items:center; gap:10px; font-weight:800; color:#5A3E10; margin-bottom:8px; } .scale .arr{ flex:1; height:6px; border-radius:99px; background:linear-gradient(90deg,#B3281F,#2D3B78,#C77700); position:relative; } .scale .arr::after{ content:""; position:absolute; right:-6px; top:-6px; border:9px solid transparent; border-left:12px solid #C77700; }
+.wallgrid{ grid-template-columns:minmax(240px,.75fr) 1.45fr !important; } @media (max-width:820px){ .wallgrid{ grid-template-columns:1fr !important; } }
+.wallgrid .bins{ gap:8px; } .wallgrid .in{ font-size:13.5px; }
+.speak.more{ background:var(--pin,#C0392B); color:#fff; }
+mark.hl{ background:#FFF1A8; padding:1px 3px; border-radius:4px; font-weight:800; color:inherit; }
+details.full{ margin-top:6px; font-size:14.5px; } details.full summary{ cursor:pointer; font-weight:800; color:#8A6A2A; }
+.evbox{ background:#FFFBF0; border:3px solid #C9A36B; border-radius:14px; padding:10px 12px; margin-top:4px; }
+.evh{ font-weight:800; color:#8A6A2A; font-size:13px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:6px; }
+.evi{ background:#fff; border:2px solid #E5D3A8; border-radius:10px; padding:8px 10px; margin-top:6px; font-weight:600; font-size:15.5px; line-height:1.5; }
+.evl{ font-weight:800; font-size:13px; color:#6B5539; margin-bottom:2px; }
+.eqn{ display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:8px; align-items:stretch; } @media (max-width:760px){ .eqn{ grid-template-columns:1fr; } .eqo{ text-align:center; } }
+.eqb{ background:var(--paper,#fff); border:3px solid #E5D3A8; border-radius:14px; padding:10px 12px; font-weight:800; font-size:17px; line-height:1.4; }
+.eqb.hot{ border-color:#2FB673; background:#E9F8EF; } .eql{ font-size:13px; letter-spacing:.5px; color:#8A6A2A; margin-bottom:4px; }
+.eqo{ font-family:"Baloo 2"; font-weight:800; font-size:34px; color:#C0392B; align-self:center; }
+.whyban{ position:fixed; inset:0; background:rgba(10,40,55,.55); display:flex; align-items:center; justify-content:center; padding:20px; z-index:40; }
+.whyban .card{ background:#E2F6EA; border:4px solid #2FB673; border-radius:22px; padding:20px 22px; max-width:620px; width:100%; box-shadow:0 14px 40px rgba(0,0,0,.3); animation:wbpop .2s ease-out; }
+.whyban .card .why{ margin:0; border:none; background:transparent; padding:0; font-size:19px; }
+@keyframes wbpop{ from{ transform:scale(.92); opacity:0 } to{ transform:scale(1); opacity:1 } }
+@media (prefers-reduced-motion: reduce){ .whyban .card{ animation:none; } }
+.faded{ position:relative; } .faded > .doc{ opacity:.18; filter:blur(1.5px); max-height:420px; overflow:hidden; transition:opacity .2s; }
+.faded.open > .doc{ opacity:1; filter:none; max-height:none; overflow:visible; }
+.showart{ position:sticky; top:10px; z-index:2; display:block; margin:0 auto 8px; }
+.nbk{ background:#FFFDF7; border:3px solid #E0B86B; border-radius:16px; padding:12px; } .nbkh{ font-family:"Baloo 2"; font-weight:800; font-size:19px; color:#8A6A2A; margin-bottom:8px; }
+.nbgrid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; } @media (max-width:760px){ .nbgrid{ grid-template-columns:1fr; } }
+.nbsec{ background:#fff; border:2px solid #E6D3A8; border-radius:12px; padding:8px 10px; } .nbsec.empty{ background:#FAF6EC; border-style:dashed; }
+.nbl{ font-weight:800; color:#0E5E7E; font-size:15px; margin-bottom:4px; } .nbsec.empty .nbl{ color:#A79570; }
+.nbe{ font-weight:700; font-size:14px; padding:3px 0; border-top:1px dashed #EFE3C8; } .nbe:first-of-type{ border-top:none; } .nbe.dim{ color:#B9A985; font-style:italic; } .nbs{ color:#8A6A2A; font-weight:700; font-size:12.5px; }
+.car{ background:#FAF7EF; border:2px solid #C7BEA9; border-radius:14px; padding:10px; } .cartabs{ display:flex; gap:6px; flex-wrap:wrap; } .ctab{ border:2px solid #C7BEA9; background:#fff; border-radius:10px; padding:6px 10px; font-family:inherit; font-weight:800; font-size:15px; color:#2E3138; cursor:pointer; } .ctab.seen{ background:#F6F2E9; } .ctab.on{ background:#2E3138; color:#fff; border-color:#2E3138; } .carnav{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+table.fs{ width:100%; border-collapse:collapse; margin:8px 0; font-size:15.5px; } table.fs th, table.fs td{ border:1.5px solid #DCD5C6; padding:6px 8px; text-align:left; vertical-align:top; } table.fs tr:first-child td, table.fs tr:first-child th{ background:#2E3138; color:#fff; font-weight:800; } table.fs th{ background:#F6F2E9; font-weight:800; width:38%; } .sheet{ border-color:#2E3138 !important; }
+.paper{ background:#FBFAF6 !important; border:2px solid #2E3138 !important; font-family:Georgia, serif; } .paper p{ font-size:17px; }
+.post{ background:#fff !important; border:2px solid #C9CCD3 !important; } .posthead{ display:flex; gap:10px; align-items:center; margin-bottom:8px; } .avatar{ font-size:28px; width:44px; height:44px; border-radius:50%; background:#ECEDF0; display:flex; align-items:center; justify-content:center; } .postfoot{ border-top:1.5px solid #E6E2D8; padding-top:6px; font-weight:700; color:#5C5F68; font-size:14px; }
+mark.m1{ background:#F6D9DD; } mark.m2{ background:#E3F1EB; } mark.m3{ background:#FFF1A8; } mark.m4{ background:#DDE4F3; } mark.m5{ background:#ECE6D8; } .legend{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; } .legend span{ border-radius:8px; padding:4px 8px; font-weight:800; font-size:13.5px; } .legend .m1{ background:#F6D9DD; } .legend .m2{ background:#E3F1EB; } .legend .m3{ background:#FFF1A8; } .legend .m4{ background:#DDE4F3; } .legend .m5{ background:#ECE6D8; }
+.report{ background:#fff; border:2px solid #DCD5C6; border-radius:12px; padding:16px 18px; } .check{ background:#FFF4E6; border:3px dashed #E0A86B; border-radius:14px; padding:12px 14px; margin-top:10px; } .choicegrid{ display:grid; gap:6px; margin-top:6px; }
+.brief{ background:#fff; border:2px solid #2E3138; border-radius:12px; overflow:hidden; } .briefhead{ background:#2E3138; color:#fff; font-weight:800; padding:8px 12px; font-size:17px; } .bp{ padding:7px 12px; border-top:1.5px solid #E6E2D8; font-weight:700; font-size:15px; line-height:1.5; } .bl{ display:block; font-size:11.5px; letter-spacing:1px; color:#B23A48; font-weight:800; }
+.book{ border-radius:16px; overflow:hidden; box-shadow:0 8px 24px rgba(40,30,30,.18); border:2px solid #C7BEA9; } .bookcover{ background:linear-gradient(135deg,#B23A48,#7A2A33); padding:20px 22px; border-bottom:6px solid #E8B33C; } .bookpage{ background:#FFFEFA; padding:16px 22px; } .bookpage h4{ color:#B23A48; letter-spacing:.5px; text-transform:uppercase; font-size:13px; margin:14px 0 6px; }
+/* ===== Riverbend Vote theme: campaign red, charcoal, mustard, newsprint ===== */
+:root{ color-scheme:light; --red:#B23A48; --char:#2E3138; --mustard:#E8B33C; --paper:#FFFCF5; --ink:#24262B; --sub:#5C5F68; --pin:#B23A48; }
+body{ background-color:#F3EFE6; background-image:linear-gradient(rgba(46,49,56,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(46,49,56,.045) 1px, transparent 1px); background-size:22px 22px; color:var(--ink); }
+.top{ background:linear-gradient(180deg,#C2434F,#A1313F); border-radius:16px; padding:10px 14px; box-shadow:0 4px 0 rgba(0,0,0,.18); border-bottom:5px solid var(--mustard); }
+h1{ color:#FFFDF6; } h1 span{ color:#FFE08A; } .sub{ color:#FBE0E3; }
+.btn.dark{ background:#2E3138; color:#fff; }
+.board{ background:var(--paper); border:2px solid #DCD5C6; color:var(--ink); box-shadow:0 3px 0 rgba(0,0,0,.08); }
+.board > div:first-child{ color:var(--red) !important; }
+.board .st{ background:#F6F2E9; color:var(--sub); border:2px solid #DCD5C6; } .board .st.done{ color:#1E7A45; border-color:#9ED8B4; } .board .st.now{ background:var(--char); color:#fff; border-color:var(--char); }
+.board .what{ color:var(--ink); } .board .what b{ color:var(--red); }
+.dot{ background:#ECE6D8; border:2px solid #C7BEA9; } .dot.done{ background:#2FB673; border-color:#1E7A45; } .dot.now{ background:var(--mustard); outline:3px solid var(--red); }
+.talk > svg{ background:#F6F2E9; border:2px solid #C7BEA9; }
+.bubble{ background:#FFFDF8; border-left:6px solid var(--mustard); box-shadow:0 3px 0 rgba(0,0,0,.08); }
+.bubble::before{ background:#FFFDF8; }
+.panel{ background:#FFFFFF; border:2px solid #DCD5C6; box-shadow:0 4px 0 rgba(0,0,0,.06); }
+.box{ background:var(--paper); border-color:#DCD5C6; }
+.remind{ background:#FFF6DC; border-color:#E8C76B; color:#5E4710; }
+.opt, .piece, .tok, .card, .fact{ background:#FFFFFF; border-color:#DCD5C6; }
+.bin{ background:#FAF7EF; border-color:#C7BEA9; }
+.doc{ background:#FFFEFA; border-color:#DCD5C6; }
+.btn.go{ background:var(--char); } .btn.ghost{ background:#FFF6DC; color:#5E4710; }
+.speak{ background:#FFF6DC; color:#5E4710; } .speak.more{ background:var(--red); color:#fff; }
+.help-card .inner{ background:var(--paper); }
+.whyban{ background:rgba(30,30,35,.55) !important; }
+.nbk{ border-color:#C7BEA9 !important; } .nbkh{ color:#7A2A33 !important; } .nbl{ color:var(--char) !important; }
+.flyer{ background:#FFF4D6; border:3px solid #E8B33C; border-radius:14px; } .flyer h3{ color:#B23A48 !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>🗳️ The Riverbend <span>Vote</span></h1><div class="sub">Station 6 · Town Hall</div></div>
+    <button class="btn dark help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="66" height="80" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M10 84 Q10 55 35 52 Q60 55 60 84 Z" fill="#2E3138"/>
+      <path d="M26 53 L35 62 L44 53 L44 58 L35 66 L26 58 Z" fill="#F6F2E9"/>
+      <path d="M30 56 L35 84 L40 56" fill="none" stroke="#B23A48" stroke-width="2.2"/><rect x="31" y="70" width="8" height="10" rx="1.5" fill="#E8B33C" stroke="#7A5A10"/>
+      <rect x="30" y="44" width="10" height="10" rx="3" fill="#C8935F"/>
+      <ellipse cx="35" cy="34" rx="13.5" ry="14.5" fill="#C8935F"/>
+      <path d="M21 31 Q20 15 35 15 Q50 15 49 31 Q47 22 40 21 Q37 25 31 22 Q25 23 21 31 Z" fill="#1B1714"/>
+            <circle cx="30" cy="33" r="1.9" fill="#1E1E1E"/><circle cx="40" cy="33" r="1.9" fill="#1E1E1E"/>
+      <path d="M26.5 29 Q30 27.5 33 29" stroke="#1B1714" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M37 29 Q40 27.5 43.5 29" stroke="#1B1714" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M30 41 Q35 44.5 40 41" stroke="#7A3A24" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--neb)">Debate notes: the argument brief</div>
+    <p style="font-weight:700;font-size:17px;line-height:1.6;margin:8px 0">An <b>argument brief</b> has six parts: ① claim, ② reason 1 with evidence, ③ reason 2 with evidence, ④ counterargument, ⑤ rebuttal, ⑥ conclusion.<br>⚖️ The organizer's rule: equal effort for both sides, and no tricks.<br>✅ A strong recommendation names your choice, gives evidence, and answers the other side.</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+<script>try{var __h=location.hash.slice(1);window.RV=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.RV={};}</script><script>
+(function(){
+  window.rvPost = function(m){ try { m.__rv = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var cur = null, miss = 0, seen = new WeakSet();
+  window.__setJob = function(v){ if (v === cur) return; if (cur) window.rvPost({ type: "log", job: cur, ok: miss === 0 }); cur = v; miss = 0; };
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+      if (n.nodeType !== 1) return; var list = n.classList && n.classList.contains("coach") ? [n] : (n.querySelectorAll ? Array.prototype.slice.call(n.querySelectorAll(".coach")) : []);
+      list.forEach(function(c){ if (!seen.has(c)) { seen.add(c); miss++; } });
+    }); }); }).observe(document.documentElement, { subtree: true, childList: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.rvPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+
+<script>
+(function(){
+  const D = {"train": {"label": "Field training · Devin Brooks, student council", "title": "Two Ways to Answer", "paras": ["<b>Rebuttal A:</b> “That's just not true. Uniforms won't stop anything, and everyone knows it.”", "<b>Rebuttal B:</b> “It's true that 14 students were teased last year, and that's a real problem. But at Oak Hill Elementary, which started uniforms two years ago, the counselor says teasing simply moved to shoes, backpacks, and haircuts. A kindness program would get to the real cause.”"]}, "v1": {"q": "Which rebuttal is stronger, and why?", "fb": "Rebuttal B admits the teasing is real, then answers the exact point with evidence from a school that tried uniforms. Rebuttal A just says “that's not true” with nothing to back it up.", "opts": [{"x": "Rebuttal B, because it admits what's true and answers with evidence", "c": 1}, {"x": "Rebuttal A, because it is shorter and gets to the point", "co": "Shorter isn't stronger. Which one gives a REASON?"}, {"x": "Rebuttal A, because it says everyone already knows the answer", "co": "Does “everyone knows it” prove anything? Which one uses evidence?"}, {"x": "They are equally strong, because both disagree with Mrs. Gómez", "co": "Both disagree — but do both give evidence? Compare them."}]}, "v2": {"q": "In Rebuttal B, what is the purpose of the words “It's true that 14 students were teased”?", "fb": "That's a concession. Devin admits the true part of Mrs. Gómez's point first, which makes him sound fair and makes his answer more believable.", "opts": [{"x": "To admit the true part of the other side's point before answering it", "c": 1}, {"x": "To show that Devin has changed his mind about uniforms", "co": "Does he still argue against uniforms? Why admit the teasing first?"}, {"x": "To attack Mrs. Gómez for using numbers", "co": "Is he attacking her? What does “It's true that” do?"}, {"x": "To prove that uniforms would stop the teasing", "co": "Is that what he goes on to say? What comes after “But”?"}]}, "v3": {"q": "Why does Devin mention Oak Hill Elementary in Rebuttal B?", "fb": "Oak Hill actually tried uniforms, and the teasing just moved to other things. That's evidence that answers Mrs. Gómez's exact point.", "opts": [{"x": "To give evidence from a school that tried uniforms and still had teasing", "c": 1}, {"x": "To show that Oak Hill is a better school than Riverbend", "co": "Is he comparing schools? What happened at Oak Hill after uniforms?"}, {"x": "To suggest that Riverbend students should transfer to Oak Hill", "co": "Is that his point? What does Oak Hill's experience prove?"}, {"x": "To change the subject away from uniforms", "co": "Oak Hill is ABOUT uniforms. What does its story show?"}]}, "speech": {"label": "Town hall speech · by Jordan Ellis and Mr. Ray Castillo, for Riverside Park", "title": "Riverside Park: Our Answer", "paras": ["Thank you all for coming tonight. We know the library matters. We have read Ms. Tran's letter, and she is right that the roof needs fixing. So tonight, we want to answer the library's strongest points honestly.", "First, cost. The library's supporters point out that the park would cost about $25,000 a year to maintain, while the library would cost only about $5,000. That's true. But Riverbend Hardware has promised $10,000 a year toward the park's <b>upkeep</b>, and the new garden club has signed up forty volunteers to care for the garden and pavilion, saving about $4,000 more. That brings the town's share down to about $11,000 a year.", "Second, older residents. Mrs. Whitaker says older people can't use a skate park. She's right about the skate park. But Riverside Park is more than ramps. The garden would have raised beds at waist height, so neighbors who use wheelchairs or can't kneel could still plant. The pavilion would have shaded benches for anyone who wants to read or rest outdoors.", "Third, safety. One injury is one too many. But the city's fact sheet shows that Millbrook's park had only four minor injuries in three years. Riverside Park would require helmets and post safety rules at every entrance.", "Finally, some people say the library is more important. Those people probably haven't been outside in years.", "The library does need repairs, and the state offers library repair grants every year. Riverside Park has no other way to be built. Please vote for Riverside Park."]}, "q1": {"q": "Which counterargument do Jordan and Mr. Castillo answer in the second paragraph?", "fb": "The library side's strongest money point is that the park costs $25,000 a year to maintain versus about $5,000 for the library. The second paragraph takes that on directly.", "opts": [{"x": "The park would cost much more each year to maintain than the library", "c": 1}, {"x": "The library would close for six months during the renovation", "co": "Does the second paragraph mention the closure? What cost does it discuss?"}, {"x": "Skate parks are too dangerous for children", "co": "That's answered in a different paragraph. What's the second paragraph about?"}, {"x": "Older residents cannot use a skate park", "co": "That's the third paragraph. Reread the second."}]}, "q2": {"q": "How do they rebut the cost counterargument?", "fb": "They don't deny the $25,000. They show that a business donation and volunteers would bring the town's share down to about $11,000 a year: an answer backed by evidence.", "opts": [{"x": "They show that a business donation and volunteers would lower the town's yearly cost", "c": 1}, {"x": "They say the city's fact sheet got the numbers wrong", "co": "Do they say that? They actually write “That's true.” What do they add?"}, {"x": "They argue that the library's maintenance would really cost more", "co": "Do they challenge the library's $5,000? What do they say about the PARK's cost?"}, {"x": "They change the subject to the garden club's favorite plants", "co": "The garden club is part of the answer — but how does it affect the COST?"}]}, "q3": {"q": "Why do Jordan and Mr. Castillo write “That's true” before answering the cost point?", "fb": "That's a concession. Admitting the true part first shows listeners they're being honest, which makes their rebuttal more believable.", "opts": [{"x": "Admitting a true point first makes them more believable when they answer it", "c": 1}, {"x": "They have decided to support the library instead", "co": "Do they switch sides? Read the end of the speech."}, {"x": "They want to end the speech early", "co": "The speech keeps going. Why admit the cost is real?"}, {"x": "They are trying to make the library supporters angry", "co": "Would agreeing with someone make them angry? Why concede first?"}]}, "q4": {"q": "Which TWO features make the rebuttal in the third paragraph strong?", "opts": ["It admits Mrs. Whitaker is right about the skate park", "It explains how the garden and pavilion would serve older residents", "It makes fun of Mrs. Whitaker's age", "It changes the subject to the library's leaking roof", "It uses hyperbole to make older residents sound helpless"], "right": [0, 1], "why": {"2": "Does the paragraph make fun of anyone? A strong rebuttal answers the point, not the person.", "3": "Does the third paragraph mention the roof? Look for what it actually does.", "4": "Is there any hyperbole in that paragraph? Look for what makes it STRONG."}, "fb": "The paragraph concedes the true part (older residents won't skate), then answers the exact point with specifics: waist-high garden beds and shaded benches."}, "q5": {"q": "Which sentence is the WEAKEST rebuttal in the speech?", "fb": "“Those people probably haven't been outside in years” doesn't answer any point. It attacks the people who disagree, and it's even a stereotype. Every other rebuttal in the speech uses evidence.", "opts": [{"x": "“Those people probably haven't been outside in years.”", "c": 1}, {"x": "“The garden would have raised beds at waist height.”", "co": "That answers a specific point with a specific plan. Which sentence attacks people instead?"}, {"x": "“Riverside Park would require helmets and post safety rules.”", "co": "That answers the safety worry. Which sentence answers nothing?"}, {"x": "“That brings the town's share down to about $11,000 a year.”", "co": "That's backed by numbers. Which sentence has no evidence at all?"}]}, "q5p": {"t": "tap", "q": "PROVE IT: Tap the sentence that shows what the weak line is answering.", "toks": ["“Finally, some people say the library is more important.”", "“One injury is one too many.”", "“We know the library matters.”", "“Please vote for Riverside Park.”"], "ok": [{"set": [0]}], "co": "Which sentence comes right before the weak line and sets it up?", "fb": "They name a real point, that some people think the library is more important, and then answer it with an insult instead of a reason."}, "q6": {"q": "Why do Jordan and Mr. Castillo mention the state's library repair grants at the end?", "fb": "It's a smart closing point: the library has another way to get repairs, but the park has no other way to be built. It suggests the town's money matters more for the park.", "opts": [{"x": "To suggest the library could be repaired another way, while the park could not be built without this money", "c": 1}, {"x": "To ask the town to apply for a grant for the park", "co": "Do they say the park qualifies for grants? What do they say about the park?"}, {"x": "To admit that the library is more important than the park", "co": "Is that their conclusion? Read the last two sentences together."}, {"x": "To explain how the library's roof started leaking", "co": "Do they discuss how the leak began? Why mention grants?"}]}, "q7": {"q": "Riverbend Hardware has promised money toward the park's upkeep. What does upkeep mean?", "fb": "Upkeep means the work and cost of keeping something in good condition. The same sentence shows it: volunteers would care for the garden and pavilion.", "opts": [{"x": "The work and cost of keeping something in good condition", "c": 1}, {"x": "The cost of building something brand new", "co": "The park's building cost is $400,000. Upkeep comes after. What do the volunteers do?"}, {"x": "A sign that is posted at a park entrance", "co": "Signs come later in the speech. What would the money and volunteers DO?"}, {"x": "A group of people who skate together", "co": "Read the rest of the sentence. What would the volunteers care for?"}]}, "q7p": {"t": "tap", "q": "PROVE IT: Tap the words that are the best clue to what upkeep means.", "toks": ["“to care for the garden and pavilion”", "“Thank you all for coming tonight.”", "“Riverside Park is more than ramps.”", "“post safety rules at every entrance”"], "ok": [{"set": [0]}], "co": "Which words describe taking care of the park?", "fb": "Caring for the garden and pavilion. That's what upkeep is."}, "q8": {"q": "How is this speech different from Derek's Community Page post in Station 4?", "fb": "Derek mostly relied on hyperbole and a stereotype. This speech answers the library's actual points with evidence: costs, garden beds, injury numbers. That's what makes it the park side's strongest piece.", "opts": [{"x": "The speech answers the other side's points with evidence, while Derek mostly used tricks", "c": 1}, {"x": "The speech supports the library, while Derek supported the park", "co": "Both support the park. How do they argue differently?"}, {"x": "The speech uses more hyperbole than Derek's post", "co": "Compare “bored out of their minds 24/7” with this speech. Which uses more?"}, {"x": "The speech has no weak lines at all", "co": "Remember the line about people not going outside? How does the speech mostly argue?"}]}, "q9": {"q": "Why does Mr. Leota want each side's rebuttals in the town hall packet?", "fb": "An argument isn't complete until you see how each side answers the other's best points. Voters can then judge whose answers hold up, not just whose claim sounds good.", "opts": [{"x": "So voters can see how each side answers the other side's strongest points", "c": 1}, {"x": "So the side with more rebuttals automatically wins", "co": "Does the number of rebuttals decide anything? What do voters need to see?"}, {"x": "So the packet will be longer and look more impressive", "co": "Is length the goal? What do rebuttals help voters judge?"}, {"x": "So voters don't have to read the original arguments", "co": "Rebuttals only make sense next to the arguments they answer. Why include them?"}]}};
+  const $ = (id) => document.getElementById(id);
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} };
+
+  /* Haddad talks in short pieces: tap ▸ for the next one */
+  function talkSeq(raw, onEnd){
+    /* short lines ride together in one bubble; only longer talk gets a Next ▸ */
+    const lines = []; raw.forEach(t => { const last = lines[lines.length - 1]; if (last !== undefined && (last + " " + t).length <= 210) lines[lines.length - 1] = last + " " + t; else lines.push(t); });
+    let i = 0;
+    const show = () => {
+      say = lines[i]; const el = $("say"); el.textContent = lines[i];
+      if (i < lines.length - 1) { const b = document.createElement("button"); b.className = "speak more"; b.textContent = "Next ▸"; b.style.marginLeft = "8px"; b.onclick = () => { i++; show(); }; el.appendChild(document.createTextNode(" ")); el.appendChild(b); }
+      else if (onEnd) onEnd();
+      /* the screen's main button waits until she's finished */
+      setTimeout(() => { const g = $("go"); if (g) { g.disabled = i < lines.length - 1; g.title = g.disabled ? "Tap Next ▸ in Detective Haddad's bubble first" : ""; } }, 0);
+    };
+    show();
+  }
+  /* evidence: just the line that matters, with the full statement one tap away */
+  const evi = (label, key, full) => `<div class="evi"><div class="evl">${label}</div><mark class="hl">${key}</mark>${full ? `<details class="full"><summary>Read the full statement</summary>${full}</details>` : ""}</div>`;
+  $("speak").onclick = () => read(say);
+  const HELP = "An argument brief has six parts: the claim, reason one with evidence, reason two with evidence, the counterargument, the rebuttal, and the conclusion. The organizer's rule is equal effort for both sides, and no tricks. A strong recommendation names your choice, gives evidence, and answers the other side.";
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+
+  const BOARD = [["🗂️", "Get the facts", "Figure out what happened, in order — and which facts actually matter."], ["🎭", "Meet the people", "Learn who everyone is from what they DO."], ["🗺️", "Walk the scene", "Use WHERE and WHEN to see who could have been there."], ["🧪", "The clue lab", "Read between the lines of what people said."], ["💛", "Find the motive", "Figure out WHY it happened — and what the story means."], ["🏁", "Close the case", "Finish the story, start to end."]];
+  const board = (cur) => { $("board").innerHTML = `<div style="font-weight:800;font-size:13px;color:#AEB8E8;margin-bottom:6px">📌 THE CASE BOARD</div><div class="lst">${BOARD.map((b, i) => `<span class="st ${i < cur ? "done" : i === cur ? "now" : ""}">${i < cur ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div>${cur >= 0 ? `<div class="what">Today: <b>${BOARD[cur][1]}</b> — ${BOARD[cur][2]}</div>` : ""}`; };
+
+  /* ---------- question runners: the why stays up until he taps Next ---------- */
+  function mc(box, it, onDone){
+    let done = false;
+    const seed = [...it.q].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    window.__qn = (window.__qn || 0) + 1; const POS = [1, 3, 2, 1, 2, 3, 0, 3, 1, 2]; const ci = it.opts.findIndex(o => o.c); const ord = it.opts.map((o, i) => i).filter(i => i !== ci).sort((a, b) => ((Math.imul(a + 1, 2654435761) ^ seed) >>> 0) % 997 - ((Math.imul(b + 1, 2654435761) ^ seed) >>> 0) % 997); if (ci >= 0) ord.splice(Math.min(POS[window.__qn % POS.length], ord.length), 0, ci);
+    box.innerHTML = `${it.ev ? `<div class="evbox"><div class="evh">📎 Evidence for this question</div>${it.ev}</div>` : ""}<div class="q">${it.q}</div><div class="opts">${ord.map(i => `<button class="opt" data-i="${i}">${it.opts[i].x}</button>`).join("")}</div><div id="fbk"></div>`;
+    box.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      if (done) return;
+      const o = it.opts[+b.dataset.i];
+      if (o.c) { done = true; b.classList.add("right"); box.querySelectorAll(".opt").forEach(x => x.disabled = true);
+        box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Yes.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; }
+      else { b.classList.add("wrong"); b.disabled = true; const c = o.co || "Not this one. Reread the question — what is it really asking?"; box.querySelector("#fbk").innerHTML = `<div class="coach">🧭 ${c}</div>`; talk(c); }
+    });
+  }
+  function sortIt(box, it, onDone){
+    const where = {}; let sel = null, bad = [];
+    const cls = (k) => { const n = it.bins[k] || ""; return /IMPOSSIBLE/.test(n) ? "imp" : /NEEDS/.test(n) ? "exp" : /POSSIBLE/.test(n) ? "pos" : k === 0 ? "pos" : "exp"; };
+    const draw = (msg) => {
+      const left = it.pieces.map((p, i) => i).filter(i => !where[i]);
+      box.innerHTML = `<div class="q">${it.q}</div><div style="font-weight:700;color:var(--sub)">Tap a card, then tap 📌 Pin here under where it goes. Changed your mind? Tap ✕ to take a card back.</div>
+        <div class="pieces" style="margin-top:8px">${left.map(i => `<button class="piece${sel === i ? " sel" : ""}${bad.includes(i) ? " bad" : ""}" data-i="${i}">${it.pieces[i].x}</button>`).join("") || `<div style="font-weight:800;color:var(--ok)">All sorted.</div>`}</div>
+        <div class="bins" style="grid-template-columns:repeat(${it.bins.length > 3 ? 2 : it.bins.length},1fr)">${it.bins.map((bn, k) => `<div class="bin" style="cursor:default"><h4><span class="chip ${cls(k)}">${bn}</span></h4><button class="btn ${sel === null ? "ghost" : "go"} pinhere" data-b="${k}" style="width:100%;padding:8px 10px;font-size:14px" ${sel === null ? "disabled" : ""}>📌 Pin here</button>${it.pieces.map((p, i) => where[i] === bn ? `<div class="in" style="display:flex;gap:6px;align-items:flex-start;justify-content:space-between"><span>${p.x}</span><button data-r="${i}" aria-label="take this card back" title="Take it back" style="border:none;background:#FDE4E1;color:#B3281F;border-radius:8px;font-weight:800;cursor:pointer;padding:2px 7px;flex:none">✕</button></div>` : "").join("")}</div>`).join("")}</div>
+        ${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div class="row">${Object.keys(where).length ? '<button class="btn ghost" id="clr">↺ Clear the board</button>' : ""}${left.length ? "" : '<button class="btn go" id="chk">✓ Check</button>'}</div><div id="fbk"></div>`;
+      box.querySelectorAll(".piece").forEach(b => b.onclick = () => { sel = +b.dataset.i; draw(msg); });
+      box.querySelectorAll(".pinhere").forEach(b => b.onclick = () => { if (sel === null) return; where[sel] = it.bins[+b.dataset.b]; sel = null; bad = []; draw(); });
+      box.querySelectorAll("[data-r]").forEach(b => b.onclick = (e) => { e.stopPropagation(); delete where[+b.dataset.r]; draw(); });
+      const cl = box.querySelector("#clr"); if (cl) cl.onclick = () => { Object.keys(where).forEach(k => delete where[k]); sel = null; bad = []; draw(); };
+      const ck = box.querySelector("#chk"); if (ck) ck.onclick = () => {
+        const wrong = it.pieces.map((p, i) => i).filter(i => where[i] !== it.pieces[i].bin);
+        if (!wrong.length) { box.querySelectorAll(".row").forEach(r => r.remove()); box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Sorted.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; return; }
+        bad = wrong; wrong.forEach(i => delete where[i]); const c = it.pieces[wrong[0]].co || "Some cards came back. Use the cover-up test: hide the fact — does anything else in the story change?"; talk(c); draw(c);
+      };
+    };
+    draw();
+  }
+  function tapIt(box, it, onDone){
+    const okSets = it.ok.map(o => o.set[0]); let done = false;
+    window.__tn = (window.__tn || 0) + 1; const TP = [2, 1, 3, 0, 2, 3, 1, 3, 2, 1]; const tc = okSets[0]; const tord = it.toks.map((t, i) => i).filter(i => i !== tc); if (tc >= 0 && tc < it.toks.length) tord.splice(Math.min(TP[window.__tn % TP.length], tord.length), 0, tc);
+    box.innerHTML = `<div class="q">${it.q}</div><div class="toks">${tord.map(i => `<button class="tok" data-i="${i}">${it.toks[i]}</button>`).join("")}</div><div id="fbk"></div>`;
+    box.querySelectorAll(".tok").forEach(b => b.onclick = () => {
+      if (done) return;
+      const hit = okSets.indexOf(+b.dataset.i);
+      if (hit >= 0) { done = true; b.classList.add("right"); const msg = it.ok[hit].note || it.fb; box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ That's your proof.</b> ${msg}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(msg); box.querySelector("#nx").onclick = onDone; }
+      else { b.classList.add("wrong"); const c = it.co || "Look again."; box.querySelector("#fbk").innerHTML = `<div class="coach">🧭 ${c}</div>`; talk(c); }
+    });
+  }
+  /* order: put the driving events in order, park the noise */
+  function orderIt(box, it, onDone){
+    const line = [], parked = [], hist = []; let msg = "";
+    /* cards come out shuffled, so he has to use the report's times to put them in order */
+    const mixed = it.pieces.map((p, i) => i).sort((a, b) => ((a * 7 + 3) % 11) - ((b * 7 + 3) % 11));
+    const draw = () => {
+      const left = mixed.filter(i => !line.includes(i) && !parked.includes(i));
+      box.innerHTML = `<div class="q">${it.q}</div><div style="font-weight:700;color:var(--sub)">For each card: add it to the driving line (in order), or park it as "${it.stickerLabel.toLowerCase()}."</div>
+        <div style="font-weight:800;margin-top:10px">🔗 The driving line</div><div class="line">${line.map((i, n) => `${n ? "→" : ""}<span class="lk">${it.pieces[i].x}</span>`).join(" ") || '<span style="color:var(--sub);font-weight:700">empty — add the first event</span>'}</div>
+        <div style="font-weight:800;margin-top:10px">🅿️ ${it.stickerLabel}</div><div class="park">${parked.map(i => `<span class="lk" style="background:#fff;border-color:#F1C84B">${it.pieces[i].x}</span>`).join(" ") || '<span style="color:#8A6A2A;font-weight:700">nothing parked yet</span>'}</div>
+        <div class="pieces" style="margin-top:10px">${left.map(i => `<div class="piece" style="cursor:default">${it.pieces[i].x}<div class="cardbtns"><button data-a="${i}" style="background:#EEE7FF;color:#3B2BA0">🔗 Add to the line</button><button data-p="${i}" style="background:#FFF4D6;color:#6B4E00">🅿️ Not this story</button></div></div>`).join("")}</div>
+        <div class="row">${line.length || parked.length ? '<button class="btn ghost" id="undo">↩ Undo</button>' : ""}${left.length ? "" : '<button class="btn go" id="chk">✓ Check my line</button>'}</div>
+        ${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div id="fbk"></div>`;
+      box.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { line.push(+b.dataset.a); hist.push("l"); msg = ""; draw(); });
+      box.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { parked.push(+b.dataset.p); hist.push("p"); msg = ""; draw(); });
+      const u = box.querySelector("#undo"); if (u) u.onclick = () => { const h = hist.pop(); if (h === "p") parked.pop(); else line.pop(); draw(); };
+      const ck = box.querySelector("#chk"); if (ck) ck.onclick = () => {
+        const noiseIn = line.find(i => it.pieces[i].sticker), mattersOut = parked.find(i => !it.pieces[i].sticker);
+        if (noiseIn !== undefined || mattersOut !== undefined) { msg = noiseIn !== undefined ? it.stickerCo : it.co; line.length = 0; parked.length = 0; hist.length = 0; talk(msg); return draw(); }
+        if (line.join() !== it.correct.join()) { msg = "Right events — but check the ORDER. Which one happened first? Use the times in the report."; line.length = 0; parked.length = 0; hist.length = 0; talk(msg); return draw(); }
+        box.querySelector(".row").innerHTML = ""; box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Clean line.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone;
+      };
+    };
+    draw();
+  }
+  /* meter: for each event, does the tension rise or stay flat? */
+  function meterIt(box, it, onDone){
+    const pts = [20]; let k = 0;
+    const svg = () => { const W = 520, H = 170, dx = (W - 40) / it.cards.length; let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><rect width="${W}" height="${H}" rx="12" fill="#0F1636"/><text x="12" y="20" font-family="Nunito" font-weight="800" font-size="12" fill="#AEB8E8">TENSION</text>`;
+      s += `<polyline points="${pts.map((p, i) => `${20 + i * dx},${H - 20 - p}`).join(" ")}" fill="none" stroke="#FFD93D" stroke-width="4" stroke-linejoin="round"/>` + pts.map((p, i) => `<circle cx="${20 + i * dx}" cy="${H - 20 - p}" r="6" fill="#FF8A3D" stroke="#fff" stroke-width="2"/>`).join(""); return s + `</svg>`; };
+    const draw = (msg) => {
+      if (k >= it.cards.length) { box.innerHTML = `<div class="q">${it.q}</div>${svg()}<div class="why"><b>✓ Still climbing.</b> ${it.fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(it.fb); box.querySelector("#nx").onclick = onDone; return; }
+      const c = it.cards[k];
+      box.innerHTML = `<div class="q">${it.q}</div>${svg()}<div class="fact new" style="margin-top:10px"><span class="ic">🃏</span><span>${c.x}</span></div><div class="q" style="font-size:17px">Does this make the problem worse — or does the line stay flat?</div>
+        <div class="row" style="margin-top:4px"><button class="btn go" data-k="rise">📈 Tension rises</button><button class="btn ghost" data-k="flat">➖ Stays flat</button></div>${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}`;
+      box.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+        if (b.dataset.k !== c.kind) { const m = c.co || (c.kind === "rise" ? "Does this make the mystery harder or scarier? Then the line goes up." : "Does this tighten the problem at all? If not, the line stays flat."); talk(m); return draw(m); }
+        pts.push(c.kind === "rise" ? pts[pts.length - 1] + 30 : pts[pts.length - 1]); if (c.co) talk(c.co); k++; draw();
+      });
+    };
+    draw();
+  }
+  const run = (box, items, onDone) => { let k = 0; const one = () => { if (k >= items.length) return onDone(); const it = items[k++]; ({ sort: sortIt, tap: tapIt, order: orderIt, meter: meterIt }[it.t] || mc)(box, it, one); }; one(); };
+  const docHTML = (d) => `<div class="doc"><div class="lab">${d.label || ""}</div><h3>📄 ${d.title}</h3>${d.paras.map(p => `<p>${p}</p>`).join("")}</div>`;
+  const PEOPLE = { rivera: ["Ms. Rivera", "notices what others miss"], coachp: ["Coach Park", "carries the whole show"], priya: ["Priya Nair", "documents by instinct"], bell: ["Mr. Bell", "trusts the record"], dev: ["Dev Okafor", "explains before he's asked"] };
+  const wallHTML = (stamps) => `<div class="wall">${Object.keys(PEOPLE).map(k => `<div class="card">${PEOPLE[k][0]}<small>${PEOPLE[k][1]}</small>${stamps && stamps[k] ? `<div style="margin-top:6px"><span class="chip ${stamps[k][0]}">${stamps[k][1]}</span></div>` : ""}</div>`).join("")}</div>`;
+  function map(hi = []){
+    const H = (k) => hi.includes(k);
+    return `<svg viewBox="0 0 520 300" style="width:100%;max-width:520px;height:auto;display:block;margin:0 auto" role="img" aria-label="map of the school courtyard">
+      <rect x="0" y="0" width="520" height="300" rx="14" fill="#FFFBF0" stroke="#D9C08F" stroke-width="2"/>
+      <rect x="20" y="20" width="200" height="120" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="120" y="86" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#5B3A1E">GYM</text>
+      <rect x="300" y="20" width="200" height="70" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="400" y="52" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="17" fill="#5B3A1E">FRONT OFFICE</text><text x="400" y="72" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#6B5539">sign-in sheet</text>
+      <rect x="300" y="100" width="200" height="40" rx="8" fill="#E8DCC0" stroke="#5B3A1E" stroke-width="2"/><text x="400" y="126" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="16" fill="#5B3A1E">B-HALL</text>
+      <rect x="20" y="160" width="300" height="120" rx="10" fill="#D8F0D0" stroke="#2E7D32" stroke-width="3"/><text x="170" y="196" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="18" fill="#1E5C24">COURTYARD</text>
+      <text x="170" y="240" text-anchor="middle" font-size="30">🐢</text><text x="170" y="266" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#1E5C24">Turbo's enclosure</text>
+      <rect x="95" y="144" width="60" height="16" rx="4" fill="${H("gymdoor") ? "#FFD27A" : "#8D6E4F"}" stroke="#5B3A1E"/><text x="125" y="156" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="10" fill="#1E1E1E">gym doors</text>
+      <rect x="320" y="200" width="14" height="44" rx="3" fill="${H("gate") ? "#FFD27A" : "#8D6E4F"}" stroke="#5B3A1E"/><text x="327" y="192" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#1E1E1E">side gate</text>
+      <rect x="360" y="170" width="140" height="110" rx="10" fill="#E5E1D8" stroke="#6B7285" stroke-width="2" stroke-dasharray="6 4"/><text x="430" y="196" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="15" fill="#3F4558">PARKING LOOP</text>
+      ${H("car") ? `<text x="430" y="248" text-anchor="middle" font-size="30">🚗</text>` : ""}
+      ${H("rain") ? `<text x="268" y="190" font-size="26">🌧️</text>` : ""}
+    </svg>`;
+  }
+
+  /* multi-pick: tap every one that fits, then check */
+  /* select-all options are shown in a shuffled order (fixed per question), so the right answers never sit in the same spots */
+  function __po(q, opts){ let h = [...String(q)].reduce((x, c) => (Math.imul(x, 31) + c.charCodeAt(0)) >>> 0, 2166136261); const rnd = () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; const a = opts.map((o, i) => [o, i]); for (let k = a.length - 1; k > 0; k--) { const r = Math.floor(rnd() * (k + 1)); [a[k], a[r]] = [a[r], a[k]]; } return a; }
+  function pickAll(box, { q, opts, right, hintMiss, hintExtra, fb, onDone, exact }){
+    const on = new Set();
+    const draw = (msg) => {
+      box.innerHTML = `<div class="q">${q}</div><div class="opts">${__po(q, opts).map(([o, i]) => `<button class="opt" data-i="${i}" style="${on.has(i) ? "border-color:#2E3138;background:#ECEDF0" : ""}">${on.has(i) ? "☑" : "☐"} ${o}</button>`).join("")}</div>${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div class="row"><button class="btn go" id="chk" ${exact ? (on.size === exact ? "" : "disabled") : (on.size ? "" : "disabled")}>✓ Check</button></div><div id="fbk"></div>`;
+      box.querySelectorAll(".opt").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (on.has(i)) on.delete(i); else if (!exact || on.size < exact) on.add(i); draw(); });
+      box.querySelector("#chk").onclick = () => {
+        const extra = [...on].find(i => !right.includes(i)), miss = exact ? undefined : right.find(i => !on.has(i));
+        if (extra !== undefined) { on.delete(extra); const m = hintExtra(extra); talk(m); return draw(m); }
+        if (miss !== undefined) { const m = hintMiss(miss); talk(m); return draw(m); }
+        box.querySelectorAll(".opt").forEach(x => x.disabled = true); box.querySelector(".row").remove();
+        box.querySelector("#fbk").innerHTML = `<div class="why"><b>✓ Yes.</b> ${fb}</div><div class="row"><button class="btn go" id="nx">Next →</button></div>`; talk(fb); box.querySelector("#nx").onclick = onDone;
+      };
+    };
+    draw();
+  }
+  /* right-answer feedback pops up as a banner over a dimmed screen; Next closes it */
+  new MutationObserver((ms) => ms.forEach(m => m.addedNodes.forEach(n => {
+    if (n.nodeType !== 1) return;
+    const w = n.classList && n.classList.contains("why") ? n : n.querySelector && n.querySelector(".why");
+    if (!w || w.closest(".whyban")) return;
+    const row = w.nextElementSibling && w.nextElementSibling.classList.contains("row") ? w.nextElementSibling : null;
+    const ov = document.createElement("div"); ov.className = "whyban"; const card = document.createElement("div"); card.className = "card"; ov.appendChild(card);
+    card.appendChild(w); if (row) { card.appendChild(row); row.querySelectorAll("button").forEach(b => b.addEventListener("click", () => ov.remove(), { capture: true })); }
+    document.body.appendChild(ov); const b0 = card.querySelector("button"); if (b0) b0.focus();
+  }))).observe(document.getElementById("stage"), { childList: true, subtree: true });
+  /* read the text first, then answer with it faded to the side (one tap brings it back) */
+  function readThenAsk(S, doc, start, label){
+    S.innerHTML = doc + `<div class="row"><button class="btn go" id="go">${label || "I've read it — start the questions"}</button></div>`;
+    $("go").onclick = () => {
+      S.innerHTML = `<div class="two"><div class="faded" id="fd"><button class="btn ghost showart" id="sa">📄 Show the article</button>${doc}</div><div id="qs"></div></div>`;
+      $("sa").onclick = () => { const f = $("fd"); f.classList.toggle("open"); $("sa").textContent = f.classList.contains("open") ? "📄 Hide the article" : "📄 Show the article"; };
+      start($("qs")); window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  }
+
+  /* the field notebook: the same headings as the report; he files each find under the right one */
+  const HEADS = [["question", "🗳️ The Question"], ["claimA", "🌳 Riverside Park: The Claim"], ["claimB", "📚 Library: The Claim"], ["evA", "🌳 Riverside Park: Evidence"], ["evB", "📚 Library: Evidence"], ["aud", "👥 Who It's For"], ["tricks", "🎭 Tricks Spotted"], ["counter", "⚖️ Counterarguments"], ["rec", "✅ My Recommendation"]];
+  const HL = Object.fromEntries(HEADS);
+  function nbView(nb, title){
+    return `<div class="nbk"><div class="nbkh">${title || "📒 Field notebook — your report in progress"}</div><div class="nbgrid">${HEADS.map(([k, l]) => { const e = nb.filter(x => x.h === k);
+      return `<div class="nbsec${e.length ? "" : " empty"}"><div class="nbl">${e.length ? "✓ " : ""}${l}</div>${e.length ? e.map(x => `<div class="nbe">${x.t}${x.src ? ` <span class="nbs">— ${x.src}</span>` : ""}</div>`).join("") : '<div class="nbe dim">nothing yet</div>'}</div>`; }).join("")}</div></div>`;
+  }
+  function fileIt(box, cards, extra, onDone){
+    const bins = [...new Set(cards.map(c => HL[c.h]).concat(extra ? [HL[extra]] : []))].sort((a, b) => HEADS.findIndex(h => h[1] === a) - HEADS.findIndex(h => h[1] === b));
+    sortIt(box, { q: "File each find under the right heading in your notebook.", bins,
+      fb: "Filed. Every heading in your notebook becomes part of the town hall packet — you're building it as you go.",
+      pieces: cards.map(c => ({ x: c.t, bin: HL[c.h], co: c.co })) }, () => { cards.forEach(c => NB.push({ h: c.h, t: c.t, src: c.src })); onDone(); });
+  }
+  const STATIONS = [["❓", "What's the Claim?"], ["⚖️", "For and Against"], ["👥", "Who's It For?"], ["🎭", "Tricks of Persuasion"], ["🔄", "The Other Side"], ["🏛️", "Town Hall"]];
+  $("board").innerHTML = `<div style="font-weight:800;font-size:13px;margin-bottom:6px">🗳️ THE TOWN HALL PACKET · 6 STATIONS</div><div class="lst">${STATIONS.map((b, i) => `<span class="st ${i < 5 ? "done" : "now"}">${i < 5 ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div><div class="what">Today: <b>Town Hall</b> — build both arguments fairly, then make your recommendation.</div>`;
+  const NB = (window.RV && window.RV.nb) ? window.RV.nb : [{"h": "question", "t": "Should Riverbend spend its $400,000 on Riverside Park or on a library renovation?", "src": "Mr. Leota"}, {"h": "claimA", "t": "Riverbend should use the money to build Riverside Park: a skate park, a community garden, and a covered pavilion.", "src": "Jordan's flyer"}, {"h": "claimB", "t": "Riverbend should use the money to renovate the library and add a makerspace.", "src": "Ms. Tran's letter"}, {"h": "evA", "t": "Police gave skaters 22 warnings last summer — there's no legal place to skate.", "src": "Jordan's flyer"}, {"h": "evB", "t": "The library's roof has leaked in the last three heavy rains, and 2 of its 5 computers are broken.", "src": "Ms. Tran's letter"}, {"h": "evA", "t": "In the town survey, 54% of teens chose Riverside Park.", "src": "City fact sheet"}, {"h": "evB", "t": "The renovation would cut the library's energy bills by about $8,000 a year.", "src": "City fact sheet"}, {"h": "evB", "t": "In the town survey, 61% of adults over 60 chose the library.", "src": "City fact sheet"}, {"h": "counter", "t": "Against Riverside Park: it would cost about $25,000 a year to maintain.", "src": "City fact sheet"}, {"h": "counter", "t": "Against the library: it would close for six months during the renovation.", "src": "City fact sheet"}, {"h": "aud", "t": "Kids' flyer: fun examples and exclamation points, written for children who'd use the makerspace.", "src": "Ms. Tran"}, {"h": "aud", "t": "Council letter: formal and focused on long-term costs, written for the people who decide the budget.", "src": "Ms. Tran"}, {"h": "aud", "t": "Newspaper column: written for readers of every age, from students to seniors.", "src": "Ms. Tran"}, {"h": "evB", "t": "Over ten years, the library would cost the town about $280,000 less to run than the park.", "src": "Ms. Tran's council letter"}, {"h": "tricks", "t": "Hyperbole: “Kids are bored out of their minds 24/7!” — exaggerates to stir up feelings.", "src": "Derek's post"}, {"h": "tricks", "t": "Stereotype: “Libraries are just for quiet bookworms” — unfair to everyone who uses the library.", "src": "Derek's post"}, {"h": "tricks", "t": "Stereotype: “Skaters are troublemakers” — unfair to every skater because of a few.", "src": "Mrs. Whitaker's letter"}, {"h": "tricks", "t": "Anecdote: one boy's broken wrist — but Millbrook had only 4 minor injuries in 3 years.", "src": "Mrs. Whitaker's letter"}, {"h": "evA", "t": "Riverbend has no covered picnic area where families can gather outdoors.", "src": "Derek's post"}, {"h": "evB", "t": "Older residents who can't skate or garden still use the library every week.", "src": "Mrs. Whitaker's letter"}, {"h": "counter", "t": "Park's rebuttal on cost: a $10,000 yearly donation plus volunteers would cut the town's share to about $11,000 a year.", "src": "Park speech"}, {"h": "counter", "t": "Park's rebuttal on older residents: waist-high garden beds and shaded benches would serve them too.", "src": "Park speech"}, {"h": "counter", "t": "Park's rebuttal on safety: only 4 minor injuries in 3 years at Millbrook, and helmets would be required.", "src": "Park speech"}, {"h": "counter", "t": "Library's rebuttal on the closure: a temporary reading room at the community center would stay open.", "src": "Maya Hernandez · Ms. Tran"}, {"h": "tricks", "t": "Weak rebuttal: “Those people probably haven't been outside in years” attacks people, not their point.", "src": "Park speech"}, {"h": "evA", "t": "The library can apply for state repair grants every year; the park has no other way to be built.", "src": "Park speech"}];
+  const notebook = () => nbView(NB, "🗂️ Debate notebook — your town hall packet in progress");
+  const choiceSet = (box, { q, items, onPick }) => {
+    box.innerHTML = `<div class="q">${q}</div><div class="opts">${items.map((x, i) => `<button class="opt" data-i="${i}">${x}</button>`).join("")}</div><div id="fbk"></div>`;
+    box.querySelectorAll(".opt").forEach(b => b.onclick = () => { const r = onPick(+b.dataset.i); if (r) { b.classList.add("wrong"); box.querySelector("#fbk").innerHTML = `<div class="coach">🧭 ${r}</div>`; talk(r); } });
+  };
+  function pickPair(S, { q1, q2, left, right, match, onDone }){
+    let a = null, b = null;
+    const draw = (msg) => {
+      S.innerHTML = `<div class="two"><div><div class="q">${q1}</div><div class="choicegrid">${left.map((x, i) => `<button class="opt" data-a="${i}" style="${a === i ? "border-color:#2E3138;background:#ECEDF0" : ""}">${x}</button>`).join("")}</div></div>
+        <div><div class="q">${q2}</div><div class="choicegrid">${right.map((x, i) => `<button class="opt" data-b="${i}" style="${b === i ? "border-color:#2E3138;background:#ECEDF0" : ""}">${x}</button>`).join("")}</div></div></div>
+        ${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}<div class="row"><button class="btn go" id="chk" ${a === null || b === null ? "disabled" : ""}>✓ That's my pair</button></div>`;
+      S.querySelectorAll("[data-a]").forEach(x => x.onclick = () => { a = +x.dataset.a; draw(); });
+      S.querySelectorAll("[data-b]").forEach(x => x.onclick = () => { b = +x.dataset.b; draw(); });
+      $("chk").onclick = () => { if (match[a] !== b) { const m = "That rebuttal answers a different point. A rebuttal has to answer the exact counterargument you chose."; talk(m); return draw(m); } onDone(a, b); };
+    };
+    draw();
+  }
+  const BRIEF = { A: {}, B: {} };
+  const SIDES = {
+    A: { name: "Riverside Park", icon: "🌳",
+      claims: ["Riverbend should use its $400,000 to build Riverside Park: a skate park, a community garden, and a covered pavilion.", "Riverbend should use its $400,000 to renovate the library and add a makerspace.", "In the town survey, 54% of teens chose Riverside Park."], claimOk: 0,
+      reasons: ["In the town survey, 54% of teens chose Riverside Park.", "Kids in Riverbend are bored out of their minds 24/7.", "Riverbend has no skate park, garden, or covered picnic area, and the nearest skate park is 40 minutes away.", "Libraries are just for quiet bookworms who never go outside.", "Riverbend was founded along the river in 1887."], good: [0, 2],
+      why: { 1: "That's hyperbole. It can't be proof. Which reasons use real evidence?", 3: "That's a stereotype, and the council said no tricks. Which reasons are fair?", 4: "True, but not relevant. Which reasons connect to the claim?" },
+      counters: ["The park would cost about $25,000 a year to maintain.", "Older residents can't use a skate park.", "Skate parks are too dangerous for children."],
+      rebuttals: ["Millbrook's park had only 4 minor injuries in 3 years, and helmets would be required.", "A $10,000 yearly donation and volunteers would cut the town's share to about $11,000.", "Waist-high garden beds and shaded benches would serve older residents, too."], match: [1, 2, 0],
+      close: "Riverside Park would give every generation a place to gather outdoors. Please vote for Riverside Park." },
+    B: { name: "The Library", icon: "📚",
+      claims: ["In the last three heavy rains, the library's roof leaked.", "Riverbend should use its $400,000 to renovate the library and add a makerspace.", "Riverbend should use its $400,000 to build Riverside Park."], claimOk: 1,
+      reasons: ["Skaters are troublemakers who leave trash everywhere.", "Last year, more than 9,000 people visited the library, including hundreds of students after school.", "My neighbor's grandson broke his wrist at a skate park.", "Over ten years, the library would cost the town about $280,000 less to run than the park.", "My favorite author wrote her first story in a library."], good: [1, 3],
+      why: { 0: "That's a stereotype, and the council said no tricks. Which reasons are fair?", 2: "That's one anecdote. Which reasons use evidence that covers more than one person?", 4: "A nice story, but not relevant. Which reasons connect to the claim?" },
+      counters: ["The library would close for six months during the renovation.", "More teens chose the park in the town survey."],
+      rebuttals: ["The library serves every age: students, parents with toddlers, and older residents every week.", "A temporary reading room at the community center would stay open the whole time."], match: [1, 0],
+      close: "A renovated library would serve every generation for years to come. Please vote for the library." },
+  };
+  const briefHTML = (k) => { const s = SIDES[k], b = BRIEF[k]; return `<div class="brief"><div class="briefhead">${s.icon} ${s.name}</div>
+    <div class="bp"><span class="bl">CLAIM</span>${b.claim || "…"}</div>
+    <div class="bp"><span class="bl">REASON 1</span>${b.r1 || "…"}</div>
+    <div class="bp"><span class="bl">REASON 2</span>${b.r2 || "…"}</div>
+    <div class="bp"><span class="bl">COUNTERARGUMENT</span>${b.counter || "…"}</div>
+    <div class="bp"><span class="bl">REBUTTAL</span>${b.rebuttal || "…"}</div>
+    <div class="bp"><span class="bl">CONCLUSION</span>${b.claim ? s.close : "…"}</div></div>`; };
+  let CHOICE = null, TEXT = "";
+
+  const JOBS = ["recap", "format", "model", "ava", "aClaim", "aReasons", "aPair", "bClaim", "bReasons", "bPair", "both", "decide", "write", "done"];
+  let j = 0;
+  const steps = () => { window.__setJob && window.__setJob(JOBS[j]); if (j === JOBS.length - 1 && !window.__doneSent) { window.__doneSent = 1; setTimeout(() => { window.rvPost && window.rvPost({ type: "nb", nb: NB }); window.rvPost && window.rvPost({ type: "done" }); window.rvPost && window.rvPost({ type: "gallery", rec: (NB.filter(x => x.h === "rec").pop() || {}).t || "" }); }, 0); } $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = () => { j++; render(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const head = (t, s) => `<div class="box" style="margin-bottom:12px"><h3>${t}</h3><div style="font-weight:700;line-height:1.6">${s}</div></div>`;
+  const goBtn = (t) => `<div class="row"><button class="btn go" id="go">${t}</button></div>`;
+  const buildClaim = (S, k) => {
+    const s = SIDES[k];
+    talkSeq([`Let's build the ${s.name} brief.`, "Start with the claim. Choose the one that states exactly what this side wants."]);
+    S.innerHTML = `<div class="two"><div>${briefHTML(k)}</div><div id="qs"></div></div>`;
+    choiceSet($("qs"), { q: `What is the claim for ${s.name}?`, items: s.claims, onPick: (i) => {
+      if (i !== s.claimOk) return s.claims[i].includes("%") || s.claims[i].includes("leaked") ? "That's a piece of evidence, not the claim. What does this side WANT the town to do?" : "That's the OTHER side's claim. Which one states what this side wants?";
+      BRIEF[k].claim = s.claims[i]; talk("That's the claim."); next(); } });
+  };
+  const buildReasons = (S, k) => {
+    const s = SIDES[k];
+    talkSeq(["Now the two strongest reasons.", "Remember the council's rule: fair evidence only. No tricks."]);
+    S.innerHTML = `<div class="two"><div>${briefHTML(k)}</div><div id="qs"></div></div>`;
+    pickAll($("qs"), { q: `Choose the TWO strongest, fairest reasons for ${s.name}.`, opts: s.reasons, right: s.good, exact: 2,
+      hintExtra: (i) => s.why[i] || "", hintMiss: () => "", fb: "Both reasons use real evidence that connects to the claim, with no tricks.",
+      onDone: () => { BRIEF[k].r1 = s.reasons[s.good[0]]; BRIEF[k].r2 = s.reasons[s.good[1]]; next(); } });
+  };
+  const buildPair = (S, k) => {
+    const s = SIDES[k];
+    talkSeq(["Last part of this brief: a counterargument and its rebuttal.", "Pick one point the other side makes, then the rebuttal that answers it."]);
+    pickPair(S, { q1: "Which counterargument will this brief answer?", q2: "Which rebuttal answers it?", left: s.counters, right: s.rebuttals, match: s.match,
+      onDone: (a, b) => { BRIEF[k].counter = s.counters[a]; BRIEF[k].rebuttal = s.rebuttals[b]; talk(`The ${s.name} brief is complete.`); next(); } });
+  };
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "recap") {
+      talkSeq(["This is it. The town hall is tonight.", "Your notebook is full except for one heading: My Recommendation."]);
+      S.innerHTML = notebook() + goBtn("Next");
+      $("go").onclick = next; return;
+    }
+    if (job === "format") {
+      talkSeq(["The town council requires every argument in the same format, called a brief.", "And as the debate organizer, you have one rule: build BOTH briefs as strong and fair as you can, no matter which side you prefer."]);
+      S.innerHTML = `<div class="box"><h3>🏛️ The council's format: an argument brief</h3><div style="font-weight:700;line-height:1.9">① <b>Claim</b> — what this side wants<br>② <b>Reason 1</b> — with evidence<br>③ <b>Reason 2</b> — with evidence<br>④ <b>Counterargument</b> — the other side's best point<br>⑤ <b>Rebuttal</b> — the answer, with evidence<br>⑥ <b>Conclusion</b> — what voters should do</div></div><div class="remind">⚖️ <b>The organizer's rule:</b> equal effort for both sides. No hyperbole, no stereotypes, no anecdotes as proof.</div>` + goBtn("Show me an example");
+      $("go").onclick = next; return;
+    }
+    if (job === "model") {
+      talkSeq(["Here's the brief I helped write for last year's uniform debate.", "Each part is a different color."]);
+      S.innerHTML = `<div class="report"><div style="font-size:13px;font-weight:800;color:#5C5F68">ARGUMENT BRIEF · FOR SCHOOL UNIFORMS · Riverbend School Board</div>
+        <div style="font-weight:700;line-height:1.85;margin-top:6px"><mark class="m1">Riverbend Elementary should require school uniforms.</mark> <mark class="m2">Last year, 14 students reported being teased about their clothes, and a full uniform set costs only about $60 a year.</mark> <mark class="m3">Some families say even $60 is too much.</mark> <mark class="m4">The PTA will provide uniforms at no cost to any family that needs help.</mark> <mark class="m5">The board should vote yes on uniforms.</mark></div></div>
+        <div class="legend"><span class="m1">① claim</span><span class="m2">②③ reasons + evidence</span><span class="m3">④ counterargument</span><span class="m4">⑤ rebuttal</span><span class="m5">⑥ conclusion</span></div>` + goBtn("Got it");
+      $("go").onclick = next; return;
+    }
+    if (job === "ava") {
+      talkSeq(["Ava Kim, another Youth Council member, started the library brief.", "It has some big problems. Find every one."]);
+      S.innerHTML = `<div class="check" style="margin-top:0"><div style="font-weight:800">📝 Ava's draft of the library brief:</div><div style="font-weight:700;font-size:17px;line-height:1.6;margin-top:6px">"Riverbend should renovate the library. My neighbor's grandson broke his wrist at a skate park, so parks aren't safe. Also, skaters are troublemakers. Vote for the library!"</div></div><div id="qs"></div>`;
+      pickAll($("qs"), { q: "What's wrong with Ava's draft? Pick every problem.",
+        opts: ["It uses one anecdote as its main evidence", "It uses a stereotype about skaters", "It never answers a counterargument", "It doesn't state a claim", "Its reasons are about the park, not about why the library is a good choice"], right: [0, 1, 2, 4],
+        hintExtra: () => "Reread her first sentence. Does she say what she wants?", hintMiss: (i) => ["How many people does her main evidence come from?", "Look at what she says about ALL skaters.", "Does she answer anything the park side says?", "", "Does she give any reason the LIBRARY is a good choice?"][i],
+        fb: "Ava does state a claim, but her only evidence is one anecdote and one stereotype. Both attack the park instead of showing why the library is the right choice, and she never answers a counterargument. That's not the council's format.", onDone: next });
+      return;
+    }
+    if (job === "aClaim") return buildClaim(S, "A");
+    if (job === "aReasons") return buildReasons(S, "A");
+    if (job === "aPair") return buildPair(S, "A");
+    if (job === "bClaim") return buildClaim(S, "B");
+    if (job === "bReasons") return buildReasons(S, "B");
+    if (job === "bPair") return buildPair(S, "B");
+    if (job === "both") {
+      talkSeq(["Here are both briefs, side by side.", "Equal effort, real evidence, no tricks. That's what fair looks like."]);
+      S.innerHTML = `<div class="two">${briefHTML("A")}${briefHTML("B")}</div>` + goBtn("Now, my recommendation");
+      $("go").onclick = next; return;
+    }
+    if (job === "decide") {
+      talkSeq(["Your job as organizer is done. Now the council wants YOUR view.", "There's no wrong choice here, as long as you can back it up."]);
+      S.innerHTML = `<div class="box"><div id="qs"></div></div>`;
+      choiceSet($("qs"), { q: "Which project do you recommend?", items: ["🌳 Riverside Park", "📚 The library renovation"], onPick: (i) => { CHOICE = i === 0 ? "A" : "B"; talk(`${SIDES[CHOICE].name}. Now explain why.`); next(); } });
+      return;
+    }
+    if (job === "write") {
+      let frames = true; const s = SIDES[CHOICE], o = SIDES[CHOICE === "A" ? "B" : "A"];
+      talkSeq(["Write two or three sentences.", "Give your choice, your best reason with evidence, and an answer to the other side."]);
+      const draw = (msg) => {
+        S.innerHTML = `<div class="two"><div class="box"><h3>🧰 Your building blocks</h3><div style="font-weight:700;line-height:1.7">① <b>Choice:</b> ${s.name}<br>② <b>Evidence:</b> ${BRIEF[CHOICE].r1} · ${BRIEF[CHOICE].r2}<br>③ <b>The other side says:</b> ${BRIEF[CHOICE === "A" ? "B" : "A"].r1}<br>④ <b>Your answer:</b> ${BRIEF[CHOICE].rebuttal}</div></div>
+          <div class="box"><h3>✍️ My Recommendation</h3>${frames ? `<div class="remind" style="margin-top:0">Sentence starters: <b>I recommend ___ because ___.</b> · <b>According to ___, ___.</b> · <b>Supporters of ___ point out ___, but ___.</b></div>` : ""}
+          <textarea id="tx" rows="6" style="width:100%;box-sizing:border-box;margin-top:8px;font-family:inherit;font-size:17px;font-weight:600;border:3px solid #C7BEA9;border-radius:12px;padding:10px;background:#fff;color:#24262B">${TEXT}</textarea>
+          <div class="row" style="justify-content:space-between"><button class="btn ghost" id="fr">${frames ? "✍️ Write it my way (hide starters)" : "💡 Show sentence starters"}</button><button class="btn go" id="sub">🏛️ Add to the packet</button></div>${msg ? `<div class="coach">🧭 ${msg}</div>` : ""}</div></div>`;
+        $("fr").onclick = () => { TEXT = $("tx").value; frames = !frames; draw(); };
+        $("sub").onclick = () => {
+          const t = ($("tx").value || "").trim(); TEXT = t;
+          const sentences = t.split(/[.!?]+/).filter(x => x.trim().split(/\s+/).length >= 3).length;
+          const named = CHOICE === "A" ? /\b(park|riverside)\b/i.test(t) : /\blibrary\b/i.test(t);
+          const miss = !named ? `Name your choice: say ${CHOICE === "A" ? "Riverside Park" : "the library"}.` : !/\d/.test(t) ? "Use at least one number from your evidence." : !/\b(because|according to)\b/i.test(t) ? "Give a reason: try \"because\" or \"according to.\"" : sentences < 2 ? "Write at least two sentences." : /\b(troublemakers?|bookworms?|24\/7|nothing to do)\b/i.test(t) ? "That sounds like one of the tricks you spotted. Use fair evidence instead." : "";
+          if (miss) { talk(miss); return draw(miss); }
+          next();
+        };
+      };
+      draw(); return;
+    }
+    NB.push({ h: "rec", t: TEXT, src: "your recommendation" });
+    talkSeq(["That's a real town hall packet — fair to both sides, and honest about the tricks.", "Tonight, every voter in Riverbend will read both briefs and your recommendation. It's saved to your Gallery."]);
+    S.innerHTML = `<div class="book"><div class="bookcover"><div style="font-size:13px;letter-spacing:2px;font-weight:800;color:#FFE08A">RIVERBEND TOWN HALL · MARCH 12</div><div style="font-family:'Baloo 2';font-weight:800;font-size:32px;line-height:1.05;color:#FFFDF6">The Town Hall Packet</div><div style="font-weight:800;color:#FBE0E3">Riverside Park or the library renovation? · Prepared by the Riverbend Youth Council</div></div>
+      <div class="bookpage"><h4>🗳️ The question</h4><div style="font-weight:700">Should Riverbend spend its $400,000 on Riverside Park or on a library renovation?</div>
+      <h4>⚖️ The two arguments</h4><div class="two">${briefHTML("A")}${briefHTML("B")}</div>
+      <h4>🎭 A note to voters</h4><div style="font-weight:700">Both sides used some tricks this month: hyperbole, stereotypes, and anecdotes. This packet includes only fair evidence.</div>
+      <h4>✅ The organizer's recommendation</h4><div style="font-weight:700;font-size:17px;line-height:1.7">${TEXT.replace(/</g, "&lt;")}</div></div></div>
+      <div class="row"><span style="display:inline-block;background:#2FB673;color:#fff;border-radius:999px;padding:8px 16px;font-weight:800">✓ Town hall packet saved to your Gallery</span></div>`;
+  }
+  talk("Heading to the Riverbend Youth Council…");
+  setTimeout(render, 900);
+})();
+</script>
+<script>
+/* __bannerfix__ inside the app, a page is shown at its full height, so a centered banner could land far from the question: put it next to the question and scroll there */
+(function(){
+  if (window.parent === window) return;
+  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes && m.addedNodes.forEach(function(n){
+    if (n.nodeType !== 1 || !n.classList || !n.classList.contains("whyban")) return;
+    var qs = document.querySelectorAll("#qs, .q"); var a = qs.length ? qs[qs.length - 1] : null;
+    var y = a ? Math.max(0, a.getBoundingClientRect().top + window.scrollY - 20) : 0;
+    n.style.alignItems = "flex-start"; n.style.position = "absolute"; n.style.minHeight = document.documentElement.scrollHeight + "px";
+    var card = n.querySelector(".card"); if (card) card.style.marginTop = y + "px";
+    try { parent.postMessage({ type: "scrollY", y: y }, "*"); } catch (e) {}
+  }); }); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+})();
+</script></body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Backyard Fort — The Lumber Pile</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#EAF7E8; --bg2:#FFF6E0; --card:#FFFFFF; --ink:#23301C; --sub:#5B6B4E; --accent:#2E7D32;
+  --neb:#6832F6; --mint:#2FB673; --ok:#1D7A4C; --no:#B3281F; --star:#FFD93D; --soft:#EEF6E9; --wood:#C98D55; --woodDk:#9A6537;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ color-scheme:dark; --bg:#14241A; --bg2:#2A2416; --card:#FCFFFA; } }
+:root[data-theme="dark"]{ color-scheme:dark; --bg:#14241A; --bg2:#2A2416; --card:#FCFFFA; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+*{ box-sizing:border-box; }
+body{ margin:0; min-height:100%; background:linear-gradient(180deg,var(--bg),var(--bg2)); color:var(--ink); font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:920px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:var(--accent); line-height:1.05; }
+.sub{ font-weight:800; color:var(--sub); margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.steps{ display:flex; gap:6px; margin:8px 0 12px; }
+.dot{ width:18px; height:18px; border-radius:50%; background:#D3E3CC; } .dot.now{ background:var(--star); outline:3px solid var(--accent); } .dot.done{ background:var(--mint); }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.bubble{ position:relative; flex:1; background:var(--card); border-radius:20px; padding:14px 16px; font-weight:800; font-size:19px; line-height:1.45; box-shadow:0 4px 14px rgba(40,70,30,.14); }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--card); transform:rotate(45deg); }
+.speak{ border:none; background:var(--soft); color:#2E5E22; border-radius:999px; padding:6px 12px; font-family:inherit; font-weight:800; font-size:14px; cursor:pointer; margin-top:8px; }
+.panel{ background:var(--card); border-radius:22px; padding:16px; box-shadow:0 4px 14px rgba(40,70,30,.12); }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:17px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--soft); color:#2E5E22; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.fb{ font-weight:800; font-size:17px; min-height:24px; margin-top:10px; text-align:center; } .fb.ok{ color:var(--ok); } .fb.no{ color:var(--no); }
+.center{ text-align:center; }
+.q{ font-weight:800; font-size:20px; text-align:center; margin-top:14px; }
+.forts{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+.fort{ border:3px solid #D3E3CC; background:#FCFFFA; border-radius:18px; padding:14px 10px; cursor:pointer; font-family:inherit; font-weight:800; font-size:17px; color:var(--ink); text-align:center; }
+.fort.on{ border-color:var(--neb); background:#EEE7FF; } .fort:focus-visible{ outline:4px solid var(--neb); }
+.fort .em{ font-size:44px; display:block; }
+.sw{ width:30px; height:30px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 2px #D3E3CC; cursor:pointer; }
+.sw.on{ box-shadow:0 0 0 3px var(--neb); }
+.bench{ background:#FCFFFA; border:3px solid #D3E3CC; border-radius:18px; padding:12px; overflow-x:auto; }
+.bench svg{ display:block; min-width:640px; width:100%; height:auto; touch-action:none; }
+.choice{ border:3px solid #D3E3CC; background:#FCFFFA; border-radius:16px; padding:10px 18px; font-family:'Baloo 2','Nunito',sans-serif; font-size:22px; font-weight:800; color:var(--ink); cursor:pointer; }
+.choice:focus-visible{ outline:4px solid var(--neb); outline-offset:2px; }
+.choice.right{ border-color:var(--ok); background:#DDF6E8; } .choice.wrong{ border-color:var(--no); background:#FDE4E1; }
+.cards{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+.card{ border:3px solid #D3E3CC; background:#FCFFFA; border-radius:14px; padding:8px 12px; cursor:pointer; font-family:inherit; font-weight:800; color:var(--ink); text-align:center; min-width:110px; }
+.card .em{ font-size:30px; display:block; }
+.card.sel{ outline:4px solid var(--neb); transform:translateY(-4px); } .card.wrong{ border-color:var(--no); background:#FDE4E1; }
+.card:focus-visible{ outline:4px solid var(--neb); }
+.bins{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; } @media (max-width:640px){ .bins{ grid-template-columns:1fr; } }
+.bin{ border-radius:16px; padding:10px; min-height:140px; border:3px dashed #A8C49B; cursor:pointer; background:#F6FBF3; }
+.bin h3{ margin:0 0 6px; font-size:16px; font-weight:800; text-align:center; }
+.bin .inside{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+.bin:focus-visible{ outline:4px solid var(--neb); }
+.eq{ display:inline-block; font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:28px; background:#FCFFFA; border:3px solid #D3E3CC; border-radius:16px; padding:6px 16px; margin-top:12px; }
+.eq .g{ color:var(--ok); }
+.numpad{ display:inline-grid; grid-template-columns:repeat(3,64px); gap:8px; }
+.key{ height:56px; border:none; border-radius:16px; background:var(--soft); font-family:'Baloo 2'; font-size:28px; font-weight:800; cursor:pointer; color:var(--ink); box-shadow:0 3px 0 rgba(40,70,30,.2); }
+.key:focus-visible{ outline:4px solid var(--neb); }
+.screen{ font-family:'Baloo 2'; font-size:42px; font-weight:800; width:180px; height:66px; border-radius:16px; background:#FCFFFA; border:3px solid #D3E3CC; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; color:var(--accent); letter-spacing:3px; }
+.work{ display:grid; grid-template-columns:1fr auto; gap:18px; align-items:start; } @media (max-width:700px){ .work{ grid-template-columns:1fr; } }
+.help-card{ position:fixed; inset:0; background:rgba(20,40,15,.5); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--card); border-radius:22px; padding:18px; max-width:560px; width:100%; }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>🪵 The Lumber Pile</h1><div class="sub" id="subt">The Backyard Fort · your first job</div></div>
+    <button class="btn ghost help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="70" height="84" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M14 82 Q12 56 35 54 Q58 56 56 82 Z" fill="#F2A541"/><path d="M22 60 h26 v22 h-26z" fill="#4A6FA5"/><rect x="29" y="46" width="12" height="10" fill="#E0AC7E"/>
+      <circle cx="35" cy="36" r="16" fill="#E0AC7E"/><path d="M17 30 Q18 10 35 10 Q52 10 53 30 L53 26 Q35 20 17 26 Z" fill="#FFD93D" stroke="#D4A400" stroke-width="1.5"/><rect x="14" y="27" width="42" height="5" rx="2.5" fill="#FFD93D" stroke="#D4A400" stroke-width="1.2"/>
+      <circle cx="29" cy="38" r="2.4" fill="#23301C"/><circle cx="41" cy="38" r="2.4" fill="#23301C"/><path d="M29 44 Q35 49 41 44" stroke="#7A3E2A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--accent)">Measuring like a builder</div>
+    <p style="font-weight:800;font-size:18px;line-height:1.55;margin:8px 0">📏 Line the end of the board up with the <b>0</b> on the ruler. Then read the number at the other end.<br>🧰 Small things: <b>ruler</b> (inches). Bigger things: <b>yardstick</b>. Really long things: <b>measuring tape</b> (feet).<br>📎 Bigger units → you need <b>fewer</b> of them. Smaller units → you need <b>more</b>.<br>📐 12 inches = 1 foot. 3 feet = 1 yard.</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it!</button></div>
+  </div></div>
+</main>
+
+<script>try{var __h=location.hash.slice(1);window.FORTDATA=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.FORTDATA={};}</script><script>
+(function(){
+  var css = document.createElement("style"); css.textContent = ".okbanner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,30,40,.3);z-index:30}.okbanner .card{background:#127A4A;color:#fff;border-radius:24px;padding:22px 36px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25);animation:okpop .25s ease-out;min-width:260px;font-family:Nunito,system-ui,sans-serif}.okbanner .t{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:40px;line-height:1}.okbanner .s{font-weight:800;font-size:19px;max-width:520px;line-height:1.4;margin:8px auto 0;opacity:.95}.okbanner .b2{height:8px;background:rgba(255,255,255,.3);border-radius:99px;margin-top:12px;overflow:hidden}.okbanner .b2 i{display:block;height:100%;width:0;background:#7CFBB2;animation:okfill linear forwards}@keyframes okpop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}@keyframes okfill{to{width:100%}}@media (prefers-reduced-motion: reduce){.okbanner .card{animation:none}.okbanner .b2 i{animation:none;width:100%}}.talk > svg{flex:none;background:#FFFFFF;border:2px solid #D7DCF5;border-radius:18px;padding:3px}"; (document.head || document.documentElement).appendChild(css);
+  window.pause = function(ms, cb, big){ var sy = document.getElementById("say"); var said = (sy && sy.textContent || "").trim(); var msg = said && !/…$/.test(said) ? said : (big ? "Next step coming up…" : "Nice work — moving on…"); var t = Math.max(ms, Math.min(6000, 1400 + msg.length * 38)); var el = document.createElement("div"); el.className = "okbanner"; el.innerHTML = '<div class="card"><div class="t">' + (big ? "✓ Step complete!" : "✓ Correct!") + '</div><div class="s">' + msg + '</div><div class="b2"><i style="animation-duration:' + (t - 150) + 'ms"></i></div></div>'; document.body.appendChild(el); setTimeout(function(){ el.remove(); window.__lastBanner = Date.now(); cb(); }, t); };
+})();
+</script>
+<script>
+(function(){
+  var D = window.FORTDATA || {};
+  var FORTS = { tree: ["Treehouse", "🌳"], castle: ["Castle fort", "🏰"], rocket: ["Rocket fort", "🚀"], cabin: ["Log cabin", "🛖"] };
+  var FLAGS = ["#E53935", "#1E88E5", "#8E24AA", "#FB8C00", "#43A047"];
+  var f = FORTS[D.fort] || FORTS.castle;
+  window.fortTheme = { kind: f[0], em: f[1], flag: FLAGS[D.flag != null ? D.flag : 2], door: "#1E88E5", name: "Fort Awesome" };
+  window.fortPost = function(m){ try { m.__fort = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var miss = 0, seen = new WeakMap();
+  function check(el){
+    if (!el || !el.classList || !el.classList.contains("fb")) return;
+    var st = el.classList.contains("ok") ? "ok" : el.classList.contains("no") ? "no" : "", txt = (el.textContent || "").trim(), sig = st + "|" + txt;
+    if (!st || !txt || seen.get(el) === sig) return; seen.set(el, sig);
+    if (st === "no") miss++; else { window.fortPost({ type: "log", job: window.__job || "", ok: miss === 0 }); miss = 0; }
+  }
+  function start(){
+    if (D.fort) document.querySelectorAll(".sub").forEach(function(e){ e.textContent = e.textContent.replace("your castle fort 🏰", "your " + window.fortTheme.kind.toLowerCase() + " " + window.fortTheme.em); });
+    new MutationObserver(function(ms){ ms.forEach(function(m){
+      if (m.type === "attributes") check(m.target);
+      else if (m.type === "characterData") check(m.target.parentElement);
+      m.addedNodes && m.addedNodes.forEach(function(n){ if (n.nodeType === 1) { check(n); n.querySelectorAll && n.querySelectorAll(".fb").forEach(check); } else check(n.parentElement); });
+    }); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"], characterData: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.fortPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {} };
+  $("speak").onclick = () => read(say);
+  const HELP = "Line the end of the board up with the 0 on the ruler. Then read the number at the other end. Small things: ruler, in inches. Bigger things: yardstick. Really long things: measuring tape, in feet. Bigger units means you need fewer of them. Smaller units means you need more. 12 inches is 1 foot. 3 feet is 1 yard.";
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+
+  const FORTS = { tree: ["Treehouse", "🌳"], castle: ["Castle fort", "🏰"], rocket: ["Rocket fort", "🚀"], cabin: ["Log cabin", "🛖"] };
+  const FLAGS = ["#E53935", "#1E88E5", "#8E24AA", "#FB8C00", "#43A047"];
+  const me = Object.assign({ fort: "tree", flag: 1, name: "" }, (window.FORTDATA && window.FORTDATA.fort) ? { fort: window.FORTDATA.fort, flag: window.FORTDATA.flag } : {});
+
+  function numpad(box, ans, hints, onRight, yay, unit){
+    let v = "", miss = 0;
+    const draw = () => {
+      box.innerHTML = `<div class="center"><div class="screen" aria-live="polite">${v || "&nbsp;"}${unit && v ? `<span style="font-size:22px;margin-left:6px">${unit}</span>` : ""}</div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="key" data-d="${d}">${d}</button>`).join("")}<button class="key" data-d="del" aria-label="erase">⌫</button><button class="key" data-d="0">0</button><button class="key" data-d="ok" style="background:#6832F6;color:#fff" aria-label="check">✓</button></div></div><div class="fb" id="fbA"></div>`;
+      box.querySelectorAll(".key").forEach(k => k.onclick = () => {
+        const d = k.dataset.d;
+        if (d === "del") { v = v.slice(0, -1); return draw(); }
+        if (d === "ok") { if (!v) return; if (+v === ans) { draw(); $("fbA").className = "fb ok"; $("fbA").textContent = "✓ " + ans + (unit ? " " + unit : "") + "!"; talk(yay); box.querySelectorAll(".key").forEach(x => x.disabled = true); return onRight(); } miss++; const wrongV = +v; v = ""; draw(); $("fbA").className = "fb no"; $("fbA").textContent = "Not quite — try again."; talk(typeof hints === "function" ? hints(wrongV, miss) : hints[Math.min(miss, hints.length) - 1]); return; }
+        if (v.length < 3) { v += d; draw(); }
+      });
+    };
+    draw();
+  }
+  function choose(box, opts, right, hint, onRight, yay){
+    box.innerHTML = `<div class="row">${opts.map(o => `<button class="choice" data-o="${o}">${o}</button>`).join("")}</div><div class="fb" id="fbP"></div>`;
+    box.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+      if (b.dataset.o === right) { b.classList.add("right"); $("fbP").className = "fb ok"; $("fbP").textContent = "✓ " + right; talk(yay); onRight(); }
+      else { b.classList.add("wrong"); $("fbP").className = "fb no"; $("fbP").textContent = "Try again."; talk(hint); }
+    });
+  }
+
+  /* ---------- ruler + a board you slide ---------- */
+  const PX = 40, X0 = 30; // 40px per inch, ruler starts at x=30
+  function rulerSVG(boardStart, boardLen, maxIn = 14, dragging){
+    let s = `<svg viewBox="0 0 ${X0 * 2 + maxIn * PX} 150" role="img" aria-label="ruler with a board starting at ${boardStart} inches">`;
+    // board
+    s += `<g id="board" style="cursor:grab"><rect x="${X0 + boardStart * PX}" y="14" width="${boardLen * PX}" height="40" rx="4" fill="#C98D55" stroke="#9A6537" stroke-width="3"/>`;
+    for (let k = 1; k < 4; k++) s += `<path d="M${X0 + boardStart * PX + 8} ${14 + k * 10} q ${boardLen * PX / 2} ${k % 2 ? 4 : -4} ${boardLen * PX - 16} 0" stroke="#9A6537" stroke-width="1.5" fill="none" opacity=".6"/>`;
+    s += `</g>`;
+    // ruler
+    s += `<rect x="${X0 - 14}" y="62" width="${maxIn * PX + 28}" height="60" rx="6" fill="#FFE27A" stroke="#C9A400" stroke-width="2"/>`;
+    for (let i = 0; i <= maxIn * 4; i++) {
+      const x = X0 + i * PX / 4, big = i % 4 === 0, mid = i % 2 === 0;
+      s += `<line x1="${x}" y1="62" x2="${x}" y2="${62 + (big ? 26 : mid ? 16 : 10)}" stroke="#5A4500" stroke-width="${big ? 2.5 : 1.3}"/>`;
+      if (big) s += `<text x="${x}" y="108" text-anchor="middle" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="18" fill="#3A2A00">${i / 4}</text>`;
+    }
+    s += `<text x="${X0 + maxIn * PX}" y="140" text-anchor="end" font-family="Nunito" font-weight="800" font-size="12" fill="#5B6B4E">inches</text>`;
+    return s + `</svg>`;
+  }
+  function measureJob({ len, start, intro, aligned, about }){
+    const ans = Math.round(len);
+    const S = $("stage"); let pos = start;
+    talk(intro);
+    const draw = () => {
+      S.innerHTML = `<div class="bench" id="bench">${rulerSVG(pos, len)}</div>
+        <div class="center" style="font-weight:800;margin-top:6px;color:${pos === 0 ? "var(--ok)" : "var(--sub)"}">${pos === 0 ? "Lined up at 0 ✓" : "✋ You can move the board! Drag it so its left end sits on the 0."}</div>
+        <div class="q">${about ? "ABOUT how long is the board? (to the nearest inch)" : "How long is the board?"}</div><div id="ans"></div>`;
+      numpad($("ans"), ans, (w, miss) => {
+        if (pos !== 0 && (w === Math.round(pos + len) || w === Math.ceil(pos + len))) return `Careful! The board starts at the ${pos}, not the 0 — so ${w} counts the empty part of the ruler too. Slide the board to 0 first.`;
+        if (about && w === ans + 1) return `The end is between ${ans} and ${ans + 1}. Is it closer to the ${ans}, or closer to the ${ans + 1}?`;
+        if (about) return miss < 2 ? "Slide it to 0. The end isn't on a line — which number is it closest to?" : `The end is just a little past the ${ans}. It's closest to ${ans}.`;
+        return miss < 2 ? "Line the left end up with 0, then read the number at the right end." : `Slide it to 0 — the right end lands on the ${len}.`;
+      }, () => aligned(), about ? `About ${ans} inches! It doesn't end right on a line, so we pick the closest number.` : `${len} inches! Line up at 0, read the other end — that's how builders do it.`, "in");
+      const svg = S.querySelector("svg"), board = svg.querySelector("#board");
+      const settle = () => { if (pos === 0) talk("Lined up at 0! Now read the number at the other end."); draw(); };
+      board.addEventListener("pointerdown", (e) => {
+        e.preventDefault(); const r = svg.getBoundingClientRect(), sc = svg.viewBox.baseVal.width / r.width, sx = e.clientX, p0 = pos;
+        const mv = (ev) => { pos = Math.max(0, Math.min(14 - len, Math.round(p0 + (ev.clientX - sx) * sc / PX))); svg.querySelector("#board rect").setAttribute("x", X0 + pos * PX); svg.querySelectorAll("#board path").forEach((pth, k) => pth.setAttribute("d", `M${X0 + pos * PX + 8} ${14 + (k + 1) * 10} q ${len * PX / 2} ${(k + 1) % 2 ? 4 : -4} ${len * PX - 16} 0`)); };
+        const up = () => { document.removeEventListener("pointermove", mv); document.removeEventListener("pointerup", up); settle(); };
+        document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up);
+      });
+      board.setAttribute("tabindex", "0"); board.setAttribute("role", "slider"); board.setAttribute("aria-label", "board — arrow keys slide it");
+      board.addEventListener("keydown", (e) => { const d = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0; if (!d) return; e.preventDefault(); pos = Math.max(0, Math.min(14 - len, pos + d)); settle(); const nb = S.querySelector("#board"); if (nb) nb.focus(); });
+    };
+    draw();
+  }
+
+  const JOBS = ["fort", "tools", "estimate", "clips", "measure1", "measure2", "measure3", "cut", "end"];
+  let j = 0;
+  const steps = () => { window.__job = JOBS[j]; $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = (ms = 2600) => { if (ms < 900 || (window.__lastBanner && Date.now() - window.__lastBanner < 500)) { j++; return setTimeout(render, ms < 900 ? ms : 0); } pause(ms, () => { j++; render(); }, true); };
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "fort") {
+      talk("Hi! I'm Sky, the builder. We're building a fort in the backyard — and it's YOUR fort. What kind should we build? Pick one, and pick a flag color.");
+      const draw = () => {
+        S.innerHTML = `<div class="forts">${Object.entries(FORTS).map(([k, [n, em]]) => `<button class="fort${me.fort === k ? " on" : ""}" data-k="${k}"><span class="em">${em}</span>${n}</button>`).join("")}</div>
+          <div class="row"><span style="font-weight:800">Flag color:</span>${FLAGS.map((c, i) => `<button class="sw${me.flag === i ? " on" : ""}" data-f="${i}" style="background:${c}" aria-label="flag color ${i + 1}"></button>`).join("")}
+            <svg width="50" height="50" viewBox="0 0 50 50" aria-hidden="true"><line x1="10" y1="5" x2="10" y2="48" stroke="#5B4A3A" stroke-width="3"/><path d="M11 6 L44 14 L11 24 Z" fill="${FLAGS[me.flag]}"/></svg></div>
+          <div class="row"><button class="btn go" id="ok">🔨 Let's build!</button></div>`;
+        S.querySelectorAll(".fort").forEach(b => b.onclick = () => { me.fort = b.dataset.k; draw(); });
+        S.querySelectorAll(".sw").forEach(b => b.onclick = () => { me.flag = +b.dataset.f; draw(); });
+        $("ok").onclick = () => { fortPost({ type: "fort", fort: me.fort, flag: me.flag }); $("subt").textContent = `The Backyard Fort · your ${FORTS[me.fort][0].toLowerCase()} ${FORTS[me.fort][1]}`; talk(`A ${FORTS[me.fort][0].toLowerCase()}! Before we build, we need to measure. A good builder measures twice and cuts once!`); next(2400); };
+      };
+      draw(); return;
+    }
+
+    if (job === "measure1") return measureJob({ len: 7, start: 3, intro: "Now a real ruler! Here's a board for the ladder. You can MOVE the board — drag it with your finger. Slide its left end to the 0, then read the other end.", aligned: () => next() });
+    if (job === "measure3") return measureJob({ len: 9.3, start: 3, about: true, intro: "This board is for the roof. Uh oh — when you line it up, the end doesn't land right on a line! Drag it to 0 and find the number it's CLOSEST to.", aligned: () => next() });
+    if (job === "measure2") return measureJob({ len: 11, start: 2, intro: "Another board — this one's for the window frame. Drag it to the 0 and measure it like a builder.", aligned: () => next() });
+
+    if (job === "tools") {
+      const C = [
+        { id: "nail", em: "🔩", label: "a nail", tool: "ruler" }, { id: "crayon", em: "🖍️", label: "a crayon", tool: "ruler" },
+        { id: "door", em: "🚪", label: "the fort door", tool: "yard" }, { id: "plank", em: "🪵", label: "a long plank", tool: "yard" },
+        { id: "yard", em: "🌳", label: "the whole backyard", tool: "tape" }, { id: "fence", em: "🧱", label: "the fence", tool: "tape" },
+      ];
+      const where = {}; let sel = null;
+      talk("Every job needs the right tool! Tap a thing to measure, then tap the best tool for it.");
+      const draw = (bad = []) => {
+        const card = (c) => `<button class="card${sel === c.id ? " sel" : ""}${bad.includes(c.id) ? " wrong" : ""}" data-id="${c.id}"><span class="em">${c.em}</span>${c.label}</button>`;
+        S.innerHTML = `<div class="cards">${C.filter(c => !where[c.id]).map(card).join("") || '<span style="font-weight:800;color:var(--sub)">All sorted!</span>'}</div>
+          <div class="bins">
+            <div class="bin" data-b="ruler" tabindex="0" role="button" aria-label="ruler"><h3>📏 Ruler<br><small>12 inches</small></h3><div class="inside">${C.filter(c => where[c.id] === "ruler").map(card).join("")}</div></div>
+            <div class="bin" data-b="yard" tabindex="0" role="button" aria-label="yardstick"><h3>📐 Yardstick<br><small>3 feet</small></h3><div class="inside">${C.filter(c => where[c.id] === "yard").map(card).join("")}</div></div>
+            <div class="bin" data-b="tape" tabindex="0" role="button" aria-label="measuring tape"><h3>🧰 Measuring tape<br><small>really long</small></h3><div class="inside">${C.filter(c => where[c.id] === "tape").map(card).join("")}</div></div>
+          </div>
+          <div class="row"><button class="btn go" id="chk" ${C.every(c => where[c.id]) ? "" : "disabled"}>Check</button></div><div class="fb" id="fb"></div>`;
+        S.querySelectorAll(".card").forEach(b => b.onclick = (e) => { e.stopPropagation(); const bin = b.closest(".bin"); if (sel && sel !== b.dataset.id && bin) { where[sel] = bin.dataset.b; sel = null; return draw(); } sel = sel === b.dataset.id ? null : b.dataset.id; draw(); });
+        S.querySelectorAll(".bin").forEach(b => { const put = () => { if (!sel) return; where[sel] = b.dataset.b; sel = null; draw(); }; b.onclick = put; b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); put(); } }; });
+        const chk = $("chk"); if (chk) chk.onclick = () => {
+          const wrong = C.filter(c => where[c.id] !== c.tool).map(c => c.id);
+          if (!wrong.length) { $("fb").className = "fb ok"; $("fb").textContent = "✓ Right tool for every job!"; talk("Perfect! Small things get the ruler, bigger things get the yardstick, and really long things get the measuring tape."); return next(); }
+          wrong.forEach(id => delete where[id]); draw(wrong);
+          $("fb").className = "fb no"; $("fb").textContent = "A few went back — try them again.";
+          talk("Think about size. Would a little ruler work for the whole backyard? Would you need a giant tape for a crayon?");
+        };
+      };
+      draw(); return;
+    }
+
+    if (job === "clips") {
+      let stage = 1, placed = 0;
+      const PLANK = 12; // inches
+      const go = () => {
+        const isClip = stage === 1, unitIn = isClip ? 2 : 6, need = PLANK / unitIn;
+        const unitSVG = (x) => isClip
+          ? `<g transform="translate(${x},70)"><rect x="2" y="0" width="${unitIn * PX - 4}" height="18" rx="9" fill="none" stroke="#5C6BC0" stroke-width="4"/><rect x="10" y="4" width="${unitIn * PX - 20}" height="10" rx="5" fill="none" stroke="#5C6BC0" stroke-width="3"/></g>`
+          : `<g transform="translate(${x},66)"><polygon points="0,13 18,0 ${unitIn * PX - 6},0 ${unitIn * PX - 6},26 18,26" fill="#FFD93D" stroke="#C9A400" stroke-width="2"/><rect x="${unitIn * PX - 12}" y="0" width="10" height="26" fill="#F48FB1"/><polygon points="0,13 8,7 8,19" fill="#3A2A00"/></g>`;
+        talk(isClip ? "No ruler yet — let's measure this plank with paper clips! Tap 'Add a paper clip' to lay them end to end until they cover the plank." : "Now measure the SAME plank with pencils instead. Add pencils end to end.");
+        const draw = (msg, cls) => {
+          const done = placed === need;
+          S.innerHTML = `<div class="bench"><svg viewBox="0 0 ${X0 * 2 + 14 * PX} 110" style="min-width:600px">
+              <rect x="${X0}" y="14" width="${PLANK * PX}" height="40" rx="4" fill="#C98D55" stroke="#9A6537" stroke-width="3"/>
+              ${Array.from({ length: placed }, (_, i) => unitSVG(X0 + i * unitIn * PX)).join("")}
+            </svg></div>
+            ${done ? "" : `<div class="row"><button class="btn go" id="add">${isClip ? "📎 Add a paper clip" : "✏️ Add a pencil"}</button></div>`}
+            ${done ? `<div class="q">How many ${isClip ? "paper clips" : "pencils"} long is the plank?</div><div id="ans"></div>` : ""}
+            <div class="fb ${cls || ""}" id="fb">${msg || ""}</div>`;
+          if (!done) $("add").onclick = () => { placed++; draw(placed === need ? "" : "", ""); if (placed === need) talk(`It's covered from end to end! How many ${isClip ? "paper clips" : "pencils"}?`); };
+          else numpad($("ans"), need, ["Count them, one by one.", `There are ${need}.`], () => {
+            if (isClip) { stage = 2; placed = 0; pause(2300, go); }
+            else {
+              $("ans").innerHTML = `<div class="center"><div class="eq">6 paper clips · 2 pencils</div></div><div class="q">Same plank — so why did it take FEWER pencils?</div><div id="why"></div>`;
+              choose($("why"), ["Pencils are longer, so you need fewer", "The plank got shorter", "Pencils are smaller"], "Pencils are longer, so you need fewer",
+                "The plank didn't change. What's different about a pencil and a paper clip?", () => next(), "Yes! Longer units means you need fewer of them. Shorter units — you need more.");
+            }
+          }, `${need} ${isClip ? "paper clips" : "pencils"}!`);
+        };
+        draw();
+      };
+      go(); return;
+    }
+
+    if (job === "cut") {
+      talk("This board is 50 inches long, but the fort wall only needs 34 inches. Sky will cut some off. How many inches do we cut? Watch the number line — jump back from 50 to 34.");
+      const nl = (hops) => {
+        const W = 620, a = 30, b = 55, x = (v) => 20 + (v - a) * (W - 40) / (b - a);
+        let s = `<svg viewBox="0 0 ${W} 150" style="min-width:560px"><line x1="20" y1="80" x2="${W - 20}" y2="80" stroke="#23301C" stroke-width="3"/>`;
+        for (let v = a; v <= b; v++) { const big = v % 5 === 0; s += `<line x1="${x(v)}" y1="${big ? 70 : 74}" x2="${x(v)}" y2="${big ? 90 : 86}" stroke="#23301C" stroke-width="${big ? 2.5 : 1.3}"/>`; if (big) s += `<text x="${x(v)}" y="112" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="16" fill="#23301C">${v}</text>`; }
+        s += `<circle cx="${x(50)}" cy="80" r="8" fill="#C98D55"/><text x="${x(50)}" y="140" text-anchor="middle" font-weight="800" font-size="13" fill="#9A6537">start</text>`;
+        s += `<circle cx="${x(34)}" cy="80" r="8" fill="#2E7D32"/><text x="${x(34)}" y="112" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="16" fill="#2E7D32">34</text><text x="${x(34)}" y="140" text-anchor="middle" font-weight="800" font-size="13" fill="#2E7D32">need</text>`;
+        let cur = 50; hops.forEach(h => { const nx = cur - h; s += `<path d="M${x(cur)} 76 Q ${(x(cur) + x(nx)) / 2} ${30} ${x(nx)} 76" stroke="#6832F6" stroke-width="3" fill="none"/><text x="${(x(cur) + x(nx)) / 2}" y="32" text-anchor="middle" font-weight="800" font-size="14" fill="#6832F6">−${h}</text>`; cur = nx; });
+        return s + `</svg>`;
+      };
+      const hops = []; let cur = 50;
+      const draw = (msg, cls) => {
+        const done = cur === 34;
+        S.innerHTML = `<div class="bench">${nl(hops)}</div>
+          ${done ? "" : `<div class="row"><span style="font-weight:800">Jump back:</span><button class="btn ghost" data-h="10" ${cur < 34 ? "disabled" : ""}>−10</button><button class="btn ghost" data-h="5" ${cur < 34 ? "disabled" : ""}>−5</button><button class="btn ghost" data-h="1" ${cur < 34 ? "disabled" : ""}>−1</button><button class="btn ${cur < 34 ? "go" : "ghost"}" id="undo">↩ Undo</button></div>`}
+          <div class="center"><div class="eq">50 − <span class="g">?</span> = 34</div></div>
+          ${done ? `<div class="q">How many inches did we cut off?</div><div id="ans"></div>` : ""}
+          <div class="fb ${cls || ""}" id="fb">${msg || ""}</div>`;
+        S.querySelectorAll("[data-h]").forEach(b => b.onclick = () => {
+          const h = +b.dataset.h; if (cur - h < 30) return draw("That would jump right off the number line!", "no");
+          hops.push(h); cur -= h;
+          if (cur === 34) { talk("You landed on 34! Add up your jumps — how much did we cut off?"); return draw(); }
+          if (cur < 34) { talk(`Whoa — you landed on ${cur}. That's past 34! Tap undo and try a smaller jump.`); return draw(`Oops — you're at ${cur}, past 34. Tap ↩ undo.`, "no"); }
+          draw(`You're at ${cur}.`, "");
+        });
+        const u = $("undo"); if (u) u.onclick = () => { if (hops.length) { cur += hops.pop(); draw(); } };
+        if (done) numpad($("ans"), 16, ["Add up the jumps you made.", "50 back to 34 is 16. Ten, then five, then one — 16."], () => { S.querySelector(".eq").innerHTML = `50 − <span class="g">16</span> = 34`; next(); }, "16 inches! Snip — now the board fits the wall.", "in");
+      };
+      draw(); return;
+    }
+
+    if (job === "estimate") {
+      const Q = [
+        { ask: "About how tall is the fort door?", em: "🚪", opts: ["5 inches", "5 feet", "5 yards"], right: "5 feet", hint: "5 inches is shorter than your hand. 5 yards is taller than a house! Which makes sense for a door?" },
+        { ask: "About how long is a nail?", em: "🔩", opts: ["2 inches", "2 feet", "2 yards"], right: "2 inches", hint: "2 feet is longer than your arm! A nail is tiny." },
+        { ask: "About how long is the whole backyard?", em: "🌳", opts: ["20 inches", "20 yards", "20 pencils"], right: "20 yards", hint: "20 inches is about the length of your arm. A backyard is MUCH bigger." },
+      ];
+      let qi = 0;
+      const one = () => {
+        if (qi >= Q.length) { talk("Great estimating! Now let's really measure some boards."); return next(); }
+        const q = Q[qi];
+        talk(q.ask + " Pick the one that makes sense.");
+        S.innerHTML = `<div class="center"><div style="font-size:70px">${q.em}</div><div class="q" style="margin-top:0">${q.ask}</div></div><div id="ask"></div>`;
+        choose($("ask"), q.opts, q.right, q.hint, () => { qi++; pause(1900, one); }, `About ${q.right} — that makes sense!`);
+      };
+      one(); return;
+    }
+
+    talk(`Every board measured, cut, and stacked. Your ${FORTS[me.fort][0].toLowerCase()} is ready to build — next, the floor!`);
+    S.innerHTML = `<div class="center" style="padding:20px"><div style="font-size:60px">🪵${FORTS[me.fort][1]}</div><div style="font-family:'Baloo 2';font-weight:800;font-size:32px;color:var(--accent)">Lumber Pile done!</div></div><div class="row"><button class="btn go" onclick="fortPost({type:'back'})">🏠 Back to the fort</button></div>`; fortPost({ type: "done" });
+  }
+
+  talk("Let's build a fort!");
+  setTimeout(render, 1500);
+})();
+</script>
+</body>
+</html>

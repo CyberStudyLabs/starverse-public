@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Museum Wing — Payday</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F6F0E4; --bg2:#F5F8FF; --card:#FFFFFF; --ink:#1E2340; --sub:#5A5F7A; --accent:#9A6B12;
+  --neb:#6832F6; --mint:#2FB673; --ok:#127A4A; --no:#B3281F; --star:#FFD93D; --soft:#F1E8D4; --lilac:#EEF0FF;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ color-scheme:dark; --bg:#1B1A24; --bg2:#141C33; --card:#FFFDF8; } }
+:root[data-theme="dark"]{ color-scheme:dark; --bg:#1B1A24; --bg2:#141C33; --card:#FFFDF8; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+*{ box-sizing:border-box; }
+body{ margin:0; min-height:100%; background:linear-gradient(180deg,var(--bg),var(--bg2)); color:var(--ink); font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:960px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:var(--accent); line-height:1.05; }
+.sub{ font-weight:800; color:var(--sub); margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.board{ background:#fff; border:2px solid #E5D8BC; border-radius:16px; padding:10px 12px; margin:8px 0 10px; }
+.board .lst{ display:flex; gap:6px; flex-wrap:wrap; }
+.board .st{ display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; color:var(--sub); background:var(--soft); }
+.board .st.done{ color:var(--ok); } .board .st.now{ background:var(--accent); color:#fff; }
+.board .what{ margin-top:8px; font-weight:700; font-size:15px; } .board .what b{ color:var(--accent); }
+.steps{ display:flex; gap:6px; margin:4px 0 12px; }
+.dot{ width:16px; height:16px; border-radius:50%; background:#E5D8BC; } .dot.now{ background:var(--star); outline:3px solid var(--accent); } .dot.done{ background:var(--mint); }
+.talk > svg{ flex:0 0 auto; background:#FBF3DF; border:2px solid #E9CF8E; border-radius:18px; padding:4px 3px 0; box-sizing:content-box; }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.bubble{ position:relative; flex:1; background:var(--card); border-radius:18px; padding:12px 16px; font-weight:700; font-size:18px; line-height:1.45; box-shadow:0 4px 14px rgba(40,30,10,.12); }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--card); transform:rotate(45deg); }
+.speak{ border:none; background:var(--soft); color:#7A520A; border-radius:999px; padding:5px 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; margin-top:6px; }
+.panel{ background:var(--card); border-radius:22px; padding:16px; box-shadow:0 4px 14px rgba(40,30,10,.10); }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--soft); color:#7A520A; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.fb{ font-weight:800; font-size:16px; min-height:22px; margin-top:8px; text-align:center; } .fb.ok{ color:var(--ok); } .fb.no{ color:var(--no); }
+.center{ text-align:center; }
+.q{ font-weight:800; font-size:19px; text-align:center; margin-top:12px; }
+.instr{ font-weight:800; font-size:18px; text-align:center; color:#6B4A0C; background:#FBF3DF; border:2px solid #E9CF8E; border-radius:14px; padding:10px 14px; margin:14px auto 0; max-width:680px; }
+.probline{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:30px; text-align:center; margin:14px 0 12px; display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; }
+.order{ display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap; background:#fff; border:3px solid #E5D8BC; border-radius:18px; padding:12px 16px; }
+.order .em{ font-size:40px; } .order .big{ font-family:'Baloo 2'; font-weight:800; font-size:24px; }
+.stage2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px; } @media (max-width:760px){ .stage2{ grid-template-columns:1fr; } }
+.box{ background:#fff; border:3px solid #E5D8BC; border-radius:18px; padding:12px; } .box h3{ margin:0 0 6px; font-size:17px; }
+.cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
+.rcard{ border:3px solid #E5D8BC; background:#fff; border-radius:16px; padding:14px; text-align:left; cursor:pointer; font-family:inherit; color:var(--ink); }
+.rcard.on{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.2); } .rcard .em{ font-size:38px; } .rcard b{ display:block; font-size:18px; margin-top:4px; }
+.rcard:focus-visible{ outline:4px solid var(--neb); }
+.tchip{ border:3px solid #E5D8BC; background:#fff; border-radius:999px; padding:8px 14px; font-family:inherit; font-weight:800; cursor:pointer; color:var(--ink); }
+.tchip.on{ border-color:var(--neb); background:#EEE7FF; }
+.choice{ border:3px solid #E5D8BC; background:#fff; border-radius:14px; padding:9px 16px; font-family:'Baloo 2','Nunito',sans-serif; font-size:19px; font-weight:800; color:var(--ink); cursor:pointer; }
+.choice.right{ border-color:#2FB673; background:#DDF6E8; } .choice.wrong{ border-color:var(--no); background:#FDE4E1; }
+.choice:focus-visible{ outline:4px solid var(--neb); outline-offset:2px; }
+/* stacked fractions */
+.fr{ display:inline-flex; flex-direction:column; align-items:center; line-height:1; vertical-align:middle; font-family:'Baloo 2'; font-weight:800; }
+.fr .n{ padding:0 3px 2px; border-bottom:3px solid currentColor; } .fr .d{ padding:2px 3px 0; }
+/* fraction bars */
+.bars{ display:flex; flex-direction:column; gap:8px; align-items:center; }
+.bar{ display:flex; width:min(560px,100%); height:54px; border:3px solid #14302A; border-radius:8px; overflow:hidden; background:#fff; }
+.bar .pc{ flex:1; border-right:2px solid #14302A; display:flex; align-items:center; justify-content:center; font-family:'Baloo 2'; font-weight:800; font-size:16px; color:#6B4A0C; cursor:default; }
+.bar .pc:last-child{ border-right:none; } .bar .pc.on{ background:#8FE3CF; } .bar .pc.counted{ background:#FFD93D; } .bar .pc.sub{ background:#C9B8FF; }
+.bar.tap .pc{ cursor:pointer; }
+.barlab{ font-weight:800; color:var(--sub); font-size:14px; width:min(560px,100%); text-align:left; }
+.cutter{ display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:8px; }
+.cutter button{ min-width:46px; height:44px; border:none; border-radius:12px; background:var(--lilac); font-family:'Baloo 2'; font-weight:800; font-size:20px; cursor:pointer; color:var(--ink); }
+.cutter button.on{ background:var(--neb); color:#fff; }
+/* number pad */
+.screen{ font-family:'Baloo 2'; font-size:34px; font-weight:800; min-width:150px; height:58px; border-radius:14px; background:var(--lilac); border:3px solid #D7DCF5; display:inline-flex; align-items:center; justify-content:center; color:var(--neb); padding:0 12px; }
+.numpad{ display:inline-grid; grid-template-columns:repeat(5,50px); gap:6px; margin-top:8px; }
+.key{ height:46px; border:none; border-radius:12px; background:var(--lilac); font-family:'Baloo 2'; font-size:22px; font-weight:800; cursor:pointer; color:var(--ink); }
+.key.wide{ grid-column:span 2; } .key.go{ background:var(--neb); color:#fff; } .key:focus-visible{ outline:3px solid var(--neb); }
+/* equation builder */
+.eqrow{ display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+.eslot{ min-width:70px; height:76px; border:3px dashed #E9CF8E; border-radius:14px; background:#FFFBF1; display:flex; align-items:center; justify-content:center; font-size:28px; cursor:pointer; color:var(--ink); font-family:'Baloo 2'; font-weight:800; }
+.eslot.fill{ border-style:solid; border-color:var(--accent); background:#fff; } .eslot:focus-visible{ outline:3px solid var(--neb); }
+.eqsign{ font-family:'Baloo 2'; font-weight:800; font-size:32px; }
+.tilebank{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
+.etile{ min-width:62px; height:70px; border:none; border-radius:12px; background:#FFF4D6; font-family:'Baloo 2'; font-weight:800; font-size:26px; cursor:pointer; color:var(--ink); display:inline-flex; align-items:center; justify-content:center; padding:0 10px; }
+.etile.op{ background:#EDE7FF; color:var(--neb); } .etile.sel{ outline:4px solid var(--neb); transform:translateY(-3px); } .etile:disabled{ opacity:.3; }
+.check{ border:3px solid #E5D8BC; background:#fff; border-radius:16px; padding:12px; margin-top:10px; }
+.check.ok{ border-color:#2FB673; background:#F1FBF5; } .check.fix{ border-color:#FF8A3D; background:#FFF4EA; }
+.help-card{ position:fixed; inset:0; background:rgba(10,30,25,.55); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--card); border-radius:22px; padding:18px; max-width:600px; width:100%; }
+.okbanner{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(10,40,30,.25); z-index:30; }
+.okbanner .card{ background:#127A4A; color:#fff; border-radius:24px; padding:22px 36px; text-align:center; box-shadow:0 12px 40px rgba(0,0,0,.25); animation:pop .25s ease-out; min-width:260px; }
+.okbanner .card .t{ font-family:'Baloo 2'; font-weight:800; font-size:40px; line-height:1; }
+.okbanner .card .s{ font-weight:800; font-size:16px; margin-top:4px; opacity:.9; }
+.okbanner .bar2{ height:8px; background:rgba(255,255,255,.3); border-radius:99px; margin-top:12px; overflow:hidden; }
+.okbanner .bar2 i{ display:block; height:100%; width:0; background:#7CFBB2; animation:fill linear forwards; }
+@keyframes pop{ from{ transform:scale(.8); opacity:0; } to{ transform:scale(1); opacity:1; } }
+@keyframes fill{ to{ width:100%; } }
+.scratch{ display:flex; gap:10px; align-items:center; background:#FFF7DB; border:2px solid #FFD93D; border-radius:14px; padding:10px 14px; font-weight:800; margin-top:12px; color:#6B5000; }
+.nameinput{ font-family:'Baloo 2'; font-weight:800; font-size:26px; padding:10px 16px; border:3px solid #CFE7E0; border-radius:14px; width:min(360px,100%); text-align:center; color:#14302A; background:#FFFFFF; color-scheme:light; caret-color:#6832F6; }
+.nameinput::placeholder{ color:#7A8C86; }
+.nameinput:focus{ outline:none; border-color:var(--neb); }
+@media (prefers-reduced-motion: reduce){ .okbanner .card{ animation:none; } .okbanner .bar2 i{ animation:none; width:100%; } }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>💵 Pay<span style="color:#6832F6">day</span></h1><div class="sub" id="subt">Museum Wing · payday</div></div>
+    <button class="btn ghost help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="66" height="80" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M11 82 Q11 55 35 52 Q59 55 59 82 Z" fill="#2D3B78"/>
+      <path d="M29 53 L35 66 L41 53 Z" fill="#FFFFFF"/><path d="M33.5 56 L35 70 L36.5 56 Z" fill="#9A6B12"/>
+      <rect x="30" y="44" width="10" height="10" rx="3" fill="#EAC59E"/>
+      <ellipse cx="35" cy="34" rx="14" ry="15.5" fill="#EAC59E"/>
+      <path d="M20 31 Q20 15 36 15 Q51 16 50 31 Q46 22 36 23 Q27 22 20 31Z" fill="#141414"/>
+      <rect x="23.5" y="31" width="10" height="7.5" rx="2.5" fill="none" stroke="#1E2340" stroke-width="1.8"/><rect x="36.5" y="31" width="10" height="7.5" rx="2.5" fill="none" stroke="#1E2340" stroke-width="1.8"/><line x1="33.5" y1="34" x2="36.5" y2="34" stroke="#1E2340" stroke-width="1.8"/>
+      <circle cx="28.5" cy="35" r="1.9" fill="#1E1E1E"/><circle cx="41.5" cy="35" r="1.9" fill="#1E1E1E"/>
+      <path d="M30 42.5 Q35 46 40 42.5" stroke="#8A4A36" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--accent)">Field briefing</div>
+    <p style="font-weight:700;font-size:17px;line-height:1.55;margin:8px 0">💰 <b>Gross income</b> = ALL the money you earn, before anything is taken out.<br>🏠 <b>Net income</b> = take-home pay: what's left after taxes are subtracted.<br>🧾 <b>Income tax</b> and <b>payroll tax</b> come out of your paycheck. Payroll tax pays for Social Security and Medicare.<br>🛒 <b>Sales tax</b> is added when you buy something.<br>🏠 <b>Property tax</b> is paid by people who own land or buildings — it helps pay for schools, roads, and fire stations.</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+<script>try{var __h=location.hash.slice(1);window.MUSEUM=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.MUSEUM={};}</script><script>
+(function(){
+  window.museumPost = function(m){ try { m.__museum = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var cur = null, miss = 0, seen = new WeakMap();
+  Object.defineProperty(window, "__job", { configurable: true, get: function(){ return cur; }, set: function(v){
+    if (v === cur) return;
+    if (cur) window.museumPost({ type: "log", job: cur, ok: miss === 0 });
+    cur = v; miss = 0;
+  } });
+  function check(el){
+    if (!el || !el.classList || !el.classList.contains("fb")) return;
+    var txt = (el.textContent || "").trim(), sig = el.className + "|" + txt;
+    if (!txt || seen.get(el) === sig) return; seen.set(el, sig);
+    if (el.classList.contains("no")) miss++;
+  }
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){
+      if (m.type === "attributes") check(m.target);
+      else if (m.type === "characterData") check(m.target.parentElement);
+      m.addedNodes && m.addedNodes.forEach(function(n){ if (n.nodeType === 1) { check(n); n.querySelectorAll && n.querySelectorAll(".fb").forEach(check); } else check(n.parentElement); });
+    }); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"], characterData: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.museumPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const HELP = "Gross income is ALL the money you earn before anything is taken out. Net income is your take-home pay — what's left after taxes are subtracted. Income tax and payroll tax come out of your paycheck. Payroll tax pays for Social Security and Medicare. Sales tax is added when you buy something. Property tax is paid by people who own land or buildings — it helps pay for schools, roads, and fire stations.";
+  const $ = (id) => document.getElementById(id);
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} };
+  $("speak").onclick = () => read(say);
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+  const BOARD = [["📐", "The floor plan"], ["🔷", "The shape hall"], ["📦", "The display cases"], ["💵", "Payday"], ["🛍️", "Gift shop & budget"], ["🎟️", "Opening night"]];
+  const showBoard = (cur, why) => { $("board").innerHTML = `<div style="font-weight:800;font-size:13px;color:var(--sub);margin-bottom:6px">🏛️ BUILDING THE NEW WING</div><div class="lst">${BOARD.map((b, i) => `<span class="st ${i < cur ? "done" : i === cur ? "now" : ""}">${i < cur ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div><div class="what">Today: <b>${BOARD[cur][1]}</b> — ${why}</div>`; };
+  /* exhibit themes: same math, different wing */
+  const THEMES = {
+    egypt:    { name: "Ancient Egypt", em: "🏺", room: "Tomb Gallery", star: "golden mask", starEm: "👑", names: ["Secrets of the Nile", "The Pharaoh's Treasures", "Sands of Time"] },
+    space:    { name: "Space", em: "🚀", room: "Rocket Hall", star: "moon rock", starEm: "🌑", names: ["Journey to the Stars", "Beyond the Moon", "Mission: Galaxy"] },
+    ocean:    { name: "Ocean", em: "🐙", room: "Deep Sea Room", star: "giant pearl", starEm: "🦪", names: ["Into the Deep", "Secrets of the Sea", "The Coral Kingdom"] },
+    dinos:    { name: "Dinosaurs", em: "🦖", room: "Fossil Hall", star: "T. rex tooth", starEm: "🦷", names: ["Age of Giants", "Dino Discovery", "The Fossil Files"] },
+  };
+  const fr = (n, d, cls = "") => d === 1 ? `<span class="${cls}">${n}</span>` : `<span class="fr ${cls}"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+  const frTxt = (n, d) => d === 1 ? `${n}` : `${n}/${d}`;
+  const frSay = (n, d) => { const W = { 2: "half", 3: "third", 4: "fourth", 5: "fifth", 6: "sixth", 8: "eighth", 10: "tenth", 12: "twelfth", 16: "sixteenth", 24: "twenty-fourth" }; return `${n === 1 ? "one" : n} ${W[d] || d + "th"}${n === 1 ? "" : "s"}`; };
+  function pad(box, { max = 4, onEnter, label = "" }){
+    let v = "";
+    const draw = () => {
+      box.innerHTML = `<div class="center"><div class="screen" aria-live="polite">${v || "&nbsp;"}${label && v ? `<span style="font-size:18px;margin-left:6px">${label}</span>` : ""}</div></div>
+        <div class="center"><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button class="key" data-d="${d}">${d}</button>`).join("")}<button class="key" data-d="del" aria-label="erase">⌫</button><button class="key wide go" data-d="ok">✓ Check</button></div></div><div class="fb no pf"></div>`;
+      box.querySelectorAll(".key").forEach(k => k.onclick = () => {
+        const d = k.dataset.d;
+        if (d === "del") { v = v.slice(0, -1); return draw(); }
+        if (d === "ok") { if (!v) return; const r = onEnter(+v); if (typeof r === "string") { v = ""; draw(); box.querySelector(".pf").textContent = r; talk(r); } return; }
+        if (v.length < max) { v = (v + d).replace(/^0+(\d)/, "$1"); draw(); }
+      });
+    };
+    draw();
+  }
+  function choose(box, opts, right, hint, onRight, yay){
+    box.innerHTML = `<div class="row">${opts.map((o, i) => `<button class="choice" data-i="${i}">${o.html || o}</button>`).join("")}</div><div class="fb fbP"></div>`;
+    const fb = box.querySelector(".fbP"), key = (o) => o.key || o;
+    box.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+      const o = opts[+b.dataset.i];
+      if (key(o) === right) { b.classList.add("right"); fb.className = "fb fbP ok"; fb.textContent = "✓"; box.querySelectorAll(".choice").forEach(x => x.disabled = true); talk(yay); onRight(); }
+      else { b.classList.add("wrong"); fb.className = "fb fbP no"; fb.textContent = typeof hint === "function" ? hint(key(o)) : hint; talk(fb.textContent); }
+    });
+  }
+  /* fraction bars: wholes cut into pieces */
+  function barsHTML(wholes, cut, { on = 0, counted = 0, tap = false, labels = true, sub = 0 } = {}){
+    let k = 0, out = "";
+    for (let w = 0; w < wholes; w++) {
+      out += `${labels ? `<div class="barlab">${wholes > 1 ? `whole ${w + 1}` : "1 whole"}</div>` : ""}<div class="bar${tap ? " tap" : ""}">`;
+      for (let p = 0; p < cut; p++, k++) out += `<div class="pc${k < counted ? " counted" : k < on ? " on" : ""}" data-k="${k}">${k < counted ? k + 1 : ""}</div>`;
+      out += `</div>`;
+    }
+    return `<div class="bars">${out}</div>`;
+  }
+  /* build-the-equation: tap a tile, then tap a slot */
+  function eqBuild(box, { slots, tiles, check, hint, onRight }){
+    // slots: array of "slot" | text between ; tiles: [{k, html}]
+    const fill = {}; let sel = null, miss = 0;
+    const draw = (msg) => {
+      box.innerHTML = `<div class="eqrow">${slots.map((s, i) => s === "slot" ? `<button class="eslot${fill[i] ? " fill" : ""}" data-i="${i}" aria-label="empty spot">${fill[i] ? tiles.find(t => t.k === fill[i]).html : ""}</button>` : `<span class="eqsign">${s}</span>`).join("")}</div>
+        <div class="tilebank">${tiles.map(t => `<button class="etile${t.op ? " op" : ""}${sel === t.k ? " sel" : ""}" data-k="${t.k}" ${Object.values(fill).includes(t.k) ? "disabled" : ""}>${t.html}</button>`).join("")}</div>
+        <div class="row"><button class="btn ghost" id="eqc">Clear</button><button class="btn go" id="eqk" ${slots.every((s, i) => s !== "slot" || fill[i]) ? "" : "disabled"}>✓ Check my equation</button></div><div class="fb no">${msg || ""}</div>`;
+      box.querySelectorAll(".etile").forEach(b => b.onclick = () => { sel = sel === b.dataset.k ? null : b.dataset.k; draw(); });
+      box.querySelectorAll(".eslot").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (sel) { fill[i] = sel; sel = null; } else delete fill[i]; draw(); });
+      box.querySelector("#eqc").onclick = () => { for (const k in fill) delete fill[k]; draw(); };
+      box.querySelector("#eqk").onclick = () => {
+        const seq = slots.map((s, i) => s === "slot" ? fill[i] : null).filter(Boolean);
+        if (check(seq)) return onRight(seq);
+        miss++; const m = hint(seq, miss); talk(m); draw(m);
+      };
+    };
+    draw();
+  }
+  /* big "correct" banner during every pause; blocks taps so double-clicks can't skip ahead */
+  function pause(ms, cb, big){
+    const said = ($("say") && $("say").textContent || "").trim();
+    const msg = said && !/…$/.test(said) ? said : (big ? "Next step coming up…" : "Nice work — moving on…");
+    const t = Math.max(ms, Math.min(6000, 1400 + msg.length * 38));
+    const el = document.createElement("div"); el.className = "okbanner";
+    el.innerHTML = `<div class="card"><div class="t">${big ? "✓ Step complete!" : "✓ Correct!"}</div><div class="s" style="font-size:19px;max-width:520px;line-height:1.4;margin:8px auto 0">${msg}</div><div class="bar2"><i style="animation-duration:${t - 150}ms"></i></div></div>`;
+    document.body.appendChild(el);
+    setTimeout(() => { el.remove(); window.__lastBanner = Date.now(); cb(); }, t);
+  }
+
+  const SCRATCH = `<div class="scratch"><span style="font-size:26px">📝</span>Grab a pencil and scratch paper — you'll want them for the math.</div>`;
+  const BAD = ["poop", "butt", "stupid", "dumb", "hate", "kill", "fart", "damn", "hell", "crap"];
+  function nameBox(box, { label, ideas, onDone }){
+    box.innerHTML = `<div class="q" style="margin-top:0">${label}</div><div class="center" style="margin-top:8px"><input class="nameinput" id="nm" maxlength="20" placeholder="Type a name" autocomplete="off" aria-label="${label}"></div>
+      <div class="center" style="font-weight:700;color:var(--sub);margin-top:8px">Need an idea? Tap one:</div><div class="row" style="margin-top:4px">${ideas.map(n => `<button class="tchip" data-n="${n}">${n}</button>`).join("")}</div>
+      <div class="row"><button class="btn go" id="nok" disabled>✔ That's the name</button></div><div class="fb no" id="nf"></div>`;
+    const inp = box.querySelector("#nm"), okb = box.querySelector("#nok");
+    const clean = () => { inp.value = inp.value.replace(/[^A-Za-z '&-]/g, "").replace(/\s{2,}/g, " ").slice(0, 20); okb.disabled = inp.value.trim().length < 2; };
+    inp.oninput = () => { clean(); box.querySelector("#nf").textContent = ""; };
+    box.querySelectorAll(".tchip").forEach(b => b.onclick = () => { inp.value = b.dataset.n; clean(); });
+    okb.onclick = () => {
+      const SMALL = ["of", "the", "and", "a", "an", "in", "on", "to", "at", "for"];
+      const v = inp.value.trim().split(" ").map((w, i) => i && SMALL.includes(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+      if (BAD.some(w => v.toLowerCase().includes(w))) { box.querySelector("#nf").textContent = "Let's pick a different name."; return; }
+      onDone(v);
+    };
+    inp.focus();
+  }
+  showBoard(3, "The team gets paid! Learn where the money goes — what you earn, what taxes take out, and what you take home.");
+  const TKEY = (window.MUSEUM && window.MUSEUM.theme) || "egypt", TH = THEMES[TKEY], EXH = (window.MUSEUM && window.MUSEUM.name) || TH.names[0];
+  $("subt").textContent = `Museum Wing · ${EXH} ${TH.em}`;
+  const money = (n) => "$" + n.toLocaleString("en-US");
+  /* STAAR-style inline choice: a sentence with drop-down blanks */
+  function inline(box, { parts, answers, hint, onRight }){
+    // parts: strings and arrays (options) in order
+    let k = 0;
+    box.innerHTML = `<div style="font-weight:800;font-size:20px;line-height:2.2;background:#fff;border:3px solid #E5D8BC;border-radius:16px;padding:12px 16px">${parts.map(p => Array.isArray(p) ? `<select class="ic" data-k="${k++}" style="font-family:inherit;font-weight:800;font-size:18px;padding:6px 10px;border:3px solid #9A6B12;border-radius:10px;background:#FFFBF1;color:#1E2340;max-width:100%"><option value="">choose ▾</option>${p.map(o => `<option>${o}</option>`).join("")}</select>` : p).join(" ")}</div>
+      <div class="row"><button class="btn go" id="icok">✓ Check my sentence</button></div><div class="fb no" id="icf"></div>`;
+    box.querySelector("#icok").onclick = () => {
+      const v = [...box.querySelectorAll(".ic")].map(s => s.value);
+      if (v.some(x => !x)) { box.querySelector("#icf").textContent = "Choose an answer for every blank."; return; }
+      const bad = v.findIndex((x, i) => x !== answers[i]);
+      if (bad < 0) return onRight();
+      const m = hint(bad, v[bad]); box.querySelector("#icf").textContent = m; talk(m);
+    };
+  }
+  const stub = (rows, net, hide) => `<div style="background:#fff;border:3px solid #E5D8BC;border-radius:16px;padding:12px 16px;max-width:460px;margin:0 auto;font-weight:800">
+      <div style="display:flex;justify-content:space-between;border-bottom:2px dashed #E5D8BC;padding-bottom:6px;margin-bottom:6px"><span>🏛️ Museum Pay Stub</span><span style="color:var(--sub)">weekly</span></div>
+      ${rows.map(([k, v, c]) => `<div style="display:flex;justify-content:space-between;padding:4px 0;color:${c || "inherit"}"><span>${k}</span><span>${v}</span></div>`).join("")}
+      <div style="display:flex;justify-content:space-between;border-top:3px solid #1E2340;margin-top:6px;padding-top:6px;font-size:20px"><span>Net pay (take-home)</span><span>${hide ? "?" : net}</span></div></div>`;
+
+  const JOBS = ["why", "stub", "taxes", "job", "gross", "net", "sentence", "reverse", "ollie", "team", "end"];
+  let j = 0, JOB = null;
+  const steps = () => { window.__job = JOBS[j]; $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = (ms = 2600) => { if (ms < 900 || (window.__lastBanner && Date.now() - window.__lastBanner < 500)) { j++; return setTimeout(render, ms < 900 ? ms : 0); } pause(ms, () => { j++; render(); }, true); };
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "why") {
+      talk(`It's payday for the "${EXH}" team! Everybody who works at the museum gets a paycheck every week. But here's something surprising: the amount you EARN isn't the amount you take home. Some of it goes to taxes first. Let's find out where it goes.`);
+      S.innerHTML = `<div class="stage2" style="margin-top:0"><div class="box"><h3>💵 Today: payday</h3><div style="font-weight:700;line-height:1.8">🧾 Read a pay stub<br>🏛️ Learn the four kinds of taxes<br>💼 Pick your museum job and figure out your pay<br>🏠 Find your take-home pay</div></div>
+        <div class="box"><h3>🤔 Why taxes?</h3><div style="font-weight:700;line-height:1.7">Taxes are money people pay to the government. It pays for things everybody shares — roads, schools, fire stations, parks… and lots of museums!</div></div></div>${SCRATCH}
+        <div class="row"><button class="btn go" id="go">🧾 Show me a pay stub</button></div>`;
+      $("go").onclick = () => next(300); return;
+    }
+
+    if (job === "stub") {
+      const seen = new Set();
+      talk("This is Rosa's pay stub. Rosa gives tours at the museum. Tap each part of the stub to see what it means.");
+      const INFO = {
+        gross: ["Gross income", "ALL the money Rosa earned this week — before anything is taken out."],
+        income: ["Income tax", "Part of what Rosa earns goes to the government. It's taken out of her paycheck."],
+        payroll: ["Payroll tax", "Money taken out for Social Security and Medicare — they help pay for people when they're older or need health care."],
+        net: ["Net income", "Rosa's take-home pay: what's LEFT after the taxes are subtracted."],
+      };
+      let pick = null;
+      const draw = () => {
+        S.innerHTML = `<div class="order"><span class="big" style="font-size:20px">🧾 Rosa's pay stub (museum tour guide)</span></div>
+          <div style="margin-top:12px">${stub([["Gross pay", "$450"], ["− Income tax", "$40", "#B3281F"], ["− Payroll tax", "$25", "#B3281F"]], "$385")}</div>
+          <div class="row">${Object.entries(INFO).map(([k, [t]]) => `<button class="btn ${pick === k ? "go" : "ghost"}" data-k="${k}">${t}</button>`).join("")}</div>
+          ${pick ? `<div class="box" style="margin-top:10px"><h3>${INFO[pick][0]}</h3><div style="font-weight:700;font-size:17px">${INFO[pick][1]}</div></div>` : ""}
+          ${seen.size === 4 ? `<div class="instr">Gross pay $450 − income tax $40 − payroll tax $25 = <b>net pay $385</b></div><div class="row"><button class="btn go" id="go">Got it</button></div>` : ""}`;
+        S.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { pick = b.dataset.k; seen.add(pick); talk(INFO[pick][1]); draw(); });
+        const g = $("go"); if (g) g.onclick = () => next(300);
+      };
+      draw(); return;
+    }
+
+    if (job === "taxes") {
+      const T = [
+        ["income tax", "Part of the money Fatima earns at the museum goes to the government."],
+        ["payroll tax", "Money is taken from Mr. Chen's paycheck for Social Security and Medicare."],
+        ["sales tax", `A visitor buys a ${TH.name} poster in the gift shop, and a little extra is added at the register.`],
+        ["property tax", "The museum's owners pay the city every year for the land and the building."],
+      ];
+      let k = 0;
+      const go = () => {
+        if (k >= T.length) return next(2400);
+        const [right, story] = T[k];
+        talk(`Which tax is this? ${story}`);
+        S.innerHTML = `<div class="order"><span class="big" style="font-size:20px">🏛️ ${story}</span></div><div class="center" style="font-weight:700;color:var(--sub);margin-top:6px">${k + 1} of 4</div><div class="q">Which tax is it?</div><div id="c"></div>`;
+        choose($("c"), ["income tax", "payroll tax", "sales tax", "property tax"], right, (o) => ({ "income tax": "Income tax is on money you EARN.", "payroll tax": "Payroll tax pays for Social Security and Medicare.", "sales tax": "Sales tax is added when you BUY something.", "property tax": "Property tax is paid by people who OWN land or buildings." })[o] + " Does that match this story?",
+          () => { k++; pause(1700, go); }, `Yes! That's ${right}. ${({ "income tax": "It's on money you earn.", "payroll tax": "It pays for Social Security and Medicare.", "sales tax": "It's added when you buy something.", "property tax": "It's paid by people who own land or buildings — it helps pay for schools, roads, and fire stations." })[right]}`);
+      };
+      go(); return;
+    }
+
+    if (job === "job") {
+      let pick = null; const O = [["🎤 Tour guide", 24, 12, 22, 22, "Most hours — and you get to talk about the exhibit all day"], ["🛍️ Gift shop clerk", 18, 15, 20, 21, "Middle pay and hours — plus an employee discount"], ["🔦 Night guard", 12, 20, 17, 18, "Highest pay and fewest hours — but you work nights"]];
+      talk(`Now YOU work at the museum. Pick your job for the "${EXH}" opening. Each job is a trade-off: some pay more per hour, some give you more hours. Which matters most to you?`);
+      const draw = () => {
+        S.innerHTML = `<div class="cards">${O.map(([n, hrs, rate, , , why], i) => `<button class="rcard${pick === i ? " on" : ""}" data-i="${i}"><b style="font-size:20px">${n}</b><span style="font-weight:800;display:block;margin-top:4px">${hrs} hours a week · ${money(rate)} an hour</span><span style="font-weight:700;color:var(--sub);display:block;margin-top:4px">${why}</span></button>`).join("")}</div>
+          <div class="row"><button class="btn go" id="ok" ${pick === null ? "disabled" : ""}>💼 Take this job</button></div>`;
+        S.querySelectorAll(".rcard").forEach(b => b.onclick = () => { pick = +b.dataset.i; draw(); });
+        $("ok").onclick = () => { JOB = O[pick]; window.museumPost && window.museumPost({ type: "job", job: JOB[0] }); talk(`You're the new ${JOB[0].slice(3).toLowerCase()}! Let's figure out your first paycheck.`); next(1800); };
+      };
+      draw(); return;
+    }
+
+    if (job === "gross") {
+      const [n, hrs, rate] = JOB, g = hrs * rate;
+      talk(`First, your GROSS pay — everything you earn before taxes. You work ${hrs} hours at ${money(rate)} an hour.`);
+      S.innerHTML = `<div class="order" style="flex-direction:column;gap:4px"><span class="big" style="font-size:20px">${n}: ${hrs} hours × ${money(rate)} an hour</span><span style="font-weight:800">What's your gross pay for the week?</span></div><div class="probline">${hrs} × $${rate} = $?</div><div id="p"></div>`;
+      pad($("p"), { onEnter: (v) => { if (v === g) { talk(`Yes! ${hrs} × $${rate} = ${money(g)}. That's your gross pay — every dollar you earned.`); return next(2800); } return v === hrs + rate ? "That added. You earn $" + rate + " for EACH hour — multiply." : `${hrs} hours, $${rate} for each hour: ${hrs} × ${rate}.`; } });
+      return;
+    }
+
+    if (job === "net") {
+      const [n, hrs, rate, it, pt] = JOB, g = hrs * rate, net = g - it - pt;
+      let stage = 0;
+      const go = () => {
+        const s2 = stub([["Gross pay", money(g)], ["− Income tax", money(it), "#B3281F"], ["− Payroll tax", money(pt), "#B3281F"]], money(net), true);
+        if (stage === 0) {
+          talk(`Here's your pay stub. Taxes come out before you get paid. How much is taken out in all?`);
+          S.innerHTML = `<div style="margin-top:4px">${s2}</div><div class="probline">$${it} + $${pt} = $? in taxes</div><div id="p"></div>`;
+          pad($("p"), { onEnter: (v) => { if (v === it + pt) { stage = 1; talk(`Yes! $${it} + $${pt} = ${money(it + pt)} in taxes.`); return pause(2200, go); } return `Add the two taxes: income tax $${it} and payroll tax $${pt}.`; } });
+        } else {
+          talk("Now your NET pay — what you take home after the taxes are subtracted.");
+          S.innerHTML = `<div style="margin-top:4px">${s2}</div><div class="probline">$${g} − $${it + pt} = $?</div><div id="p"></div>`;
+          pad($("p"), { onEnter: (v) => { if (v === net) { talk(`Yes! ${money(g)} − ${money(it + pt)} = ${money(net)}. That's your net pay — your take-home.`); window.museumPost && window.museumPost({ type: "pay", gross: g, net }); return next(2800); } return v === g + it + pt ? "Taxes are taken OUT — subtract them." : `Gross pay minus the taxes: ${g} − ${it + pt}.`; } });
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "sentence") {
+      const [, hrs, rate, it, pt] = JOB, g = hrs * rate, net = g - it - pt;
+      talk("Explain your paycheck in one sentence — this is how tests ask it. Choose the right words for each blank.");
+      S.innerHTML = `<div class="order"><span class="big" style="font-size:19px">You earned ${money(g)}, but you took home ${money(net)}.</span></div><div id="ic" style="margin-top:12px"></div>`;
+      inline($("ic"), { parts: [`Your ${money(net)} take-home pay is your`, ["gross income", "net income", "sales tax"], ", because", ["taxes were subtracted from your gross income", "taxes were added to your gross income", "you spent money at the gift shop"], "."],
+        answers: ["net income", "taxes were subtracted from your gross income"],
+        hint: (i, v) => i === 0 ? (v === "gross income" ? "Gross is EVERYTHING you earned — before taxes. Which one is the take-home?" : "Sales tax is added when you buy things. This is your paycheck.") : (v.includes("added") ? "Did your pay go UP or DOWN after taxes?" : "This is about your paycheck, not shopping. What happened to your gross income?"),
+        onRight: () => { talk(`Yes! Your ${money(net)} take-home pay is your net income, because taxes were subtracted from your gross income.`); next(3000); } });
+      return;
+    }
+
+    if (job === "reverse") {
+      talk("Backwards puzzle! Fatima's take-home pay was $340. Her taxes were $60 in all. What was her GROSS pay?");
+      S.innerHTML = `<div class="order" style="flex-direction:column;gap:4px"><span class="big" style="font-size:19px">👩🏽‍🦱 Fatima's net pay: $340 · Taxes taken out: $60</span><span style="font-weight:800">What was her gross pay before taxes?</span></div>
+        <div style="margin-top:10px">${stub([["Gross pay", "?"], ["− Taxes", "$60", "#B3281F"]], "$340")}</div><div class="instr">Gross − $60 = $340. Undo the subtraction.</div><div class="probline">gross pay = $?</div><div id="p"></div>`;
+      pad($("p"), { onEnter: (v) => { if (v === 400) { talk("Yes! $340 + $60 = $400. Her gross pay was $400 — taxes took $60 of it."); return next(2800); } return v === 280 ? "Gross pay is MORE than take-home. The taxes were taken out of it — add them back." : "Add the taxes back to the take-home pay: 340 + 60."; } });
+      return;
+    }
+
+    if (job === "ollie") {
+      let stage = 0;
+      const go = () => {
+        if (stage === 0) {
+          talk("Ollie, the intern, is showing off his first paycheck. Something he said isn't right.");
+          S.innerHTML = `<div style="margin-top:4px">${stub([["Gross pay", "$300"], ["− Income tax", "$22", "#B3281F"], ["− Payroll tax", "$23", "#B3281F"]], "$255")}</div>
+            <div class="check"><div style="font-weight:800">🧑🏼 Ollie says:</div><div style="font-weight:800;font-size:20px;margin-top:6px">"My net income is $300, because that's what I earned."</div></div><div class="q">What's wrong?</div><div id="c"></div>`;
+          choose($("c"), ["$300 is his GROSS income — net is what's left after taxes", "He forgot to add the taxes", "Nothing — he's right"], "$300 is his GROSS income — net is what's left after taxes", (o) => o.startsWith("Nothing") ? "Look at the stub: did Ollie take home the whole $300?" : "Taxes are never added to your pay. Look at which word Ollie used.", () => { stage = 1; pause(2600, go); }, "Right — $300 is what he EARNED: his gross income.");
+        } else {
+          talk("What is Ollie's net income really?");
+          S.innerHTML = `<div style="margin-top:4px">${stub([["Gross pay", "$300"], ["− Income tax", "$22", "#B3281F"], ["− Payroll tax", "$23", "#B3281F"]], "$255", true)}</div><div class="probline">net income = $?</div><div id="p"></div>`;
+          pad($("p"), { onEnter: (v) => { if (v === 255) { talk("Yes! $300 − $22 − $23 = $255. His net income — his take-home — is $255."); return next(2800); } return "Start with his gross pay, then subtract both taxes."; } });
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "team") {
+      const C = [
+        { who: "👩🏽‍🦱 Fatima", line: "Property tax helps pay for schools, roads, and fire stations.", ok: true, why: "Yes — property tax from land and buildings pays for things the whole town shares." },
+        { who: "👦🏽 Diego", line: "Sales tax comes out of your paycheck.", ok: false, why: "Sales tax is added when you BUY something. Income tax and payroll tax come out of your paycheck." },
+        { who: "👧🏻 Ruby", line: "Your gross income is never less than your net income.", ok: true, odd: true, why: "Right — net is what's left after taxes come out of gross, so gross is always the same or more." },
+      ];
+      let n = 0;
+      talk("Last job: the team is writing facts for the museum's money exhibit. True, or false?");
+      const go = () => {
+        if (n >= C.length) { talk("Every fact checked. Payday is done!"); return next(2600); }
+        const c = C[n];
+        S.innerHTML = `<div class="check"><div style="font-weight:800">${c.who}'s fact <span style="color:var(--sub);font-size:14px">(${n + 1} of ${C.length})</span></div><div style="font-weight:800;font-size:21px;margin:10px 0">"${c.line}"</div><div id="c1"></div></div>`;
+        choose($("c1"), ["✓ True", "✗ False"], c.ok ? "✓ True" : "✗ False", c.odd ? "Think about it: net is what's LEFT after taxes are taken out of gross. Can what's left be bigger than what you started with?" : c.ok ? "What does property tax pay for?" : "When do you pay sales tax — when you earn money, or when you buy something?", () => { n++; pause(2600, go); }, c.why);
+      };
+      go(); return;
+    }
+
+    window.museumPost && window.museumPost({ type: "done" });
+    const [nm, hrs, rate, it, pt] = JOB, g = hrs * rate;
+    talk("Payday's done! Next: stocking the gift shop and balancing the budget.");
+    S.innerHTML = `<div style="max-width:560px;margin:0 auto"><h3 class="center" style="margin:0 0 8px">${nm} — your first paycheck</h3>${stub([["Gross pay", money(g)], ["− Income tax", money(it), "#B3281F"], ["− Payroll tax", money(pt), "#B3281F"]], money(g - it - pt))}</div>`;
+  }
+  talk("Printing the paychecks…");
+  setTimeout(render, 1100);
+})();
+</script>
+</body>
+</html>

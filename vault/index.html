@@ -738,7 +738,7 @@ function load(){const st=store();try{
   if(MODE==='class'){const t=Number(st.getItem('sv_class_t')||0);if(Date.now()-t>CLASS_IDLE)st.removeItem(KEY);}
   const s=JSON.parse(st.getItem(KEY));if(s&&s.profiles&&s.profiles.g2&&s.profiles.g5)return s;}catch(e){}return defaults();}
 function save(){const st=store();try{st.setItem(KEY,JSON.stringify(S));if(MODE==='class')st.setItem('sv_class_t',String(Date.now()));}catch(e){}}
-function nextPlayer(){try{sessionStorage.removeItem(KEY);sessionStorage.removeItem('sv_class_t');}catch(e){}location.href='../index.html';}
+function nextPlayer(){try{sessionStorage.removeItem(KEY);sessionStorage.removeItem('starverse_v1');sessionStorage.removeItem('sv_class_t');}catch(e){}location.href='../index.html';}
 let S=load(), P=null;
 function ensureDay(p){if(!p.day||p.day.date!==today())p.day={date:today(),round:0,done:false};}
 function shownStreak(p){return(p.last===today()||p.last===yesterday())?p.streak:0;}

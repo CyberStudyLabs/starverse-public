@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Animal Rescue — The Vet Room</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#E6F6F2; --bg2:#F5F8FF; --card:#FFFFFF; --ink:#14302A; --sub:#4E6B63; --accent:#0E9F8A;
+  --neb:#6832F6; --mint:#2FB673; --ok:#127A4A; --no:#B3281F; --star:#FFD93D; --soft:#E3F4EF; --lilac:#EEF0FF;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ color-scheme:dark; --bg:#0E2420; --bg2:#141C33; --card:#FAFFFD; } }
+:root[data-theme="dark"]{ color-scheme:dark; --bg:#0E2420; --bg2:#141C33; --card:#FAFFFD; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+*{ box-sizing:border-box; }
+body{ margin:0; min-height:100%; background:linear-gradient(180deg,var(--bg),var(--bg2)); color:var(--ink); font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:960px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:var(--accent); line-height:1.05; }
+.sub{ font-weight:800; color:var(--sub); margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.board{ background:#fff; border:2px solid #CFE7E0; border-radius:16px; padding:10px 12px; margin:8px 0 10px; }
+.board .lst{ display:flex; gap:6px; flex-wrap:wrap; }
+.board .st{ display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; color:var(--sub); background:var(--soft); }
+.board .st.done{ color:var(--ok); } .board .st.now{ background:var(--accent); color:#fff; }
+.board .what{ margin-top:8px; font-weight:700; font-size:15px; } .board .what b{ color:var(--accent); }
+.steps{ display:flex; gap:6px; margin:4px 0 12px; }
+.dot{ width:16px; height:16px; border-radius:50%; background:#CFE7E0; } .dot.now{ background:var(--star); outline:3px solid var(--accent); } .dot.done{ background:var(--mint); }
+.talk > svg{ flex:0 0 auto; background:#FBF3DF; border:2px solid #E9CF8E; border-radius:18px; padding:4px 3px 0; box-sizing:content-box; }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.bubble{ position:relative; flex:1; background:var(--card); border-radius:18px; padding:12px 16px; font-weight:700; font-size:18px; line-height:1.45; box-shadow:0 4px 14px rgba(20,60,50,.12); }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--card); transform:rotate(45deg); }
+.speak{ border:none; background:var(--soft); color:#0B6B5D; border-radius:999px; padding:5px 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; margin-top:6px; }
+.panel{ background:var(--card); border-radius:22px; padding:16px; box-shadow:0 4px 14px rgba(20,60,50,.10); }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--soft); color:#0B6B5D; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.fb{ font-weight:800; font-size:16px; min-height:22px; margin-top:8px; text-align:center; } .fb.ok{ color:var(--ok); } .fb.no{ color:var(--no); }
+.center{ text-align:center; }
+.q{ font-weight:800; font-size:19px; text-align:center; margin-top:12px; }
+.instr{ font-weight:800; font-size:18px; text-align:center; color:#0B5E52; background:#DDF3EC; border:2px solid #A9DDCF; border-radius:14px; padding:10px 14px; margin:14px auto 0; max-width:680px; }
+.probline{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:30px; text-align:center; margin:14px 0 12px; display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; }
+.order{ display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap; background:#fff; border:3px solid #CFE7E0; border-radius:18px; padding:12px 16px; }
+.order .em{ font-size:40px; } .order .big{ font-family:'Baloo 2'; font-weight:800; font-size:24px; }
+.stage2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px; } @media (max-width:760px){ .stage2{ grid-template-columns:1fr; } }
+.box{ background:#fff; border:3px solid #CFE7E0; border-radius:18px; padding:12px; } .box h3{ margin:0 0 6px; font-size:17px; }
+.cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
+.rcard{ border:3px solid #CFE7E0; background:#fff; border-radius:16px; padding:14px; text-align:left; cursor:pointer; font-family:inherit; color:var(--ink); }
+.rcard.on{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.2); } .rcard .em{ font-size:38px; } .rcard b{ display:block; font-size:18px; margin-top:4px; }
+.rcard:focus-visible{ outline:4px solid var(--neb); }
+.tchip{ border:3px solid #CFE7E0; background:#fff; border-radius:999px; padding:8px 14px; font-family:inherit; font-weight:800; cursor:pointer; color:var(--ink); }
+.tchip.on{ border-color:var(--neb); background:#EEE7FF; }
+.choice{ border:3px solid #CFE7E0; background:#fff; border-radius:14px; padding:9px 16px; font-family:'Baloo 2','Nunito',sans-serif; font-size:19px; font-weight:800; color:var(--ink); cursor:pointer; }
+.choice.right{ border-color:#2FB673; background:#DDF6E8; } .choice.wrong{ border-color:var(--no); background:#FDE4E1; }
+.choice:focus-visible{ outline:4px solid var(--neb); outline-offset:2px; }
+/* stacked fractions */
+.fr{ display:inline-flex; flex-direction:column; align-items:center; line-height:1; vertical-align:middle; font-family:'Baloo 2'; font-weight:800; }
+.fr .n{ padding:0 3px 2px; border-bottom:3px solid currentColor; } .fr .d{ padding:2px 3px 0; }
+/* fraction bars */
+.bars{ display:flex; flex-direction:column; gap:8px; align-items:center; }
+.bar{ display:flex; width:min(560px,100%); height:54px; border:3px solid #14302A; border-radius:8px; overflow:hidden; background:#fff; }
+.bar .pc{ flex:1; border-right:2px solid #14302A; display:flex; align-items:center; justify-content:center; font-family:'Baloo 2'; font-weight:800; font-size:16px; color:#0B5E52; cursor:default; }
+.bar .pc:last-child{ border-right:none; } .bar .pc.on{ background:#8FE3CF; } .bar .pc.counted{ background:#FFD93D; } .bar .pc.sub{ background:#C9B8FF; }
+.bar.tap .pc{ cursor:pointer; }
+.barlab{ font-weight:800; color:var(--sub); font-size:14px; width:min(560px,100%); text-align:left; }
+.cutter{ display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:8px; }
+.cutter button{ min-width:46px; height:44px; border:none; border-radius:12px; background:var(--lilac); font-family:'Baloo 2'; font-weight:800; font-size:20px; cursor:pointer; color:var(--ink); }
+.cutter button.on{ background:var(--neb); color:#fff; }
+/* number pad */
+.screen{ font-family:'Baloo 2'; font-size:34px; font-weight:800; min-width:150px; height:58px; border-radius:14px; background:var(--lilac); border:3px solid #D7DCF5; display:inline-flex; align-items:center; justify-content:center; color:var(--neb); padding:0 12px; }
+.numpad{ display:inline-grid; grid-template-columns:repeat(5,50px); gap:6px; margin-top:8px; }
+.key{ height:46px; border:none; border-radius:12px; background:var(--lilac); font-family:'Baloo 2'; font-size:22px; font-weight:800; cursor:pointer; color:var(--ink); }
+.key.wide{ grid-column:span 2; } .key.go{ background:var(--neb); color:#fff; } .key:focus-visible{ outline:3px solid var(--neb); }
+/* equation builder */
+.eqrow{ display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+.eslot{ min-width:70px; height:76px; border:3px dashed #A9DDCF; border-radius:14px; background:#F3FBF8; display:flex; align-items:center; justify-content:center; font-size:28px; cursor:pointer; color:var(--ink); font-family:'Baloo 2'; font-weight:800; }
+.eslot.fill{ border-style:solid; border-color:var(--accent); background:#fff; } .eslot:focus-visible{ outline:3px solid var(--neb); }
+.eqsign{ font-family:'Baloo 2'; font-weight:800; font-size:32px; }
+.tilebank{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
+.etile{ min-width:62px; height:70px; border:none; border-radius:12px; background:#FFF4D6; font-family:'Baloo 2'; font-weight:800; font-size:26px; cursor:pointer; color:var(--ink); display:inline-flex; align-items:center; justify-content:center; padding:0 10px; }
+.etile.op{ background:#EDE7FF; color:var(--neb); } .etile.sel{ outline:4px solid var(--neb); transform:translateY(-3px); } .etile:disabled{ opacity:.3; }
+.check{ border:3px solid #CFE7E0; background:#fff; border-radius:16px; padding:12px; margin-top:10px; }
+.check.ok{ border-color:#2FB673; background:#F1FBF5; } .check.fix{ border-color:#FF8A3D; background:#FFF4EA; }
+.help-card{ position:fixed; inset:0; background:rgba(10,30,25,.55); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--card); border-radius:22px; padding:18px; max-width:600px; width:100%; }
+.okbanner{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(10,40,30,.25); z-index:30; }
+.okbanner .card{ background:#127A4A; color:#fff; border-radius:24px; padding:22px 36px; text-align:center; box-shadow:0 12px 40px rgba(0,0,0,.25); animation:pop .25s ease-out; min-width:260px; }
+.okbanner .card .t{ font-family:'Baloo 2'; font-weight:800; font-size:40px; line-height:1; }
+.okbanner .card .s{ font-weight:800; font-size:16px; margin-top:4px; opacity:.9; }
+.okbanner .bar2{ height:8px; background:rgba(255,255,255,.3); border-radius:99px; margin-top:12px; overflow:hidden; }
+.okbanner .bar2 i{ display:block; height:100%; width:0; background:#7CFBB2; animation:fill linear forwards; }
+@keyframes pop{ from{ transform:scale(.8); opacity:0; } to{ transform:scale(1); opacity:1; } }
+@keyframes fill{ to{ width:100%; } }
+.scratch{ display:flex; gap:10px; align-items:center; background:#FFF7DB; border:2px solid #FFD93D; border-radius:14px; padding:10px 14px; font-weight:800; margin-top:12px; color:#6B5000; }
+.nameinput{ font-family:'Baloo 2'; font-weight:800; font-size:26px; padding:10px 16px; border:3px solid #CFE7E0; border-radius:14px; width:min(360px,100%); text-align:center; color:#14302A; background:#FFFFFF; color-scheme:light; caret-color:#6832F6; }
+.nameinput::placeholder{ color:#7A8C86; }
+.nameinput:focus{ outline:none; border-color:var(--neb); }
+@media (prefers-reduced-motion: reduce){ .okbanner .card{ animation:none; } .okbanner .bar2 i{ animation:none; width:100%; } }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>💊 The Vet <span style="color:#6832F6">Room</span></h1><div class="sub" id="subt">Animal Rescue · vet room</div></div>
+    <button class="btn ghost help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="66" height="80" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M11 82 Q11 55 35 52 Q59 55 59 82 Z" fill="#FFFFFF" stroke="#CFE7E0" stroke-width="2"/>
+      <path d="M27 54 L35 70 L43 54 Z" fill="#14B8A6"/>
+      <path d="M22 60 Q15 72 25 77" stroke="#4B5563" stroke-width="2.5" fill="none"/><circle cx="26" cy="78" r="3" fill="#4B5563"/>
+      <rect x="30" y="44" width="10" height="10" rx="3" fill="#C68863"/>
+      <circle cx="35" cy="17" r="8" fill="#3B2416"/>
+      <ellipse cx="35" cy="34" rx="14.5" ry="16" fill="#C68863"/>
+      <path d="M20 34 Q19 15 35 15 Q51 15 50 34 Q47 23 38 22 Q30 24 24 30 Q21 32 20 34Z" fill="#3B2416"/>
+      <circle cx="20.5" cy="37" r="2" fill="#FFD93D"/><circle cx="49.5" cy="37" r="2" fill="#FFD93D"/>
+      <path d="M26 32 Q29 30 32 32" stroke="#3B2416" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M38 32 Q41 30 44 32" stroke="#3B2416" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <circle cx="29.5" cy="36" r="2.2" fill="#2A1A10"/><circle cx="40.5" cy="36" r="2.2" fill="#2A1A10"/>
+      <path d="M30 42.5 Q35 46.5 40 42.5" stroke="#8C3B2B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="25.5" cy="40.5" r="2.4" fill="#E79B8A" opacity=".45"/><circle cx="44.5" cy="40.5" r="2.4" fill="#E79B8A" opacity=".45"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--accent)">Field briefing</div>
+    <p style="font-weight:700;font-size:17px;line-height:1.55;margin:8px 0">🧮 <b>Same dose for several animals = multiply.</b> 3 × ⅔ means 3 groups of ⅔.<br>✅ Multiply the <b>top</b> by the whole number. Keep the <b>bottom</b> — the pieces are still the same size.<br>🔄 More pieces than one whole? <b>Regroup</b> into wholes.<br>👥 <b>Fraction OF a group:</b> ⅔ of 12 → split 12 into 3 equal groups, take 2 groups. "Of" means ×.<br>🤔 Multiplying by a fraction less than 1 gives you <b>less</b> than you started with.</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+<script>try{var __h=location.hash.slice(1);window.RESCUE=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.RESCUE={};}</script><script>
+(function(){
+  var D = window.RESCUE || {};
+  window.rescuePost = function(m){ try { m.__rescue = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var cur = null, miss = 0, seen = new WeakMap();
+  Object.defineProperty(window, "__job", { configurable: true, get: function(){ return cur; }, set: function(v){
+    if (v === cur) return;
+    if (cur) window.rescuePost({ type: "log", job: cur, ok: miss === 0 });
+    cur = v; miss = 0;
+  } });
+  function check(el){
+    if (!el || !el.classList || !el.classList.contains("fb")) return;
+    var txt = (el.textContent || "").trim(), sig = el.className + "|" + txt;
+    if (!txt || seen.get(el) === sig) return; seen.set(el, sig);
+    if (el.classList.contains("no")) miss++;
+  }
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){
+      if (m.type === "attributes") check(m.target);
+      else if (m.type === "characterData") check(m.target.parentElement);
+      m.addedNodes && m.addedNodes.forEach(function(n){ if (n.nodeType === 1) { check(n); n.querySelectorAll && n.querySelectorAll(".fb").forEach(check); } else check(n.parentElement); });
+    }); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"], characterData: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.rescuePost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const HELP = "Giving the same dose to several animals is multiplying: 3 × two thirds means three groups of two thirds. Multiply the top by the whole number. The bottom stays the same, because the piece size doesn't change. If the pieces add up to more than a whole, regroup. Fraction OF a group: two thirds of 12 means split the 12 into 3 equal groups and take 2 of them. Multiplying by a fraction smaller than 1 gives you LESS than you started with.";
+  const $ = (id) => document.getElementById(id);
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} };
+  $("speak").onclick = () => read(say);
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+  const BOARD = [["🏠", "Open the rescue"], ["🥕", "Feeding time"], ["🧪", "The mixing station"], ["💊", "The vet room"], ["🏞️", "Build the habitats"], ["🐾", "The new arrival"]];
+  const showBoard = (cur, why) => { $("board").innerHTML = `<div style="font-weight:800;font-size:13px;color:var(--sub);margin-bottom:6px">📋 THIS WEEK AT THE RESCUE</div><div class="lst">${BOARD.map((b, i) => `<span class="st ${i < cur ? "done" : i === cur ? "now" : ""}">${i < cur ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div><div class="what">Today: <b>${BOARD[cur][1]}</b> — ${why}</div>`; };
+  /* specialties: same math, sizes that make sense for the animal */
+  const SPEC = {
+    dogs:     { name: "Dogs & cats", em: "🐶", baby: "puppies", babyOne: "puppy", food: "kibble", unit: "cups", unitOne: "cup", meal: "bowl", portions: [[1, 2], [1, 3]], bin: 4, share: [[1, 3], 2], names: ["Paws & Whiskers", "Second Chance Pets", "Happy Tails Rescue"] },
+    reptiles: { name: "Reptiles", em: "🦎", baby: "baby geckos", babyOne: "baby gecko", food: "chopped greens", unit: "cups", unitOne: "cup", meal: "dish", portions: [[1, 8], [1, 6]], bin: 2, share: [[1, 6], 2], names: ["Scales & Tails", "Cold-Blooded Care", "The Reptile Den"] },
+    birds:    { name: "Exotic birds", em: "🦜", baby: "chicks", babyOne: "chick", food: "seed mix", unit: "cups", unitOne: "cup", meal: "feeder", portions: [[1, 5], [1, 6]], bin: 3, share: [[1, 5], 2], names: ["Feather Haven", "Wings of Hope", "The Parrot Perch"] },
+    horses:   { name: "Horses", em: "🐴", baby: "foals", babyOne: "foal", food: "hay", unit: "bales", unitOne: "bale", meal: "meal", portions: [[1, 4], [1, 3]], bin: 6, share: [[1, 4], 2], names: ["Hoof Haven", "Second Wind Stables", "Gentle Giants Rescue"] },
+  };
+  const fr = (n, d, cls = "") => d === 1 ? `<span class="${cls}">${n}</span>` : `<span class="fr ${cls}"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+  const frTxt = (n, d) => d === 1 ? `${n}` : `${n}/${d}`;
+  const frSay = (n, d) => { const W = { 2: "half", 3: "third", 4: "fourth", 5: "fifth", 6: "sixth", 8: "eighth", 10: "tenth", 12: "twelfth", 16: "sixteenth", 24: "twenty-fourth" }; return `${n === 1 ? "one" : n} ${W[d] || d + "th"}${n === 1 ? "" : "s"}`; };
+  function pad(box, { max = 4, onEnter, label = "" }){
+    let v = "";
+    const draw = () => {
+      box.innerHTML = `<div class="center"><div class="screen" aria-live="polite">${v || "&nbsp;"}${label && v ? `<span style="font-size:18px;margin-left:6px">${label}</span>` : ""}</div></div>
+        <div class="center"><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button class="key" data-d="${d}">${d}</button>`).join("")}<button class="key" data-d="del" aria-label="erase">⌫</button><button class="key wide go" data-d="ok">✓ Check</button></div></div><div class="fb no pf"></div>`;
+      box.querySelectorAll(".key").forEach(k => k.onclick = () => {
+        const d = k.dataset.d;
+        if (d === "del") { v = v.slice(0, -1); return draw(); }
+        if (d === "ok") { if (!v) return; const r = onEnter(+v); if (typeof r === "string") { v = ""; draw(); box.querySelector(".pf").textContent = r; talk(r); } return; }
+        if (v.length < max) { v = (v + d).replace(/^0+(\d)/, "$1"); draw(); }
+      });
+    };
+    draw();
+  }
+  function choose(box, opts, right, hint, onRight, yay){
+    box.innerHTML = `<div class="row">${opts.map((o, i) => `<button class="choice" data-i="${i}">${o.html || o}</button>`).join("")}</div><div class="fb fbP"></div>`;
+    const fb = box.querySelector(".fbP"), key = (o) => o.key || o;
+    box.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+      const o = opts[+b.dataset.i];
+      if (key(o) === right) { b.classList.add("right"); fb.className = "fb fbP ok"; fb.textContent = "✓"; box.querySelectorAll(".choice").forEach(x => x.disabled = true); talk(yay); onRight(); }
+      else { b.classList.add("wrong"); fb.className = "fb fbP no"; fb.textContent = typeof hint === "function" ? hint(key(o)) : hint; talk(fb.textContent); }
+    });
+  }
+  /* fraction bars: wholes cut into pieces */
+  function barsHTML(wholes, cut, { on = 0, counted = 0, tap = false, labels = true, sub = 0 } = {}){
+    let k = 0, out = "";
+    for (let w = 0; w < wholes; w++) {
+      out += `${labels ? `<div class="barlab">${wholes > 1 ? `whole ${w + 1}` : "1 whole"}</div>` : ""}<div class="bar${tap ? " tap" : ""}">`;
+      for (let p = 0; p < cut; p++, k++) out += `<div class="pc${k < counted ? " counted" : k < on ? " on" : ""}" data-k="${k}">${k < counted ? k + 1 : ""}</div>`;
+      out += `</div>`;
+    }
+    return `<div class="bars">${out}</div>`;
+  }
+  /* build-the-equation: tap a tile, then tap a slot */
+  function eqBuild(box, { slots, tiles, check, hint, onRight }){
+    // slots: array of "slot" | text between ; tiles: [{k, html}]
+    const fill = {}; let sel = null, miss = 0;
+    const draw = (msg) => {
+      box.innerHTML = `<div class="eqrow">${slots.map((s, i) => s === "slot" ? `<button class="eslot${fill[i] ? " fill" : ""}" data-i="${i}" aria-label="empty spot">${fill[i] ? tiles.find(t => t.k === fill[i]).html : ""}</button>` : `<span class="eqsign">${s}</span>`).join("")}</div>
+        <div class="tilebank">${tiles.map(t => `<button class="etile${t.op ? " op" : ""}${sel === t.k ? " sel" : ""}" data-k="${t.k}" ${Object.values(fill).includes(t.k) ? "disabled" : ""}>${t.html}</button>`).join("")}</div>
+        <div class="row"><button class="btn ghost" id="eqc">Clear</button><button class="btn go" id="eqk" ${slots.every((s, i) => s !== "slot" || fill[i]) ? "" : "disabled"}>✓ Check my equation</button></div><div class="fb no">${msg || ""}</div>`;
+      box.querySelectorAll(".etile").forEach(b => b.onclick = () => { sel = sel === b.dataset.k ? null : b.dataset.k; draw(); });
+      box.querySelectorAll(".eslot").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (sel) { fill[i] = sel; sel = null; } else delete fill[i]; draw(); });
+      box.querySelector("#eqc").onclick = () => { for (const k in fill) delete fill[k]; draw(); };
+      box.querySelector("#eqk").onclick = () => {
+        const seq = slots.map((s, i) => s === "slot" ? fill[i] : null).filter(Boolean);
+        if (check(seq)) return onRight(seq);
+        miss++; const m = hint(seq, miss); talk(m); draw(m);
+      };
+    };
+    draw();
+  }
+  /* big "correct" banner during every pause; blocks taps so double-clicks can't skip ahead */
+  function pause(ms, cb, big){
+    const said = ($("say") && $("say").textContent || "").trim();
+    const msg = said && !/…$/.test(said) ? said : (big ? "Next step coming up…" : "Nice work — moving on…");
+    const t = Math.max(ms, Math.min(6000, 1400 + msg.length * 38));
+    const el = document.createElement("div"); el.className = "okbanner";
+    el.innerHTML = `<div class="card"><div class="t">${big ? "✓ Step complete!" : "✓ Correct!"}</div><div class="s" style="font-size:19px;max-width:520px;line-height:1.4;margin:8px auto 0">${msg}</div><div class="bar2"><i style="animation-duration:${t - 150}ms"></i></div></div>`;
+    document.body.appendChild(el);
+    setTimeout(() => { el.remove(); window.__lastBanner = Date.now(); cb(); }, t);
+  }
+
+  const SCRATCH = `<div class="scratch"><span style="font-size:26px">📝</span>Grab a pencil and scratch paper — you'll want them for the math.</div>`;
+  const BAD = ["poop", "butt", "stupid", "dumb", "hate", "kill", "fart", "damn", "hell", "crap"];
+  function nameBox(box, { label, ideas, onDone }){
+    box.innerHTML = `<div class="q" style="margin-top:0">${label}</div><div class="center" style="margin-top:8px"><input class="nameinput" id="nm" maxlength="20" placeholder="Type a name" autocomplete="off" aria-label="${label}"></div>
+      <div class="center" style="font-weight:700;color:var(--sub);margin-top:8px">Need an idea? Tap one:</div><div class="row" style="margin-top:4px">${ideas.map(n => `<button class="tchip" data-n="${n}">${n}</button>`).join("")}</div>
+      <div class="row"><button class="btn go" id="nok" disabled>✔ That's the name</button></div><div class="fb no" id="nf"></div>`;
+    const inp = box.querySelector("#nm"), okb = box.querySelector("#nok");
+    const clean = () => { inp.value = inp.value.replace(/[^A-Za-z '&-]/g, "").replace(/\s{2,}/g, " ").slice(0, 20); okb.disabled = inp.value.trim().length < 2; };
+    inp.oninput = () => { clean(); box.querySelector("#nf").textContent = ""; };
+    box.querySelectorAll(".tchip").forEach(b => b.onclick = () => { inp.value = b.dataset.n; clean(); });
+    okb.onclick = () => {
+      const v = inp.value.trim().replace(/\b\w/g, c => c.toUpperCase());
+      if (BAD.some(w => v.toLowerCase().includes(w))) { box.querySelector("#nf").textContent = "Let's pick a different name."; return; }
+      onDone(v);
+    };
+    inp.focus();
+  }
+
+
+  showBoard(3, "Give medicine. Every dose is a fraction — and treating several animals means multiplying that fraction.");
+  const spec = (window.RESCUE && window.RESCUE.spec) || "dogs", S0 = SPEC[spec], NAME = (window.RESCUE && window.RESCUE.name) || S0.names[0];
+  $("subt").textContent = `Animal Rescue · ${NAME} ${S0.em}`;
+  const VET = {
+    dogs:     { med: "pain tablet", unit: "tablet", units: "tablets", sizes: [["small dog", [1, 2]], ["big dog", [3, 4]]], set: [12, "puppies", "🐶", [2, 3], "need a booster shot"] },
+    reptiles: { med: "calcium powder", unit: "teaspoon", units: "teaspoons", sizes: [["small gecko", [1, 3]], ["big iguana", [2, 3]]], set: [15, "geckos", "🦎", [3, 5], "need a skin check"] },
+    birds:    { med: "vitamin drops", unit: "mL", units: "mL", sizes: [["small parakeet", [2, 5]], ["big macaw", [3, 5]]], set: [12, "chicks", "🐣", [3, 4], "need a wing check"] },
+    horses:   { med: "dewormer paste", unit: "tube", units: "tubes", sizes: [["pony", [5, 8]], ["full-size horse", [7, 8]]], set: [10, "horses", "🐴", [2, 5], "need new horseshoes"] },
+  }[spec];
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const PL = (d) => ({ 2: "halves", 3: "thirds", 4: "fourths", 5: "fifths", 6: "sixths", 8: "eighths" }[d] || d + "ths");
+  function amountEntry(box, { n, d, onRight, hint, whole = false, exact = false }){
+    let v = whole ? ["", "", ""] : ["", ""], f = 0;
+    const draw = (msg) => {
+      const slot = (i, w) => `<button class="eslot${f === i ? " fill" : ""}" data-f="${i}" style="height:56px;min-width:${w}px">${v[i]}</button>`;
+      box.innerHTML = `<div class="center" style="display:flex;gap:8px;align-items:center;justify-content:center">${whole ? slot(0, 64) : ""}<span class="fr" style="font-size:30px">${slot(whole ? 1 : 0, 70)}<span style="display:block;border-top:4px solid #14302A;margin:4px 0;width:76px"></span>${slot(whole ? 2 : 1, 70)}</span></div>
+        ${whole ? `<div class="center" style="font-weight:700;color:var(--sub);font-size:14px">whole number · top · bottom</div>` : ""}
+        <div class="center"><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(x => `<button class="key" data-d="${x}">${x}</button>`).join("")}<button class="key" data-d="del">⌫</button><button class="key wide go" data-d="ok">✓ Check</button></div></div><div class="fb no">${msg || ""}</div>`;
+      box.querySelectorAll(".eslot").forEach(b => b.onclick = () => { f = +b.dataset.f; draw(); });
+      box.querySelectorAll(".key").forEach(k => k.onclick = () => {
+        const x = k.dataset.d, top = whole ? 1 : 0, bot = whole ? 2 : 1;
+        if (x === "del") { v[f] = v[f].slice(0, -1); return draw(); }
+        if (x === "ok") {
+          if (!v[top] && !(whole && v[0])) return draw("Fill in your answer.");
+          if (v[top] && !v[bot]) return draw("Fill in the bottom number too.");
+          const W = whole && v[0] ? +v[0] : 0, tn = v[top] ? +v[top] : 0, td = v[bot] ? +v[bot] : 1;
+          const good = exact ? (W === (exact.w || 0) && (n === 0 ? tn === 0 : tn === n && td === d)) : Math.abs((W + tn / td) - n / d) < 1e-9;
+          if (good) return onRight({ W, tn, td });
+          const m = hint(W, tn, td); v = v.map(() => ""); f = 0; talk(m); return draw(m);
+        }
+        if (v[f].length < 3) { v[f] += x; draw(); }
+      });
+    };
+    draw();
+  }
+  /* hands-on regroup: fill wholes from loose pieces, then write the mixed number */
+  function regroup(box, P, L, unit, onDone){
+    const W = Math.floor(P / L), R = P % L; let filled = 0, inCur = 0;
+    const draw = () => {
+      const done = filled === W;
+      box.innerHTML = `<div class="instr">${fr(P, L)} is more than 1 whole. It takes ${L} pieces to make 1 whole ${unit}. Tap pieces to fill the wholes.</div>
+        <div style="display:grid;gap:8px;margin-top:10px">${Array.from({ length: W }, (_, w) => { const n = w < filled ? L : w === filled ? inCur : 0; return `<div><div class="barlab">${w < filled ? "✓ 1 whole" : `whole ${w + 1}: ${n} of ${L}`}</div><div class="bar" style="margin:0 auto;${w < filled ? "border-color:#127A4A" : ""}">${Array.from({ length: L }, (_, i) => `<div class="pc" style="background:${i < n ? (w < filled ? "#7CE0A8" : "#8FE3CF") : "#fff"}"></div>`).join("")}</div></div>`; }).join("")}</div>
+        <div class="barlab" style="margin:12px auto 4px">Loose pieces: ${P - filled * L - inCur}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${Array.from({ length: P - filled * L - inCur }, () => `<button class="etile loose" style="min-width:50px;height:50px;background:#8FE3CF;font-size:17px" ${done ? "disabled" : ""}>${fr(1, L)}</button>`).join("")}</div>
+        ${done ? `<div class="instr" style="margin-top:12px">${W} whole${W > 1 ? "s" : ""}${R ? `, with ${fr(R, L)} left over` : ", nothing left over"}. Write it as a mixed number.</div><div id="mx"></div>` : ""}`;
+      box.querySelectorAll(".loose").forEach(t => t.onclick = () => { inCur++; if (inCur === L) { filled++; inCur = 0; } draw(); });
+      if (done) amountEntry(box.querySelector("#mx"), { whole: true, n: R, d: L, exact: { w: W }, onRight: () => onDone(W, R), hint: (w) => w !== W ? `Count the full wholes: ${W}.` : `The loose pieces left over: ${R} of them.` });
+    };
+    draw();
+  }
+  const pieceBars = (count, n, d) => `<div style="display:flex;flex-direction:column;gap:6px;align-items:center">${Array.from({ length: count }, (_, i) => `<div style="display:flex;gap:8px;align-items:center;width:min(560px,100%)"><span style="font-size:22px">${S0.em}</span><div class="bar" style="flex:1;height:42px">${Array.from({ length: d }, (_, p) => `<div class="pc${p < n ? " on" : ""}"></div>`).join("")}</div></div>`).join("")}</div>`;
+
+  const JOBS = ["why", "model", "chart", "dose", "predict", "of", "marcus", "team", "end"];
+  let j = 0, SIZE = null, N = null, F = null, TOTAL = null;
+  const steps = () => { window.__job = JOBS[j]; $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = (ms = 2600) => { if (ms < 900 || (window.__lastBanner && Date.now() - window.__lastBanner < 500)) { j++; return setTimeout(render, ms < 900 ? ms : 0); } pause(ms, () => { j++; render(); }, true); };
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "why") {
+      talk(`Welcome to the vet room! Medicine is measured carefully — too little doesn't work, too much can hurt. Every dose is a fraction: half a tablet, three-quarters of a teaspoon. And when several animals need the same dose, we have to know the TOTAL amount to get from the cabinet. That's multiplying a fraction.`);
+      S.innerHTML = `<div class="stage2" style="margin-top:0"><div class="box"><h3>💊 Today in the vet room</h3><div style="font-weight:700;line-height:1.8">📋 Read the dose chart<br>🧮 Find the total medicine for all your patients<br>🤔 Predict: more or less?<br>👥 Find a fraction OF a group</div></div>
+        <div class="box"><h3>${S0.em} Your medicine</h3><div style="font-weight:700;line-height:1.7">${VET.med}, measured in ${VET.units}</div></div></div>
+        ${SCRATCH}<div class="row"><button class="btn go" id="go">👀 Show me how</button></div>`;
+      $("go").onclick = () => next(300); return;
+    }
+
+    if (job === "model") {
+      let stage = 0;
+      const go = () => {
+        if (stage === 0) {
+          talk("Here's an example. 3 kittens each need two-thirds of a tablet. How much medicine is that in all? That's 3 groups of two-thirds — 3 × ⅔. Look at the bars: each kitten's dose is 2 pieces, and each piece is one-third.");
+          S.innerHTML = `<div class="order" style="flex-direction:column;gap:4px"><span class="big" style="font-size:20px">🐱 3 kittens. Each kitten's dose is ${fr(2, 3)} tablet.</span><span style="font-weight:800">How much medicine is that in all?</span></div>
+            <div style="margin-top:12px">${Array.from({ length: 3 }, () => `<div style="display:flex;gap:8px;align-items:center;width:min(560px,100%);margin:6px auto"><span style="font-size:22px">🐱</span><div class="bar" style="flex:1;height:42px">${[0, 1, 2].map(p => `<div class="pc${p < 2 ? " on" : ""}"></div>`).join("")}</div></div>`).join("")}</div>
+            <div class="instr">3 × ${fr(2, 3)} means <b>3 groups of ${fr(2, 3)}</b>. Count the shaded thirds: 2 + 2 + 2 = <b>6 thirds</b> → ${fr(6, 3)}</div>
+            <div class="row"><button class="btn go" id="nx">Why doesn't the bottom change?</button></div>`;
+          $("nx").onclick = () => { stage = 1; go(); };
+        } else {
+          talk("The bottom number tells the SIZE of the pieces — thirds. Giving more doses doesn't change the size of a third. It just gives you more of them. So multiply the TOP by 3, and keep the bottom. 6 thirds is 2 whole tablets.");
+          S.innerHTML = `<div class="box"><h3>🧮 The rule</h3><div style="font-weight:800;font-size:20px;line-height:1.9">3 × ${fr(2, 3)} = ${fr("3 × 2", 3)} = ${fr(6, 3)} = 2 tablets</div>
+            <div style="font-weight:700;color:var(--sub);margin-top:6px">✅ Multiply the <b>top</b> by the whole number.<br>✅ Keep the <b>bottom</b> — the pieces are still thirds.<br>❌ Don't multiply the bottom too — that would make the pieces smaller, not the dose bigger.</div></div>
+            <div class="row"><button class="btn go" id="go">Got it — open the dose chart</button></div>`;
+          $("go").onclick = () => next(300);
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "chart") {
+      let s = null, n = null;
+      talk(`Dr. Reyes's dose chart says the dose depends on the animal's size — bigger animals need more. Pick today's patients: what size, and how many came in?`);
+      const draw = () => {
+        S.innerHTML = `<div class="box"><h3>📋 Dose chart: ${VET.med}</h3><div class="cards" style="margin-top:6px">${VET.sizes.map(([nm, f], i) => `<button class="rcard${s === i ? " on" : ""}" data-s="${i}"><span class="em">${S0.em}</span><b>${nm}</b><span style="font-weight:800;font-size:18px">${fr(...f)} ${VET.unit}</span></button>`).join("")}</div></div>
+          <div class="q">How many ${s === null ? "patients" : VET.sizes[s][0] + "s"} came in today?</div><div class="row" style="margin-top:6px">${[3, 4].map(k => `<button class="tchip${n === k ? " on" : ""}" data-n="${k}">${k} patients</button>`).join("")}</div>
+          <div class="row"><button class="btn go" id="ok" ${s === null || n === null ? "disabled" : ""}>💊 Start treatment</button></div>`;
+        S.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { s = +b.dataset.s; draw(); });
+        S.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { n = +b.dataset.n; draw(); });
+        $("ok").onclick = () => { SIZE = VET.sizes[s][0]; F = VET.sizes[s][1]; N = n; window.rescuePost && window.rescuePost({ type: "dose", n, f: F }); talk(`${n} ${SIZE}s, ${frSay(...F)} ${VET.unit} each. How much ${VET.med} do you need from the cabinet?`); next(2400); };
+      };
+      draw(); return;
+    }
+
+    if (job === "dose") {
+      const [a, d] = F, P = N * a; let stage = 0;
+      const go = () => {
+        const head = `<div class="order" style="flex-direction:column;gap:4px"><span class="big" style="font-size:20px">${S0.em} ${N} ${SIZE}s. Each dose is ${fr(a, d)} ${VET.unit}.</span><span style="font-weight:800">How much ${VET.med} do you need in all?</span></div>`;
+        if (stage === 0) {
+          talk(`Each bar is one ${SIZE}'s dose. Count ALL the shaded pieces — how many ${PL(d)} in all?`);
+          S.innerHTML = head + `<div style="margin-top:12px">${pieceBars(N, a, d)}</div><div class="probline">${N} groups of ${fr(a, d)} = ${fr("?", d)}</div><div id="p"></div>`;
+          pad($("p"), { max: 2, onEnter: (v) => { if (v === P) { stage = 1; return go(); } return v === a ? `That's just one ${SIZE}'s dose. Count the shaded pieces on ALL ${N} bars.` : v === N * d ? "That's every piece, shaded or not. Count only the shaded ones." : `Count the shaded pieces: ${a} on each bar, ${N} bars.`; } });
+        } else if (stage === 1) {
+          talk("Now write it as an equation. Tap a tile, then tap a spot.");
+          S.innerHTML = head + `<div id="eq"></div>`;
+          eqBuild($("eq"), { slots: ["slot", "slot", "slot", "=", "slot"], tiles: [{ k: "n", html: N }, { k: "mul", html: "×", op: true }, { k: "add", html: "+", op: true }, { k: "f", html: fr(a, d) }, { k: "ans", html: fr(P, d) }, { k: "bad", html: fr(P, N * d) }],
+            check: (s) => s.join() === "n,mul,f,ans" || s.join() === "f,mul,n,ans",
+            hint: (s) => s.includes("add") ? `${N} groups of the same dose — that's multiplying.` : s.includes("bad") ? `${frTxt(P, N * d)} multiplies the bottom too. The pieces are still ${PL(d)} — only the top changes.` : `${N} patients × the dose = the total.`,
+            onRight: () => { stage = P >= d ? 2 : 3; talk(P >= d ? `${N} × ${frTxt(a, d)} = ${frTxt(P, d)}. That's more than one whole ${VET.unit} — regroup it.` : `${N} × ${frTxt(a, d)} = ${frTxt(P, d)} ${VET.unit}.`); pause(2000, go); } });
+        } else if (stage === 2) {
+          S.innerHTML = head + `<div id="rg"></div>`;
+          regroup($("rg"), P, d, VET.unit, (W, R) => { TOTAL = [W, R, d]; stage = 3; talk(`${W}${R ? ` and ${frSay(R, d)}` : ""} ${W === 1 && !R ? VET.unit : VET.units}. That's what you take from the cabinet.`); pause(2400, go); });
+        } else {
+          if (!TOTAL) TOTAL = [0, P, d];
+          next(600);
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "predict") {
+      const C = [
+        { q: `Without solving: is ${frTxt(3, 4)} × 8 MORE or LESS than 8?`, right: "Less than 8", why: "Taking ¾ of something gives you part of it — less than the whole 8." , hint: "¾ is less than 1 whole. If you take less than one whole 8, do you get more or less than 8?" },
+        { q: `Without solving: is 4 × ${frTxt(3, 4)} MORE or LESS than ${frTxt(3, 4)}?`, right: "More than ¾", why: "4 groups of ¾ is more than just one ¾.", hint: "You're adding ¾ four times. Is that more or less than one ¾?" },
+      ];
+      let k = 0;
+      const go = () => {
+        if (k >= C.length) return next(2400);
+        const c = C[k];
+        talk(`Vets always estimate first — a quick check stops dosing mistakes. ${c.q}`);
+        S.innerHTML = `<div class="order"><span class="em">🤔</span><span class="big" style="font-size:20px">${c.q}</span></div><div id="c"></div>`;
+        choose($("c"), k === 0 ? ["More than 8", "Less than 8", "Exactly 8"] : ["More than ¾", "Less than ¾", "Exactly ¾"], c.right, c.hint, () => { k++; pause(2200, go); }, c.why);
+      };
+      go(); return;
+    }
+
+    if (job === "of") {
+      const [T, nm, em, [a, d], need] = VET.set, per = T / d, ans = per * a; let stage = 0, groups = 1, picked = new Set();
+      const go = () => {
+        const head = `<div class="order" style="flex-direction:column;gap:4px"><span class="big" style="font-size:20px">${em} There are ${T} ${nm}. ${fr(a, d)} of them ${need}.</span><span style="font-weight:800">How many ${nm} is that?</span></div>`;
+        if (stage === 0) {
+          talk(`${frTxt(a, d)} OF ${T} ${nm}. The bottom number, ${d}, says split them into ${d} equal groups. Pick how many groups.`);
+          const draw = (msg) => {
+            const g = groups, size = Math.ceil(T / g);
+            S.innerHTML = head + `<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px">${Array.from({ length: g }, (_, gi) => `<div style="border:3px solid ${picked.has(gi) ? "#0E9F8A" : "#CFE7E0"};background:${picked.has(gi) ? "#DDF3EC" : "#fff"};border-radius:14px;padding:8px;font-size:24px;max-width:180px;cursor:${stage === 1 ? "pointer" : "default"}" data-g="${gi}">${Array.from({ length: Math.max(0, Math.min(size, T - gi * size)) }, () => em).join("")}</div>`).join("")}</div>
+              <div class="center" style="font-weight:800;margin-top:8px">Split into:</div><div class="cutter">${[2, 3, 4, 5, 6].map(c => `<button class="${groups === c ? "on" : ""}" data-c="${c}">${c} groups</button>`).join("")}</div><div class="fb no">${msg || ""}</div>`;
+            S.querySelectorAll(".cutter button").forEach(b => b.onclick = () => { const c = +b.dataset.c; if (c !== d) { groups = c; draw(); const m = `The bottom number is ${d} — split into ${d} equal groups.`; talk(m); S.querySelector(".fb").textContent = m; return; } groups = d; stage = 1; go(); });
+          };
+          draw();
+        } else if (stage === 1) {
+          talk(`${d} equal groups of ${per}. The top number, ${a}, says take ${a} of those groups. Tap ${a} group${a > 1 ? "s" : ""}.`);
+          const draw = (msg) => {
+            S.innerHTML = head + `<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px">${Array.from({ length: d }, (_, gi) => `<button style="border:3px solid ${picked.has(gi) ? "#0E9F8A" : "#CFE7E0"};background:${picked.has(gi) ? "#DDF3EC" : "#fff"};border-radius:14px;padding:8px;font-size:24px;max-width:180px;cursor:pointer" data-g="${gi}">${Array.from({ length: per }, () => em).join("")}</button>`).join("")}</div>
+              <div class="row"><button class="btn go" id="ok" ${picked.size ? "" : "disabled"}>✓ Done</button></div><div class="fb no">${msg || ""}</div>`;
+            S.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { const gi = +b.dataset.g; picked.has(gi) ? picked.delete(gi) : picked.add(gi); draw(); });
+            $("ok").onclick = () => { if (picked.size !== a) { const m = `The top number is ${a} — take ${a} group${a > 1 ? "s" : ""}.`; talk(m); return draw(m); } stage = 2; go(); };
+          };
+          draw();
+        } else if (stage === 2) {
+          talk(`Count the ${nm} in the groups you picked.`);
+          S.innerHTML = head + `<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px">${Array.from({ length: d }, (_, gi) => `<div style="border:3px solid ${picked.has(gi) ? "#0E9F8A" : "#CFE7E0"};background:${picked.has(gi) ? "#DDF3EC" : "#fff"};border-radius:14px;padding:8px;font-size:24px;max-width:180px;opacity:${picked.has(gi) ? 1 : .45}">${Array.from({ length: per }, () => em).join("")}</div>`).join("")}</div><div class="probline">${fr(a, d)} of ${T} = ?</div><div id="p"></div>`;
+          pad($("p"), { max: 2, onEnter: (v) => { if (v === ans) { stage = 3; return go(); } return v === per ? `That's ONE group. You picked ${a} groups.` : `Count the ${nm} in the highlighted groups: ${a} groups of ${per}.`; } });
+        } else {
+          talk(`${ans} ${nm}. Now write it as a multiplication equation — "of" means times.`);
+          S.innerHTML = head + `<div class="instr">"${frTxt(a, d)} OF ${T}" is the same as ${frTxt(a, d)} × ${T}.</div><div id="eq"></div>`;
+          eqBuild($("eq"), { slots: ["slot", "slot", "slot", "=", "slot"], tiles: [{ k: "f", html: fr(a, d) }, { k: "mul", html: "×", op: true }, { k: "div", html: "÷", op: true }, { k: "T", html: T }, { k: "ans", html: ans }, { k: "bad", html: T * a }],
+            check: (s) => s.join() === "f,mul,T,ans" || s.join() === "T,mul,f,ans",
+            hint: (s) => s.includes("div") ? `"Of" means times: ${frTxt(a, d)} × ${T}.` : s.includes("bad") ? `${T * a} is more than all ${T} ${nm}! Taking part of a group gives LESS.` : `${frTxt(a, d)} × ${T} = the ${nm} you counted.`,
+            onRight: () => { talk(`${frTxt(a, d)} × ${T} = ${ans}. ${ans} ${nm} ${need}.`); next(3000); } });
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "marcus") {
+      let stage = 1;
+      const go = () => {
+        if (stage === 1) {
+          talk("Marcus filled out the medicine log while Dr. Reyes was out. She caught a problem. Can you?");
+          S.innerHTML = `<div class="check"><div style="font-weight:800">🧑🏾‍🦱 Marcus's medicine log:</div><div style="font-weight:700;margin-top:4px">"3 kittens, ${frTxt(2, 3)} tablet each."</div><div class="probline" style="margin:8px 0">3 × ${fr(2, 3)} = ${fr(6, 9)} tablet</div></div>
+            <div class="q">What did Marcus do wrong?</div><div id="c"></div>`;
+          choose($("c"), ["He multiplied the bottom by 3 too", "He should have added 3", "Nothing — it's right"], "He multiplied the bottom by 3 too", (o) => o.startsWith("Nothing") ? "6/9 is less than ONE tablet — for 3 kittens who each need ⅔? Look at the bottom number. Did the size of the pieces change?" : "Look at what happened to the bottom number.", () => { stage = 2; pause(2000, go); }, "Yes — the bottom tells the piece size. Giving more doses doesn't make the pieces smaller!");
+        } else if (stage === 2) {
+          talk("Fix it yourself. Count the shaded thirds for all 3 kittens.");
+          S.innerHTML = `<div style="margin-top:4px">${Array.from({ length: 3 }, () => `<div style="display:flex;gap:8px;align-items:center;width:min(560px,100%);margin:6px auto"><span style="font-size:22px">🐱</span><div class="bar" style="flex:1;height:42px">${[0, 1, 2].map(p => `<div class="pc${p < 2 ? " on" : ""}"></div>`).join("")}</div></div>`).join("")}</div><div class="probline">3 × ${fr(2, 3)} = ${fr("?", 3)}</div><div id="p"></div>`;
+          pad($("p"), { max: 2, onEnter: (v) => { if (v === 6) { stage = 3; return go(); } return "Count the shaded pieces on all 3 bars. The bottom stays 3."; } });
+        } else {
+          talk("6 thirds. How many whole tablets is that?");
+          S.innerHTML = `<div id="rg"></div>`;
+          regroup($("rg"), 6, 3, "tablet", () => { talk("2 whole tablets — not 6/9! Marcus's log is fixed."); next(2800); });
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "team") {
+      const C = [
+        { who: "👩🏽 Priya", line: `4 × ${fr(3, 8)} = ${fr(12, 8)} = 1${fr(4, 8)}`, ok: true },
+        { who: "👦🏻 Tomás", line: `${fr(2, 3)} of 9 = 6`, ok: true, odd: true },
+        { who: "👧🏻 Hana", line: `5 × ${fr(3, 4)} = ${fr(15, 20)}`, ok: false, n: 15, d: 4, hint: "Multiply only the top: 5 × 3. The pieces are still fourths. Then regroup if you need to." },
+      ];
+      let n = 0;
+      talk("Last job: check the other volunteers' medicine logs. Right, or wrong? If it's wrong, work out the correct total.");
+      const go = () => {
+        if (n >= C.length) { talk("Every medicine log checked. Every patient got the right dose!"); return next(2800); }
+        const c = C[n];
+        S.innerHTML = `<div class="check"><div style="font-weight:800">${c.who}'s log <span style="color:var(--sub);font-size:14px">(${n + 1} of ${C.length})</span></div><div class="probline" style="margin:10px 0">${c.line}</div><div id="c1"></div><div id="c2"></div></div>`;
+        choose($("c1"), ["✓ Right", "🔧 Wrong"], c.ok ? "✓ Right" : "🔧 Wrong", c.odd ? "6 is less than 9 — but you only need ⅔ of the group. Split 9 into 3 groups of 3, take 2 groups." : c.ok ? "Check it: 4 × 3 = 12 on top, the bottom stays 8. Then regroup." : "Look at the bottom number. Should it have changed?",
+          () => { if (c.ok) { n++; return pause(1800, go); } $("c2").innerHTML = `<div class="q" style="font-size:17px">What's the correct total? (a fraction or a mixed number)</div><div id="fe"></div>`; amountEntry($("c2").querySelector("#fe"), { whole: true, n: c.n, d: c.d, onRight: () => { talk("Right — 15/4, which is 3¾ tablets. Hana's log is fixed."); n++; pause(2800, go); }, hint: () => c.hint }); },
+          c.ok ? (c.odd ? "Right — the answer is LESS than 9, because ⅔ of something is only part of it." : "Right — 12/8 = 1 4/8, which is 1½.") : "Right — something's wrong.");
+      };
+      go(); return;
+    }
+
+    window.rescuePost && window.rescuePost({ type: "done" });
+    talk("Every patient treated! Next: building the habitats.");
+    S.innerHTML = `<div class="box" style="max-width:560px;margin:0 auto"><h3>💊 ${NAME} treatment log</h3><div style="font-weight:800;line-height:1.9">${S0.em} ${N} ${SIZE}s × ${fr(...F)} ${VET.unit}<br>🗄️ From the cabinet: <span style="color:#127A4A">${TOTAL[0] ? TOTAL[0] : ""}${TOTAL[1] ? fr(TOTAL[1], TOTAL[2]) : ""} ${VET.units}</span><br>${VET.set[2]} ${frTxt(...VET.set[3])} of ${VET.set[0]} ${VET.set[1]} = <span style="color:#127A4A">${VET.set[0] / VET.set[3][1] * VET.set[3][0]} ${VET.set[1]}</span></div></div>`;
+  }
+  talk("Washing up in the vet room…");
+  setTimeout(render, 1100);
+})();
+</script>
+</body>
+</html>

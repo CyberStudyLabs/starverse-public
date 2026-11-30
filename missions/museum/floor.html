@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Museum Wing — The Floor Plan</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F6F0E4; --bg2:#F5F8FF; --card:#FFFFFF; --ink:#1E2340; --sub:#5A5F7A; --accent:#9A6B12;
+  --neb:#6832F6; --mint:#2FB673; --ok:#127A4A; --no:#B3281F; --star:#FFD93D; --soft:#F1E8D4; --lilac:#EEF0FF;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ color-scheme:dark; --bg:#1B1A24; --bg2:#141C33; --card:#FFFDF8; } }
+:root[data-theme="dark"]{ color-scheme:dark; --bg:#1B1A24; --bg2:#141C33; --card:#FFFDF8; }
+html{ height:100%; scroll-padding-top:env(safe-area-inset-top,0px); }
+*{ box-sizing:border-box; }
+body{ margin:0; min-height:100%; background:linear-gradient(180deg,var(--bg),var(--bg2)); color:var(--ink); font-family:'Nunito',system-ui,sans-serif; }
+main{ max-width:960px; margin:0 auto; padding:16px 14px 40px; }
+h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(28px,6vw,40px); margin:0; color:var(--accent); line-height:1.05; }
+.sub{ font-weight:800; color:var(--sub); margin:2px 0 8px; }
+.top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .help{ margin-left:auto; }
+.board{ background:#fff; border:2px solid #E5D8BC; border-radius:16px; padding:10px 12px; margin:8px 0 10px; }
+.board .lst{ display:flex; gap:6px; flex-wrap:wrap; }
+.board .st{ display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; font-weight:800; font-size:13px; color:var(--sub); background:var(--soft); }
+.board .st.done{ color:var(--ok); } .board .st.now{ background:var(--accent); color:#fff; }
+.board .what{ margin-top:8px; font-weight:700; font-size:15px; } .board .what b{ color:var(--accent); }
+.steps{ display:flex; gap:6px; margin:4px 0 12px; }
+.dot{ width:16px; height:16px; border-radius:50%; background:#E5D8BC; } .dot.now{ background:var(--star); outline:3px solid var(--accent); } .dot.done{ background:var(--mint); }
+.talk > svg{ flex:0 0 auto; background:#FBF3DF; border:2px solid #E9CF8E; border-radius:18px; padding:4px 3px 0; box-sizing:content-box; }
+.talk{ display:flex; gap:10px; align-items:flex-end; margin-bottom:12px; }
+.bubble{ position:relative; flex:1; background:var(--card); border-radius:18px; padding:12px 16px; font-weight:700; font-size:18px; line-height:1.45; box-shadow:0 4px 14px rgba(40,30,10,.12); }
+.bubble::before{ content:""; position:absolute; left:-8px; bottom:18px; width:16px; height:16px; background:var(--card); transform:rotate(45deg); }
+.speak{ border:none; background:var(--soft); color:#7A520A; border-radius:999px; padding:5px 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; margin-top:6px; }
+.panel{ background:var(--card); border-radius:22px; padding:16px; box-shadow:0 4px 14px rgba(40,30,10,.10); }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:14px; }
+.btn{ border:none; border-radius:999px; padding:12px 20px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; }
+.btn.go{ background:var(--neb); color:#fff; } .btn.ghost{ background:var(--soft); color:#7A520A; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; } .btn:focus-visible{ outline:4px solid var(--star); outline-offset:2px; }
+.fb{ font-weight:800; font-size:16px; min-height:22px; margin-top:8px; text-align:center; } .fb.ok{ color:var(--ok); } .fb.no{ color:var(--no); }
+.center{ text-align:center; }
+.q{ font-weight:800; font-size:19px; text-align:center; margin-top:12px; }
+.instr{ font-weight:800; font-size:18px; text-align:center; color:#6B4A0C; background:#FBF3DF; border:2px solid #E9CF8E; border-radius:14px; padding:10px 14px; margin:14px auto 0; max-width:680px; }
+.probline{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:30px; text-align:center; margin:14px 0 12px; display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; }
+.order{ display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap; background:#fff; border:3px solid #E5D8BC; border-radius:18px; padding:12px 16px; }
+.order .em{ font-size:40px; } .order .big{ font-family:'Baloo 2'; font-weight:800; font-size:24px; }
+.stage2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px; } @media (max-width:760px){ .stage2{ grid-template-columns:1fr; } }
+.box{ background:#fff; border:3px solid #E5D8BC; border-radius:18px; padding:12px; } .box h3{ margin:0 0 6px; font-size:17px; }
+.cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
+.rcard{ border:3px solid #E5D8BC; background:#fff; border-radius:16px; padding:14px; text-align:left; cursor:pointer; font-family:inherit; color:var(--ink); }
+.rcard.on{ border-color:var(--neb); box-shadow:0 0 0 4px rgba(104,50,246,.2); } .rcard .em{ font-size:38px; } .rcard b{ display:block; font-size:18px; margin-top:4px; }
+.rcard:focus-visible{ outline:4px solid var(--neb); }
+.tchip{ border:3px solid #E5D8BC; background:#fff; border-radius:999px; padding:8px 14px; font-family:inherit; font-weight:800; cursor:pointer; color:var(--ink); }
+.tchip.on{ border-color:var(--neb); background:#EEE7FF; }
+.choice{ border:3px solid #E5D8BC; background:#fff; border-radius:14px; padding:9px 16px; font-family:'Baloo 2','Nunito',sans-serif; font-size:19px; font-weight:800; color:var(--ink); cursor:pointer; }
+.choice.right{ border-color:#2FB673; background:#DDF6E8; } .choice.wrong{ border-color:var(--no); background:#FDE4E1; }
+.choice:focus-visible{ outline:4px solid var(--neb); outline-offset:2px; }
+/* stacked fractions */
+.fr{ display:inline-flex; flex-direction:column; align-items:center; line-height:1; vertical-align:middle; font-family:'Baloo 2'; font-weight:800; }
+.fr .n{ padding:0 3px 2px; border-bottom:3px solid currentColor; } .fr .d{ padding:2px 3px 0; }
+/* fraction bars */
+.bars{ display:flex; flex-direction:column; gap:8px; align-items:center; }
+.bar{ display:flex; width:min(560px,100%); height:54px; border:3px solid #14302A; border-radius:8px; overflow:hidden; background:#fff; }
+.bar .pc{ flex:1; border-right:2px solid #14302A; display:flex; align-items:center; justify-content:center; font-family:'Baloo 2'; font-weight:800; font-size:16px; color:#6B4A0C; cursor:default; }
+.bar .pc:last-child{ border-right:none; } .bar .pc.on{ background:#8FE3CF; } .bar .pc.counted{ background:#FFD93D; } .bar .pc.sub{ background:#C9B8FF; }
+.bar.tap .pc{ cursor:pointer; }
+.barlab{ font-weight:800; color:var(--sub); font-size:14px; width:min(560px,100%); text-align:left; }
+.cutter{ display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:8px; }
+.cutter button{ min-width:46px; height:44px; border:none; border-radius:12px; background:var(--lilac); font-family:'Baloo 2'; font-weight:800; font-size:20px; cursor:pointer; color:var(--ink); }
+.cutter button.on{ background:var(--neb); color:#fff; }
+/* number pad */
+.screen{ font-family:'Baloo 2'; font-size:34px; font-weight:800; min-width:150px; height:58px; border-radius:14px; background:var(--lilac); border:3px solid #D7DCF5; display:inline-flex; align-items:center; justify-content:center; color:var(--neb); padding:0 12px; }
+.numpad{ display:inline-grid; grid-template-columns:repeat(5,50px); gap:6px; margin-top:8px; }
+.key{ height:46px; border:none; border-radius:12px; background:var(--lilac); font-family:'Baloo 2'; font-size:22px; font-weight:800; cursor:pointer; color:var(--ink); }
+.key.wide{ grid-column:span 2; } .key.go{ background:var(--neb); color:#fff; } .key:focus-visible{ outline:3px solid var(--neb); }
+/* equation builder */
+.eqrow{ display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+.eslot{ min-width:70px; height:76px; border:3px dashed #E9CF8E; border-radius:14px; background:#FFFBF1; display:flex; align-items:center; justify-content:center; font-size:28px; cursor:pointer; color:var(--ink); font-family:'Baloo 2'; font-weight:800; }
+.eslot.fill{ border-style:solid; border-color:var(--accent); background:#fff; } .eslot:focus-visible{ outline:3px solid var(--neb); }
+.eqsign{ font-family:'Baloo 2'; font-weight:800; font-size:32px; }
+.tilebank{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
+.etile{ min-width:62px; height:70px; border:none; border-radius:12px; background:#FFF4D6; font-family:'Baloo 2'; font-weight:800; font-size:26px; cursor:pointer; color:var(--ink); display:inline-flex; align-items:center; justify-content:center; padding:0 10px; }
+.etile.op{ background:#EDE7FF; color:var(--neb); } .etile.sel{ outline:4px solid var(--neb); transform:translateY(-3px); } .etile:disabled{ opacity:.3; }
+.check{ border:3px solid #E5D8BC; background:#fff; border-radius:16px; padding:12px; margin-top:10px; }
+.check.ok{ border-color:#2FB673; background:#F1FBF5; } .check.fix{ border-color:#FF8A3D; background:#FFF4EA; }
+.help-card{ position:fixed; inset:0; background:rgba(10,30,25,.55); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+.help-card .inner{ background:var(--card); border-radius:22px; padding:18px; max-width:600px; width:100%; }
+.okbanner{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(10,40,30,.25); z-index:30; }
+.okbanner .card{ background:#127A4A; color:#fff; border-radius:24px; padding:22px 36px; text-align:center; box-shadow:0 12px 40px rgba(0,0,0,.25); animation:pop .25s ease-out; min-width:260px; }
+.okbanner .card .t{ font-family:'Baloo 2'; font-weight:800; font-size:40px; line-height:1; }
+.okbanner .card .s{ font-weight:800; font-size:16px; margin-top:4px; opacity:.9; }
+.okbanner .bar2{ height:8px; background:rgba(255,255,255,.3); border-radius:99px; margin-top:12px; overflow:hidden; }
+.okbanner .bar2 i{ display:block; height:100%; width:0; background:#7CFBB2; animation:fill linear forwards; }
+@keyframes pop{ from{ transform:scale(.8); opacity:0; } to{ transform:scale(1); opacity:1; } }
+@keyframes fill{ to{ width:100%; } }
+.scratch{ display:flex; gap:10px; align-items:center; background:#FFF7DB; border:2px solid #FFD93D; border-radius:14px; padding:10px 14px; font-weight:800; margin-top:12px; color:#6B5000; }
+.nameinput{ font-family:'Baloo 2'; font-weight:800; font-size:26px; padding:10px 16px; border:3px solid #CFE7E0; border-radius:14px; width:min(360px,100%); text-align:center; color:#14302A; background:#FFFFFF; color-scheme:light; caret-color:#6832F6; }
+.nameinput::placeholder{ color:#7A8C86; }
+.nameinput:focus{ outline:none; border-color:var(--neb); }
+@media (prefers-reduced-motion: reduce){ .okbanner .card{ animation:none; } .okbanner .bar2 i{ animation:none; width:100%; } }
+.hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>📐 The Floor <span style="color:#6832F6">Plan</span></h1><div class="sub" id="subt">Museum Wing · the new wing</div></div>
+    <button class="btn ghost help" id="helpBtn">❓ Help</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="talk">
+    <svg width="66" height="80" viewBox="0 0 70 84" aria-hidden="true">
+      <path d="M11 82 Q11 55 35 52 Q59 55 59 82 Z" fill="#2D3B78"/>
+      <path d="M29 53 L35 66 L41 53 Z" fill="#FFFFFF"/><path d="M33.5 56 L35 70 L36.5 56 Z" fill="#9A6B12"/>
+      <rect x="30" y="44" width="10" height="10" rx="3" fill="#EAC59E"/>
+      <ellipse cx="35" cy="34" rx="14" ry="15.5" fill="#EAC59E"/>
+      <path d="M20 31 Q20 15 36 15 Q51 16 50 31 Q46 22 36 23 Q27 22 20 31Z" fill="#141414"/>
+      <rect x="23.5" y="31" width="10" height="7.5" rx="2.5" fill="none" stroke="#1E2340" stroke-width="1.8"/><rect x="36.5" y="31" width="10" height="7.5" rx="2.5" fill="none" stroke="#1E2340" stroke-width="1.8"/><line x1="33.5" y1="34" x2="36.5" y2="34" stroke="#1E2340" stroke-width="1.8"/>
+      <circle cx="28.5" cy="35" r="1.9" fill="#1E1E1E"/><circle cx="41.5" cy="35" r="1.9" fill="#1E1E1E"/>
+      <path d="M30 42.5 Q35 46 40 42.5" stroke="#8A4A36" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite"><span id="say"></span><br><button class="speak" id="speak">🔊 Read to me</button></div>
+  </div>
+  <section class="panel" id="stage"></section>
+  <div class="help-card hidden" id="help"><div class="inner">
+    <div style="font-family:'Baloo 2';font-weight:800;font-size:24px;color:var(--accent)">Field briefing</div>
+    <p style="font-weight:700;font-size:17px;line-height:1.55;margin:8px 0">🪢 <b>Perimeter</b> = the distance <b>around</b> the outside. Add every side. Measured in <b>feet</b>.<br>🟪 <b>Area</b> = the space <b>inside</b>. Count the squares, or length × width. Measured in <b>square feet</b>.<br>❓ Read the question: <b>around the edge</b> → perimeter. <b>Covering the inside</b> → area.</p>
+    <div class="row"><button class="btn ghost" id="helpSpeak">🔊 Read to me</button><button class="btn go" id="helpClose">Got it</button></div>
+  </div></div>
+</main>
+<script>try{var __h=location.hash.slice(1);window.MUSEUM=__h?JSON.parse(decodeURIComponent(__h)):{};}catch(e){window.MUSEUM={};}</script><script>
+(function(){
+  window.museumPost = function(m){ try { m.__museum = 1; parent.postMessage(m, "*"); } catch (e) {} };
+  var cur = null, miss = 0, seen = new WeakMap();
+  Object.defineProperty(window, "__job", { configurable: true, get: function(){ return cur; }, set: function(v){
+    if (v === cur) return;
+    if (cur) window.museumPost({ type: "log", job: cur, ok: miss === 0 });
+    cur = v; miss = 0;
+  } });
+  function check(el){
+    if (!el || !el.classList || !el.classList.contains("fb")) return;
+    var txt = (el.textContent || "").trim(), sig = el.className + "|" + txt;
+    if (!txt || seen.get(el) === sig) return; seen.set(el, sig);
+    if (el.classList.contains("no")) miss++;
+  }
+  function start(){
+    new MutationObserver(function(ms){ ms.forEach(function(m){
+      if (m.type === "attributes") check(m.target);
+      else if (m.type === "characterData") check(m.target.parentElement);
+      m.addedNodes && m.addedNodes.forEach(function(n){ if (n.nodeType === 1) { check(n); n.querySelectorAll && n.querySelectorAll(".fb").forEach(check); } else check(n.parentElement); });
+    }); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"], characterData: true });
+    var send = function(){ var mm = document.querySelector("main"); var hh = mm ? Math.ceil(mm.getBoundingClientRect().bottom + window.scrollY + 24) : document.body.scrollHeight; window.museumPost({ type: "h", h: hh }); };
+    new ResizeObserver(send).observe(document.querySelector("main") || document.body); send();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
+(function(){
+  const HELP = "Perimeter is the distance AROUND the outside — like a rope around the room. Add up all the sides. It's measured in feet. Area is the space INSIDE — like carpet covering the floor. Count the squares, or multiply length times width. It's measured in square feet. Read the question: around the edge means perimeter. Covering the inside means area.";
+  const $ = (id) => document.getElementById(id);
+  let say = "";
+  const talk = (t) => { say = t; $("say").textContent = t; };
+  const read = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} };
+  $("speak").onclick = () => read(say);
+  $("helpBtn").onclick = () => { $("help").classList.remove("hidden"); read(HELP); };
+  $("helpClose").onclick = () => $("help").classList.add("hidden");
+  $("helpSpeak").onclick = () => read(HELP);
+  const BOARD = [["📐", "The floor plan"], ["🔷", "The shape hall"], ["📦", "The display cases"], ["💵", "Payday"], ["🛍️", "Gift shop & budget"], ["🎟️", "Opening night"]];
+  const showBoard = (cur, why) => { $("board").innerHTML = `<div style="font-weight:800;font-size:13px;color:var(--sub);margin-bottom:6px">🏛️ BUILDING THE NEW WING</div><div class="lst">${BOARD.map((b, i) => `<span class="st ${i < cur ? "done" : i === cur ? "now" : ""}">${i < cur ? "✓" : b[0]} ${b[1]}</span>`).join("")}</div><div class="what">Today: <b>${BOARD[cur][1]}</b> — ${why}</div>`; };
+  /* exhibit themes: same math, different wing */
+  const THEMES = {
+    egypt:    { name: "Ancient Egypt", em: "🏺", room: "Tomb Gallery", star: "golden mask", starEm: "👑", names: ["Secrets of the Nile", "The Pharaoh's Treasures", "Sands of Time"] },
+    space:    { name: "Space", em: "🚀", room: "Rocket Hall", star: "moon rock", starEm: "🌑", names: ["Journey to the Stars", "Beyond the Moon", "Mission: Galaxy"] },
+    ocean:    { name: "Ocean", em: "🐙", room: "Deep Sea Room", star: "giant pearl", starEm: "🦪", names: ["Into the Deep", "Secrets of the Sea", "The Coral Kingdom"] },
+    dinos:    { name: "Dinosaurs", em: "🦖", room: "Fossil Hall", star: "T. rex tooth", starEm: "🦷", names: ["Age of Giants", "Dino Discovery", "The Fossil Files"] },
+  };
+  const fr = (n, d, cls = "") => d === 1 ? `<span class="${cls}">${n}</span>` : `<span class="fr ${cls}"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+  const frTxt = (n, d) => d === 1 ? `${n}` : `${n}/${d}`;
+  const frSay = (n, d) => { const W = { 2: "half", 3: "third", 4: "fourth", 5: "fifth", 6: "sixth", 8: "eighth", 10: "tenth", 12: "twelfth", 16: "sixteenth", 24: "twenty-fourth" }; return `${n === 1 ? "one" : n} ${W[d] || d + "th"}${n === 1 ? "" : "s"}`; };
+  function pad(box, { max = 4, onEnter, label = "" }){
+    let v = "";
+    const draw = () => {
+      box.innerHTML = `<div class="center"><div class="screen" aria-live="polite">${v || "&nbsp;"}${label && v ? `<span style="font-size:18px;margin-left:6px">${label}</span>` : ""}</div></div>
+        <div class="center"><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button class="key" data-d="${d}">${d}</button>`).join("")}<button class="key" data-d="del" aria-label="erase">⌫</button><button class="key wide go" data-d="ok">✓ Check</button></div></div><div class="fb no pf"></div>`;
+      box.querySelectorAll(".key").forEach(k => k.onclick = () => {
+        const d = k.dataset.d;
+        if (d === "del") { v = v.slice(0, -1); return draw(); }
+        if (d === "ok") { if (!v) return; const r = onEnter(+v); if (typeof r === "string") { v = ""; draw(); box.querySelector(".pf").textContent = r; talk(r); } return; }
+        if (v.length < max) { v = (v + d).replace(/^0+(\d)/, "$1"); draw(); }
+      });
+    };
+    draw();
+  }
+  function choose(box, opts, right, hint, onRight, yay){
+    box.innerHTML = `<div class="row">${opts.map((o, i) => `<button class="choice" data-i="${i}">${o.html || o}</button>`).join("")}</div><div class="fb fbP"></div>`;
+    const fb = box.querySelector(".fbP"), key = (o) => o.key || o;
+    box.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+      const o = opts[+b.dataset.i];
+      if (key(o) === right) { b.classList.add("right"); fb.className = "fb fbP ok"; fb.textContent = "✓"; box.querySelectorAll(".choice").forEach(x => x.disabled = true); talk(yay); onRight(); }
+      else { b.classList.add("wrong"); fb.className = "fb fbP no"; fb.textContent = typeof hint === "function" ? hint(key(o)) : hint; talk(fb.textContent); }
+    });
+  }
+  /* fraction bars: wholes cut into pieces */
+  function barsHTML(wholes, cut, { on = 0, counted = 0, tap = false, labels = true, sub = 0 } = {}){
+    let k = 0, out = "";
+    for (let w = 0; w < wholes; w++) {
+      out += `${labels ? `<div class="barlab">${wholes > 1 ? `whole ${w + 1}` : "1 whole"}</div>` : ""}<div class="bar${tap ? " tap" : ""}">`;
+      for (let p = 0; p < cut; p++, k++) out += `<div class="pc${k < counted ? " counted" : k < on ? " on" : ""}" data-k="${k}">${k < counted ? k + 1 : ""}</div>`;
+      out += `</div>`;
+    }
+    return `<div class="bars">${out}</div>`;
+  }
+  /* build-the-equation: tap a tile, then tap a slot */
+  function eqBuild(box, { slots, tiles, check, hint, onRight }){
+    // slots: array of "slot" | text between ; tiles: [{k, html}]
+    const fill = {}; let sel = null, miss = 0;
+    const draw = (msg) => {
+      box.innerHTML = `<div class="eqrow">${slots.map((s, i) => s === "slot" ? `<button class="eslot${fill[i] ? " fill" : ""}" data-i="${i}" aria-label="empty spot">${fill[i] ? tiles.find(t => t.k === fill[i]).html : ""}</button>` : `<span class="eqsign">${s}</span>`).join("")}</div>
+        <div class="tilebank">${tiles.map(t => `<button class="etile${t.op ? " op" : ""}${sel === t.k ? " sel" : ""}" data-k="${t.k}" ${Object.values(fill).includes(t.k) ? "disabled" : ""}>${t.html}</button>`).join("")}</div>
+        <div class="row"><button class="btn ghost" id="eqc">Clear</button><button class="btn go" id="eqk" ${slots.every((s, i) => s !== "slot" || fill[i]) ? "" : "disabled"}>✓ Check my equation</button></div><div class="fb no">${msg || ""}</div>`;
+      box.querySelectorAll(".etile").forEach(b => b.onclick = () => { sel = sel === b.dataset.k ? null : b.dataset.k; draw(); });
+      box.querySelectorAll(".eslot").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (sel) { fill[i] = sel; sel = null; } else delete fill[i]; draw(); });
+      box.querySelector("#eqc").onclick = () => { for (const k in fill) delete fill[k]; draw(); };
+      box.querySelector("#eqk").onclick = () => {
+        const seq = slots.map((s, i) => s === "slot" ? fill[i] : null).filter(Boolean);
+        if (check(seq)) return onRight(seq);
+        miss++; const m = hint(seq, miss); talk(m); draw(m);
+      };
+    };
+    draw();
+  }
+  /* big "correct" banner during every pause; blocks taps so double-clicks can't skip ahead */
+  function pause(ms, cb, big){
+    const said = ($("say") && $("say").textContent || "").trim();
+    const msg = said && !/…$/.test(said) ? said : (big ? "Next step coming up…" : "Nice work — moving on…");
+    const t = Math.max(ms, Math.min(6000, 1400 + msg.length * 38));
+    const el = document.createElement("div"); el.className = "okbanner";
+    el.innerHTML = `<div class="card"><div class="t">${big ? "✓ Step complete!" : "✓ Correct!"}</div><div class="s" style="font-size:19px;max-width:520px;line-height:1.4;margin:8px auto 0">${msg}</div><div class="bar2"><i style="animation-duration:${t - 150}ms"></i></div></div>`;
+    document.body.appendChild(el);
+    setTimeout(() => { el.remove(); window.__lastBanner = Date.now(); cb(); }, t);
+  }
+
+  const SCRATCH = `<div class="scratch"><span style="font-size:26px">📝</span>Grab a pencil and scratch paper — you'll want them for the math.</div>`;
+  const BAD = ["poop", "butt", "stupid", "dumb", "hate", "kill", "fart", "damn", "hell", "crap"];
+  function nameBox(box, { label, ideas, onDone }){
+    box.innerHTML = `<div class="q" style="margin-top:0">${label}</div><div class="center" style="margin-top:8px"><input class="nameinput" id="nm" maxlength="20" placeholder="Type a name" autocomplete="off" aria-label="${label}"></div>
+      <div class="center" style="font-weight:700;color:var(--sub);margin-top:8px">Need an idea? Tap one:</div><div class="row" style="margin-top:4px">${ideas.map(n => `<button class="tchip" data-n="${n}">${n}</button>`).join("")}</div>
+      <div class="row"><button class="btn go" id="nok" disabled>✔ That's the name</button></div><div class="fb no" id="nf"></div>`;
+    const inp = box.querySelector("#nm"), okb = box.querySelector("#nok");
+    const clean = () => { inp.value = inp.value.replace(/[^A-Za-z '&-]/g, "").replace(/\s{2,}/g, " ").slice(0, 20); okb.disabled = inp.value.trim().length < 2; };
+    inp.oninput = () => { clean(); box.querySelector("#nf").textContent = ""; };
+    box.querySelectorAll(".tchip").forEach(b => b.onclick = () => { inp.value = b.dataset.n; clean(); });
+    okb.onclick = () => {
+      const SMALL = ["of", "the", "and", "a", "an", "in", "on", "to", "at", "for"];
+      const v = inp.value.trim().split(" ").map((w, i) => i && SMALL.includes(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+      if (BAD.some(w => v.toLowerCase().includes(w))) { box.querySelector("#nf").textContent = "Let's pick a different name."; return; }
+      onDone(v);
+    };
+    inp.focus();
+  }
+  showBoard(0, "Design the gallery room. A rope goes AROUND it, and carpet COVERS it — two different measurements.");
+  let TH = (window.MUSEUM && window.MUSEUM.theme && THEMES[window.MUSEUM.theme]) || null, EXH = (window.MUSEUM && window.MUSEUM.name) || null;
+  const sub = () => { if (TH) $("subt").textContent = `Museum Wing · ${EXH || TH.name} ${TH.em}`; };
+  sub();
+  /* room grid: L × W one-foot squares; options: rope (highlight edge), carpet (fill), tapSides */
+  function room(L, W, { rope = false, carpet = 0, sides = null, tap = false } = {}){
+    const C = Math.min(40, Math.floor(420 / Math.max(L, W))), P = 56, w = L * C, h = W * C;
+    let s = `<svg viewBox="0 0 ${w + P * 2} ${h + P * 2}" style="width:min(${w + P * 2}px,100%);height:auto;display:block;margin:0 auto" role="img" aria-label="room ${L} by ${W} feet">`;
+    s += `<rect x="${P}" y="${P}" width="${w}" height="${h}" fill="#FFFDF8" stroke="none"/>`;
+    for (let i = 0; i < L * W; i++) { const x = i % L, y = Math.floor(i / L); s += `<rect x="${P + x * C}" y="${P + y * C}" width="${C}" height="${C}" fill="${i < carpet ? "#C9B8FF" : "transparent"}" stroke="${i < carpet ? "#4B2FB0" : "#D9CBAA"}" stroke-width="${i < carpet ? 1.8 : 1}"/>`; }
+    if (rope) s += `<rect x="${P}" y="${P}" width="${w}" height="${h}" fill="none" stroke="#B3281F" stroke-width="6" stroke-linejoin="round"/>`;
+    const SIDES = [[P, P - 6, P + w, P - 6, "top", L, P + w / 2, P - 14], [P + w + 6, P, P + w + 6, P + h, "right", W, P + w + 32, P + h / 2 + 6], [P, P + h + 6, P + w, P + h + 6, "bottom", L, P + w / 2, P + h + 26], [P - 6, P, P - 6, P + h, "left", W, P - 32, P + h / 2 + 6]];
+    if (sides) SIDES.forEach(([x1, y1, x2, y2, k, len, tx, ty]) => {
+      const on = sides.has(k);
+      s += `<g class="side" data-k="${k}" style="cursor:${tap ? "pointer" : "default"}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on ? "#B3281F" : "#E9CF8E"}" stroke-width="${on ? 8 : 10}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="26"/>${on ? `<text x="${tx}" y="${ty}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="18" fill="#B3281F">${len} ft</text>` : ""}</g>`;
+    });
+    return s + `</svg>`;
+  }
+
+  const JOBS = ["why", "pick", "model", "design", "rope", "carpet", "which", "reverse", "ollie", "team", "end"];
+  let j = 0, L = null, W = null;
+  const steps = () => { window.__job = JOBS[j]; $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const next = (ms = 2600) => { if (ms < 900 || (window.__lastBanner && Date.now() - window.__lastBanner < 500)) { j++; return setTimeout(render, ms < 900 ? ms : 0); } pause(ms, () => { j++; render(); }, true); };
+
+  function render(){
+    steps();
+    const S = $("stage"), job = JOBS[j];
+
+    if (job === "why") {
+      talk("Welcome to the museum! I'm Mr. Chen, the curator. We're building a brand-new wing, and you're on the team. Before any exhibit goes in, someone has to plan the room: how much rope to put around it, how much carpet to cover the floor. Those are two different measurements — and mixing them up is the most common mistake builders make.");
+      S.innerHTML = `<div class="stage2" style="margin-top:0"><div class="box"><h3>🏛️ Building the new wing</h3><div style="font-weight:700;line-height:1.8">📐 Plan the room<br>🔷 Label the shapes<br>📦 Build the display cases<br>💵 Pay the team<br>🛍️ Stock the gift shop & balance the budget<br>🎟️ Opening night!</div></div>
+        <div class="box"><h3>📏 Two ways to measure a room</h3><div style="font-weight:700;line-height:1.7">🪢 The rope goes <b>around</b> the edge.<br>🟪 The carpet <b>covers</b> the floor.</div></div></div>${SCRATCH}
+        <div class="row"><button class="btn go" id="go">🏺 Pick our exhibit</button></div>`;
+      $("go").onclick = () => next(300); return;
+    }
+
+    if (job === "pick") {
+      if (TH && EXH) return next(300);
+      let k = null;
+      talk("What will the new wing be about? Pick the exhibit.");
+      const draw = () => {
+        S.innerHTML = `<div class="cards">${Object.entries(THEMES).map(([key, t]) => `<button class="rcard${k === key ? " on" : ""}" data-k="${key}"><span class="em">${t.em}</span><b>${t.name}</b><span style="font-weight:700;color:var(--sub)">the star: a ${t.star} ${t.starEm}</span></button>`).join("")}</div>
+          <div class="row"><button class="btn go" id="ok" ${k ? "" : "disabled"}>Next: name the exhibit</button></div>`;
+        S.querySelectorAll(".rcard").forEach(b => b.onclick = () => { k = b.dataset.k; draw(); });
+        $("ok").onclick = () => {
+          TH = THEMES[k]; talk(`${TH.name}! Every exhibit needs a name on the banner out front. What's ours called?`);
+          S.innerHTML = `<div class="center" style="font-size:56px">${TH.em}</div><div id="nb"></div>`;
+          nameBox($("nb"), { label: "Name the exhibit:", ideas: TH.names, onDone: (v) => { EXH = v; window.museumPost && window.museumPost({ type: "theme", theme: k, name: v }); sub(); talk(`"${v}" — that'll look great on the banner! Now let's plan the ${TH.room}.`); next(2400); } });
+        };
+      };
+      draw(); return;
+    }
+
+    if (job === "model") {
+      let mode = null;
+      talk("Here's a small room, 4 feet long and 3 feet wide. Tap each button to see the two measurements.");
+      const draw = () => {
+        S.innerHTML = `<div class="order"><span class="big" style="font-size:20px">A small room: 4 ft long, 3 ft wide</span></div>
+          <div style="margin-top:12px">${room(4, 3, { rope: mode === "rope", carpet: mode === "carpet" ? 12 : 0, sides: mode === "rope" ? new Set(["top", "right", "bottom", "left"]) : null })}</div>
+          <div class="row"><button class="btn ${mode === "rope" ? "go" : "ghost"}" id="r">🪢 The rope (around)</button><button class="btn ${mode === "carpet" ? "go" : "ghost"}" id="c">🟪 The carpet (covers)</button></div>
+          ${mode === "rope" ? `<div class="instr"><b>Perimeter</b> = the distance <b>around</b>. Add every side: 4 + 3 + 4 + 3 = <b>14 feet</b>.</div>` : mode === "carpet" ? `<div class="instr"><b>Area</b> = the space <b>inside</b>. Count the squares: 3 rows of 4 = 3 × 4 = <b>12 square feet</b>.</div>` : ""}
+          ${mode ? `<div class="row"><button class="btn go" id="go" ${seen.size < 2 ? "disabled" : ""}>Got it</button></div>` : ""}`;
+        $("r").onclick = () => { mode = "rope"; seen.add("r"); talk("The rope goes around the outside. Add up every side: 4 plus 3 plus 4 plus 3 is 14 feet. Perimeter is a LENGTH, so it's measured in feet."); draw(); };
+        $("c").onclick = () => { mode = "carpet"; seen.add("c"); talk("The carpet covers the inside. Each little square is 1 square foot. 3 rows of 4 is 12 square feet. Area counts SQUARES, so it's measured in square feet."); draw(); };
+        const g = $("go"); if (g) g.onclick = () => next(300);
+      };
+      const seen = new Set(); draw(); return;
+    }
+
+    if (job === "design") {
+      let pick = null; const O = [[8, 6, "a wide, open room"], [10, 5, "a long hallway-style room"], [9, 7, "a big room with space for crowds"]];
+      talk(`Now YOU design the ${TH.room}. Pick its size.`);
+      const draw = () => {
+        S.innerHTML = `<div class="cards">${O.map(([l, w, d], i) => `<button class="rcard${pick === i ? " on" : ""}" data-i="${i}"><span class="em">📐</span><b>${l} ft × ${w} ft</b><span style="font-weight:700;color:var(--sub)">${d}</span></button>`).join("")}</div>
+          <div class="row"><button class="btn go" id="ok" ${pick === null ? "disabled" : ""}>📐 Build this room</button></div>`;
+        S.querySelectorAll(".rcard").forEach(b => b.onclick = () => { pick = +b.dataset.i; draw(); });
+        $("ok").onclick = () => { [L, W] = O[pick]; window.museumPost && window.museumPost({ type: "room", L, W }); talk(`${L} by ${W}. First, the velvet rope.`); next(1800); };
+      };
+      draw(); return;
+    }
+
+    if (job === "rope") {
+      const sides = new Set(), P = 2 * (L + W);
+      const go = () => {
+        const all = sides.size === 4;
+        talk(all ? "All four sides labeled. How much rope goes all the way around?" : "The velvet rope goes all the way around the room. Tap each side of the room to measure it.");
+        S.innerHTML = `<div class="order" style="flex-direction:column;gap:4px"><span class="big" style="font-size:20px">🪢 The ${TH.room} is ${L} ft long and ${W} ft wide.</span><span style="font-weight:800">How much velvet rope goes all the way around it?</span></div>
+          <div style="margin-top:10px" id="rm">${room(L, W, { sides, tap: true, rope: all })}</div>
+          ${all ? `<div class="probline">${L} + ${W} + ${L} + ${W} = ? feet</div><div id="p"></div>` : `<div class="center" style="font-weight:800">${sides.size} of 4 sides measured</div>`}`;
+        if (!all) S.querySelectorAll(".side").forEach(g => g.onclick = () => { sides.add(g.dataset.k); go(); });
+        else pad($("p"), { onEnter: (v) => { if (v === P) { talk(`Yes! ${L} + ${W} + ${L} + ${W} = ${P} feet. That's the perimeter — the rope that goes all the way around.`); return next(2600); } return v === L * W ? "That's the space INSIDE the room. The rope only goes around the edge — add the sides." : v === L + W ? "That's just two sides. The rope goes around all FOUR." : `Add all four sides: ${L} + ${W} + ${L} + ${W}.`; } });
+      };
+      go(); return;
+    }
+
+    if (job === "carpet") {
+      const A = L * W; let stage = 0, shown = 0;
+      const go = () => {
+        const head = `<div class="order" style="flex-direction:column;gap:4px"><span class="big" style="font-size:20px">🟪 Carpet tiles are 1 foot by 1 foot.</span><span style="font-weight:800">How many tiles cover the whole ${L} ft × ${W} ft floor?</span></div>`;
+        if (stage === 0) {
+          talk(`Lay the carpet one row at a time. Tap "Lay a row" — each row goes across the ${L}-foot length.`);
+          S.innerHTML = head + `<div style="margin-top:10px">${room(L, W, { carpet: shown * L })}</div><div class="center" style="font-weight:800">${shown} of ${W} rows laid</div>${shown < W ? `<div class="row"><button class="btn go" id="lr">🟪 Lay a row</button></div>` : `<div class="probline">${W} rows × ${L} tiles = ?</div><div id="p"></div>`}`;
+          const lr = $("lr"); if (lr) lr.onclick = () => { shown++; go(); };
+          if (shown === W) pad($("p"), { onEnter: (v) => { if (v === A) { stage = 1; talk(`Yes! ${W} rows × ${L} tiles = ${A} tiles.`); return pause(2200, go); } return v === P2 ? "That's the rope — the distance around. Count the tiles INSIDE." : `${W} rows, ${L} tiles in each row: ${W} × ${L}.`; } });
+        } else {
+          talk(`Each tile is one SQUARE foot. So the area is ${A}… what unit?`);
+          S.innerHTML = head + `<div style="margin-top:10px">${room(L, W, { carpet: A })}</div><div class="q">The area of the floor is ${A}…</div><div id="c"></div>`;
+          choose($("c"), ["feet", "square feet", "cubic feet"], "square feet", (o) => o === "feet" ? "Feet measure a LENGTH, like the rope. The carpet covers squares." : "Cubic feet measure space you can fill, like a box. The carpet is flat — it covers squares.", () => next(2600), `Yes! ${W} × ${L} = ${A} square feet. Area is always in SQUARE units.`);
+        }
+      };
+      const P2 = 2 * (L + W); go(); return;
+    }
+
+    if (job === "which") {
+      const Q = [
+        { t: "Gold trim around the edge of the welcome sign", a: "Perimeter", why: "Trim goes AROUND the edge." },
+        { t: `Paint for the ${TH.room} floor`, a: "Area", why: "Paint COVERS the floor." },
+        { t: "A little fence around the dig-site display", a: "Perimeter", why: "A fence goes AROUND." },
+        { t: "Glass to cover the top of a display table", a: "Area", why: "The glass COVERS the top." },
+      ];
+      let k = 0;
+      const go = () => {
+        if (k >= Q.length) return next(2400);
+        const q = Q[k];
+        talk(`Builders always ask first: around, or covering? ${q.t} — perimeter or area?`);
+        S.innerHTML = `<div class="order"><span class="big" style="font-size:20px">${q.t}</span></div><div class="center" style="font-weight:700;color:var(--sub);margin-top:6px">${k + 1} of ${Q.length}</div><div class="q">Is this perimeter or area?</div><div id="c"></div>`;
+        choose($("c"), ["Perimeter", "Area"], q.a, q.a === "Perimeter" ? "Does it go around the edge, or cover the whole inside?" : "Does it go around the edge, or cover the whole inside?", () => { k++; pause(1500, go); }, `${q.a}! ${q.why}`);
+      };
+      go(); return;
+    }
+
+    if (job === "reverse") {
+      let stage = 0; const pick = new Set();
+      const O = [["6 ft × 8 ft", true], ["4 ft × 12 ft", true], ["7 ft × 7 ft", false], ["5 ft × 9 ft", false]];
+      const go = () => {
+        if (stage === 0) {
+          talk("Backwards puzzle! The gift shop ordered exactly 48 square feet of carpet. Pick TWO room sizes that the carpet would cover exactly.");
+          S.innerHTML = `<div class="order"><span class="big" style="font-size:20px">🟪 Exactly 48 square feet of carpet</span></div>
+            <div class="row">${O.map((o, i) => `<button class="choice${pick.has(i) ? " right" : ""}" data-i="${i}">${o[0]}</button>`).join("")}</div>
+            <div class="row"><button class="btn go" id="chk" ${pick.size === 2 ? "" : "disabled"}>Check my TWO</button></div><div class="fb no" id="rf"></div>`;
+          S.querySelectorAll(".choice").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (pick.has(i)) pick.delete(i); else if (pick.size < 2) pick.add(i); go(); });
+          $("chk").onclick = () => {
+            const bad = [...pick].find(i => !O[i][1]);
+            if (bad === undefined) { talk("Both work! 6 × 8 = 48 and 4 × 12 = 48. Different shapes, same carpet."); stage = 1; return pause(2600, go); }
+            const m = O[bad][0].startsWith("7") ? "Check 7 × 7: that's 49 — one square foot too many." : "Check 5 × 9: that's 45 — not 48."; $("rf").textContent = m; talk(m); pick.delete(bad);
+          };
+        } else {
+          talk("One more: the map room is 9 feet long, and its carpet covers 54 square feet. How wide is the room?");
+          S.innerHTML = `<div class="order"><span class="big" style="font-size:20px">Area = 54 square feet · length = 9 ft · width = ?</span></div><div class="instr">9 × ? = 54</div><div class="probline">width = ? ft</div><div id="p"></div>`;
+          pad($("p"), { onEnter: (v) => { if (v === 6) { talk("Yes! 9 × 6 = 54, so the room is 6 feet wide."); return next(2600); } return v === 45 ? "That's 54 − 9. Area is length TIMES width — what times 9 makes 54?" : "Area = length × width. What number times 9 makes 54?"; } });
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "ollie") {
+      let stage = 0;
+      const go = () => {
+        if (stage === 0) {
+          talk("Ollie, the summer intern, ordered the rope for the map room. The supply store called — he ordered way too much.");
+          S.innerHTML = `<div class="check"><div style="font-weight:800">🧑🏼 Ollie's order:</div><div style="font-weight:700;margin-top:4px">"The map room is 8 ft long and 6 ft wide. Rope: 8 × 6 = 48 feet."</div></div><div style="margin-top:10px">${room(8, 6, { rope: true })}</div>
+            <div class="q">What did Ollie do wrong?</div><div id="c"></div>`;
+          choose($("c"), ["He found the AREA — the rope needs the perimeter", "He added wrong", "Nothing — 48 feet is right"], "He found the AREA — the rope needs the perimeter", (o) => o.startsWith("Nothing") ? "8 × 6 counts the squares INSIDE the room. Does the rope cover the floor, or go around it?" : "He didn't add at all — he multiplied. What does multiplying length × width give you?", () => { stage = 1; pause(2000, go); }, "Right — 8 × 6 counts the floor squares. The rope only goes around the edge.");
+        } else {
+          talk("Fix Ollie's order. How much rope goes around an 8 by 6 room?");
+          S.innerHTML = `<div style="margin-top:4px">${room(8, 6, { rope: true, sides: new Set(["top", "right", "bottom", "left"]) })}</div><div class="probline">rope = ? feet</div><div id="p"></div>`;
+          pad($("p"), { onEnter: (v) => { if (v === 28) { talk("Yes! 8 + 6 + 8 + 6 = 28 feet of rope — not 48. Ollie's order is fixed."); return next(2600); } return v === 48 ? "That's Ollie's mistake — the area." : "Add all four sides: 8 + 6 + 8 + 6."; } });
+        }
+      };
+      go(); return;
+    }
+
+    if (job === "team") {
+      const C = [
+        { who: "👩🏽‍🦱 Fatima", line: "Room: 10 ft × 4 ft · Rope = 10 + 4 + 10 + 4 = 28 feet", ok: true },
+        { who: "👦🏽 Diego", line: "Room: 9 ft × 5 ft · Carpet = 9 × 5 = 45 feet", ok: false, fix: ["45 square feet", "28 feet", "14 square feet"], right: "45 square feet", why: "The number's right, but carpet covers SQUARES — 45 square feet." },
+        { who: "👧🏻 Ruby", line: "Room: 7 ft × 7 ft · Rope = 28 feet · Carpet = 49 square feet", ok: true, odd: true },
+      ];
+      let n = 0;
+      talk("Last job: check the team's room plans. Right, or wrong?");
+      const go = () => {
+        if (n >= C.length) { talk("Every room plan checked. The floor plan is DONE!"); return next(2600); }
+        const c = C[n];
+        S.innerHTML = `<div class="check"><div style="font-weight:800">${c.who}'s plan <span style="color:var(--sub);font-size:14px">(${n + 1} of ${C.length})</span></div><div style="font-weight:800;font-size:20px;margin:10px 0">${c.line}</div><div id="c1"></div><div id="c2"></div></div>`;
+        choose($("c1"), ["✓ Right", "🔧 Wrong"], c.ok ? "✓ Right" : "🔧 Wrong", c.odd ? "A square room is still a room! Check: 7 + 7 + 7 + 7 = 28, and 7 × 7 = 49." : c.ok ? "Check it: 10 + 4 + 10 + 4." : "Check the UNIT. Is carpet measured in feet?",
+          () => { if (c.ok) { n++; return pause(1600, go); } $("c2").innerHTML = `<div class="q" style="font-size:17px">What should it say?</div><div id="c3"></div>`; choose($("c2").querySelector("#c3"), c.fix, c.right, "The multiplying was right — carpet covers squares.", () => { n++; pause(2400, go); }, c.why); },
+          c.ok ? (c.odd ? "Right — and notice: in a square room the rope (28) and the carpet (49) are still different numbers, in different units." : "Right — 28 feet of rope.") : "Right — something's off.");
+      };
+      go(); return;
+    }
+
+    window.museumPost && window.museumPost({ type: "done" });
+    talk(`The ${TH.room} is planned! Next: the shape hall.`);
+    S.innerHTML = `<div class="box" style="max-width:560px;margin:0 auto"><h3>📐 "${EXH}" — ${TH.room} floor plan</h3><div style="font-weight:800;line-height:1.9">📏 Size: ${L} ft × ${W} ft<br>🪢 Velvet rope (perimeter): <span style="color:#127A4A">${2 * (L + W)} feet</span><br>🟪 Carpet (area): <span style="color:#127A4A">${L * W} square feet</span></div></div>`;
+  }
+  talk("Unlocking the new wing…");
+  setTimeout(render, 1100);
+})();
+</script>
+</body>
+</html>
