@@ -20,6 +20,7 @@ a{ color:var(--orbit); }
 :focus-visible{ outline:3px solid var(--orbit); outline-offset:3px; }
 .brand{ text-align:center; margin:8px 0 18px; }
 .logo{ font-family:"Baloo 2",system-ui,sans-serif; font-weight:800; font-size:clamp(42px,9vw,66px); line-height:1; background:linear-gradient(90deg,var(--star),var(--magenta) 55%,var(--orbit)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.sub{ font-family:"Baloo 2",system-ui,sans-serif; font-weight:800; font-size:clamp(15px,2.6vw,19px); letter-spacing:.42em; text-transform:uppercase; color:var(--star); margin:2px 0 0 .42em; }
 .tag{ font-weight:800; color:var(--soft); font-size:17px; margin-top:6px; }
 .mode{ display:flex; justify-content:center; margin:0 0 20px; }
 .mode span{ background:var(--slate); border:2px solid var(--mist); border-radius:999px; padding:6px 14px; font-weight:800; font-size:15px; color:var(--soft); }
@@ -89,12 +90,14 @@ h2.sec{ font-family:"Baloo 2",sans-serif; font-size:30px; margin:0 0 10px; text-
 .shake{ animation:shake .4s; } @keyframes shake{ 25%{ transform:translateX(-8px); } 75%{ transform:translateX(8px); } }
 .xmas{display:flex;align-items:center;gap:14px;text-decoration:none;color:#FFF6E5;background:linear-gradient(135deg,#C8283C,#7a1420);border:3px solid #FFD93D;border-radius:20px;padding:12px 16px;margin:12px 0}
 .xmas .xi{font-size:40px}.xmas small{font-weight:700;opacity:.9}.xmas .xg{margin-left:auto;background:#FFD93D;color:#2a1710;border-radius:999px;padding:8px 14px;font-weight:900}
+.shoot{ position:fixed; top:0; left:0; width:130px; height:2px; pointer-events:none; z-index:0; border-radius:2px; background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.9) 80%,#FFD93D); filter:drop-shadow(0 0 6px #fff); opacity:0; animation:shoot 1.3s ease-out forwards; }
+@keyframes shoot{ 0%{ opacity:0; transform:translate(var(--x),var(--y)) rotate(var(--r)) translateX(0); } 12%{ opacity:1; } 100%{ opacity:0; transform:translate(var(--x),var(--y)) rotate(var(--r)) translateX(var(--d)); } }
 @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
 <main>
-  <header class="brand"><div class="logo">Starverse</div><div class="tag">Free, TEKS-aligned learning games for elementary kids</div></header>
+  <header class="brand"><div class="logo">Starverse</div><div class="sub">Learning</div><div class="tag">Free, TEKS-aligned learning games for elementary kids</div></header>
   <div class="mode" id="mode"></div>
   <h2 class="sec">What do you want to play?</h2>
   <div class="acts" id="acts"></div>
@@ -306,6 +309,14 @@ function forgot(){
   $(".yes", ov).onclick = () => { wipe(); ov.remove(); render(); };
 }
 
+/* a few shooting stars now and then */
+(function(){ if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  function one(){ const e = document.createElement("i"); e.className = "shoot"; const W = innerWidth, H = innerHeight, ltr = Math.random() < .5;
+    e.style.setProperty("--x", (ltr ? Math.random() * W * .6 : W * .4 + Math.random() * W * .6) + "px"); e.style.setProperty("--y", Math.random() * H * .45 + "px");
+    e.style.setProperty("--r", (ltr ? 20 + Math.random() * 20 : 140 + Math.random() * 20) + "deg"); e.style.setProperty("--d", (260 + Math.random() * 220) + "px");
+    document.body.append(e); setTimeout(() => e.remove(), 1500); }
+  function loop(){ setTimeout(() => { if (!document.hidden) one(); loop(); }, 3500 + Math.random() * 6000); }
+  setTimeout(one, 1200); loop(); })();
 render();
 if (new URLSearchParams(location.search).get("setup") === "1") { history.replaceState(null, "", location.pathname); HOME() ? askPin() : setupStart(); }
 })();
