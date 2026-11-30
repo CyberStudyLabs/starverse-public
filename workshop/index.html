@@ -197,12 +197,12 @@ function renderPick(){G=null;app.innerHTML='';const w=h(`<div><div class="top"><
 function renderHub(){app.innerHTML='';const list=stationsFor(G),g=gs();
   if(!list.length){const w=h(`<div><div class="top"><button class="bk">‹ Grades</button><h1>🎅 Santa’s Workshop</h1><span style="width:70px"></span></div><div class="paper"><div class="guide">${elfSVG(110,...ELF.snick,true)}<div class="bub">The Grade ${G} toy line is still being set up! Check back soon.</div></div></div></div>`);w.querySelector('.bk').onclick=renderPick;app.append(w);return;}
   const next=list.find(t=>!doneToday(t));
-  const w=h(`<div><div class="top"><button class="bk">‹ ${FROM==='vault'?'Vault':'Grades'}</button><h1>🎅 Santa’s Workshop</h1><span class="pill">${daysLeft()}</span></div>
+  const w=h(`<div><div class="top"><button class="bk">‹ ${FROM==='vault'?'Vault':Q.get('grade')?'Home':'Grades'}</button><h1>🎅 Santa’s Workshop</h1><span class="pill">${daysLeft()}</span></div>
    <div class="hero"><div><div class="guide">${elfSVG(150,...ELF.snick,true)}<div class="bub glow">${next?`The toy line needs help! <b>Next up: the ${ST[next].n}.</b>`:`You finished every station today! Come back tomorrow for new orders.`}</div></div></div>
    <div class="paper treebox"><div class="k" style="color:var(--pine)">ORNAMENTS · ${Math.min(g.orn,12)} of 12</div>${treeSVG(Math.min(g.orn,12))}<div style="font-size:12px;color:#6b3d26">Finish a station to hang an ornament. 12 puts the star on top!</div></div></div>
    <div class="doors">${list.map(t=>`<button class="door ${t===next?'next':''}" data-t="${t}" style="--c:${ST[t].c}">${t===next?'<span class="tag">NEXT UP</span>':''}${doneToday(t)?'<span class="done">✓</span>':''}<div class="arch">${ST[t].ic}</div><div class="dn">${ST[t].n}</div><div class="ds">${ST[t].sub[G]}</div></button>`).join('')}</div>
    <div class="scene">${FIREPLACE}</div></div>`);
-  w.querySelector('.bk').onclick=()=>FROM==='vault'?backOut():renderPick();
+  w.querySelector('.bk').onclick=()=>(FROM==='vault'||Q.get('grade'))?backOut():renderPick();
   w.querySelectorAll('.door').forEach(d=>d.onclick=()=>renderStation(d.dataset.t));app.append(w);if(next)say(`Next up: the ${ST[next].n}.`);}
 function daysLeft(){const n=new Date(),x=new Date(n.getFullYear(),11,25);const d=Math.ceil((x-n)/864e5);return d>1?`${d} days to go`:d===1?'1 day to go!':'Merry Christmas!';}
 function earnOrnament(){const g=gs();g.orn=(g.orn||0)+1;save();const n=Math.min(g.orn,12);

@@ -36,6 +36,23 @@ h2.sec{ font-family:"Baloo 2",sans-serif; font-size:30px; margin:0 0 10px; text-
 .status{ display:inline-block; background:rgba(255,255,255,.14); border-radius:999px; padding:4px 12px; font-weight:900; font-size:15px; margin-top:10px; }
 .status.open{ background:var(--mint); color:#0B3A2A; }
 .go{ display:inline-block; margin-top:12px; background:var(--star); color:#2A2000; font-weight:900; border-radius:999px; padding:10px 20px; font-size:18px; box-shadow:0 4px 0 #C9A400; }
+.acts{ display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; }
+.act{ position:relative; display:block; width:100%; text-align:center; text-decoration:none; color:var(--cloud); border-radius:26px; padding:24px 18px 22px; border:3px solid transparent; transition:transform .15s; font:inherit; }
+.act:hover{ transform:translateY(-3px); }
+.act .ic{ font-size:68px; line-height:1.1; }
+.act .nm{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:34px; line-height:1.05; margin-top:6px; }
+.act .what{ font-weight:700; opacity:.92; margin-top:6px; min-height:44px; }
+.act.vault{ background:linear-gradient(150deg,var(--nebula),#3C1FA0); border-color:#8F6BFF; }
+.act.santa{ background:linear-gradient(150deg,#C8283C,#7a1420); border-color:var(--star); }
+.act.miss{ background:linear-gradient(150deg,#0E5A6B,#0B3A4C); border-color:var(--orbit); }
+.act .ribbon{ position:absolute; top:-12px; left:50%; transform:translateX(-50%); background:var(--star); color:#2A2000; font-weight:900; font-size:13px; border-radius:999px; padding:3px 12px; white-space:nowrap; }
+.act .ribbon.soon{ background:var(--solar); color:#2A1300; }
+.gpick{ display:grid; gap:10px; margin-top:12px; }
+.gpick button{ display:flex; align-items:center; gap:14px; text-align:left; background:var(--mist); border:2px solid #4252A0; border-radius:18px; padding:12px 16px; }
+.gpick .gn{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:34px; line-height:1; min-width:44px; text-align:center; color:var(--star); }
+.gpick small{ display:block; color:var(--soft); font-weight:700; font-size:14px; }
+.mlist2{ list-style:none; margin:10px 0 0; padding:0; display:grid; gap:8px; text-align:left; }
+.mlist2 li{ display:flex; gap:10px; background:var(--space); border:2px solid var(--mist); border-radius:14px; padding:8px 10px; font-weight:700; }
 .missions{ margin-top:34px; background:rgba(28,36,68,.7); border:2px solid var(--mist); border-radius:26px; padding:18px; }
 .mhead{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
 .mhead h2{ margin:0; font-family:"Baloo 2",sans-serif; font-size:28px; }
@@ -79,16 +96,8 @@ h2.sec{ font-family:"Baloo 2",sans-serif; font-size:30px; margin:0 0 10px; text-
 <main>
   <header class="brand"><div class="logo">Starverse</div><div class="tag">Free, TEKS-aligned learning games for elementary kids</div></header>
   <div class="mode" id="mode"></div>
-  <a class="xmas" id="xmas" href="workshop/index.html" hidden><span class="xi">🎅</span><span><b>Santa’s Workshop is open!</b><br><small>Holiday practice stations for Grades 2 to 5. Open all December.</small></span><span class="xg">Visit ›</span></a>
-  <h2 class="sec">Pick your grade</h2>
-  <div class="grades" id="grades"></div>
-
-  <section class="missions" aria-labelledby="mh">
-    <div class="mhead"><h2 id="mh">🚀 Missions</h2><span class="soon">Coming soon</span></div>
-    <p class="mintro">Big projects where you build something real and the skills are the moves.</p>
-    <div class="tabs" role="group" aria-label="Grade"><button data-g="2" aria-pressed="true">Grade 2</button><button data-g="5" aria-pressed="false">Grade 5</button></div>
-    <div class="cols" id="mcols"></div>
-  </section>
+  <h2 class="sec">What do you want to play?</h2>
+  <div class="acts" id="acts"></div>
 
   <div class="foot" id="foot"></div>
 </main>
@@ -106,8 +115,8 @@ const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, 
 const today = ymd(new Date()), yest = (() => { const d = new Date(); d.setDate(d.getDate() - 1); return ymd(d); })();
 
 const GRADES = [
-  { id: "g2", grade: 2, ic: "🧑‍🚀", rounds: 4, what: "Money, numbers, spelling, word puzzles, and more" },
-  { id: "g5", grade: 5, ic: "🚀", rounds: 5, what: "Fractions, graphs, word parts, editing, and more" }];
+  { id: "g2", grade: 2, rounds: 4 },
+  { id: "g5", grade: 5, rounds: 5 }];
 
 const MISSIONS = {
   2: { reading: [
@@ -142,20 +151,15 @@ function status(g){
 }
 
 function render(){
-  { const x = $("#xmas"); if (x) x.hidden = new Date().getMonth() !== 11; }
   const home = HOME();
   $("#mode").innerHTML = home
     ? '<span class="home">🏠 Saving is on for this device</span>'
     : '<span>🏫 Classroom mode: nothing is saved</span>';
-  const gw = $("#grades"); gw.innerHTML = "";
-  GRADES.forEach(g => {
-    const st = status(g), streak = home && (st.last === today || st.last === yest) ? st.streak : 0;
-    gw.append(h(`<a class="grade g${g.grade}" href="vault/index.html?kid=${g.id}">
-      <div class="ic">${g.ic}</div><div class="nm">Grade ${g.grade}</div>
-      <div class="what">${g.what}</div>
-      <div class="status ${st.open ? "open" : ""}">🔐 ${st.text}${home ? " · ⭐ " + streak + "-day streak" : ""}</div><br>
-      <span class="go">Open Star Vault</span></a>`));
-  });
+  const aw = $("#acts"); aw.innerHTML = "";
+  const dec = new Date().getMonth() === 11;
+  if (dec) { const x = h(`<button class="act santa"><span class="ribbon">Open all December</span><div class="ic">🎅</div><div class="nm">Santa’s Workshop</div><div class="what">Help the elves with holiday math. Hang an ornament for every station.</div></button>`); x.onclick = pickWorkshop; aw.append(x); }
+  const v = h(`<button class="act vault"><div class="ic">🔐</div><div class="nm">Star Vault</div><div class="what">A few quick games every day. Win them all to open the vault.</div></button>`); v.onclick = pickVault; aw.append(v);
+  const m = h(`<button class="act miss"><span class="ribbon soon">Coming soon</span><div class="ic">🚀</div><div class="nm">Missions</div><div class="what">Big projects where you build something real, and the skills are the moves.</div></button>`); m.onclick = pickMissions; aw.append(m);
   const f = $("#foot"); f.innerHTML = "";
   if (home) {
     const b = h('<button class="pill">🔐 Grown-ups</button>'); b.onclick = askPin; f.append(b);
@@ -163,11 +167,30 @@ function render(){
     const b = h('<button class="pill save">🏠 Playing at home? Turn on saving</button>'); b.onclick = setupStart; f.append(b);
     if (ss.get("starvault_v1")) { const n = h('<button class="pill">✅ Done, next player</button>'); n.onclick = () => { ss.del("starvault_v1"); ss.del("sv_class_t"); render(); }; f.append(n); }
   }
-  f.append(h('<div class="fine">No sign-in and no accounts. We don’t collect anything about you or your child. <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms of Use</a></div>'));
+  f.append(h('<div class="fine">No sign-in and no accounts. We don’t collect anything about you or your child. <a href="parents.html">For Parents &amp; Teachers</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms of Use</a></div>'));
   f.append(h('<div class="fine">TEKS-aligned. Not affiliated with or endorsed by the Texas Education Agency.</div>'));
   f.append(h('<div class="fine">© 2026 <a href="https://www.novacoretechllc.com/" target="_blank" rel="noopener">NovaCore Technologies LLC</a>. Starverse Learning is a product of NovaCore Technologies LLC. Questions? <a href="mailto:admin@novacoretechllc.com">admin@novacoretechllc.com</a></div>'));
 }
 
+function gradeModal(title, list, onPick){
+  const ov = modal(`<h3>${title}</h3><p>What grade are you in?</p><div class="gpick"></div><div class="row"><button class="btn ghost no">Back</button></div>`);
+  list.forEach(g => { const b = h(`<button><span class="gn">${g.n}</span><span><b>Grade ${g.n}</b>${g.sub ? `<small>${g.sub}</small>` : ""}</span></button>`); b.onclick = () => { ov.remove(); onPick(g.n); }; $(".gpick", ov).append(b); });
+  $(".no", ov).onclick = () => ov.remove();
+}
+function pickVault(){
+  const home = HOME();
+  gradeModal("🔐 Star Vault", GRADES.map(g => { const st = status(g), streak = home && (st.last === today || st.last === yest) ? st.streak : 0; return { n: g.grade, sub: st.text + (home ? " · ⭐ " + streak + "-day streak" : "") }; }),
+    n => { location.href = "vault/index.html?kid=g" + n; });
+}
+function pickWorkshop(){ gradeModal("🎅 Santa’s Workshop", [2, 3, 4, 5].map(n => ({ n })), n => { location.href = "workshop/index.html?grade=" + n; }); }
+function pickMissions(){
+  gradeModal("🚀 Missions", [2, 5].map(n => ({ n })), n => {
+    const M = MISSIONS[n], li = M.reading.concat(M.math).filter(x => !/One more on the way/.test(x[1]));
+    const ov = modal(`<h3>Grade ${n} Missions</h3><p>These are being built now. Check back soon!</p><ul class="mlist2"></ul><div class="row"><button class="btn">OK</button></div>`);
+    li.forEach(([e, t]) => { const x = h("<li><span></span><span></span></li>"); x.firstChild.textContent = e; x.lastChild.textContent = t; $(".mlist2", ov).append(x); });
+    $(".btn", ov).onclick = () => ov.remove();
+  });
+}
 let mg = 2;
 function renderMissions(){
   const m = MISSIONS[mg], c = $("#mcols"); c.innerHTML = "";
@@ -179,7 +202,7 @@ function renderMissions(){
   });
   document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.g) === mg)));
 }
-document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { mg = Number(b.dataset.g); renderMissions(); });
+
 
 /* ---------- overlays ---------- */
 function modal(html){ const ov = h(`<div class="overlay" role="dialog" aria-modal="true"><div class="modal">${html}</div></div>`); document.body.append(ov); return ov; }
@@ -283,7 +306,7 @@ function forgot(){
   $(".yes", ov).onclick = () => { wipe(); ov.remove(); render(); };
 }
 
-render(); renderMissions();
+render();
 if (new URLSearchParams(location.search).get("setup") === "1") { history.replaceState(null, "", location.pathname); HOME() ? askPin() : setupStart(); }
 })();
 </script>
