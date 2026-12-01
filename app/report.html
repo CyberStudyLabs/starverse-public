@@ -19,6 +19,8 @@ main{ max-width:860px; margin:0 auto; padding:22px 18px 60px; }
 h1{ font-family:"Baloo 2",sans-serif; font-size:34px; line-height:1.05; margin:0; color:var(--navy); }
 .brand{ font-weight:800; color:var(--sub); letter-spacing:.2em; text-transform:uppercase; font-size:12px; }
 .meta{ color:var(--sub); font-weight:700; margin-top:4px; }
+.nmline{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-weight:800}.kname{font:800 17px Nunito,sans-serif;border:0;border-bottom:2px solid var(--ink);background:transparent;width:220px;padding:2px 4px;color:var(--ink)}.kname::placeholder{color:#9aa0c0}.hline{display:inline-block;width:170px;border-bottom:2px solid var(--ink);height:18px;vertical-align:bottom}
+@media print{.kname::placeholder{color:transparent}}
 .stats{ display:flex; gap:12px; flex-wrap:wrap; margin-top:14px; }
 .stat{ background:var(--lilac); border-radius:14px; padding:8px 14px; font-weight:800; }
 .stat b{ font-family:"Baloo 2",sans-serif; font-size:24px; color:var(--nebula); margin-right:4px; }
@@ -78,6 +80,7 @@ function card(grade) {
     ${(q.gallery || []).map((g, i) => projHTML(g, i, m.q)).join("")}</div>`).join("");
   return `<section class="sheet"><div class="brand">Starverse Learning</div><h1>Missions Report Card</h1>
     <div class="meta">Grade ${grade} Explorer · ${today}</div>
+    <div class="nmline"><label>Name: <input class="kname" maxlength="40" autocomplete="off" placeholder="Type your name"></label><label>Teacher/Class: <span class="hline"></span></label></div>
     <div class="stats"><div class="stat"><b>${finished}</b> Missions finished</div><div class="stat"><b>${done}</b> of ${total} stations</div><div class="stat"><b>${kid.coins || 0}</b> coins</div></div>
     ${body || `<div class="empty">No Missions started yet.</div>`}
     ${notyet.length && started.length ? `<div class="mis"><div class="notyet">Not started yet: ${notyet.map(m => esc(m.t)).join(" · ")}</div></div>` : ""}
