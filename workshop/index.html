@@ -116,6 +116,11 @@ main{position:relative;z-index:2;max-width:820px;margin:0 auto;padding:64px 16px
 .oven{margin-top:10px;background:#3b2114;border:3px solid var(--gold);border-radius:14px;padding:12px;text-align:center;font:800 22px 'Baloo 2',Nunito,sans-serif}
 .mugs{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:10px}.mugc{background:#2a170e;border:3px solid #5a3320;border-radius:16px;padding:8px;text-align:center;cursor:pointer}.mugc.win{border-color:#7CFBB2;box-shadow:0 0 16px #7CFBB2}.ml{font-weight:900}.mt{font-size:13px;color:#ffd9a0}
 .btn.on{outline:3px solid var(--blue)}.stkrow{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-top:10px}.stk{background:#2a170e;border-radius:16px;cursor:crosshair}.cbtn{width:36px;height:36px;border-radius:50%;border:3px solid #fff;margin:3px}.tile.sk.on{outline:3px solid var(--blue)}
+.rc{background:var(--cream);color:#2a1710;border-radius:18px;padding:18px 20px;margin-bottom:14px}.rc h2{font-family:'Baloo 2',Nunito,sans-serif;margin:0;color:var(--red2)}.rbrand{font-size:11px;letter-spacing:.2em;font-weight:900;color:#6b3d26}
+.rmeta{font-weight:800;color:#6b3d26;margin:4px 0 10px}.rgrid{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.rc table{flex:1;min-width:300px;border-collapse:collapse;font-size:14px}.rc th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6b3d26;border-bottom:2px solid #e3d3b8;padding:6px}
+.rc td{padding:6px;border-bottom:1px solid #eee0c8;vertical-align:top}.rsub{font-size:12px;color:#6b3d26}.rdim{color:#a08868}.rstk{text-align:center}.rstk .btn{color:#2a1710;border-color:#d9c7a8;display:block;margin:6px auto 0}.btn.go{background:#1FA35C;color:#fff}
+@media print{.noprint,#lights,#snow{display:none!important}body{background:#fff!important}.rc{border:2px solid #e3d3b8}}
+.elfn{display:flex;flex-direction:column;align-items:center;flex:none}.ntag{margin-top:-6px;background:var(--red);color:#fff;border:3px solid var(--gold);border-radius:12px;padding:3px 12px;font:800 16px 'Baloo 2',Nunito,sans-serif;text-align:center;line-height:1.1;box-shadow:0 3px 0 #7a1420}.ntag small{display:block;font:900 10px Nunito,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .lever{background:var(--red);color:#fff;border:3px solid var(--gold);border-radius:14px;padding:12px 16px;font-weight:900}
 .lever.pull{animation:pull .4s}@keyframes pull{50%{transform:translateY(10px)}}
 /* cocoa */
@@ -200,6 +205,7 @@ const Q=new URLSearchParams(location.search);const FROM=Q.get('from'),KID=Q.get(
 let G=null;function gs(){const g=S.g[G]=S.g[G]||{orn:0,days:{}};g.days=g.days||{};return g;}
 function doneToday(t){const d=gs().days[today()]||[];return d.includes(t);}
 function markDone(t){const g=gs(),d=g.days[today()]=g.days[today()]||[];if(!d.includes(t))d.push(t);save();}
+function logBump(t,f){const g=gs();g.log=g.log||{};const L=g.log[t]=g.log[t]||{h:0,r:0};L[f]=(L[f]||0)+1;save();}
 /* stations by grade (only built ones appear: no empty doors) */
 const ST={gift:{n:'Gift Machine',ic:'🎁',c:'#C8283C',elf:'glimmer',sub:{2:'Adding and subtracting',3:'Multiplying and dividing',4:'Multi-step × and ÷',5:'Order of operations'}},
           cocoa:{n:'Cocoa Kitchen',ic:'☕',c:'#8B4A2B',elf:'opa',sub:{2:'Halves and fourths',3:'Fractions',4:'Adding fractions',5:'Multiplying and dividing fractions'}},
@@ -217,19 +223,19 @@ const app=document.getElementById('app');
 /* ================= screens ================= */
 function backOut(){if(FROM==='vault')location.href='../vault/index.html'+(KID?'?kid='+encodeURIComponent(KID):'');else location.href='../index.html';}
 function renderPick(){G=null;app.innerHTML='';const w=h(`<div><div class="top"><button class="bk">‹ Home</button><h1>🎅 Santa’s Workshop</h1><span style="width:70px"></span></div>
-  <div class="paper pick"><div class="guide" style="justify-content:center">${elfSVG(120,...ELF.snick,true)}<div class="bub" style="text-align:left">Hi! I’m <b>Snickerdoodle</b>, the head elf. What grade are you in? I’ll take you to your part of the workshop.</div></div>
+  <div class="paper pick"><div class="guide" style="justify-content:center"><div class="elfn">${elfSVG(120,...ELF.snick,true)}<div class="ntag">Snickerdoodle<small>Head Elf</small></div></div><div class="bub" style="text-align:left">Hi! I’m <b>Snickerdoodle</b>, the head elf. What grade are you in? I’ll take you to your part of the workshop.</div></div>
   <div class="gbtns" style="grid-template-columns:repeat(${[2,3,4,5].filter(g=>stationsFor(g).length).length},1fr)">${[2,3,4,5].filter(g=>stationsFor(g).length).map(g=>`<button class="gb" data-g="${g}">${g}<small>Grade ${g}</small></button>`).join('')}</div></div><div class="scene">${FIREPLACE}</div></div>`);
   w.querySelector('.bk').onclick=backOut;w.querySelectorAll('.gb').forEach(b=>b.onclick=()=>{G=+b.dataset.g;renderHub();});app.append(w);}
 function renderHub(){app.innerHTML='';const list=stationsFor(G),g=gs();
-  if(!list.length){const w=h(`<div><div class="top"><button class="bk">‹ Grades</button><h1>🎅 Santa’s Workshop</h1><span style="width:70px"></span></div><div class="paper"><div class="guide">${elfSVG(110,...ELF.snick,true)}<div class="bub">The Grade ${G} toy line is still being set up! Check back soon.</div></div></div></div>`);w.querySelector('.bk').onclick=renderPick;app.append(w);return;}
+  if(!list.length){const w=h(`<div><div class="top"><button class="bk">‹ Grades</button><h1>🎅 Santa’s Workshop</h1><span style="width:70px"></span></div><div class="paper"><div class="guide"><div class="elfn">${elfSVG(110,...ELF.snick,true)}<div class="ntag">Snickerdoodle<small>Head Elf</small></div></div><div class="bub">The Grade ${G} toy line is still being set up! Check back soon.</div></div></div></div>`);w.querySelector('.bk').onclick=renderPick;app.append(w);return;}
   const next=list.find(t=>!doneToday(t)&&!ST[t].fun);
-  const w=h(`<div><div class="top"><button class="bk">‹ ${FROM==='vault'?'Vault':Q.get('grade')?'Home':'Grades'}</button><h1>🎅 Santa’s Workshop</h1><span class="pill">${daysLeft()}</span></div>
-   <div class="hero"><div><div class="guide">${elfSVG(150,...ELF.snick,true)}<div class="bub glow">${next?`The toy line needs help! <b>Next up: the ${ST[next].n}.</b>`:`You finished every station today! Come back tomorrow for new orders.`}</div></div></div>
+  const w=h(`<div><div class="top"><button class="bk">‹ ${FROM==='vault'?'Vault':Q.get('grade')?'Home':'Grades'}</button><h1>🎅 Santa’s Workshop</h1><span class="pill">${daysLeft()}</span></div><div class="row" style="justify-content:flex-end;margin:-4px 0 6px"><button class="btn ghost sm rep">📄 Report card</button>${IS_CLASS()?'<button class="btn sm np">✅ Done, next player</button>':''}</div>
+   <div class="hero"><div><div class="guide"><div class="elfn">${elfSVG(150,...ELF.snick,true)}<div class="ntag">Snickerdoodle<small>Head Elf</small></div></div><div class="bub glow">${next?`The toy line needs help! <b>Next up: the ${ST[next].n}.</b>`:`You finished every station today! Come back tomorrow for new orders.`}</div></div></div>
    <div class="paper treebox"><div class="k" style="color:var(--pine)">ORNAMENTS · ${Math.min(g.orn,12)} of 12</div>${treeSVG(Math.min(g.orn,12))}<div style="font-size:12px;color:#6b3d26">Finish a station to hang an ornament. 12 puts the star on top!</div></div></div>
    <div class="doors">${list.map(t=>`<button class="door ${t===next?'next':''}" data-t="${t}" style="--c:${ST[t].c}">${t===next?'<span class="tag">NEXT UP</span>':''}${doneToday(t)?'<span class="done">✓</span>':''}<div class="arch">${ST[t].ic}</div><div class="dn">${ST[t].n}</div><div class="ds">${ST[t].sub[G]}</div></button>`).join('')}</div>
    <div class="scene">${FIREPLACE}</div></div>`);
   w.querySelector('.bk').onclick=()=>(FROM==='vault'||Q.get('grade'))?backOut():renderPick();
-  w.querySelectorAll('.door').forEach(d=>d.onclick=()=>renderStation(d.dataset.t));app.append(w);if(next)say(`Next up: the ${ST[next].n}.`);}
+  w.querySelector('.rep').onclick=()=>renderReport(false);{const np=w.querySelector('.np');if(np)np.onclick=()=>renderReport(true);}w.querySelectorAll('.door').forEach(d=>d.onclick=()=>renderStation(d.dataset.t));app.append(w);if(next)say(`Next up: the ${ST[next].n}.`);}
 function daysLeft(){const n=new Date(),x=new Date(n.getFullYear(),11,25);const d=Math.ceil((x-n)/864e5);return d>1?`${d} days to go`:d===1?'1 day to go!':'Merry Christmas!';}
 function earnOrnament(){const g=gs();g.orn=(g.orn||0)+1;save();const n=Math.min(g.orn,12);
   const ov=h(`<div class="overlay"><div class="modal"><div>${treeSVG(n)}</div><h2>${n>=12?'The star is on top!':'New ornament!'}</h2><p>${n>=12?'You filled the whole tree!':`Ornament ${n} of 12 is on the tree.`}</p><div class="row"><button class="btn">Back to the workshop</button></div></div></div>`);
@@ -240,11 +246,11 @@ function renderStation(t){app.innerHTML='';const S0=ST[t];
   const w=h(`<div><div class="top"><button class="bk">‹ Workshop</button><h1 style="font-size:26px">${S0.ic} ${S0.n}</h1><div class="dots"></div></div><div class="stage"></div><div class="coach" aria-live="polite"></div></div>`);
   const stage=w.querySelector('.stage'),coachEl=w.querySelector('.coach'),dots=w.querySelector('.dots');let alive=true,ans=null,missN=0,rtok=0;
   function reveal(a){const ov=h(`<div class="overlay"><div class="modal"><div style="font-size:50px">💡</div><h2>Let’s look at it together</h2><p></p><div class="row"><button class="btn">Got it ➜</button></div></div></div>`);
-    ov.querySelector('p').textContent=a.text;ov.querySelector('button').onclick=()=>{ov.remove();if(alive){api.clear();try{a.fn();}catch(e){}}};document.body.append(ov);say(a.text);}
+    logBump(t,'r');ov.querySelector('p').textContent=a.text;ov.querySelector('button').onclick=()=>{ov.remove();if(alive){api.clear();try{a.fn();}catch(e){}}};document.body.append(ov);say(a.text);}
   const api={prog(i,n){dots.innerHTML=Array.from({length:n},(_,k)=>`<span class="${k<i?'on':''} ${k===i?'cur':''}"></span>`).join('');},
     answer(text,fn){ans=text?{text,fn}:null;missN=0;rtok++;},
     coach(msg,kind='hint'){coachEl.innerHTML='';const m=h(`<div class="msg ${kind}"><span>${kind==='good'?'✨':kind==='info'?'🧭':'🧭'}</span><span></span></div>`);m.lastChild.textContent=msg;coachEl.append(m);say(msg);
-      if(kind==='hint'){missN++;if(missN>=2&&ans){const a=ans,tk=++rtok;ans=null;setTimeout(()=>{if(alive&&tk===rtok)reveal(a);},1200);}}
+      if(kind==='hint'){missN++;logBump(t,'h');if(missN>=2&&ans){const a=ans,tk=++rtok;ans=null;setTimeout(()=>{if(alive&&tk===rtok)reveal(a);},1200);}}
       if(kind==='good'){ans=null;rtok++;}},
     clear(){coachEl.innerHTML='';},later(fn,ms){setTimeout(()=>{if(alive)fn();},ms);},
     finish(){alive=false;rtok++;markDone(t);earnOrnament();}};
@@ -675,17 +681,42 @@ STATION.stock=function(stage,api){api.prog(0,0);
     <div class="stkrow"><svg class="stk" viewBox="0 0 220 300" width="240"></svg><div class="paper" style="flex:1;color:var(--ink)"><div class="k" style="color:var(--red)">COLOR</div><div class="cols">${COLS.map(c=>`<button class="cbtn" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
       <div class="k" style="color:var(--red);margin-top:8px">STICKERS</div><div>${STK.map(x=>`<button class="tile sk" data-s="${x}" style="font-size:22px;margin:3px">${x}</button>`).join('')}</div>
       <div class="k" style="color:var(--red);margin-top:8px">NAME ON THE CUFF</div><input class="cuff" maxlength="10" value="" placeholder="Your name" style="font:800 20px Nunito;padding:6px 10px;border-radius:10px;border:2px solid #d9c7a8;width:180px">
-      <div class="row" style="justify-content:flex-start"><button class="btn ghost sm und">⌫ Undo sticker</button><button class="btn sm hang">🧦 Hang it up!</button></div></div></div></div>`);
+      <div class="row" style="justify-content:flex-start"><button class="btn ghost sm und">⌫ Undo sticker</button><button class="btn ghost sm dl">⬇️ Download</button><button class="btn sm hang">🧦 Hang it up!</button></div></div></div></div>`);
   const svg=w.querySelector('.stk'),inp=w.querySelector('.cuff');inp.value=D.t||'';
   function paint(){svg.innerHTML=`<defs><clipPath id="sc"><path d="M50 50h110v130q0 40 40 52 34 12 12 50-12 16-66 12H80q-34-4-34-44z"/></clipPath></defs><path d="M50 50h110v130q0 40 40 52 34 12 12 50-12 16-66 12H80q-34-4-34-44z" fill="${D.c}" stroke="#2a1710" stroke-width="3"/><g clip-path="url(#sc)">${D.st.map(([e,x,y])=>`<text x="${x}" y="${y}" font-size="30" text-anchor="middle" dominant-baseline="middle">${e}</text>`).join('')}</g><rect x="38" y="14" width="134" height="46" rx="12" fill="#FFF6E5" stroke="#2a1710" stroke-width="3"/><text x="105" y="45" text-anchor="middle" font-family="'Baloo 2',Nunito" font-weight="800" font-size="24" fill="${D.c}">${(D.t||'').replace(/[<&]/g,'')}</text>`;}
   w.querySelectorAll('.cbtn').forEach(b=>b.onclick=()=>{D.c=b.dataset.c;paint();save();tone(1400,.03,.04);});
   w.querySelectorAll('.sk').forEach(b=>b.onclick=()=>{cur=b.dataset.s;w.querySelectorAll('.sk').forEach(x=>x.classList.toggle('on',x===b));});
   svg.onclick=e=>{if(!cur)return;const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*220,y=(e.clientY-r.top)/r.height*300;if(y<64)return;D.st.push([cur,Math.round(x),Math.round(y)]);if(D.st.length>30)D.st.shift();paint();save();tone(2000,.03,.04);};
   inp.oninput=()=>{D.t=inp.value.slice(0,10);paint();save();};
-  w.querySelector('.und').onclick=()=>{D.st.pop();paint();save();};
+  w.querySelector('.und').onclick=()=>{D.st.pop();paint();save();};w.querySelector('.dl').onclick=()=>downloadStocking(D);
   w.querySelector('.hang').onclick=()=>{save();jingle();burstAt(svg);api.coach('Your stocking is hanging by the fireplace. Come back any day to change it!','good');api.later(()=>renderHub(),1800);};
   paint();stage.append(w);say('Decorate your stocking any way you like.');};
 
+/* ================= report card ================= */
+const IS_CLASS=()=>typeof MODE!=='undefined'&&MODE==='class';
+const TEKS_W={gift:{2:'Math 2.4C, 2.6A–B',3:'Math 3.4K, 3.5A',4:'Math 4.4H, 4.5A',5:'Math 5.4E–F'},cocoa:{2:'Math 2.3A–C',3:'Math 3.3C, 3.3F–G',4:'Math 4.3E, 4.3C',5:'Math 5.3I–L'},
+  box:{2:'Math 2.8B',3:'Math 3.6A'},line:{2:'Math 2.2E–F, 2.7B',3:'Math 3.3A–B, 3.7A'},flight:{4:'Math 4.2F',5:'Math 5.2B–C'},sleigh:{4:'Math 4.5D',5:'Math 5.4G–H, 5.6A–B'},
+  cookie:{2:'RLA 2.9D',3:'RLA 3.9D',4:'RLA 4.9D',5:'RLA 5.9D'}};
+function stockingSVG(D,w){const e=x=>String(x||'').replace(/[<&"]/g,'');return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 300" width="${w}" height="${Math.round(w*300/220)}"><defs><clipPath id="scR"><path d="M50 50h110v130q0 40 40 52 34 12 12 50-12 16-66 12H80q-34-4-34-44z"/></clipPath></defs><path d="M50 50h110v130q0 40 40 52 34 12 12 50-12 16-66 12H80q-34-4-34-44z" fill="${e(D.c)}" stroke="#2a1710" stroke-width="3"/><g clip-path="url(#scR)">${(D.st||[]).map(([em,x,y])=>`<text x="${x}" y="${y}" font-size="30" text-anchor="middle" dominant-baseline="middle">${e(em)}</text>`).join('')}</g><rect x="38" y="14" width="134" height="46" rx="12" fill="#FFF6E5" stroke="#2a1710" stroke-width="3"/><text x="105" y="45" text-anchor="middle" font-family="Baloo 2, Nunito, Arial, sans-serif" font-weight="800" font-size="24" fill="${e(D.c)}">${e(D.t)}</text></svg>`;}
+function downloadStocking(D){const svg=stockingSVG(D,440),img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=520;c.height=700;const x=c.getContext('2d');x.fillStyle='#3b2114';x.fillRect(0,0,520,700);x.drawImage(img,40,20,440,600);x.fillStyle='#FFD93D';x.font='bold 18px Arial, sans-serif';x.textAlign='center';x.fillText('Made at Santa’s Workshop · Starverse Learning',260,670);
+  c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-stocking.png';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);});};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
+function playedGrades(){return Object.keys(S.g||{}).map(Number).filter(g=>{const x=S.g[g];return x&&Object.values(x.days||{}).some(d=>d.length);});}
+function renderReport(next){const grades=next||!G?playedGrades():[G];const fmt=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric'});};
+  const card=g=>{const x=S.g[g]||{orn:0,days:{}},L=x.log||{},byT={};Object.entries(x.days||{}).sort().forEach(([d,ts])=>ts.forEach(t=>{(byT[t]=byT[t]||[]).push(d);}));
+    const rows=Object.keys(ST).filter(t=>ST[t].sub[g]&&!ST[t].fun).map(t=>{const ds=byT[t]||[],l=L[t]||{h:0,r:0};return`<tr><td>${ST[t].ic} <b>${ST[t].n}</b><div class="rsub">${ST[t].sub[g]}${TEKS_W[t]&&TEKS_W[t][g]?` · ${TEKS_W[t][g]}`:t==='lab'?' · Science investigation':''}</div></td><td>${ds.length?ds.map(fmt).join(', '):'<span class="rdim">Not yet</span>'}</td><td>${l.h||'—'}</td><td>${l.r||'—'}</td></tr>`;}).join('');
+    const stk=x.stock&&(x.stock.st&&x.stock.st.length||x.stock.t);
+    return`<section class="rc"><div class="rbrand">STARVERSE LEARNING</div><h2>🎅 Santa’s Workshop Report Card</h2><div class="rmeta">Grade ${g} · ${new Date().toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})} · 🎄 ${Math.min(x.orn||0,12)} of 12 ornaments</div>
+      <div class="rgrid"><table><tr><th>Station</th><th>Finished</th><th>Hints</th><th>Answers shown</th></tr>${rows}</table>${stk?`<div class="rstk">${stockingSVG(x.stock,170)}<button class="btn ghost sm dls noprint" data-g="${g}">⬇️ Download my stocking</button></div>`:''}</div></section>`;};
+  app.innerHTML='';const w=h(`<div><div class="top noprint">${next?'<span style="width:70px"></span>':'<button class="bk">‹ Workshop</button>'}<h1 style="font-size:24px">📄 Report card</h1><span style="width:70px"></span></div>
+    ${next?'<div class="paper noprint" style="margin-bottom:10px"><b>🏫 Workshop cleared!</b> Print or save your report card (and download your stocking) before you tap the green button. Then the screen clears for the next player.</div>':''}
+    ${grades.length?grades.map(card).join(''):'<div class="paper">No Workshop stations played here yet.</div>'}
+    <div class="row noprint"><button class="btn ghost pr">🖨️ Print or save as PDF</button>${next?'<button class="btn go np2">✅ I’m done. Next player!</button>':''}</div></div>`);
+  const bk=w.querySelector('.bk');if(bk)bk.onclick=renderHub;w.querySelector('.pr').onclick=()=>window.print();
+  w.querySelectorAll('.dls').forEach(b=>b.onclick=()=>downloadStocking(S.g[b.dataset.g].stock));
+  const np=w.querySelector('.np2');if(np)np.onclick=()=>{const ov=h(`<div class="overlay"><div class="modal"><h2>All done?</h2><p>Once you tap Yes, your Workshop progress clears for the next player.</p><div class="row"><button class="btn go y">Yes, clear it</button><button class="btn ghost n">Not yet</button></div></div></div>`);document.body.append(ov);
+    ov.querySelector('.n').onclick=()=>ov.remove();ov.querySelector('.y').onclick=()=>{['starworkshop_v1','starverse_v1','starvault_v1','sv_class_t','starverse_unlock'].forEach(k=>{try{sessionStorage.removeItem(k);}catch(e){}});location.href='../index.html';};};
+  app.append(w);window.scrollTo(0,0);}
+
 /* ================= start ================= */
-(function(){const g=+Q.get('grade');const map={g2:2,g5:5};const kg=map[KID];if(g>=2&&g<=5){G=g;renderHub();}else if(kg){G=kg;renderHub();}else renderPick();})();
+if(Q.get('report')==='1'){renderReport(Q.get('next')==='1');}else (function(){const g=+Q.get('grade');const map={g2:2,g5:5};const kg=map[KID];if(g>=2&&g<=5){G=g;renderHub();}else if(kg){G=kg;renderHub();}else renderPick();})();
 </script></body></html>

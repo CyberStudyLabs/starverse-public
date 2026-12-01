@@ -93,8 +93,9 @@ function download(k, i) {
   document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 function nextPlayer() {
-  ["starverse_v1", "starvault_v1", "starworkshop_v1", "sv_class_t", "starverse_unlock"].forEach(k => { try { sessionStorage.removeItem(k); } catch (e) {} });
-  location.href = "../index.html";
+  let ws = false; try { const d = JSON.parse(sessionStorage.getItem("starworkshop_v1")) || {}; ws = Object.values(d.g || {}).some(x => Object.values(x.days || {}).some(v => v.length)); } catch (e) {}
+  ["starverse_v1", "starvault_v1", "sv_class_t", "starverse_unlock"].concat(ws ? [] : ["starworkshop_v1"]).forEach(k => { try { sessionStorage.removeItem(k); } catch (e) {} });
+  location.href = ws ? "../workshop/index.html?report=1&next=1" : "../index.html";
 }
 function render() {
   const back = Q.get("kid") ? `index.html?kid=${esc(Q.get("kid"))}` : "../index.html";

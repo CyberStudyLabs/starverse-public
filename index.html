@@ -179,8 +179,10 @@ function render(){
 
 function missionsPlayed(){ try { const d = JSON.parse(ss.get("starverse_v1")) || {}; return (d.kids || []).some(k => k.used && Object.keys(k.quest || {}).length); } catch (e) { return false; } }
 /* Next player (Classroom mode): if Missions were played, show the report card + resume code first; it clears everything after. */
+function workshopPlayed(){ try { const d = JSON.parse(ss.get("starworkshop_v1")) || {}; return Object.values(d.g || {}).some(x => Object.values(x.days || {}).some(v => v.length)); } catch (e) { return false; } }
 function doNext(){
   if (missionsPlayed()) { location.href = "app/report.html?next=1"; return; }
+  if (workshopPlayed()) { location.href = "workshop/index.html?report=1&next=1"; return; }
   ["starvault_v1", "starworkshop_v1", "sv_class_t", "starverse_unlock"].forEach(ss.del); render();
 }
 function codeEntry(){
