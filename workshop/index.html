@@ -121,6 +121,13 @@ main{position:relative;z-index:2;max-width:820px;margin:0 auto;padding:64px 16px
 .rc td{padding:6px;border-bottom:1px solid #eee0c8;vertical-align:top}.rsub{font-size:12px;color:#6b3d26}.rdim{color:#a08868}.rstk{text-align:center}.rstk .btn{color:#2a1710;border-color:#d9c7a8;display:block;margin:6px auto 0}.btn.go{background:#1FA35C;color:#fff}
 @media print{.noprint,#lights,#snow{display:none!important}body{background:#fff!important}.rc{border:2px solid #e3d3b8}}
 .elfn{display:flex;flex-direction:column;align-items:center;flex:none}.ntag{margin-top:-6px;background:var(--red);color:#fff;border:3px solid var(--gold);border-radius:12px;padding:3px 12px;font:800 16px 'Baloo 2',Nunito,sans-serif;text-align:center;line-height:1.1;box-shadow:0 3px 0 #7a1420}.ntag small{display:block;font:900 10px Nunito,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.letter{font-family:Georgia,serif;font-size:18px;line-height:1.75;color:#2a1710;flex:1.4;min-width:300px}.wd{cursor:pointer;border-radius:4px}.wd.hit{background:#FFD93D;box-shadow:0 0 0 2px #FFD93D}.wd.miss{background:#ffd0d0}.tw{background:#22D3EE55;border-bottom:3px solid var(--blue);font-weight:700}
+.dearrow,.mailrow,.wrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;align-items:flex-start}.dearside,.mailside{flex:1;min-width:240px}.tile.gft{display:block;width:100%;text-align:left;margin:6px 0}.tile.on{outline:3px solid var(--blue);background:#e6fbff}.tile.used{opacity:.4}
+.sack{margin-top:8px;text-align:center;border:3px dashed var(--gold);border-radius:14px;padding:10px;font-weight:900}.tic.glow{box-shadow:0 0 0 4px #FFD93D88}
+.scene2{color:#2a1710;font-size:17px;line-height:1.65;margin-top:10px}.clues{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px}.clue{background:var(--cream);color:#2a1710;border:3px solid #d9c7a8;border-radius:14px;padding:10px;text-align:left;font:800 15px Nunito,sans-serif}.clue.on{border-color:var(--blue);box-shadow:0 0 0 3px #22D3EE55}
+.rdrow{display:flex;gap:14px;align-items:center;margin-top:10px}.rdeer{font-size:96px}.nm{text-align:center;font:800 40px 'Baloo 2',Nunito,sans-serif;color:var(--red2)}.rbank2 .tile{margin:4px;font-size:18px}
+.msen{cursor:pointer;border-radius:4px;padding:1px 2px}.msen:hover{background:#FFF0C0}.msen.main{background:#FFD93D;font-weight:700}.msen.det{color:#6b3d26}.msen.miss{background:#ffd0d0}.stamp{background:var(--red);color:#fff;border-radius:14px;padding:10px;text-align:center;font-weight:900;border:3px dashed #fff}
+.wmap{flex:0 0 200px;text-align:center;color:#2a1710}.wtxt{flex:1;min-width:280px;color:#2a1710;font-size:17px;line-height:1.65}.tile.it{margin:4px}.paper .btn.ghost{color:#2a1710;border-color:#d9c7a8}
 .lever{background:var(--red);color:#fff;border:3px solid var(--gold);border-radius:14px;padding:12px 16px;font-weight:900}
 .lever.pull{animation:pull .4s}@keyframes pull{50%{transform:translateY(10px)}}
 /* cocoa */
@@ -213,6 +220,11 @@ const ST={gift:{n:'Gift Machine',ic:'🎁',c:'#C8283C',elf:'glimmer',sub:{2:'Add
           line:{n:'Number Line Lights',ic:'💡',c:'#1F7A4D',elf:'star',sub:{2:'Counting up and back',3:'Fractions on a number line'}},
           flight:{n:'Reindeer Flight Trials',ic:'🦌',c:'#5a3320',elf:'snick',sub:{4:'Comparing decimals',5:'Ordering and rounding decimals'}},
           sleigh:{n:'Sleigh Loading',ic:'🛷',c:'#C8283C',elf:'opa',sub:{4:'Area and perimeter',5:'Volume'}},
+          dear:{n:'Dear Santa',ic:'💌',c:'#C8283C',elf:'glimmer',sub:{2:'Context clues',3:'Context clues',4:'Context clues',5:'Context clues'}},
+          mys:{n:'Workshop Mysteries',ic:'🔍',c:'#2D3B78',elf:'peri',sub:{2:'Making inferences',3:'Making inferences',4:'Inferences with evidence',5:'Inferences with evidence'}},
+          rd:{n:'Name the New Reindeer',ic:'🦌',c:'#8B4A2B',elf:'star',sub:{2:'Prefixes and suffixes',3:'Prefixes and suffixes',4:'Roots and affixes',5:'Roots and affixes'}},
+          mail:{n:'Letters Mailroom',ic:'📮',c:'#1F7A4D',elf:'opa',sub:{2:'Main idea',3:'Main idea',4:'Central idea and text structure',5:'Central idea and text structure'}},
+          world:{n:'Christmas Around the World',ic:'🌍',c:'#0E5A6B',elf:'snick',sub:{2:'Reading about traditions',3:'Reading about traditions',4:'Informational text and geography',5:'Informational text and geography'}},
           cookie:{n:'Cookie Kitchen',ic:'🍪',c:'#b8732f',elf:'opa',sub:{2:'Recipe order',3:'Recipe order',4:'Recipe order',5:'Recipe order'}},
           lab:{n:'Hot Cocoa Lab',ic:'🧪',c:'#22818a',elf:'peri',sub:{2:'Hot vs. cold',3:'Hot vs. cold',4:'Temperature test',5:'Temperature test'}},
           stock:{n:'Decorate Your Stocking',ic:'🧦',c:'#1F7A4D',elf:'glimmer',fun:true,sub:{2:'Just for fun',3:'Just for fun',4:'Just for fun',5:'Just for fun'}}};
@@ -692,11 +704,192 @@ STATION.stock=function(stage,api){api.prog(0,0);
   w.querySelector('.hang').onclick=()=>{save();jingle();burstAt(svg);api.coach('Your stocking is hanging by the fireplace. Come back any day to change it!','good');api.later(()=>renderHub(),1800);};
   paint();stage.append(w);say('Decorate your stocking any way you like.');};
 
+/* ================= batch 2: reading stations ================= */
+const UP=G=>G>=4;
+const noEm=t=>String(t).replace(/^\p{Extended_Pictographic}\S*\s+/u,'');const lc1=t=>t?t[0].toLowerCase()+t.slice(1):t;
+function readBtn(sel){return`<button class="btn ghost sm rd" data-sel="${sel}">🔊 Read to me</button>`;}
+function wireRead(w){w.querySelectorAll('.rd').forEach(b=>b.onclick=()=>{const el=w.querySelector(b.dataset.sel);if(el)say(el.textContent);});}
+
+/* ---------- Dear Santa: context clues ---------- */
+const DEAR={23:[
+  {w:'enormous',t:'Dear Santa, I want a stuffed bear that is [enormous]. It should be {so big} that it is {taller than my dad} and {fills up my whole bed}! Love, Mia',g:['🧸 A giant teddy bear','🐻 A tiny bear key chain','🚂 A toy train'],m:'very, very big'},
+  {w:'chilly',t:'Dear Santa, My room is [chilly] at night. I {shiver under my blanket}, and my {toes feel like ice cubes}. Love, Leo',g:['🧦 Warm fuzzy socks','🕶️ Sunglasses','🎈 A bunch of balloons'],m:'cold'},
+  {w:'sketch',t:'Dear Santa, I love to [sketch]. I {draw pictures} of my dog, my house, and my friends every day after school. Love, Ava',g:['🖍️ A sketchbook and colored pencils','⚽ A soccer ball','🥁 A toy drum'],m:'draw'},
+  {w:'nocturnal',t:'Dear Santa, My favorite animals are [nocturnal]. They {sleep all day} and {wake up when the moon comes out}, like owls and bats. Love, Kai',g:['🦉 A book about night animals','🌞 A beach umbrella','🐠 A goldfish bowl'],m:'awake at night'},
+  {w:'fragile',t:'Dear Santa, Please be careful with Grandma’s gift. It is [fragile]. It is made of {thin glass} and {could break if it falls}. Love, Noah',g:['🫧 Wrap it in lots of bubble wrap','🎒 Toss it in the big toy sack','📦 Stack the heavy boxes on top of it'],m:'easy to break',ask:'How should the elves pack Grandma’s gift?'},
+  {w:'soggy',t:'Dear Santa, My old boots are [soggy]. {Water leaks in} when I walk in the snow, and my {socks get wet} every time. Love, Zoe',g:['👢 New waterproof boots','🪁 A kite','🎨 A paint set'],m:'wet all the way through'}],
+ 45:[
+  {w:'meticulous',t:'Dear Santa, My brother is [meticulous] about his building sets. He {sorts every brick by color and size}, {reads each step twice}, and {redoes a section if even one piece is crooked}. Love, Elena',g:['🧱 A 1,000-piece building set with a sorting tray','🎨 A messy finger-paint kit','🎲 A quick dice game'],m:'very careful about details'},
+  {w:'aspiring',t:'Dear Santa, I am an [aspiring] chef. I am {not a real chef yet}, but I {practice making breakfast every Saturday}, and I {hope to cook in a restaurant someday}. Love, Marcus',g:['🍳 A kid’s cookbook and an apron','🎸 A guitar','🧩 A jigsaw puzzle'],m:'hoping to become'},
+  {w:'nostalgic',t:'Dear Santa, My grandpa is feeling [nostalgic] this year. He keeps {telling stories about the old days} and {looking through photos from when he was a boy}. Love, Priya',g:['📷 An album for his old photos','🎮 The newest video game','🛹 A skateboard'],m:'missing the past'},
+  {w:'frugal',t:'Dear Santa, My mom is [frugal]. She {clips coupons}, {saves her change in a jar}, and {always looks for the best price} before she buys anything. Love, Jayden',g:['🐷 A fancy bank for her saved change','💎 A diamond necklace','🛥️ A speedboat'],m:'careful about spending money'},
+  {w:'persistent',t:'Dear Santa, I am [persistent]. When my kite {broke three times}, I {kept fixing it} and {flying it again until it finally soared}. Love, Hana',g:['🪁 A kite repair kit','🛋️ A beanbag chair','📺 A TV show box set'],m:'keeps trying and doesn’t give up'},
+  {w:'curious',t:'Dear Santa, My little sister is so [curious]. She {asks “why?” about everything}, {takes apart old radios to see what’s inside}, and {reads science books under her blanket}. Love, Diego',g:['🔬 A kid’s microscope kit','👗 A party dress','🧸 A plain teddy bear'],m:'wanting to know or learn'}]};
+function parseLetter(t){/* [word] = target, {phrase} = clue */let html='',ci=0;const re=/(\[[^\]]+\]|\{[^}]+\})/g;t.split(re).forEach(part=>{if(!part)return;
+  if(part[0]==='['){html+=`<span class="tw">${part.slice(1,-1)}</span>`;return;}
+  if(part[0]==='{'){const c=ci++;html+=part.slice(1,-1).split(' ').map(x=>`<span class="wd" data-c="${c}">${x}</span>`).join(' ');return;}
+  html+=part.split(/(\s+)/).map(x=>/^\s+$/.test(x)?x:x?`<span class="wd">${x}</span>`:'').join('');});return{html,n:ci};}
+STATION.dear=function(stage,api){
+  const L=shuffle(DEAR[BAND[G]]).slice(0,3),need=UP(G)?2:1;let i=0;
+  function show(){api.prog(i,L.length);api.clear();stage.innerHTML='';const D=L[i],P=parseLetter(D.t);let found=new Set(),step=1,done=false;
+    const gifts=shuffle(D.g.map((g,k)=>[g,k]));
+    const w=h(`<div>${ticketHTML('glimmer',`<div class="k" style="color:var(--red)">LETTER ${i+1} OF ${L.length}</div><span class="ins">Read the letter. <b>Tap the words that help you figure out what “${D.w}” means.</b> ${need>1?`Find at least ${need} clues.`:''}</span>`)}
+      <div class="dearrow"><div class="paper letter"><div class="ltx">${P.html}</div><div class="row" style="justify-content:flex-start">${readBtn('.ltx')}</div></div>
+      <div class="dearside"><div class="k" style="color:var(--gold)">CLUES FOUND: <span class="cf">0</span></div><div class="gpick2" hidden><div class="k" style="color:var(--gold);margin-top:8px">${D.ask?D.ask.toUpperCase():'WHICH GIFT SHOULD THE ELVES WRAP?'}</div>${gifts.map(([g,k])=>`<button class="tile gft" data-k="${k}">${g}</button>`).join('')}<div class="sack">🎒 Drop it in the sack</div></div></div></div></div>`);
+    const cf=w.querySelector('.cf');
+    w.querySelectorAll('.wd').forEach(s=>s.onclick=()=>{if(step!==1||done)return;const c=s.dataset.c;
+      if(c==null){s.classList.add('miss');setTimeout(()=>s.classList.remove('miss'),500);api.coach(`That word doesn’t tell us much about “${D.w}.” Look for words that describe it or show what it’s like.`);return;}
+      if(found.has(c))return;found.add(c);w.querySelectorAll(`.wd[data-c="${c}"]`).forEach(x=>x.classList.add('hit'));tone(1500,.04,.04);cf.textContent=found.size;
+      if(found.size>=need){step=2;w.querySelector('.gpick2').hidden=false;const ins=w.querySelector('.ins');ins.innerHTML=`Great clues! “${D.w}” means something like <b>${D.m}</b>. <b>${D.ask?'Now decide how to pack it.':'Now pick the gift that fits the letter.'}</b>`;ins.closest('.tic').classList.add('glow');api.coach('Clues found! Now choose the gift.','info');}});
+    api.answer(`“${D.w}” means ${D.m}, so the best ${D.ask?'choice':'gift'} is ${D.ask?'to '+lc1(noEm(D.g[0])):lc1(noEm(D.g[0]))}.`,()=>{done=true;for(let c=0;c<P.n;c++)w.querySelectorAll(`.wd[data-c="${c}"]`).forEach(x=>x.classList.add('hit'));w.querySelector('.gpick2').hidden=false;const b=w.querySelector('.gft[data-k="0"]');b.classList.add('on');fin();});
+    w.querySelectorAll('.gft').forEach(b=>b.onclick=()=>{if(done)return;if(b.dataset.k!=='0'){clunk();b.classList.add('used');api.coach(D.ask?`Reread the clues. If the gift is “${D.w},” would that be safe for it?`:`Reread the clues. Does a gift like that match a kid whose word is “${D.w}”?`);return;}done=true;b.classList.add('on');fin();});
+    function fin(){jingle();burstAt(w.querySelector('.sack'));api.coach(`${D.ask?'Perfect packing':'Perfect gift'}! “${D.w}” means ${D.m}.`,'good');api.later(()=>{i++;i<L.length?show():api.finish();},2600);}
+    wireRead(w);stage.append(w);say(w.querySelector('.ins').textContent);}
+  show();};
+
+/* ---------- Workshop Mysteries: inference + proof ---------- */
+const MYS={23:[
+  {q:'Who took the snowman’s carrot?',c:['🐇 Tiny paw prints go from the snowman to the bushes.','🥕 Carrot crumbs are next to the paw prints.','🧣 The snowman still has his scarf.','🧤 Periwinkle is wearing her mittens inside.'],a:['A hungry bunny ate it.','The wind blew it away.','Santa took it for a reindeer.'],p:[0,1]},
+  {q:'Why are the elves dripping wet?',c:['☀️ It got warm this afternoon.','⛄ The snowman by the window is shorter now.','🧤 Wet mittens are drying by the door.','📚 The elves read a book at lunch.'],a:['The snow melted while they played outside.','They went swimming in a pool.','It rained inside the workshop.'],p:[0,1,2]},
+  {q:'Where is Mrs. Claus?',c:['🍪 The kitchen smells like cookies.','🧁 There is flour on the floor.','⏰ The oven timer is beeping.','🛷 The sleigh is parked in the barn.'],a:['She is baking in the kitchen.','She is flying the sleigh.','She is asleep upstairs.'],p:[0,1,2]},
+  {q:'Why is Stardust yawning?',c:['🌙 Stardust wrapped presents until midnight.','🎁 A tall stack of wrapped gifts sits by his chair.','🛏️ His bed was never slept in.','🍎 He ate an apple for breakfast.'],a:['He stayed up very late wrapping gifts.','He is bored of toys.','He ate too many cookies.'],p:[0,1,2]},
+  {q:'Who left the barn door open?',c:['🦌 Hoofprints in the snow go out the door.','🥕 The carrot bucket by the door is empty.','👃 The door has a wet nose print, low down.','🧦 A sock is on the stairs.'],a:['A reindeer nudged it open to find carrots.','Santa forgot to close it.','A snowstorm pushed it open.'],p:[0,1,2]}],
+ 45:[
+  {q:'Where is the missing sleigh bell?',s:'At 3:00, the big brass bell was on Santa’s sleigh. At 3:15, it was gone. Glimmer had been polishing the sleigh runners in the barn all afternoon. Opa was baking in the kitchen. Comet the reindeer kept fussing with his harness, which jingled a little too loudly. Under Comet’s stall, the straw was pushed into a small, lumpy pile.',
+   c:['Glimmer was polishing runners in the barn.','Comet’s harness jingled “a little too loudly.”','The straw under Comet’s stall was pushed into a lumpy pile.','Opa was baking in the kitchen.'],a:['Comet hid the bell in his stall.','Glimmer packed the bell away.','The bell fell off in the snow.'],p:[1,2]},
+  {q:'What can you infer about the weather today?',s:'Every morning, Periwinkle checks the workshop window. Today, the glass was covered in feathery frost. The elves’ breath made little clouds when they talked, and the paint in the toy shop had turned thick and slow. The fire had been lit before sunrise, just like every other day.',
+   c:['The glass was covered in feathery frost.','The elves’ breath made little clouds.','The paint had turned thick and slow.','The fire was lit before sunrise, like every day.'],a:['It is much colder than usual.','It is a warm, sunny morning.','A rainstorm just ended.'],p:[0,1,2]},
+  {q:'What happened in the workshop this morning?',s:'The toy line usually hums all day, but this morning it was silent. The lights over the belt flickered and went dark. Stardust grabbed a flashlight, and Glimmer dug through a box of fuses. In the kitchen, the gingerbread stopped baking halfway through.',
+   c:['The lights flickered and went dark.','Stardust grabbed a flashlight.','The gingerbread stopped baking halfway through.','The toy line usually hums all day.'],a:['The power went out.','The elves went on vacation.','The belt was too full of toys.'],p:[0,1,2]},
+  {q:'Who is this gift really for?',s:'A letter arrived with no name on it. It asked for “a leash, a squeaky toy, and a cozy bed for someone who wags.” It was written in giant purple crayon letters, and one corner had a tiny bite mark.',
+   c:['It asks for a leash, a squeaky toy, and a cozy bed.','The gift is “for someone who wags.”','It was written in giant purple crayon.','One corner had a tiny bite mark.'],a:['A family’s new puppy.','A grown-up who loves gardening.','A baby who needs a stroller.'],p:[0,1,3]},
+  {q:'Why is Blizzard so slow at practice today?',s:'Before the big flight test, Blizzard dragged her hooves, her eyelids drooped, and she leaned against the barn wall. Last night, the elves heard her stomping in her stall until dawn because the wind kept rattling the barn door.',
+   c:['Her eyelids drooped.','She leaned against the barn wall.','She was stomping in her stall until dawn.','It is the day of the big flight test.'],a:['She didn’t sleep well last night.','She is too old to fly.','She is upset about the snow.'],p:[0,1,2]}]};
+STATION.mys=function(stage,api){
+  const L=shuffle(MYS[BAND[G]]).slice(0,3),need=UP(G)?2:1;let i=0;
+  function show(){api.prog(i,L.length);api.clear();stage.innerHTML='';const M=L[i],ans=shuffle(M.a.map((a,k)=>[a,k])),cl=shuffle(M.c.map((c,k)=>[c,k]));let step=1,sel=new Set(),done=false;
+    const w=h(`<div>${ticketHTML('peri',`<div class="k" style="color:var(--red)">MYSTERY ${i+1} OF ${L.length}</div><b>${M.q}</b> <span class="ins">${M.s?'Read the scene and the clues.':'Look at the clues.'} Then tap what happened.</span>`)}
+      ${M.s?`<div class="paper scene2"><div class="stx">${M.s}</div><div class="row" style="justify-content:flex-start">${readBtn('.stx')}</div></div>`:''}
+      <div class="clues">${cl.map(([c,k])=>`<button class="clue" data-k="${k}">${c}</button>`).join('')}</div>
+      <div class="panel"><div class="pk">WHAT HAPPENED?</div>${ans.map(([a,k])=>`<button class="tile ans" data-k="${k}" style="display:block;width:100%;text-align:left;margin:6px 0">${a}</button>`).join('')}</div>
+      <div class="panel prove" hidden><div class="pk">PROVE IT</div><div>Tap the clue${need>1?'s':''} that prove${need>1?'':'s'} it${need>1?` (at least ${need})`:''}, then press Solve.</div><div class="row"><button class="btn sm solve">🔍 Solve it!</button></div></div></div>`);
+    api.answer(`${M.a[0]} The clues that prove it: ${M.p.map(k=>noEm(M.c[k])).join(' ')}`,()=>{done=true;w.querySelector('.ans[data-k="0"]').classList.add('on');M.p.forEach(k=>w.querySelector(`.clue[data-k="${k}"]`).classList.add('on'));fin();});
+    w.querySelectorAll('.ans').forEach(b=>b.onclick=()=>{if(step!==1||done)return;if(b.dataset.k!=='0'){clunk();b.classList.add('used');api.coach('Hmm. Do the clues show that? Look at what the clues have in common.');return;}
+      step=2;b.classList.add('on');api.coach('That’s what happened! Now prove it with clues.','info');w.querySelector('.prove').hidden=false;w.querySelector('.ins').textContent='Now prove it: tap the clues that show it.';});
+    w.querySelectorAll('.clue').forEach(b=>b.onclick=()=>{if(step!==2||done)return;const k=+b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);b.classList.toggle('on',sel.has(k));tone(1400,.03,.04);});
+    w.querySelector('.solve').onclick=()=>{if(done)return;if(sel.size<need){api.coach(`Tap ${need>1?`at least ${need} clues`:'a clue'} first.`,'info');return;}
+      const bad=[...sel].filter(k=>!M.p.includes(k));if(!bad.length){done=true;return fin();}clunk();api.coach(`${bad.length===1?'One clue you picked doesn’t':'Some clues you picked don’t'} help prove it. Which clues really point to “${M.a[0].toLowerCase().replace(/\.$/,'')}”?`);};
+    function fin(){jingle();api.coach(`Mystery solved! ${M.a[0]}`,'good');api.later(()=>{i++;i<L.length?show():api.finish();},2600);}
+    wireRead(w);stage.append(w);say(M.q+' '+(M.s||'')+' '+M.c.join(' '));}
+  show();};
+
+/* ---------- Name the New Reindeer: affixes and roots ---------- */
+const RD={2:[{d:'This reindeer is always helping. Its name means “full of help.”',b:'Help',p:'-ful'},{d:'This reindeer is never scared. Its name means “without fear.”',b:'Fear',p:'-less'},{d:'This reindeer wraps presents again when the paper rips. Its name means “wrap again.”',b:'Wrap',p:'re-'},{d:'This reindeer opens the barn door. Its name means “the opposite of lock.”',b:'Lock',p:'un-'},{d:'This reindeer makes things vanish. Its name means “the opposite of appear.”',b:'Appear',p:'dis-'},{d:'This reindeer loves to jump. Its name means “one who jumps.”',b:'Jump',p:'-er'},{d:'This reindeer flies in a quiet way. Its name means “in a quiet way.”',b:'Quiet',p:'-ly'}],
+ 3:[{d:'This reindeer warms up the barn before anyone wakes up. Its name means “heat before.”',b:'Heat',p:'pre-'},{d:'This reindeer never stops flying. Its name means “not stop.”',b:'Stop',p:'non-'},{d:'This reindeer is so sneaky you can’t see it. Its name means “not visible.”',b:'Visible',p:'in-'},{d:'This reindeer is known for being kind. Its name means “the state of being kind.”',b:'Kind',p:'-ness'},{d:'This reindeer is always covered in snow. Its name means “full of snow.”',b:'Snow',p:'-y'},{d:'This reindeer is full of joy. Its name means “full of joy.”',b:'Joy',p:'-ful'},{d:'This reindeer won’t sit still. Its name means “not patient.”',b:'Patient',p:'im-'}],
+ 4:[{d:'This reindeer signs its own name across the sky. auto = self, graph = write.',parts:['Auto','graph']},{d:'This reindeer checks how cold it is. thermo = heat, meter = measure.',parts:['Thermo','meter']},{d:'This reindeer always puts its bells in the wrong place. mis- = wrong.',parts:['Mis','place']},{d:'This reindeer loves weather below zero. sub- = below.',parts:['Sub','zero']},{d:'This reindeer brings fun wherever it goes. -ment = the result of.',parts:['Enjoy','ment']},{d:'This reindeer swims below the sea. sub- = below, marine = sea.',parts:['Sub','marine']}],
+ 5:[{d:'This reindeer takes pictures in the snow. photo = light, graph = write.',parts:['Photo','graph']},{d:'This reindeer carries gifts across the ocean. trans- = across, port = carry.',parts:['Trans','port']},{d:'This reindeer studies rocks and mountains. geo = earth, -logy = study of.',parts:['Geo','logy']},{d:'This reindeer is faster than all the others. super- = above, beyond.',parts:['Super','fast']},{d:'This reindeer studies living things. bio = life, -logy = study of.',parts:['Bio','logy']},{d:'This reindeer loves to take action. -ive = tending to.',parts:['Act','ive']}]};
+const RD_BANK={2:['un-','re-','dis-','-ful','-less','-ly','-er'],3:['pre-','non-','in-','im-','dis-','-ness','-y','-ful'],4:['Auto','graph','Thermo','meter','Mis','place','Sub','zero','Enjoy','ment','marine','Tele','scope'],5:['Photo','graph','Trans','port','Geo','logy','Super','fast','Bio','Act','ive','Tele','scope']};
+function joinWord(b,p){if(p.endsWith('-')){const x=p.slice(0,-1);return x[0].toUpperCase()+x.slice(1)+b.toLowerCase();}const s=p.slice(1);return b+s;}
+STATION.rd=function(stage,api){
+  const L=shuffle(RD[G]).slice(0,4);let i=0;
+  function show(){api.prog(i,L.length);api.clear();stage.innerHTML='';const R=L[i],two=!!R.parts;const target=two?R.parts.join(''):joinWord(R.b,R.p);let picked=[],done=false;
+    let bank=two?shuffle([...new Set(R.parts.concat(shuffle(RD_BANK[G].filter(x=>!R.parts.includes(x))).slice(0,4)))]):shuffle(RD_BANK[G]);
+    const w=h(`<div>${ticketHTML('star',`<div class="k" style="color:var(--red)">REINDEER ${i+1} OF ${L.length}</div>${R.d} <b>${two?'Build its name from two word parts.':'Add the word part that makes its name.'}</b>`)}
+      <div class="rdrow"><div class="rdeer">🦌</div><div style="flex:1"><div class="paper nm"><span class="nmw">${two?'?':R.b}</span></div>
+      <div class="k" style="color:var(--gold);margin-top:8px">WORD PARTS</div><div class="rbank2">${bank.map(x=>`<button class="tile wp" data-p="${x}">${x}</button>`).join('')}</div>
+      <div class="row" style="justify-content:flex-start"><button class="btn ghost sm clr">Clear</button><button class="btn sm chk">🦌 Name it!</button></div></div></div></div>`);
+    const nm=w.querySelector('.nmw');const paint=()=>{if(two)nm.textContent=picked.length?picked.join(''):'?';else nm.textContent=picked.length?joinWord(R.b,picked[0]):R.b;};
+    w.querySelectorAll('.wp').forEach(b=>b.onclick=()=>{if(done)return;if(two){if(picked.length<2)picked.push(b.dataset.p);}else picked=[b.dataset.p];tone(1500,.03,.04);paint();});
+    w.querySelector('.clr').onclick=()=>{if(!done){picked=[];paint();}};
+    const fin=()=>{done=true;nm.textContent=target;jingle();burstAt(nm);api.coach(`Meet ${target}! ${two?R.d.split('. ').slice(1).join('. '):`${R.p} + ${R.b.toLowerCase()} = ${target.toLowerCase()}.`}`,'good');api.later(()=>{i++;i<L.length?show():api.finish();},2600);};
+    api.answer(`The name is ${target}.${two?` ${R.parts[0]} + ${R.parts[1]}.`:` ${R.p} added to ${R.b.toLowerCase()}.`}`,()=>{picked=two?R.parts.slice():[R.p];fin();});
+    w.querySelector('.chk').onclick=()=>{if(done)return;const got=two?picked.join(''):(picked[0]?joinWord(R.b,picked[0]):'');if(!got||(two&&picked.length<2)){api.coach(two?'Pick two word parts first.':'Pick a word part first.','info');return;}
+      if(got===target)return fin();clunk();api.coach(two?'Read the clue again. Which parts mean what the clue says? Look at the meanings in the clue.':`“${got}” doesn’t match. Read the clue: does the name mean ${R.p.endsWith('-')?'something that comes before the word':'something added after the word'}? Which part matches “${R.d.match(/“([^”]+)”/)[1]}”?`);};
+    stage.append(w);say(R.d);}
+  show();};
+
+/* ---------- Letters Mailroom: main idea (+ structure for 4–5) ---------- */
+const MAIL={23:[
+  {s:['Our class wants to help the animal shelter this winter.','We are collecting old blankets.','We made posters for the hallway.','On Friday, we will bake dog treats to sell.'],m:0},
+  {s:['First, we rolled big snowballs.','Then we stacked them into walls.','Last, we added a door and a flag.','Building a snow fort takes teamwork and a plan!'],m:3},
+  {s:['Reindeer are great at living in the cold.','They have thick fur that keeps them warm.','Their wide hooves work like snowshoes.','They can even smell food under the snow.'],m:0},
+  {s:['My grandma’s house is the best place to spend the holidays.','She makes tamales with the whole family.','We sing songs by the tree.','At night, we drink cocoa and tell stories.'],m:0},
+  {s:['Penguins slide on their bellies to move fast.','They waddle on land.','They swim with strong flippers.','Penguins have many ways to get around.'],m:3}],
+ 45:[
+  {s:['Our toy line keeps jamming because too many gifts crowd the belt at once.','Last week, a jam lasted two hours, and 300 orders went out late.','We think the best fix is to add a second belt just for small toys.','Then each belt would carry fewer gifts and run smoothly.','Please consider our idea before the big rush.'],m:2,st:'ps'},
+  {s:['This year, the snow came late to the North Pole.','Because the ground stayed bare, the reindeer could not practice landing on snowy roofs.','As a result, their landings have been bumpy.','The elves worry this will slow down your deliveries.','The late snow has caused problems for the whole flight team.'],m:4,st:'ce'},
+  {s:['You asked which sled is better for cocoa deliveries.','The wooden sled is light and fast, but it tips over on sharp turns.','The metal sled is heavier and slower, but it stays steady on ice.','Both sleds can carry twelve mugs.','For a slippery route, the metal sled is the safer choice.'],m:4,st:'cc'},
+  {s:['Welcome to the wrapping room!','Here is how we wrap every gift.','First, measure the paper so it covers the box.','Next, fold the edges and tape them down.','Finally, add a bow and a name tag so the gift reaches the right child.'],m:1,st:'sq'},
+  {s:['We need to make the reindeer barn warmer, and the elves have a plan.','At night, the barn gets so cold that several reindeer shiver, and two caught colds.','We will hang thick curtains over the drafty windows.','We will also lay fresh straw on the floor.','With these changes, the reindeer will stay warm all winter.'],m:0,st:'ps'}]};
+const STRUCT={ps:['🔧','Problem and solution'],ce:['➡️','Cause and effect'],cc:['⚖️','Compare and contrast'],sq:['🔢','Sequence (order)']};
+STATION.mail=function(stage,api){
+  const L=shuffle(MAIL[BAND[G]]).slice(0,3);let i=0;
+  function show(){api.prog(i,L.length);api.clear();stage.innerHTML='';const M=L[i];let step=1,done=false;const slots=shuffle(Object.keys(STRUCT));
+    const w=h(`<div>${ticketHTML('opa',`<div class="k" style="color:var(--red)">LETTER ${i+1} OF ${L.length}</div><span class="ins">Sort this letter! <b>Tap the sentence that tells what the whole letter is mostly about.</b> That’s the ${UP(G)?'central':'main'} idea.</span>`)}
+      <div class="mailrow"><div class="paper letter"><div class="ltx">${M.s.map((t,k)=>`<span class="msen" data-k="${k}">${t}</span>`).join(' ')}</div><div class="row" style="justify-content:flex-start">${readBtn('.ltx')}</div></div>
+      <div class="mailside"><div class="stamp">🔴 ${UP(G)?'CENTRAL':'MAIN'} IDEA</div>${UP(G)?`<div class="slots" hidden><div class="k" style="color:var(--gold);margin-top:8px">WHICH MAIL SLOT? HOW IS IT ORGANIZED?</div>${slots.map(k=>`<button class="tile slot" data-k="${k}" style="display:block;width:100%;text-align:left;margin:6px 0">${STRUCT[k][0]} ${STRUCT[k][1]}</button>`).join('')}</div>`:''}</div></div></div>`);
+    const fin=()=>{done=true;jingle();burstAt(w.querySelector('.stamp'));api.coach(UP(G)?`Sorted! ${STRUCT[M.st][1]}, and the central idea is stamped.`:'Stamped! That sentence tells what the whole letter is about. The other sentences are details.','good');api.later(()=>{i++;i<L.length?show():api.finish();},2600);};
+    const stamped=()=>{w.querySelector(`.msen[data-k="${M.m}"]`).classList.add('main');w.querySelectorAll('.msen').forEach(s=>{if(+s.dataset.k!==M.m)s.classList.add('det');});};
+    const toStep2=()=>{stamped();if(!UP(G))return fin();step=2;w.querySelector('.slots').hidden=false;w.querySelector('.ins').innerHTML='Stamped! <b>Now drop it in the right mail slot: how is the letter organized?</b>';api.coach('Central idea stamped! Now pick the mail slot.','info');setAns2();};
+    const setAns2=()=>api.answer(`This letter is organized as ${STRUCT[M.st][1].toLowerCase()}.`,()=>{w.querySelector(`.slot[data-k="${M.st}"]`).classList.add('on');fin();});
+    api.answer(`The ${UP(G)?'central':'main'} idea is: “${M.s[M.m]}” The other sentences give details about it.`,()=>toStep2());
+    w.querySelectorAll('.msen').forEach(s=>s.onclick=()=>{if(step!==1||done)return;if(+s.dataset.k!==M.m){clunk();s.classList.add('miss');setTimeout(()=>s.classList.remove('miss'),500);api.coach('That sentence is a detail. It tells about just one part. Which sentence could be a title for the whole letter?');return;}tone(1500,.05,.05);toStep2();});
+    w.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{if(step!==2||done)return;if(b.dataset.k!==M.st){clunk();b.classList.add('used');api.coach('Look at how the sentences connect. Is it telling steps in order, a problem and a fix, why something happened, or how two things are alike and different?');return;}b.classList.add('on');fin();});
+    wireRead(w);stage.append(w);say(w.querySelector('.ins').textContent);}
+  show();};
+
+/* ---------- Christmas Around the World ---------- */
+const WORLD=[
+  {c:'Mexico',pr:'MEK-sih-koh',e:'🇲🇽',where:'North America · Northern Hemisphere',
+   s23:'In Mexico, many families celebrate Las Posadas (lahs poh-SAH-dahs) for nine nights before Christmas. Neighbors walk from house to house carrying candles and singing. The party often ends with a piñata (peen-YAH-tah)!',
+   s45:'In Mexico, many families celebrate Las Posadas (lahs poh-SAH-dahs), a festival that lasts for nine nights, from December 16 to December 24. Each night, neighbors walk from house to house carrying candles and singing songs that retell the Christmas story. When the group is finally welcomed inside, everyone shares food and breaks a star-shaped piñata (peen-YAH-tah). In much of Mexico, December days are mild and the nights are cool. The bright red poinsettia, now a favorite holiday plant around the world, first grew wild in Mexico.',
+   ok:['🕯️ Candles','🪅 Piñata'],no:['⛸️ Ice skates','🏄 Surfboard'],wx:'Mild and cool'},
+  {c:'the Philippines',pr:'FIL-ih-peenz',e:'🇵🇭',where:'Asia · Northern Hemisphere',
+   s23:'In the Philippines (FIL-ih-peenz), families hang bright star lanterns called parols (pah-ROHLZ). Many people go to church very early in the morning for nine days before Christmas. Christmas Eve ends with a big midnight feast.',
+   s45:'The Philippines (FIL-ih-peenz), where the weather stays warm and tropical all year, has one of the longest Christmas seasons in the world, with decorations going up as early as September. Families hang glowing star lanterns called parols (pah-ROHLZ), made from bamboo and colored paper, to light the way. For nine days before Christmas, many people attend church services at dawn called Simbang Gabi (sim-BAHNG GAH-bee). On Christmas Eve, families gather for Noche Buena (NOH-cheh BWEH-nah), a feast that begins near midnight.',
+   ok:['🌟 Star lantern','🍚 Rice cakes for the feast'],no:['🧤 Snow mittens','🛷 Snow sled'],wx:'Warm and tropical'},
+  {c:'Ghana',pr:'GAH-nuh',e:'🇬🇭',where:'Africa · Northern Hemisphere',
+   s23:'In Ghana (GAH-nuh), Christmas comes during the hot, dry season. Families go to church, sing, and dance. Then they share a big meal, often with rice and stew.',
+   s45:'In Ghana (GAH-nuh), a country in West Africa, Christmas arrives during the hot, dry season, when dusty winds blow in from the Sahara Desert. Many families go to church on Christmas Eve, and the singing and drumming can last late into the night. On Christmas Day, people visit friends and share big meals that might include jollof (JOH-lof) rice, a spicy tomato rice dish. Many children wear brand-new outfits for the celebration.',
+   ok:['🥁 Drum for the music','🍛 Jollof rice'],no:['🧣 Wool scarf','⛄ Snowman kit'],wx:'Hot and dry'},
+  {c:'Sweden',pr:'SWEE-den',e:'🇸🇪',where:'Europe · Northern Hemisphere',
+   s23:'In Sweden (SWEE-den), winter days are short and dark. On December 13, people celebrate St. Lucia (LOO-see-uh) Day with candles, singing, and sweet saffron buns.',
+   s45:'In Sweden (SWEE-den), winter days are very short, and in the far north the sun barely rises at all in December, leaving the land dark for most of the day. On December 13, people celebrate St. Lucia (LOO-see-uh) Day, a festival of light. A girl chosen as Lucia wears a white dress and a crown of candles, and she leads a line of singers carrying more candles. Families share saffron buns shaped like the letter S, called lussekatter (LOO-seh-kah-ter).',
+   ok:['🕯️ Candle crown','🥐 Saffron buns'],no:['🏖️ Beach umbrella','🌵 Cactus'],wx:'Cold and dark'},
+  {c:'Australia',pr:'aw-STRAYL-yuh',e:'🇦🇺',where:'Oceania · Southern Hemisphere',
+   s23:'In Australia (aw-STRAYL-yuh), Christmas comes in the summer! Many families go to the beach or have a picnic. A favorite dessert is pavlova (pav-LOH-vuh), topped with fresh fruit.',
+   s45:'Australia (aw-STRAYL-yuh) is in the Southern Hemisphere, so Christmas falls in the middle of summer. Instead of snowball fights, many families spend Christmas Day at the beach, at a park, or around a backyard barbecue. Carols by Candlelight concerts are held outside on warm December evenings. A favorite holiday dessert is pavlova (pav-LOH-vuh), a crisp meringue topped with whipped cream and fresh summer fruit.',
+   ok:['🏄 Surfboard','🍓 Pavlova with fruit'],no:['🧤 Snow mittens','🛷 Snow sled'],wx:'Hot summer'},
+  {c:'Germany',pr:'JER-muh-nee',e:'🇩🇪',where:'Europe · Northern Hemisphere',
+   s23:'In Germany (JER-muh-nee), towns have Christmas markets with lights and treats. On December 6, children leave a boot out. In the morning, it may be filled with candy and nuts!',
+   s45:'In Germany (JER-muh-nee), December is cold, and snow often dusts the rooftops. Many towns hold outdoor Christmas markets where people sip warm drinks to stay cozy, buy wooden toys, and eat gingerbread. Many families count down the days with an Advent calendar. On the night of December 5, children clean their boots and leave them outside the door. By the morning of December 6, St. Nicholas Day, the boots may be filled with nuts, fruit, and chocolate.',
+   ok:['👢 A boot for St. Nicholas','🍪 Gingerbread'],no:['🏄 Surfboard','🌴 Palm tree'],wx:'Cold and snowy'}];
+const WX=['Cold and snowy','Cold and dark','Mild and cool','Warm and tropical','Hot and dry','Hot summer'];
+STATION.world=function(stage,api){
+  const L=shuffle(WORLD).slice(0,UP(G)?3:4);let i=0;
+  function show(){api.prog(i,L.length);api.clear();stage.innerHTML='';const X=L[i],txt=UP(G)?X.s45:X.s23,items=shuffle(X.ok.concat(X.no));let sel=new Set(),step=1,done=false;
+    const wx=shuffle([X.wx].concat(shuffle(WX.filter(x=>x.split(' ')[0]!==X.wx.split(' ')[0])).slice(0,2)));
+    const w=h(`<div>${ticketHTML('snick',`<div class="k" style="color:var(--red)">STOP ${i+1} OF ${L.length}</div><span class="ins">Santa’s next stop is <b>${X.c}</b>! Read about how families celebrate there, then <b>pack the sleigh with the 2 things that belong</b>.</span>`)}
+      <div class="wrow"><div class="paper wmap"><div style="font-size:54px">${X.e}</div><div style="font:800 24px 'Baloo 2',Nunito,sans-serif">${X.c[0].toUpperCase()+X.c.slice(1)}</div><div style="font-size:13px;color:#6b3d26">(${X.pr})</div><div class="k" style="color:var(--red);margin-top:6px">📍 ${X.where}</div></div>
+      <div class="paper wtxt"><div class="ltx">${txt}</div><div class="row" style="justify-content:flex-start">${readBtn('.ltx')}</div></div></div>
+      <div class="panel"><div class="pk">PACK THE SLEIGH 🛷</div><div>${items.map(t=>`<button class="tile it" data-t="${t}">${t}</button>`).join('')}</div><div class="row"><button class="btn sm go2">🛷 Fly to the next stop</button></div></div>
+      ${UP(G)?`<div class="panel wq" hidden><div class="pk">CHECK THE WEATHER</div><div>What is the weather like in ${X.c} in December?</div>${wx.map(t=>`<button class="tile wxb" data-t="${t}" style="margin:6px 4px 0 0">${t}</button>`).join('')}</div>`:''}</div>`);
+    w.querySelectorAll('.it').forEach(b=>b.onclick=()=>{if(step!==1||done)return;const t=b.dataset.t;sel.has(t)?sel.delete(t):sel.add(t);b.classList.toggle('on',sel.has(t));tone(1400,.03,.04);});
+    const fin=()=>{done=true;jingle();api.coach(`Next stop! Santa packed ${X.ok.map(x=>lc1(noEm(x))).join(' and ')} for ${X.c}.`,'good');api.later(()=>{i++;i<L.length?show():api.finish();},2600);};
+    const toWx=()=>{if(!UP(G))return fin();step=2;w.querySelector('.wq').hidden=false;api.coach('Sleigh packed! One more check before takeoff.','info');api.answer(`In December, ${X.c} is ${X.wx.toLowerCase()}. Look for clues in the reading.`,()=>{w.querySelector(`.wxb[data-t="${X.wx}"]`).classList.add('on');fin();});};
+    api.answer(`From the reading, ${X.ok.map(x=>lc1(noEm(x))).join(' and ')} belong in ${X.c}.`,()=>{X.ok.forEach(t=>w.querySelector(`.it[data-t="${t}"]`).classList.add('on'));toWx();});
+    w.querySelector('.go2').onclick=()=>{if(step!==1||done)return;if(sel.size!==2){api.coach('Pick exactly 2 things to pack.','info');return;}
+      if(X.ok.every(t=>sel.has(t))){tone(1600,.05,.05);return toWx();}clunk();api.coach(`Reread the passage. Which things does it say families in ${X.c} use? Would the ${lc1(noEm(X.no[0]))} fit the weather there?`);};
+    w.querySelectorAll('.wxb').forEach(b=>b.onclick=()=>{if(step!==2||done)return;if(b.dataset.t!==X.wx){clunk();b.classList.add('used');api.coach('Look for weather clues in the reading: words about seasons, heat, cold, or sun.');return;}b.classList.add('on');fin();});
+    wireRead(w);stage.append(w);say(w.querySelector('.ins').textContent);}
+  show();};
+
 /* ================= report card ================= */
 const IS_CLASS=()=>typeof MODE!=='undefined'&&MODE==='class';
 const TEKS_W={gift:{2:'Math 2.4C, 2.6A–B',3:'Math 3.4K, 3.5A',4:'Math 4.4H, 4.5A',5:'Math 5.4E–F'},cocoa:{2:'Math 2.3A–C',3:'Math 3.3C, 3.3F–G',4:'Math 4.3E, 4.3C',5:'Math 5.3I–L'},
   box:{2:'Math 2.8B',3:'Math 3.6A'},line:{2:'Math 2.2E–F, 2.7B',3:'Math 3.3A–B, 3.7A'},flight:{4:'Math 4.2F',5:'Math 5.2B–C'},sleigh:{4:'Math 4.5D',5:'Math 5.4G–H, 5.6A–B'},
-  cookie:{2:'RLA 2.9D',3:'RLA 3.9D',4:'RLA 4.9D',5:'RLA 5.9D'}};
+  cookie:{2:'RLA 2.9D',3:'RLA 3.9D',4:'RLA 4.9D',5:'RLA 5.9D'},dear:{2:'RLA 2.3B',3:'RLA 3.3B',4:'RLA 4.3B',5:'RLA 5.3B'},mys:{2:'RLA 2.6F',3:'RLA 3.6F',4:'RLA 4.6F',5:'RLA 5.6F'},
+  rd:{2:'RLA 2.3C',3:'RLA 3.3C',4:'RLA 4.3C',5:'RLA 5.3C'},mail:{2:'RLA 2.9D',3:'RLA 3.9D',4:'RLA 4.9D',5:'RLA 5.9D'},world:{2:'RLA 2.9D',3:'RLA 3.9D',4:'RLA 4.9D',5:'RLA 5.9D'}};
 function stockingSVG(D,w){const e=x=>String(x||'').replace(/[<&"]/g,'');return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 300" width="${w}" height="${Math.round(w*300/220)}"><defs><clipPath id="scR"><path d="M50 50h110v130q0 40 40 52 34 12 12 50-12 16-66 12H80q-34-4-34-44z"/></clipPath></defs><path d="M50 50h110v130q0 40 40 52 34 12 12 50-12 16-66 12H80q-34-4-34-44z" fill="${e(D.c)}" stroke="#2a1710" stroke-width="3"/><g clip-path="url(#scR)">${(D.st||[]).map(([em,x,y])=>`<text x="${x}" y="${y}" font-size="30" text-anchor="middle" dominant-baseline="middle">${e(em)}</text>`).join('')}</g><rect x="38" y="14" width="134" height="46" rx="12" fill="#FFF6E5" stroke="#2a1710" stroke-width="3"/><text x="105" y="45" text-anchor="middle" font-family="Baloo 2, Nunito, Arial, sans-serif" font-weight="800" font-size="24" fill="${e(D.c)}">${e(D.t)}</text></svg>`;}
 function downloadStocking(D){const svg=stockingSVG(D,440),img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=520;c.height=700;const x=c.getContext('2d');x.fillStyle='#3b2114';x.fillRect(0,0,520,700);x.drawImage(img,40,20,440,600);x.fillStyle='#FFD93D';x.font='bold 18px Arial, sans-serif';x.textAlign='center';x.fillText('Made at Santa’s Workshop · Starverse Learning',260,670);
   c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-stocking.png';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);});};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
