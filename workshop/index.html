@@ -258,7 +258,7 @@ const ST={gift:{n:'Gift Machine',ic:'🎁',c:'#C8283C',elf:'glimmer',sub:{2:'Add
           world:{n:'Christmas Around the World',ic:'🌍',c:'#0E5A6B',elf:'snick',sub:{2:'Reading about traditions',3:'Reading about traditions',4:'Informational text and geography',5:'Informational text and geography'}},
           cookie:{n:'Cookie Kitchen',ic:'🍪',c:'#b8732f',elf:'opa',sub:{2:'Recipe order',3:'Recipe order',4:'Recipe order',5:'Recipe order'}},
           lab:{n:'Hot Cocoa Lab',ic:'🧪',c:'#22818a',elf:'peri',sub:{2:'Hot vs. cold',3:'Hot vs. cold',4:'Temperature test',5:'Temperature test'}},
-          light:{n:'Light Patterns',ic:'✨',c:'#b8732f',elf:'star',sub:{2:'Patterns',3:'Number patterns and rules'}},
+          light:{n:'Light Patterns',ic:'✨',c:'#b8732f',elf:'star',sub:{2:'Patterns, 10 and 100 more or less',3:'Number patterns and rules'}},
           assign:{n:'Elf Assignments',ic:'📋',c:'#2D3B78',elf:'snick',sub:{4:'Logic puzzles',5:'Logic puzzles'}},
           tag:{n:'Gift Tag Studio',ic:'🏷️',c:'#C8283C',elf:'glimmer',sub:{3:'Similes, metaphors, sound words',4:'Figurative language',5:'Figurative language'}},
           path:{n:'Reindeer Flight Path',ic:'🗺️',c:'#5a3320',elf:'snick',sub:{5:'Coordinate grid'}},
@@ -941,6 +941,7 @@ function wsPad(box,onEnter,max){let v='';const pad=h(`<div class="kp">${[1,2,3,4
 const BULB={r:'#C8283C',b:'#22D3EE',y:'#FFD93D',g:'#3FBF6F',p:'#FF5ACD'};
 function bulbsSVG(seq,opts={}){const n=seq.length,W=Math.max(560,n*62),gap=W/(n+1);let s=`<svg viewBox="0 0 ${W} 150" class="lsvg"><path d="M0 24 Q${W/2} 70 ${W} 24" stroke="#1F7A4D" stroke-width="5" fill="none"/>`;
   seq.forEach((c,k)=>{const x=gap*(k+1),t=(x/W),y=24+4*46*t*(1-t)+4,rot=(k%2?8:-8);
+    if(c==='gap'){s+=`<text x="${x.toFixed(1)}" y="${(y+40).toFixed(1)}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="30" fill="#6b4028">…</text>`;return;}
     const fill=c&&BULB[c]?BULB[c]:null,lab=opts.labels?opts.labels[k]:null;
     s+=`<g class="bulb ${fill?'':'empty'} ${opts.bad===k?'bad':''}" data-k="${k}" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot})"><rect x="-7" y="0" width="14" height="12" rx="2" fill="#4a4a4a"/>
       <ellipse cx="0" cy="34" rx="13" ry="22" fill="${fill||'#FFF8EC'}" stroke="${fill?'#ffffff88':'#999'}" stroke-width="2" ${fill?'':'stroke-dasharray="4 3"'}/>${fill?`<ellipse cx="-4" cy="26" rx="3" ry="7" fill="#fff" opacity=".5"/>`:''}
@@ -948,7 +949,7 @@ function bulbsSVG(seq,opts={}){const n=seq.length,W=Math.max(560,n*62),gap=W/(n+
   return s+'</svg>';}
 const LPAT={2:[['r','b'],['r','r','g'],['y','b','b'],['r','g','y'],['p','p','y','y'],['b','y','p']],3:[['r','g','y','b'],['r','r','b','y'],['p','y','y','g'],['b','b','r','r','g']]};
 STATION.light=function(stage,api){
-  const kinds=G===2?shuffle(['color','color2','count']).map(k=>k==='color2'?'color':k):['color','table','table'];let i=0;
+  const kinds=G===2?['color','predict','count']:['color','table','table'];let i=0;
   const next=()=>api.later(()=>{i++;i<kinds.length?show():api.finish();},2600);
   function show(){api.prog(i,kinds.length);api.clear();stage.innerHTML='';const k=kinds[i];let done=false;
     if(k==='color'){const unit=pick(LPAT[G]),reps=G===2?3:2,full=[];while(full.length<unit.length*reps+3)full.push(unit[full.length%unit.length]);
@@ -966,10 +967,23 @@ STATION.light=function(stage,api){
       w.querySelector('.chk').onclick=()=>{if(done)return;if(cur.some(c=>!c)){api.coach('Fill all three empty sockets first.','info');return;}
         const bad=cur.findIndex((c,q)=>c!==full[q]);if(bad<0)return fin();clunk();draw(bad);api.coach('One bulb is flickering! Say the colors out loud from the start. What part keeps repeating?');};
       draw();stage.append(w);say(w.querySelector('.tic').textContent);return;}
-    if(k==='count'){const by=pick([2,5,10]),dir=Math.random()<.7?1:-1,start=dir>0?by*rnd(1,8):by*rnd(9,16),seq=Array.from({length:7},(_,q)=>start+dir*by*q),miss=[4,5,6];
-      const vals=seq.map((v,q)=>miss.includes(q)?null:v),bank=shuffle([...miss.map(q=>seq[q]),seq[6]+dir*by,seq[4]+(dir>0?1:-1),seq[5]+dir*10*(by===10?2:1)].filter((v,q,a)=>v>=0&&a.indexOf(v)===q)).slice(0,6);
+    if(k==='predict'){const unit=pick(LPAT[2]),L=unit.length,N=pick([10,12,15,20].filter(n=>n>L*2+1)),shown=Array.from({length:Math.max(6,L*2)},(_,q)=>unit[q%L]),ans=unit[(N-1)%L];
+      const CN={r:'red',b:'blue',y:'yellow',g:'green',p:'pink'};const spare=[...new Set([...unit,...shuffle(Object.keys(BULB))])].slice(0,4);
+      const w=h(`<div>${ticketHTML('star',`<div class="k" style="color:var(--red)">STRING ${i+1} OF ${kinds.length}</div>This string is extra long, and it keeps the same pattern all the way down. <b>What color is bulb ${N}?</b> Tap a spare bulb, then tap bulb ${N}.`,true)}
+        <div class="paper lstring"></div><div class="paper lspare"><span class="k" style="color:var(--red)">SPARE BULBS</span><div class="sp">${shuffle(spare).map(c=>`<button class="spb" data-c="${c}" aria-label="${CN[c]}"><svg viewBox="-16 -4 32 62" width="34" height="62"><rect x="-7" y="-2" width="14" height="10" rx="2" fill="#4a4a4a"/><ellipse cx="0" cy="30" rx="13" ry="22" fill="${BULB[c]}"/></svg></button>`).join('')}</div></div></div>`);
+      const str=w.querySelector('.lstring');let sel=null,put=null;
+      const draw=bad=>{str.innerHTML=bulbsSVG([...shown,'gap',put],{labels:[...shown.map((_,q)=>q+1),'',N],bad:bad?shown.length+1:undefined});
+        const tb=str.querySelector(`.bulb[data-k="${shown.length+1}"]`);tb.addEventListener('click',()=>{if(done||!sel)return;put=sel;check();});};
+      const why=`The pattern repeats every ${L} bulbs. Count by ${L}s: bulb ${Math.floor((N-1)/L)*L} ends a full pattern, so bulb ${N} is bulb ${(N-1)%L+1} of the pattern: ${CN[ans]}.`;
+      const check=()=>{if(put===ans){done=true;draw();str.classList.add('lit');jingle();burstAt(str);api.coach(`Yes! ${why}`,'good');next();}
+        else{clunk();draw(true);setTimeout(()=>{if(!done){put=null;draw();}},1200);api.coach(`Not ${CN[put]}. How many bulbs are in the part that repeats? Count by that number until you get close to bulb ${N}.`);}};
+      w.querySelectorAll('.spb').forEach(b=>b.onclick=()=>{sel=b.dataset.c;w.querySelectorAll('.spb').forEach(x=>x.classList.toggle('on',x===b));});
+      api.answer(why,()=>{put=ans;check();});
+      draw();stage.append(w);say(w.querySelector('.tic').textContent);return;}
+    if(k==='count'){const by=pick([10,10,100]),dir=Math.random()<.6?1:-1,start=by===10?(dir>0?rnd(10,90)*10+rnd(0,9)-(Math.random()<.4?0:0):rnd(17,110)*10+rnd(0,9)):(dir>0?rnd(1,5)*100+rnd(0,99):rnd(7,11)*100+rnd(0,99)),seq=Array.from({length:7},(_,q)=>start+dir*by*q),miss=[4,5,6];
+      const vals=seq.map((v,q)=>miss.includes(q)?null:v),bank=shuffle([...miss.map(q=>seq[q]),seq[4]+(dir>0?1:-1),seq[4]+dir*(by===10?100:10),seq[3]+dir*by*(by===10?1:1)+dir*(by===10?1:10)].filter((v,q,a)=>v>=0&&a.indexOf(v)===q)).slice(0,6);
       let fill=[null,null,null];
-      const w=h(`<div>${ticketHTML('star',`<div class="k" style="color:var(--red)">STRING ${i+1} OF ${kinds.length}</div>These bulbs are numbered! The numbers ${dir>0?'count up':'count back'} by the same amount each time. <b>Tap a number, then tap the next empty bulb.</b>`)}
+      const w=h(`<div>${ticketHTML('star',`<div class="k" style="color:var(--red)">STRING ${i+1} OF ${kinds.length}</div>These bulbs are numbered! Each bulb is <b>${by} ${dir>0?'more':'less'}</b> than the one before. <b>Tap a number, then tap the next empty bulb.</b>`)}
         <div class="paper lstring"></div><div class="paper lspare"><span class="k" style="color:var(--red)">NUMBER STICKERS</span><div class="sp">${bank.map(v=>`<button class="tile numt" data-v="${v}">${v}</button>`).join('')}</div></div>
         <div class="row"><button class="btn ghost sm clr">Clear</button><button class="btn sm chk">💡 Plug it in!</button></div></div>`);
       const str=w.querySelector('.lstring');let sel=null;
@@ -981,7 +995,7 @@ STATION.light=function(stage,api){
       api.answer(`Each bulb is ${by} ${dir>0?'more':'less'} than the one before: ${seq.slice(3).join(', ')}.`,()=>{fill=miss.map(q=>seq[q]);fin();});
       w.querySelector('.chk').onclick=()=>{if(done)return;if(fill.some(v=>v==null)){api.coach('Put a number on all three empty bulbs first.','info');return;}
         const bad=fill.findIndex((v,m)=>v!==seq[miss[m]]);if(bad<0)return fin();clunk();draw(miss[bad]);
-        api.coach(`One bulb is flickering. How much does the number change from one bulb to the next? Check: ${seq[0]} to ${seq[1]}.`);};
+        api.coach(`One bulb is flickering. ${by} ${dir>0?'more':'less'} changes the ${by===10?'tens':'hundreds'} digit. Which digit should change, and which ones stay the same?`);};
       draw();stage.append(w);say(w.querySelector('.tic').textContent);return;}
     // G3 table: strands → bulbs, rule × or +
     const mul=Math.random()<.75,a=mul?rnd(3,9):rnd(3,9),f=x=>mul?x*a:x+a,xs=[1,2,3,rnd(5,8)],blanks=[2,3];
@@ -1174,7 +1188,7 @@ STATION.lock=function(stage,api){
     w.querySelector('button').onclick=()=>{window.__goldNext=true;api.finish();};stage.append(w);jingle();burstAt(w);}
   show();};
 
-const TEKS_W={light:{2:'',3:'Math 3.5E'},assign:{4:'RLA 4.6F',5:'RLA 5.6F'},tag:{3:'RLA 3.10D',4:'RLA 4.10D',5:'RLA 5.10D'},path:{5:'Math 5.8A–C'},lock:{2:'Review',3:'Review',4:'Review',5:'Review'},gift:{2:'Math 2.4C, 2.6A–B',3:'Math 3.4K, 3.5A',4:'Math 4.4H, 4.5A',5:'Math 5.4E–F'},cocoa:{2:'Math 2.3A–C',3:'Math 3.3C, 3.3F–G',4:'Math 4.3E, 4.3C',5:'Math 5.3I–L'},
+const TEKS_W={light:{2:'Math 2.7B',3:'Math 3.5E'},assign:{4:'RLA 4.6F',5:'RLA 5.6F'},tag:{3:'RLA 3.10D',4:'RLA 4.10D',5:'RLA 5.10D'},path:{5:'Math 5.8A–C'},lock:{2:'Review',3:'Review',4:'Review',5:'Review'},gift:{2:'Math 2.4C, 2.6A–B',3:'Math 3.4K, 3.5A',4:'Math 4.4H, 4.5A',5:'Math 5.4E–F'},cocoa:{2:'Math 2.3A–C',3:'Math 3.3C, 3.3F–G',4:'Math 4.3E, 4.3C',5:'Math 5.3I–L'},
   box:{2:'Math 2.8B',3:'Math 3.6A'},line:{2:'Math 2.2E–F, 2.7B',3:'Math 3.3A–B, 3.7A'},flight:{4:'Math 4.2F',5:'Math 5.2B–C'},sleigh:{4:'Math 4.5D',5:'Math 5.4G–H, 5.6A–B'},
   cookie:{2:'RLA 2.9D',3:'RLA 3.9D',4:'RLA 4.9D',5:'RLA 5.9D'},dear:{2:'RLA 2.3B',3:'RLA 3.3B',4:'RLA 4.3B',5:'RLA 5.3B'},mys:{2:'RLA 2.6F',3:'RLA 3.6F',4:'RLA 4.6F',5:'RLA 5.6F'},
   rd:{2:'RLA 2.3C',3:'RLA 3.3C',4:'RLA 4.3C',5:'RLA 5.3C'},mail:{2:'RLA 2.9D',3:'RLA 3.9D',4:'RLA 4.9D',5:'RLA 5.9D'},world:{2:'RLA 2.9D',3:'RLA 3.9D',4:'RLA 4.9D',5:'RLA 5.9D'}};
