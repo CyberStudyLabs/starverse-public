@@ -148,6 +148,30 @@ main{position:relative;z-index:2;max-width:820px;margin:0 auto;padding:64px 16px
 .tile.used{opacity:.3;pointer-events:none}
 .fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:middle;font-size:.8em}.fr span:first-child{border-bottom:2px solid currentColor;padding:0 2px}
 .whole{margin-right:2px}
+
+/* batch 3 */
+.kp button.ok{background:#FFD93D;border-color:#C99A00}
+.lbx{display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:40px;border:3px dashed #b89c74;border-radius:9px;background:#fff;color:#2a1710;font:800 24px 'Baloo 2',Nunito,sans-serif;padding:0 6px}
+.lbx.cur{border-color:#C8283C;box-shadow:0 0 0 4px #FFD93D88}.lbx.typed{border-style:solid}.lbx.full{border:3px solid #1F7A4D;background:#e5f4e4}
+.lrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:center}.lrow>.paper{flex:0 1 auto}
+.lstring{overflow-x:auto}.lsvg{width:100%;height:auto;max-height:170px}.lstring .bulb{cursor:pointer}.lstring.lit .bulb:not(.empty) ellipse:first-of-type{filter:drop-shadow(0 0 8px #FFD93D)}
+.bulb.bad ellipse{animation:flick .25s steps(2) infinite}@keyframes flick{50%{opacity:.25}}
+.lspare .sp{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.spb{background:#fff;border:3px solid #d9c7a8;border-radius:12px;padding:2px 8px}.spb.on,.tile.sel{border-color:#22D3EE;box-shadow:0 0 0 3px #22D3EE66}
+.ltab{border-collapse:collapse;margin:6px auto}.ltab td,.ltab th{border:2px solid #b89c74;padding:6px 10px;text-align:center;font:800 20px 'Baloo 2',Nunito,sans-serif}.ltab th{font-size:14px;background:#FFE9C9}.lrule{margin-top:8px;font-size:22px}
+.arow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}.aclues{flex:1 1 320px}.aclues ol{margin:6px 0;padding-left:22px}.aclue{all:unset;display:block;padding:5px 8px;border-radius:8px;font-weight:700;line-height:1.35;cursor:default}
+.aclue.pick{cursor:pointer;border:2px dashed #b89c74;margin:3px 0}.aclue.right{background:#e5f4e4;border-color:#1F7A4D}.aclue.used{opacity:.5}
+.agrid{border-collapse:collapse}.agrid th{font-size:12px;padding:4px;background:#FFE9C9;border:2px solid #b89c74}.agrid td{border:2px solid #b89c74;padding:0}
+.acell{width:52px;height:46px;border:0;background:#fff;font-size:24px;font-weight:900;cursor:pointer}.acell.no{color:#8a7a6a}.acell.yes{color:#1F7A4D;background:#e5f4e4}
+.tagcard{max-width:520px;margin:10px auto;border:3px dashed #C8283C;text-align:center}.tagto{font:800 20px 'Baloo 2',Nunito,sans-serif;color:#C8283C}.tagtx{font-size:22px;font-weight:700;margin-top:6px}
+.tagblank{display:inline-block;min-width:120px;border-bottom:3px solid #2a1710}.tagblank.full{border-bottom-color:#1F7A4D;color:#1F7A4D}
+.ownrow{display:flex;gap:8px;justify-content:center;margin-top:8px}.owni{font:700 18px Nunito;padding:6px 10px;border-radius:10px;border:2px solid #b89c74}
+.tgsort{display:flex;flex-wrap:wrap;gap:12px}.tgpile{flex:1 1 280px;display:flex;flex-direction:column;gap:8px}.tgt{text-align:left;background:#fff;border:3px solid #d9c7a8;border-radius:12px;padding:8px 12px;font-weight:700;font-size:16px;color:#2a1710}
+.tgt.sel{border-color:#22D3EE;box-shadow:0 0 0 3px #22D3EE66}.tgt.placed{display:none}.tgbaskets{flex:1 1 320px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.tgb{background:#FFF8EC;border:3px dashed #b89c74;border-radius:14px;padding:8px;text-align:left;min-height:90px;color:#2a1710}
+.tgbh{font-weight:900;color:#C8283C}.tgbd{font-size:12px;color:#6b4028}.tgmini{font-size:12px;background:#fff;border-radius:8px;padding:3px 6px;margin-top:4px}
+.psvg{width:100%;max-width:460px;height:auto;display:block}.psvg .pt{cursor:pointer}.psvg .pt:hover{fill:#22D3EE44}.pmap{flex:0 1 480px}.pnow{text-align:center;margin-top:6px}
+.ptab{border-collapse:collapse;margin:6px 0}.ptab td,.ptab th{border:2px solid #b89c74;padding:3px 10px;text-align:center;font-weight:900}
+.lkdoor{text-align:center;min-width:240px}.lkrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}.lkl{background:#fff;border:2px solid #d9c7a8;border-radius:10px;padding:3px 8px;font-weight:800;color:#2a1710}.lkl.cur{border-color:#C8283C}.lkl.open{background:#e5f4e4}
+.lkd{display:inline-block;min-width:22px;border-bottom:3px solid #2a1710}
 </style></head><body>
 <div id="snow"></div><svg id="lights" viewBox="0 0 820 56" preserveAspectRatio="none"></svg>
 <main id="app"></main>
@@ -189,10 +213,10 @@ const elfOf=(size,k,wave)=>elfSVG(size,ELF[k][0],ELF[k][1],wave,ELF[k][2]);
 /* each grade has its own head elf */
 const HEAD={2:'snick',3:'glimmer',4:'opa',5:'peri'},ELFNAME={snick:'Snickerdoodle',glimmer:'Glimmer',opa:'Opa',peri:'Periwinkle',star:'Stardust'};
 const headElf=(size,wave)=>`<div class="elfn">${elfOf(size,HEAD[G]||'snick',wave)}<div class="ntag">${ELFNAME[HEAD[G]||'snick']}<small>Head Elf</small></div></div>`;
-function treeSVG(n){const orn=[[110,72],[92,108],[128,110],[76,146],[110,150],[146,142],[64,186],[96,190],[130,186],[160,182],[84,224],[138,226]],cols=['#C8283C','#FFD93D','#22D3EE','#FF5ACD'];
+function treeSVG(n,gold){gold=gold||[];const orn=[[110,72],[92,108],[128,110],[76,146],[110,150],[146,142],[64,186],[96,190],[130,186],[160,182],[84,224],[138,226]],cols=['#C8283C','#FFD93D','#22D3EE','#FF5ACD'];
   let s=`<svg viewBox="0 0 220 270" width="210" height="258"><polygon points="110,30 10,250 210,250" fill="#1F7A4D"/><polygon points="110,30 40,150 180,150" fill="#249157"/><rect x="96" y="250" width="28" height="18" fill="#6b3d26"/>`;
   s+=n>=12?`<polygon points="110,6 117,24 136,24 121,35 127,54 110,43 93,54 99,35 84,24 103,24" fill="#FFD93D" stroke="#fff" stroke-width="2"/>`:`<polygon points="110,8 116,24 133,24 119,34 124,50 110,40 96,50 101,34 87,24 104,24" fill="none" stroke="#FFD93D" stroke-width="2.5" stroke-dasharray="4 3"/>`;
-  orn.forEach(([x,y],i)=>{s+=i<n?`<circle cx="${x}" cy="${y}" r="9" fill="${cols[i%4]}" stroke="#fff" stroke-width="2"/><rect x="${x-3}" y="${y-12}" width="6" height="4" fill="#d8c08a"/>`:`<circle cx="${x}" cy="${y}" r="8" fill="none" stroke="#FFF6E5" stroke-width="2" stroke-dasharray="3 3" opacity=".6"/>`;});return s+'</svg>';}
+  orn.forEach(([x,y],i)=>{s+=i<n&&gold.includes(i)?`<circle cx="${x}" cy="${y}" r="13" fill="#F5B700" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13">⭐</text><rect x="${x-3}" y="${y-14}" width="6" height="4" fill="#d8c08a"/>`:i<n?`<circle cx="${x}" cy="${y}" r="9" fill="${cols[i%4]}" stroke="#fff" stroke-width="2"/><rect x="${x-3}" y="${y-12}" width="6" height="4" fill="#d8c08a"/>`:`<circle cx="${x}" cy="${y}" r="8" fill="none" stroke="#FFF6E5" stroke-width="2" stroke-dasharray="3 3" opacity=".6"/>`;});return s+'</svg>';}
 const FIREPLACE=`<svg viewBox="0 0 780 300" width="100%" style="max-width:820px;display:block;margin:0 auto">
 <defs><clipPath id="win"><rect x="24" y="24" width="172" height="212" rx="6"/></clipPath><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1026"/><stop offset="1" stop-color="#2D3B78"/></linearGradient></defs>
 <rect x="24" y="24" width="172" height="212" rx="6" fill="url(#sky)"/><g clip-path="url(#win)"><circle cx="150" cy="70" r="20" fill="#FFF6E5"/><circle cx="158" cy="64" r="18" fill="#152050"/><circle cx="50" cy="52" r="2" fill="#fff" opacity=".85"><animate attributeName="opacity" values=".3;1;.3" dur="2.2s" repeatCount="indefinite"/></circle><circle cx="95" cy="40" r="1.6" fill="#fff" opacity=".85"><animate attributeName="opacity" values=".3;1;.3" dur="3s" repeatCount="indefinite"/></circle><circle cx="150" cy="60" r="2" fill="#fff" opacity=".85"><animate attributeName="opacity" values=".3;1;.3" dur="2.6s" repeatCount="indefinite"/></circle><circle cx="70" cy="95" r="1.4" fill="#fff" opacity=".85"><animate attributeName="opacity" values=".3;1;.3" dur="3.4s" repeatCount="indefinite"/></circle><circle cx="170" cy="100" r="1.8" fill="#fff" opacity=".85"><animate attributeName="opacity" values=".3;1;.3" dur="2.1s" repeatCount="indefinite"/></circle><circle cx="120" cy="120" r="1.5" fill="#fff" opacity=".85"><animate attributeName="opacity" values=".3;1;.3" dur="2.9s" repeatCount="indefinite"/></circle><path d="M24 210 Q70 190 110 206 T196 198 L196 236 L24 236Z" fill="#e8eefc"/><circle cx="45" r="2.4" fill="#fff"><animate attributeName="cy" values="20;210" dur="6s" begin="-1s" repeatCount="indefinite"/></circle><circle cx="85" r="2.4" fill="#fff"><animate attributeName="cy" values="10;200" dur="7s" begin="-3s" repeatCount="indefinite"/></circle><circle cx="130" r="2.4" fill="#fff"><animate attributeName="cy" values="30;220" dur="5.5s" begin="-2s" repeatCount="indefinite"/></circle><circle cx="165" r="2.4" fill="#fff"><animate attributeName="cy" values="15;205" dur="6.5s" begin="-4s" repeatCount="indefinite"/></circle><circle cx="110" r="2.4" fill="#fff"><animate attributeName="cy" values="5;195" dur="8s" begin="-5s" repeatCount="indefinite"/></circle><circle cx="60" r="2.4" fill="#fff"><animate attributeName="cy" values="25;215" dur="7.5s" begin="-6s" repeatCount="indefinite"/></circle></g>
@@ -217,7 +241,7 @@ function load(){try{const s=JSON.parse(store().getItem(KEY));if(s&&s.g)return s;
 let S=load();function save(){try{store().setItem(KEY,JSON.stringify(S));}catch(e){}}
 const Q=new URLSearchParams(location.search);const FROM=Q.get('from'),KID=Q.get('kid');
 let G=null;function gs(){const g=S.g[G]=S.g[G]||{orn:0,days:{}};g.days=g.days||{};return g;}
-function doneToday(t){const d=gs().days[today()]||[];return d.includes(t);}
+function doneToday(t){if(t==='lock')return lockDoneThisWeek();const d=gs().days[today()]||[];return d.includes(t);}
 function markDone(t){const g=gs(),d=g.days[today()]=g.days[today()]||[];if(!d.includes(t))d.push(t);save();}
 function logBump(t,f){const g=gs();g.log=g.log||{};const L=g.log[t]=g.log[t]||{h:0,r:0};L[f]=(L[f]||0)+1;save();}
 /* stations by grade (only built ones appear: no empty doors) */
@@ -234,6 +258,11 @@ const ST={gift:{n:'Gift Machine',ic:'🎁',c:'#C8283C',elf:'glimmer',sub:{2:'Add
           world:{n:'Christmas Around the World',ic:'🌍',c:'#0E5A6B',elf:'snick',sub:{2:'Reading about traditions',3:'Reading about traditions',4:'Informational text and geography',5:'Informational text and geography'}},
           cookie:{n:'Cookie Kitchen',ic:'🍪',c:'#b8732f',elf:'opa',sub:{2:'Recipe order',3:'Recipe order',4:'Recipe order',5:'Recipe order'}},
           lab:{n:'Hot Cocoa Lab',ic:'🧪',c:'#22818a',elf:'peri',sub:{2:'Hot vs. cold',3:'Hot vs. cold',4:'Temperature test',5:'Temperature test'}},
+          light:{n:'Light Patterns',ic:'✨',c:'#b8732f',elf:'star',sub:{2:'Patterns',3:'Number patterns and rules'}},
+          assign:{n:'Elf Assignments',ic:'📋',c:'#2D3B78',elf:'snick',sub:{4:'Logic puzzles',5:'Logic puzzles'}},
+          tag:{n:'Gift Tag Studio',ic:'🏷️',c:'#C8283C',elf:'glimmer',sub:{3:'Similes, metaphors, sound words',4:'Figurative language',5:'Figurative language'}},
+          path:{n:'Reindeer Flight Path',ic:'🗺️',c:'#5a3320',elf:'snick',sub:{5:'Coordinate grid'}},
+          lock:{n:'Workshop Lockdown',ic:'🔒',c:'#7a1420',elf:'snick',sub:{2:'Weekly escape: new every Monday',3:'Weekly escape: new every Monday',4:'Weekly escape: new every Monday',5:'Weekly escape: new every Monday'}},
           stock:{n:'Decorate Your Stocking',ic:'🧦',c:'#1F7A4D',elf:'glimmer',fun:true,sub:{2:'Just for fun',3:'Just for fun',4:'Just for fun',5:'Just for fun'}}};
 const BAND={2:'23',3:'23',4:'45',5:'45'};
 const stationsFor=g=>Object.keys(ST).filter(t=>ST[t].sub[g]);
@@ -250,7 +279,7 @@ function renderHub(){app.innerHTML='';const list=stationsFor(G),g=gs();
   const next=list.find(t=>!doneToday(t)&&!ST[t].fun);
   const w=h(`<div><div class="top"><button class="bk">‹ ${FROM==='vault'?'Vault':Q.get('grade')?'Home':'Grades'}</button><h1>🎅 Santa’s Workshop</h1><span class="pill">${daysLeft()}</span></div><div class="row" style="justify-content:flex-end;margin:-4px 0 6px"><button class="btn ghost sm rep">📄 Report card</button>${IS_CLASS()?'<button class="btn sm np">✅ Done, next player</button>':''}</div>
    <div class="hero"><div><div class="guide">${headElf(150,true)}<div class="bub glow">${next?`The toy line needs help! <b>Pick any station to start.</b> Each one you finish hangs an ornament.`:`You finished every station today! Come back tomorrow for new orders.`}</div></div></div>
-   <div class="paper treebox"><div class="k" style="color:var(--pine)">ORNAMENTS · ${Math.min(g.orn,12)} of 12</div>${treeSVG(Math.min(g.orn,12))}<div style="font-size:12px;color:#6b3d26">Finish a station to hang an ornament. 12 puts the star on top!</div></div></div>
+   <div class="paper treebox"><div class="k" style="color:var(--pine)">ORNAMENTS · ${Math.min(g.orn,12)} of 12</div>${treeSVG(Math.min(g.orn,12),g.gold)}<div style="font-size:12px;color:#6b3d26">Finish a station to hang an ornament. 12 puts the star on top!</div></div></div>
    <div class="doors">${list.map(t=>`<button class="door" data-t="${t}" style="--c:${ST[t].c}">${doneToday(t)?'<span class="done">✓</span>':''}<div class="arch">${ST[t].ic}</div><div class="dn">${ST[t].n}</div><div class="ds">${ST[t].sub[G]}</div></button>`).join('')}</div>
    <div class="scene">${myFireplace()}</div></div>`);
   w.querySelector('.bk').onclick=()=>(FROM==='vault'||Q.get('grade'))?backOut():renderPick();
@@ -260,8 +289,8 @@ function myFireplace(){const D=gs().stock;if(!D||(!(D.st||[]).length&&!D.t&&D.c=
   const tag=`<rect x="-4" y="80" width="42" height="14" rx="5" fill="#FFD93D"/><text x="17" y="90.5" font-size="8.5" font-weight="900" text-anchor="middle" fill="#2a1710">${e(D.t)||'MINE'}</text>`;
   return FIREPLACE.replace('fill="#C8283C"/></g>',`fill="${e(D.c)}"/>${st}${tag}</g>`);}
 function daysLeft(){const n=new Date(),x=new Date(n.getFullYear(),11,25);const d=Math.ceil((x-n)/864e5);return d>1?`${d} days to go`:d===1?'1 day to go!':'Merry Christmas!';}
-function earnOrnament(){const g=gs();g.orn=(g.orn||0)+1;save();const n=Math.min(g.orn,12);
-  const ov=h(`<div class="overlay"><div class="modal"><div>${treeSVG(n)}</div><h2>${n>=12?'The star is on top!':'New ornament!'}</h2><p>${n>=12?'You filled the whole tree!':`Ornament ${n} of 12 is on the tree.`}</p><div class="row"><button class="btn">Back to the workshop</button></div></div></div>`);
+function earnOrnament(){const g=gs();g.orn=(g.orn||0)+1;g.gold=g.gold||[];const gold=!!window.__goldNext;window.__goldNext=false;if(gold&&g.orn<=12)g.gold.push(g.orn-1);save();const n=Math.min(g.orn,12);
+  const ov=h(`<div class="overlay"><div class="modal"><div>${treeSVG(n,gs().gold)}</div><h2>${n>=12?'The star is on top!':'New ornament!'}</h2><p>${n>=12?'You filled the whole tree!':`Ornament ${n} of 12 is on the tree.`}</p><div class="row"><button class="btn">Back to the workshop</button></div></div></div>`);
   ov.querySelector('button').onclick=()=>{ov.remove();renderHub();};document.body.append(ov);jingle();say(n>=12?'The star is on top!':'New ornament!');}
 
 /* ================= station engine ================= */
@@ -897,7 +926,255 @@ STATION.world=function(stage,api){
 
 /* ================= report card ================= */
 const IS_CLASS=()=>typeof MODE!=='undefined'&&MODE==='class';
-const TEKS_W={gift:{2:'Math 2.4C, 2.6A–B',3:'Math 3.4K, 3.5A',4:'Math 4.4H, 4.5A',5:'Math 5.4E–F'},cocoa:{2:'Math 2.3A–C',3:'Math 3.3C, 3.3F–G',4:'Math 4.3E, 4.3C',5:'Math 5.3I–L'},
+
+/* ================= Batch 3: Light Patterns, Elf Assignments, Gift Tag Studio, Reindeer Flight Path, Workshop Lockdown ================= */
+/* small keypad for typed numbers (keyboard works too) */
+function wsPad(box,onEnter,max){let v='';const pad=h(`<div class="kp">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>`<button data-k="${k}" ${k==='✓'?'class="ok"':''}>${k}</button>`).join('')}</div>`);
+  const B=()=>typeof box==='function'?box():box;
+  const paint=()=>{const b=B();if(!b||b.classList.contains('full'))return;b.textContent=v||'?';b.classList.toggle('typed',!!v);};
+  const press=k=>{k=String(k);if(k==='⌫')v=v.slice(0,-1);else if(k==='✓'){if(v)onEnter(+v);return;}else if(v.length<(max||3))v+=k;tone(1500,.02,.03);paint();};
+  pad.querySelectorAll('button').forEach(b=>b.onclick=()=>press(b.dataset.k));
+  const onKey=e=>{if(!pad.isConnected){document.removeEventListener('keydown',onKey);return;}if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('⌫');else if(e.key==='Enter')press('✓');};
+  document.addEventListener('keydown',onKey);paint();return{pad,clear(){v='';paint();},set(x){v=String(x);paint();},press};}
+
+/* ---------- 💡 Light Patterns (G2 patterns; G3 input–output tables, 3.5E) ---------- */
+const BULB={r:'#C8283C',b:'#22D3EE',y:'#FFD93D',g:'#3FBF6F',p:'#FF5ACD'};
+function bulbsSVG(seq,opts={}){const n=seq.length,W=Math.max(560,n*62),gap=W/(n+1);let s=`<svg viewBox="0 0 ${W} 150" class="lsvg"><path d="M0 24 Q${W/2} 70 ${W} 24" stroke="#1F7A4D" stroke-width="5" fill="none"/>`;
+  seq.forEach((c,k)=>{const x=gap*(k+1),t=(x/W),y=24+4*46*t*(1-t)+4,rot=(k%2?8:-8);
+    const fill=c&&BULB[c]?BULB[c]:null,lab=opts.labels?opts.labels[k]:null;
+    s+=`<g class="bulb ${fill?'':'empty'} ${opts.bad===k?'bad':''}" data-k="${k}" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot})"><rect x="-7" y="0" width="14" height="12" rx="2" fill="#4a4a4a"/>
+      <ellipse cx="0" cy="34" rx="13" ry="22" fill="${fill||'#FFF8EC'}" stroke="${fill?'#ffffff88':'#999'}" stroke-width="2" ${fill?'':'stroke-dasharray="4 3"'}/>${fill?`<ellipse cx="-4" cy="26" rx="3" ry="7" fill="#fff" opacity=".5"/>`:''}
+      ${lab!=null?`<text x="0" y="40" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="13" fill="#2a1710">${lab}</text>`:''}</g>`;});
+  return s+'</svg>';}
+const LPAT={2:[['r','b'],['r','r','g'],['y','b','b'],['r','g','y'],['p','p','y','y'],['b','y','p']],3:[['r','g','y','b'],['r','r','b','y'],['p','y','y','g'],['b','b','r','r','g']]};
+STATION.light=function(stage,api){
+  const kinds=G===2?shuffle(['color','color2','count']).map(k=>k==='color2'?'color':k):['color','table','table'];let i=0;
+  const next=()=>api.later(()=>{i++;i<kinds.length?show():api.finish();},2600);
+  function show(){api.prog(i,kinds.length);api.clear();stage.innerHTML='';const k=kinds[i];let done=false;
+    if(k==='color'){const unit=pick(LPAT[G]),reps=G===2?3:2,full=[];while(full.length<unit.length*reps+3)full.push(unit[full.length%unit.length]);
+      const show0=full.length-3,cur=full.slice(0,show0).concat([null,null,null]);let sel=null;
+      const spare=shuffle([...new Set(Object.keys(BULB))]).slice(0,4);[...new Set(full)].forEach(c=>{if(!spare.includes(c))spare[spare.findIndex(x=>!full.includes(x))]=c;});
+      const w=h(`<div>${ticketHTML('star',`<div class="k" style="color:var(--red)">STRING ${i+1} OF ${kinds.length}</div>This light string has a pattern, but <b>three bulbs burned out</b>! Tap a spare bulb, then tap an empty socket. When the pattern is right, the whole string lights up.`)}
+        <div class="paper lstring"></div><div class="paper lspare"><span class="k" style="color:var(--red)">SPARE BULBS</span><div class="sp">${spare.map(c=>`<button class="spb" data-c="${c}" aria-label="${c}"><svg viewBox="-16 -4 32 62" width="34" height="62"><rect x="-7" y="-2" width="14" height="10" rx="2" fill="#4a4a4a"/><ellipse cx="0" cy="30" rx="13" ry="22" fill="${BULB[c]}"/></svg></button>`).join('')}</div></div>
+        <div class="row"><button class="btn ghost sm clr">Clear</button><button class="btn sm chk">💡 Plug it in!</button></div></div>`);
+      const str=w.querySelector('.lstring');
+      const draw=(bad)=>{str.innerHTML=bulbsSVG(cur,{bad});str.querySelectorAll('.bulb').forEach(g=>g.addEventListener('click',()=>{const q=+g.dataset.k;if(done||q<show0)return;if(sel){cur[q]=sel;tone(1400,.03,.04);draw();}else if(cur[q]){cur[q]=null;draw();}}));};
+      w.querySelectorAll('.spb').forEach(b=>b.onclick=()=>{sel=b.dataset.c;w.querySelectorAll('.spb').forEach(x=>x.classList.toggle('on',x===b));});
+      w.querySelector('.clr').onclick=()=>{if(done)return;for(let q=show0;q<cur.length;q++)cur[q]=null;draw();};
+      const fin=()=>{done=true;draw();str.classList.add('lit');jingle();burstAt(str);api.coach(`The whole string is glowing! The pattern repeats: ${unit.map(c=>({r:'red',b:'blue',y:'yellow',g:'green',p:'pink'})[c]).join(', ')}, then it starts over.`,'good');next();};
+      api.answer(`Find the part that repeats: ${unit.map(c=>({r:'red',b:'blue',y:'yellow',g:'green',p:'pink'})[c]).join(', ')}. Keep it going from where the string stops.`,()=>{for(let q=show0;q<cur.length;q++)cur[q]=full[q];fin();});
+      w.querySelector('.chk').onclick=()=>{if(done)return;if(cur.some(c=>!c)){api.coach('Fill all three empty sockets first.','info');return;}
+        const bad=cur.findIndex((c,q)=>c!==full[q]);if(bad<0)return fin();clunk();draw(bad);api.coach('One bulb is flickering! Say the colors out loud from the start. What part keeps repeating?');};
+      draw();stage.append(w);say(w.querySelector('.tic').textContent);return;}
+    if(k==='count'){const by=pick([2,5,10]),dir=Math.random()<.7?1:-1,start=dir>0?by*rnd(1,8):by*rnd(9,16),seq=Array.from({length:7},(_,q)=>start+dir*by*q),miss=[4,5,6];
+      const vals=seq.map((v,q)=>miss.includes(q)?null:v),bank=shuffle([...miss.map(q=>seq[q]),seq[6]+dir*by,seq[4]+(dir>0?1:-1),seq[5]+dir*10*(by===10?2:1)].filter((v,q,a)=>v>=0&&a.indexOf(v)===q)).slice(0,6);
+      let fill=[null,null,null];
+      const w=h(`<div>${ticketHTML('star',`<div class="k" style="color:var(--red)">STRING ${i+1} OF ${kinds.length}</div>These bulbs are numbered! The numbers ${dir>0?'count up':'count back'} by the same amount each time. <b>Tap a number, then tap the next empty bulb.</b>`)}
+        <div class="paper lstring"></div><div class="paper lspare"><span class="k" style="color:var(--red)">NUMBER STICKERS</span><div class="sp">${bank.map(v=>`<button class="tile numt" data-v="${v}">${v}</button>`).join('')}</div></div>
+        <div class="row"><button class="btn ghost sm clr">Clear</button><button class="btn sm chk">💡 Plug it in!</button></div></div>`);
+      const str=w.querySelector('.lstring');let sel=null;
+      const draw=bad=>{const labs=seq.map((v,q)=>miss.includes(q)?(fill[miss.indexOf(q)]??''):v);str.innerHTML=bulbsSVG(seq.map((v,q)=>miss.includes(q)&&fill[miss.indexOf(q)]==null?null:'y'),{labels:labs,bad});
+        str.querySelectorAll('.bulb').forEach(g=>g.addEventListener('click',()=>{const q=+g.dataset.k;if(done||!miss.includes(q))return;const m=miss.indexOf(q);if(sel!=null){fill[m]=sel;tone(1400,.03,.04);}else fill[m]=null;draw();}));};
+      w.querySelectorAll('.numt').forEach(b=>b.onclick=()=>{sel=+b.dataset.v;w.querySelectorAll('.numt').forEach(x=>x.classList.toggle('sel',x===b));});
+      w.querySelector('.clr').onclick=()=>{if(!done){fill=[null,null,null];draw();}};
+      const fin=()=>{done=true;draw();str.classList.add('lit');jingle();burstAt(str);api.coach(`Lit up! ${seq.join(', ')}: ${dir>0?'add':'take away'} ${by} each time.`,'good');next();};
+      api.answer(`Each bulb is ${by} ${dir>0?'more':'less'} than the one before: ${seq.slice(3).join(', ')}.`,()=>{fill=miss.map(q=>seq[q]);fin();});
+      w.querySelector('.chk').onclick=()=>{if(done)return;if(fill.some(v=>v==null)){api.coach('Put a number on all three empty bulbs first.','info');return;}
+        const bad=fill.findIndex((v,m)=>v!==seq[miss[m]]);if(bad<0)return fin();clunk();draw(miss[bad]);
+        api.coach(`One bulb is flickering. How much does the number change from one bulb to the next? Check: ${seq[0]} to ${seq[1]}.`);};
+      draw();stage.append(w);say(w.querySelector('.tic').textContent);return;}
+    // G3 table: strands → bulbs, rule × or +
+    const mul=Math.random()<.75,a=mul?rnd(3,9):rnd(3,9),f=x=>mul?x*a:x+a,xs=[1,2,3,rnd(5,8)],blanks=[2,3];
+    const unit=mul?`Each strand has <b>${a} bulbs</b>.`:`Every box of strands comes with <b>${a} spare bulbs</b> plus one bulb for each strand.`;
+    const lbl=mul?['Strands','Bulbs']:['Strands','Bulbs in the box'];
+    const w=h(`<div>${ticketHTML('star',`<div class="k" style="color:var(--red)">ORDER ${i+1} OF ${kinds.length}</div>${unit} Fill in the order table, then tell me the rule.`,true)}
+      <div class="lrow"><div class="paper"><table class="ltab"><tr><th>${lbl[0]}</th>${xs.map(x=>`<td>${x}</td>`).join('')}</tr><tr><th>${lbl[1]}</th>${xs.map((x,q)=>`<td>${blanks.includes(q)?`<span class="lbx" data-q="${q}">?</span>`:f(x)}</td>`).join('')}</tr></table>
+      <div class="prob lrule">Rule: Bulbs = Strands ${mul?'×':'+'} <span class="lbx" data-q="r">?</span></div></div><div class="paper"><div class="k" style="color:var(--red)">TYPE IN THE BOX THAT GLOWS</div><div class="lpad"></div></div></div></div>`);
+    const order=[2,3,'r'];let step=0;const boxes=()=>w.querySelector(`.lbx[data-q="${order[step]}"]`);
+    const hl=()=>{w.querySelectorAll('.lbx').forEach(b=>b.classList.toggle('cur',b===boxes()));};
+    const want=q=>q==='r'?a:f(xs[q]);
+    const pad=wsPad(()=>boxes(),v=>{if(done)return;const q=order[step],bx=boxes();
+      if(v===want(q)){bx.textContent=v;bx.classList.add('full');pad.clear();tone(1700,.04,.06);step++;
+        if(step>=order.length){done=true;jingle();burstAt(w.querySelector('.ltab'));api.coach(`Order filled! Bulbs = Strands ${mul?'×':'+'} ${a}. ${mul?`${xs[3]} strands × ${a} = ${f(xs[3])} bulbs.`:`${xs[3]} + ${a} = ${f(xs[3])} bulbs.`}`,'good');next();return;}
+        hl();api.answer(rulewhy(),()=>{boxes().textContent=want(order[step]);pad.set(want(order[step]));pad.press('✓');});api.clear();return;}
+      pad.clear();if(q==='r')api.coach(`Look at the table: what do you do to each number of strands to get the bulbs? Try it on 1 strand: 1 → ${f(1)}.`);
+      else api.coach(mul?(v===xs[q]+a?`That adds ${a}. Look again at 1 → ${f(1)} and 2 → ${f(2)}. Is it adding the same amount each time, or ${a} for every strand?`:`Each strand has ${a} bulbs. How many bulbs are on ${xs[q]} strands?`):`Every order gets ${a} spare bulbs plus one for each strand. Try ${xs[q]} strands.`);},3);
+    const rulewhy=()=>{const q=order[step];return q==='r'?`The rule is Strands ${mul?'×':'+'} ${a}: 1 → ${f(1)}, 2 → ${f(2)}.`:mul?`${xs[q]} strands × ${a} bulbs = ${f(xs[q])}.`:`${xs[q]} + ${a} = ${f(xs[q])}.`;};
+    api.answer(rulewhy(),()=>{pad.set(want(order[step]));pad.press('✓');});
+    w.querySelector('.lpad').append(pad.pad);
+    hl();stage.append(w);say(w.querySelector('.tic').textContent);}
+  show();};
+
+/* ---------- 📋 Elf Assignments (G4 3×3, G5 4×4 logic grids) ---------- */
+const JOBI={Paint:'🎨',Wrap:'🎁',Build:'🔨',Bake:'🍪','Sort mail':'📮','Feed reindeer':'🦌'};
+const ASSIGN={4:[
+  {e:['Glimmer','Opa','Periwinkle'],j:['Paint','Wrap','Build'],c:['Glimmer is not painting today.','Opa does not wrap gifts, and he does not paint.','Periwinkle has paint on her apron.'],s:[1,2,0],pq:'Which clue tells you Opa can’t be the painter?',pk:1},
+  {e:['Stardust','Snickerdoodle','Glimmer'],j:['Bake','Sort mail','Feed reindeer'],c:['Snickerdoodle is allergic to flour, so he can’t bake.','Stardust feeds the reindeer every morning.','Glimmer does not sort mail.'],s:[2,1,0],pq:'Which clue tells you Stardust feeds the reindeer?',pk:1},
+  {e:['Opa','Periwinkle','Stardust'],j:['Paint','Bake','Wrap'],c:['Periwinkle does not bake.','Opa’s job uses paper and tape.','Stardust has flour on her hands.'],s:[2,0,1],pq:'Which clue tells you Stardust is the baker?',pk:2},
+  {e:['Glimmer','Snickerdoodle','Opa'],j:['Build','Feed reindeer','Sort mail'],c:['Glimmer is not building and not feeding the reindeer.','Snickerdoodle is scared of hammers, so he can’t build.','Opa likes his job at the workbench.'],s:[2,1,0],pq:'Which clue tells you Glimmer sorts the mail?',pk:0},
+  {e:['Periwinkle','Glimmer','Stardust'],j:['Wrap','Bake','Paint'],c:['Glimmer is not the painter.','Stardust doesn’t bake, and she doesn’t paint.','Periwinkle loves bright colors and brushes.'],s:[2,1,0],pq:'Which clue tells you Stardust can’t bake?',pk:1},
+  {e:['Snickerdoodle','Periwinkle','Opa'],j:['Feed reindeer','Paint','Bake'],c:['Opa is not feeding the reindeer.','Periwinkle bakes the cookies.','Snickerdoodle is not painting.'],s:[0,2,1],pq:'Which clue tells you Periwinkle is the baker?',pk:1}],
+ 5:[
+  {e:['Glimmer','Opa','Periwinkle','Stardust'],j:['Paint','Wrap','Bake','Build'],c:['Opa is either the baker or the builder.','Glimmer’s job needs a brush.','Stardust is not building and not baking.','The builder is not Periwinkle.'],s:[0,3,2,1],pq:'Which clue tells you Glimmer paints, even though it never says “paint”?',pk:1},
+  {e:['Snickerdoodle','Glimmer','Opa','Stardust'],j:['Feed reindeer','Sort mail','Bake','Wrap'],c:['Snickerdoodle eats lunch with the mail sorter, so he isn’t the mail sorter.','Glimmer either feeds the reindeer or sorts the mail.','Opa’s job leaves frosting on his sleeves.','Stardust doesn’t feed the reindeer, and she doesn’t sort mail.'],s:[0,1,2,3],pq:'Which clue tells you Opa is the baker?',pk:2},
+  {e:['Periwinkle','Snickerdoodle','Stardust','Opa'],j:['Paint','Build','Sort mail','Feed reindeer'],c:['Neither Periwinkle nor Opa works with the reindeer.','Snickerdoodle needs a hammer for his job.','Stardust is not painting.','Opa reads every address on the envelopes.'],s:[0,1,3,2],pq:'Which clue tells you Opa sorts the mail?',pk:3},
+  {e:['Glimmer','Periwinkle','Opa','Snickerdoodle'],j:['Wrap','Bake','Feed reindeer','Paint'],c:['Glimmer and Periwinkle are the baker and the painter, in some order.','Glimmer is allergic to paint fumes.','Opa is not wrapping.','Snickerdoodle isn’t baking.'],s:[1,3,2,0],pq:'Which clue tells you Glimmer can’t be the painter?',pk:1},
+  {e:['Stardust','Opa','Glimmer','Snickerdoodle'],j:['Build','Sort mail','Wrap','Bake'],c:['Stardust is either the builder or the baker.','Stardust doesn’t bake.','Glimmer does not wrap and does not bake.','Opa is not baking.'],s:[0,2,1,3],pq:'Which clue tells you Stardust can’t be the baker?',pk:1}]};
+STATION.assign=function(stage,api){
+  const L=shuffle(ASSIGN[G]).slice(0,2);let i=0;
+  function show(){api.prog(i,L.length);api.clear();stage.innerHTML='';const P=L[i],n=P.e.length;const grid=P.e.map(()=>Array(n).fill(''));let phase=1,done=false;
+    const w=h(`<div>${ticketHTML('snick',`<div class="k" style="color:var(--red)">CLIPBOARD ${i+1} OF ${L.length}</div>Each elf gets <b>one</b> job, and every job gets <b>one</b> elf. Use the clues to fill in the grid. Tap a box once for <b>✗</b> (can’t be), twice for <b>✓</b> (has to be).`,false)}
+      <div class="arow"><div class="paper aclues"><div class="k" style="color:var(--red)">CLUES</div><ol>${P.c.map((c,k)=>`<li><button class="aclue" data-k="${k}">${c}</button></li>`).join('')}</ol><div class="row" style="justify-content:flex-start">${readBtn('.aclues ol')}</div></div>
+      <div class="paper"><table class="agrid"><tr><th></th>${P.j.map(j=>`<th>${JOBI[j]}<br>${j}</th>`).join('')}</tr>${P.e.map((e,r)=>`<tr><th>${e}</th>${P.j.map((_,c)=>`<td><button class="acell" data-r="${r}" data-c="${c}"></button></td>`).join('')}</tr>`).join('')}</table>
+      <div class="row"><button class="btn sm chk">✅ Assign the elves</button></div></div></div><div class="aprove paper" hidden></div></div>`);
+    const paint=()=>w.querySelectorAll('.acell').forEach(b=>{const v=grid[+b.dataset.r][+b.dataset.c];b.textContent=v;b.className='acell '+(v==='✓'?'yes':v==='✗'?'no':'');});
+    w.querySelectorAll('.acell').forEach(b=>b.onclick=()=>{if(phase!==1)return;const r=+b.dataset.r,c=+b.dataset.c;grid[r][c]=grid[r][c]===''?'✗':grid[r][c]==='✗'?'✓':'';tone(1400,.02,.03);paint();});
+    const proof=()=>{phase=2;const pv=w.querySelector('.aprove');pv.hidden=false;pv.innerHTML=`<b>Prove it!</b> ${P.pq} Tap that clue.`;w.querySelectorAll('.aclue').forEach(b=>b.classList.add('pick'));
+      api.answer(`Clue ${P.pk+1}: “${P.c[P.pk]}”`,()=>{w.querySelectorAll('.aclue')[P.pk].click();});
+      api.coach('The toy line is running! One more step.','info');};
+    w.querySelectorAll('.aclue').forEach(b=>b.onclick=()=>{if(phase!==2||done)return;const k=+b.dataset.k;
+      if(k===P.pk){done=true;b.classList.add('right');jingle();burstAt(b);api.coach(`That’s the one: “${P.c[k]}”`,'good');api.later(()=>{i++;i<L.length?show():api.finish();},2600);}
+      else{b.classList.add('used');api.coach('That clue helps, but it doesn’t answer this question by itself. Which clue is about that elf and that job?');}});
+    api.answer(`Here’s how the clues fit: ${P.e.map((e,r)=>`${e} → ${P.j[P.s[r]]}`).join(', ')}.`,()=>{P.e.forEach((_,r)=>{for(let c=0;c<n;c++)grid[r][c]=c===P.s[r]?'✓':'✗';});paint();jingle();proof();});
+    w.querySelector('.chk').onclick=()=>{if(phase!==1)return;const picks=grid.map(row=>row.indexOf('✓')),dup=new Set(picks.filter(x=>x>=0)).size!==picks.filter(x=>x>=0).length;
+      if(picks.some(x=>x<0)||grid.some(row=>row.filter(v=>v==='✓').length>1)||dup){api.coach('Every elf needs exactly one ✓, and no two elves can share a job.','info');return;}
+      const bad=picks.findIndex((c,r)=>c!==P.s[r]);if(bad<0){jingle();burstAt(w.querySelector('.agrid'));proof();return;}
+      clunk();api.coach(`Uh-oh, the line jammed at the ${P.j[picks[bad]].toLowerCase()} table! Something about ${P.e[bad]} doesn’t match the clues. Reread each clue that names ${P.e[bad]}.`);};
+    paint();stage.append(w);}
+  show();};
+
+/* ---------- 🏷️ Gift Tag Studio (G3–5 figurative language, 3.10D/4.10D/5.10D) ---------- */
+const TAGTYPES={3:['simile','metaphor','sound word'],4:['simile','metaphor','personification','alliteration'],5:['simile','metaphor','personification','hyperbole']};
+const TAGDEF={simile:'compares two things using “like” or “as”',metaphor:'says one thing IS another thing',personification:'gives human actions to something that isn’t human','sound word':'uses a word that sounds like its noise (onomatopoeia)',alliteration:'repeats the same beginning sound',hyperbole:'is a huge exaggeration'};
+const TAGS={simile:['Your hugs are as warm as cocoa.','Our tree sparkles like a diamond.','You’re as sweet as a candy cane!','This gift is as light as a snowflake.'],
+ metaphor:['You are the star on top of my tree.','Our house is a snow globe tonight.','Grandma’s kitchen is a cookie factory.','You are my favorite present.'],
+ 'sound word':['Jingle, jingle! Here comes your gift!','Crunch! Enjoy these cookies.','Pop! Open your present!','Whoosh! The sleigh dropped this off.'],
+ personification:['The snowflakes danced to your door.','The fireplace hums a happy song.','This present can’t wait to meet you.','The wind whispered, “Merry Christmas.”'],
+ alliteration:['Have a merry, magical, marvelous Christmas!','Silly snowmen send smiles!','Cozy cocoa for my cool cousin!','Twinkle, twinkle, tiny tree!'],
+ hyperbole:['This gift weighs a million pounds!','I waited a thousand years for Christmas!','You’re the best gift-giver in the whole universe!','I ate a mountain of cookies today!']};
+const TAGFIN={23:[{to:'Abuela',f:'This scarf is as soft as ___.',o:['a baby bunny','a brick','very soft'],t:'simile'},{to:'Max',f:'Your new sled is as fast as ___.',o:['a rocket','a snail','really fast'],t:'simile'},
+   {to:'Mom',f:'Your smile shines like ___.',o:['the star on our tree','a mud puddle','a lot'],t:'simile'},{to:'Dad',f:'You are the ___ of our family.',o:['sunshine','homework','dad'],t:'metaphor'},
+   {to:'Leo',f:'___! Open it fast!',o:['Rip','Gently','Present'],t:'sound word'},{to:'Grandpa',f:'This blanket is as warm as ___.',o:['a cozy fire','an ice cube','warm'],t:'simile'}],
+ 45:[{to:'Abuela',f:'This scarf is as soft as ___.',o:['a baby bunny','a brick','very soft'],t:'simile'},{to:'Coach Reyes',f:'You are the ___ that keeps our team glowing.',o:['bright star','soggy sock','person'],t:'metaphor'},
+   {to:'Nana',f:'The snow ___ on your window to say hello.',o:['tapped','fell','is'],t:'personification'},{to:'Sam',f:'Have a ___ Christmas!',o:['merry, magical, marvelous','good','happy happy'],t:'alliteration',g:4},
+   {to:'Ana',f:'I love you more than ___!',o:['all the stars in the sky','a little bit','yesterday'],t:'hyperbole',g:5},{to:'Uncle Jay',f:'These cookies are as sweet as ___.',o:['honey','a lemon','cookies'],t:'simile'},
+   {to:'Mrs. Lee',f:'Your classroom is a ___ of good ideas.',o:['treasure chest','trash can','room'],t:'metaphor'}]};
+STATION.tag=function(stage,api){
+  const types=TAGTYPES[G],fins=shuffle(TAGFIN[BAND[G]].filter(t=>types.includes(t.t)&&(!t.g||t.g===G))).slice(0,2);
+  const steps=[...fins.map(f=>({k:'fin',f})),{k:'sort'}];let i=0;
+  const next=()=>api.later(()=>{i++;i<steps.length?show():api.finish();},2600);
+  function show(){api.prog(i,steps.length);api.clear();stage.innerHTML='';const S=steps[i];let done=false;
+    if(S.k==='fin'){const F=S.f,opts=shuffle(F.o.map((o,k)=>({o,k})));
+      const w=h(`<div>${ticketHTML('glimmer',`<div class="k" style="color:var(--red)">TAG ${i+1} OF ${steps.length}</div>Mrs. Claus wants fancy gift tags! Finish this tag with a <b>${F.t}</b>. (A ${F.t} ${TAGDEF[F.t]}.) Pick the ending that makes a ${F.t} <b>and</b> makes sense.`)}
+        <div class="tagcard paper"><div class="tagto">To: ${F.to} 🎁</div><div class="tagtx">${F.f.replace('___','<span class="tagblank">______</span>')}</div></div>
+        <div class="opts">${opts.map(x=>`<button class="tile tago" data-k="${x.k}">${x.o}</button>`).join('')}<button class="tile tagown">✏️ Write my own</button></div><div class="ownrow" hidden><input class="owni" maxlength="40" placeholder="Type your ending"><button class="btn sm ownok">Use it</button></div></div>`);
+      const blank=w.querySelector('.tagblank');
+      const win=(txt,own)=>{done=true;blank.textContent=txt;blank.classList.add('full');jingle();burstAt(w.querySelector('.tagcard'));
+        api.coach(own?`Love it! Make sure your ending still ${TAGDEF[F.t]}.`:`Yes! “${F.f.replace('___',F.o[0])}” ${F.t==='simile'?'compares two things using “like” or “as,” and it fits what the gift is like.':`is a ${F.t}: it ${TAGDEF[F.t]}.`}`,'good');next();};
+      w.querySelectorAll('.tago').forEach(b=>b.onclick=()=>{if(done)return;const k=+b.dataset.k;if(k===0)return win(F.o[0]);b.classList.add('used');
+        api.coach(k===1?`That one doesn’t fit! Would “${F.o[1]}” really describe this tag the way the writer means? Think about what the gift is like.`:`“${F.o[2]}” doesn’t make a ${F.t}. Remember: a ${F.t} ${TAGDEF[F.t]}.`);});
+      w.querySelector('.tagown').onclick=()=>{if(!done){w.querySelector('.ownrow').hidden=false;w.querySelector('.owni').focus();}};
+      w.querySelector('.ownok').onclick=()=>{const v=w.querySelector('.owni').value.trim();if(done||v.length<2)return;win(v,true);};
+      api.answer(`“${F.f.replace('___',F.o[0])}” A ${F.t} ${TAGDEF[F.t]}.`,()=>win(F.o[0]));
+      stage.append(w);say(w.querySelector('.tic').textContent);return;}
+    // sort: one tag per type (+1 extra for Grade 3)
+    const picks=shuffle(types.map(t=>({t,s:pick(TAGS[t])})).concat(G===3?[{t:'simile',s:pick(TAGS.simile.filter(x=>true))}]:[]).filter((x,k,a)=>a.findIndex(y=>y.s===x.s)===k));let sel=null,left=picks.length;
+    const w=h(`<div>${ticketHTML('glimmer',`<div class="k" style="color:var(--red)">TAG ${i+1} OF ${steps.length}</div>Sort the finished tags into Mrs. Claus’s baskets. <b>Tap a tag, then tap its basket.</b>`)}
+      <div class="tgsort"><div class="tgpile">${picks.map((p,k)=>`<button class="tgt" data-k="${k}">🏷️ ${p.s}</button>`).join('')}</div>
+      <div class="tgbaskets">${types.map(t=>`<button class="tgb" data-t="${t}"><div class="tgbh">🧺 ${t}</div><div class="tgbd">${TAGDEF[t]}</div><div class="tgin"></div></button>`).join('')}</div></div></div>`);
+    w.querySelectorAll('.tgt').forEach(b=>b.onclick=()=>{if(b.classList.contains('placed'))return;sel=+b.dataset.k;w.querySelectorAll('.tgt').forEach(x=>x.classList.toggle('sel',x===b));
+      const p=picks[sel];api.answer(`“${p.s}” is ${p.t==='alliteration'||p.t==='personification'||p.t==='hyperbole'?'':'a '}${p.t}: it ${TAGDEF[p.t]}.`,()=>{w.querySelector(`.tgb[data-t="${p.t}"]`).click();});});
+    w.querySelectorAll('.tgb').forEach(bk=>bk.onclick=()=>{if(sel==null)return;const p=picks[sel],tb=w.querySelector(`.tgt[data-k="${sel}"]`);
+      if(bk.dataset.t===p.t){tb.classList.remove('sel');tb.classList.add('placed');bk.querySelector('.tgin').append(h(`<div class="tgmini">🏷️ ${p.s}</div>`));tone(1700,.04,.06);sel=null;left--;api.clear();
+        if(!left){jingle();burstAt(w.querySelector('.tgbaskets'));api.coach('Every tag is in the right basket. Mrs. Claus is thrilled!','good');next();}}
+      else api.coach(`Not that basket. A ${bk.dataset.t} ${TAGDEF[bk.dataset.t]}. Does this tag do that? Read it again.`);});
+    stage.append(w);}
+  show();};
+
+/* ---------- 🦌 Reindeer Flight Path (G5 coordinate grid, 5.8A–C) ---------- */
+STATION.path=function(stage,api){
+  const steps=['plot','read','table'];let i=0;const N=10,C=36,O=40;
+  const X=x=>O+x*C,Y=y=>O+N*C-y*C;
+  const gridSVG=(inner)=>{let s=`<svg viewBox="0 0 ${O*2+N*C} ${O*2+N*C}" class="psvg"><rect width="100%" height="100%" fill="#FFF8EC"/>`;
+    for(let k=0;k<=N;k++){s+=`<line x1="${X(k)}" y1="${Y(0)}" x2="${X(k)}" y2="${Y(N)}" stroke="#e4d5bd"/><line x1="${X(0)}" y1="${Y(k)}" x2="${X(N)}" y2="${Y(k)}" stroke="#e4d5bd"/>
+      <text x="${X(k)}" y="${Y(0)+20}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="13" fill="#2a1710">${k}</text>${k?`<text x="${X(0)-14}" y="${Y(k)+5}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="13" fill="#2a1710">${k}</text>`:''}`;}
+    s+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(N)+10}" y2="${Y(0)}" stroke="#2a1710" stroke-width="3"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(N)-10}" stroke="#2a1710" stroke-width="3"/>
+      <text x="${X(N)+4}" y="${Y(0)-8}" font-family="Nunito" font-weight="900" font-size="12" fill="#C8283C">x</text><text x="${X(0)+8}" y="${Y(N)-2}" font-family="Nunito" font-weight="900" font-size="12" fill="#C8283C">y</text>
+      <text x="${X(0)-6}" y="${Y(0)+6}" font-size="22" text-anchor="middle">🏭</text>`;
+    for(let x=0;x<=N;x++)for(let y=0;y<=N;y++)s+=`<circle class="pt" data-x="${x}" data-y="${y}" cx="${X(x)}" cy="${Y(y)}" r="13" fill="transparent"/>`;
+    return s+inner+'</svg>';};
+  const pair=()=>{let a,b;do{a=rnd(1,9);b=rnd(1,9);}while(a===b);return[a,b];};
+  function show(){api.prog(i,steps.length);api.clear();stage.innerHTML='';const k=steps[i];let done=false;
+    if(k==='plot'||k==='table'){let targets;let intro;
+      if(k==='plot'){targets=[pair(),pair()];intro=`Santa’s route tonight: first the house at <b>(${targets[0].join(', ')})</b>, then <b>(${targets[1].join(', ')})</b>. Tap each spot on the map. Start at 0, go <b>across</b> first, then <b>up</b>.`;}
+      else{const add=Math.random()<.5,a=add?rnd(1,4):2;const f=x=>add?x+a:a*x;targets=[1,2,3].map(x=>[x,f(x)]);
+        intro=`The sleigh flies a pattern! The rule is <b>y = ${add?`x + ${a}`:`${a} × x`}</b>. Plot every point in the table.<table class="ptab"><tr><th>x</th>${targets.map(t=>`<td>${t[0]}</td>`).join('')}</tr><tr><th>y</th>${targets.map(t=>`<td>${t[1]}</td>`).join('')}</tr></table>`;}
+      let got=0,trail=[[0,0]];
+      const w=h(`<div>${ticketHTML('snick',`<div class="k" style="color:var(--red)">ROUTE ${i+1} OF ${steps.length}</div>${intro}`)}<div class="paper pmap"></div><div class="prob pnow"></div></div>`);
+      const map=w.querySelector('.pmap'),now=w.querySelector('.pnow');
+      const draw=()=>{const path=trail.map(p=>`${X(p[0])},${Y(p[1])}`).join(' ');const houses=targets.map((t,q)=>q<got?`<text x="${X(t[0])}" y="${Y(t[1])+8}" text-anchor="middle" font-size="22">🏠</text>`:'').join('');
+        map.innerHTML=gridSVG(`<polyline points="${path}" fill="none" stroke="#C8283C" stroke-width="3" stroke-dasharray="7 5"/>${houses}${got>=targets.length?`<text x="${X(trail[trail.length-1][0])+16}" y="${Y(trail[trail.length-1][1])-6}" font-size="24">🛷</text>`:''}`);
+        now.innerHTML=got<targets.length?`Next stop: (${targets[got].join(', ')})`:'Route complete!';
+        map.querySelectorAll('.pt').forEach(c=>c.addEventListener('click',()=>{if(done)return;const x=+c.dataset.x,y=+c.dataset.y,t=targets[got];
+          if(x===t[0]&&y===t[1]){trail.push([x,y]);got++;tone(1700,.04,.06);api.clear();draw();
+            if(got>=targets.length){done=true;jingle();burstAt(map);api.coach(k==='plot'?'Every house got its presents! The first number goes across, the second goes up.':`All on the path! Each y is ${'the rule applied to x'}. The points line up in a straight line.`,'good');api.later(()=>{i++;i<steps.length?show():api.finish();},2800);}
+            else setAns();return;}
+          clunk();api.coach(x===t[1]&&y===t[0]?'Oops, the sleigh went up first! The FIRST number tells how far to go across. The second number tells how far up.':`That’s (${x}, ${y}). Start at 0. Count across ${t[0]}, then up ${t[1]}.`.replace(`Count across ${t[0]}, then up ${t[1]}.`,'Count across for the first number, then up for the second.'));}));};
+      const setAns=()=>{const t=targets[got];api.answer(`(${t.join(', ')}) means go across ${t[0]}, then up ${t[1]}.`,()=>{const c=map.querySelector(`.pt[data-x="${t[0]}"][data-y="${t[1]}"]`);c&&c.dispatchEvent(new Event('click'));});};
+      draw();setAns();stage.append(w);say(w.querySelector('.tic').textContent);return;}
+    // read a marked house: type x then y
+    const t=pair();let part=0,vals=[null,null];
+    const w=h(`<div>${ticketHTML('snick',`<div class="k" style="color:var(--red)">ROUTE ${i+1} OF ${steps.length}</div>Santa marked a house with a star ⭐ but forgot to write down where it is! <b>What ordered pair names that point?</b>`)}
+      <div class="lrow"><div class="paper pmap">${gridSVG(`<text x="${X(t[0])}" y="${Y(t[1])+8}" text-anchor="middle" font-size="24">⭐</text>`)}</div>
+      <div class="paper"><div class="prob">( <span class="lbx cur" data-q="0">?</span> , <span class="lbx" data-q="1">?</span> )</div><div class="lpad"></div></div></div></div>`);
+    const bx=q=>w.querySelector(`.lbx[data-q="${q}"]`);
+    const pad=wsPad(()=>bx(part),v=>{if(done)return;
+      if(v===t[part]){bx(part).textContent=v;bx(part).classList.add('full');bx(part).classList.remove('cur');pad.clear();tone(1700,.04,.06);api.clear();part++;
+        if(part>1){done=true;jingle();burstAt(w.querySelector('.pmap'));api.coach(`(${t.join(', ')}): ${t[0]} across, ${t[1]} up. Delivered!`,'good');api.later(()=>{i++;i<steps.length?show():api.finish();},2600);return;}
+        bx(1).classList.add('cur');api.answer(`The star is ${t[1]} up, so the second number is ${t[1]}.`,()=>{pad.set(t[1]);pad.press('✓');});return;}
+      pad.clear();clunk();api.coach(v===t[1-part]?(part===0?'That’s how far UP it is. The first number tells how far ACROSS.':'That’s how far across. The second number tells how far UP.'):(part===0?'Start at 0 and count across to the line the star is on.':'Count up from 0 to the line the star is on.'));},2);
+    api.answer(`The star is ${t[0]} across, so the first number is ${t[0]}.`,()=>{pad.set(t[0]);pad.press('✓');});
+    w.querySelector('.lpad').append(pad.pad);stage.append(w);say(w.querySelector('.tic').textContent);}
+  show();};
+
+/* ---------- 🔒 Workshop Lockdown (weekly escape, all grades) ---------- */
+const LOCKQ={2:[['How many fourths fill one whole mug of cocoa?',4,'4 fourths make 1 whole.'],['8 + 7 − 9 = ?',6,'8 + 7 = 15, and 15 − 9 = 6.'],['What is the tens digit of 10 more than 23?',3,'10 more than 23 is 33. The tens digit is 3.'],
+   ['How many syllables are in “snowflake”?',2,'snow · flake: 2 beats.'],['How many vertices (corners) does a cube have?',8,'A cube has 8 corners.'],['Count back by 10s: 70, 60, 50, ? The tens digit of the next number is…',4,'50 − 10 = 40. The tens digit is 4.'],
+   ['How many halves make one whole cookie?',2,'2 halves make 1 whole.'],['15 − 6 = ?',9,'15 − 6 = 9.'],['How many letters are in the prefix “un-”?',2,'u, n: 2 letters.'],['5 + 5 − 3 = ?',7,'5 + 5 = 10, and 10 − 3 = 7.']],
+ 3:[['3 × 3 = ?',9,'3 groups of 3 is 9.'],['7 × 8 = 56. What is the ones digit?',6,'56 has 6 ones.'],['How many sixths make one whole?',6,'6 sixths make 1 whole.'],['How many faces does a cube have?',6,'A cube has 6 square faces.'],
+   ['42 ÷ 6 = ?',7,'6 × 7 = 42, so 42 ÷ 6 = 7.'],['Round 46 to the nearest ten. What is the tens digit?',5,'46 rounds up to 50.'],['A bed is 2 feet by 4 feet. What is its area in square feet?',8,'2 × 4 = 8 square feet.'],
+   ['How many word parts are in “un + kind + ness”?',3,'un, kind, ness: 3 parts.'],['Which is bigger, 1/3 or 1/4? Type its denominator.',3,'Thirds are bigger pieces than fourths.'],['36 ÷ 9 = ?',4,'9 × 4 = 36.']],
+ 4:[['0.7 = ?/10',7,'0.7 is 7 tenths.'],['48 ÷ 6 = ?',8,'6 × 8 = 48.'],['A right angle is 90°. What is the tens digit?',9,'90 has 9 tens.'],['1/5 + 3/5 = ?/5',4,'Same denominators, so add the tops: 1 + 3 = 4.'],
+   ['How many tenths are in 0.5?',5,'0.5 is 5 tenths.'],['A 2 by 3 rectangle: what is its area?',6,'2 × 3 = 6 square units.'],['Perimeter of a 1 by 2 rectangle?',6,'1 + 2 + 1 + 2 = 6.'],
+   ['63 ÷ 9 = ?',7,'9 × 7 = 63.'],['How many letters are in the root “auto”?',4,'a, u, t, o: 4 letters.'],['A half loop is 180°. What is the hundreds digit?',1,'180 has 1 hundred.']],
+ 5:[['2 + 3 × 2 = ?',8,'Multiply first: 3 × 2 = 6. Then 2 + 6 = 8.'],['Volume of a 2 × 2 × 2 box?',8,'2 × 2 × 2 = 8 cubic units.'],['What is the x-coordinate of (3, 5)?',3,'The first number is x: 3.'],
+   ['1/2 × 8 = ?',4,'Half of 8 is 4.'],['Round 4.68 to the nearest whole number.',5,'4.68 is closer to 5.'],['(4 + 5) ÷ 3 = ?',3,'4 + 5 = 9, and 9 ÷ 3 = 3.'],['What is the y-coordinate of (6, 2)?',2,'The second number is y: 2.'],
+   ['3 ÷ 1/2 = ?',6,'There are 2 halves in each whole, so 3 wholes have 6 halves.'],['How many letters are in the root “port”?',4,'p, o, r, t: 4 letters.'],['10 − 2 × 4 = ?',2,'Multiply first: 2 × 4 = 8. Then 10 − 8 = 2.']]};
+function weekKey(){const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function lockDoneThisWeek(){const wk=weekKey(),g=gs();return Object.keys(g.days||{}).some(d=>d>=wk&&(g.days[d]||[]).includes('lock'));}
+function seeded(seed){let s=0;for(const ch of seed)s=(s*31+ch.charCodeAt(0))%2147483647;return()=>{s=(s*16807)%2147483647;return s/2147483647;};}
+STATION.lock=function(stage,api){
+  if(lockDoneThisWeek()){const w=h(`<div class="paper" style="text-align:center"><div style="font-size:60px">🔓</div><h2>You already cracked this week’s lockdown!</h2><p>A brand-new Workshop Lockdown starts on Monday.</p><div class="row"><button class="btn">Back to the workshop</button></div></div>`);w.querySelector('button').onclick=()=>renderHub();stage.append(w);return;}
+  const n=G<=3?4:5,r=seeded(weekKey()+'g'+G),pool=LOCKQ[G].slice(),qs=[];while(qs.length<n){qs.push(pool.splice(Math.floor(r()*pool.length),1)[0]);}
+  let i=0;const code=[];
+  function show(){api.prog(i,n);api.clear();stage.innerHTML='';const Q=qs[i];let done=false;
+    const w=h(`<div>${ticketHTML(HEAD[G],`<div class="k" style="color:var(--red)">🔒 LOCK ${i+1} OF ${n}</div>A snow-globe glitch locked the toy vault! Each lock gives one digit of the door code. Crack them all before Santa gets back.`,true)}
+      <div class="lrow"><div class="paper lkdoor"><div style="font-size:60px">🚪</div><div class="lkrow">${qs.map((_,k)=>`<span class="lkl ${k<i?'open':k===i?'cur':''}">${k<i?'🔓':'🔒'} ${k+1}</span>`).join('')}</div>
+        <div class="prob">Code: ${qs.map((_,k)=>`<span class="lkd">${code[k]??'_'}</span>`).join(' ')}</div></div>
+      <div class="paper"><div class="prob" style="font-size:22px">${Q[0]}</div><div class="prob">Digit: <span class="lbx cur">?</span></div><div class="lpad"></div></div></div></div>`);
+    const bx=w.querySelector('.lbx');
+    const pad=wsPad(bx,v=>{if(done)return;if(v===Q[1]){done=true;bx.textContent=v;bx.classList.add('full');code[i]=v;tone(1700,.05,.07);api.coach(`🔓 Click! ${Q[2]}`,'good');
+        api.later(()=>{i++;if(i<n)show();else open();},2300);}
+      else{pad.clear();clunk();api.coach(/digit/.test(Q[0])?'The lock won’t budge. Find the whole answer first on your scratch paper, then look at the digit the question asks for.':/[×÷+−]/.test(Q[0])?'The lock won’t budge. Work it one step at a time on your scratch paper, then check each step.':'The lock won’t budge. Reread the question: what exactly is it asking you to count or find?');}},1);
+    api.answer(`${Q[2]} The digit is ${Q[1]}.`,()=>{pad.set(Q[1]);pad.press('✓');});
+    w.querySelector('.lpad').append(pad.pad);stage.append(w);say(Q[0]);}
+  function open(){stage.innerHTML='';api.clear();api.prog(n,n);
+    const w=h(`<div><div class="paper" style="text-align:center"><div style="font-size:70px">🚪✨</div><h2 style="margin:6px 0">The vault is open!</h2><div class="prob">Code: ${code.join(' ')}</div><p>You beat this week’s Workshop Lockdown. A <b>gold ornament</b> goes on your tree! A new lockdown starts on Monday.</p>
+      <div class="row"><button class="btn">⭐ Hang my gold ornament</button></div></div></div>`);
+    w.querySelector('button').onclick=()=>{window.__goldNext=true;api.finish();};stage.append(w);jingle();burstAt(w);}
+  show();};
+
+const TEKS_W={light:{2:'',3:'Math 3.5E'},assign:{4:'RLA 4.6F',5:'RLA 5.6F'},tag:{3:'RLA 3.10D',4:'RLA 4.10D',5:'RLA 5.10D'},path:{5:'Math 5.8A–C'},lock:{2:'Review',3:'Review',4:'Review',5:'Review'},gift:{2:'Math 2.4C, 2.6A–B',3:'Math 3.4K, 3.5A',4:'Math 4.4H, 4.5A',5:'Math 5.4E–F'},cocoa:{2:'Math 2.3A–C',3:'Math 3.3C, 3.3F–G',4:'Math 4.3E, 4.3C',5:'Math 5.3I–L'},
   box:{2:'Math 2.8B',3:'Math 3.6A'},line:{2:'Math 2.2E–F, 2.7B',3:'Math 3.3A–B, 3.7A'},flight:{4:'Math 4.2F',5:'Math 5.2B–C'},sleigh:{4:'Math 4.5D',5:'Math 5.4G–H, 5.6A–B'},
   cookie:{2:'RLA 2.9D',3:'RLA 3.9D',4:'RLA 4.9D',5:'RLA 5.9D'},dear:{2:'RLA 2.3B',3:'RLA 3.3B',4:'RLA 4.3B',5:'RLA 5.3B'},mys:{2:'RLA 2.6F',3:'RLA 3.6F',4:'RLA 4.6F',5:'RLA 5.6F'},
   rd:{2:'RLA 2.3C',3:'RLA 3.3C',4:'RLA 4.3C',5:'RLA 5.3C'},mail:{2:'RLA 2.9D',3:'RLA 3.9D',4:'RLA 4.9D',5:'RLA 5.9D'},world:{2:'RLA 2.9D',3:'RLA 3.9D',4:'RLA 4.9D',5:'RLA 5.9D'}};
