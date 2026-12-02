@@ -698,6 +698,18 @@ svg.nav{width:100%;height:auto;display:block;touch-action:manipulation;cursor:cr
 @media print{body.printing>*:not(#prn){display:none!important}body.printing{background:#fff!important}body.printing::before,body.printing::after{display:none!important}#prn{display:block}#prn .rcard2{border:none;padding:0}}
 .classnote{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:rgba(34,211,238,.12);border:2px solid #22D3EE;border-radius:18px;padding:10px 14px;margin:10px 0;font-weight:800}
 .classnote.done{background:rgba(255,217,61,.14);border-color:#FFD93D}
+
+[hidden]{display:none!important}
+/* Grades 3–4 games */
+.g34row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:center}.g34row>svg{flex:1 1 340px;max-width:520px;margin:0}
+.g34side{flex:0 1 250px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.g34prob{font-family:'Baloo 2',sans-serif;font-size:26px;font-weight:800;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px auto;width:fit-content}
+.g34box{display:inline-flex;align-items:center;justify-content:center;min-width:70px;height:46px;border:3px dashed var(--purple,#6832F6);border-radius:10px;background:#fff;color:#0B1026;padding:0 8px}
+.g34box.full{border-style:solid;border-color:#22D3EE}.g34box.sym{min-width:46px}
+.g34unit{font-weight:800}.g34note{font-weight:700}
+.g34pad{display:grid;grid-template-columns:repeat(3,58px);gap:6px;justify-content:center}.g34pad .key.ok{background:var(--mint,#7CFBB2);color:#0B1026}
+.ctrackride{position:relative;max-width:520px;margin:20px auto;padding-top:30px}.ccart{position:absolute;left:0;top:0;font-size:34px;transition:left 3s ease-in-out}.ccart.go{left:calc(100% - 40px)}
+.cstrip{width:100%;height:auto}
 </style>
 </head>
 <body>
@@ -729,6 +741,8 @@ function burstAt(el){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r
 const KEY='starvault_v1';
 function defaults(){return{profiles:{
   g2:{id:'g2',name:'Grade 2 Explorer',grade:2,streak:0,last:null,day:null,gallery:[]},
+  g3:{id:'g3',name:'Grade 3 Explorer',grade:3,streak:0,last:null,day:null,gallery:[]},
+  g4:{id:'g4',name:'Grade 4 Explorer',grade:4,streak:0,last:null,day:null,gallery:[]},
   g5:{id:'g5',name:'Grade 5 Explorer',grade:5,streak:0,last:null,day:null,gallery:[]}}};}
 /* Home mode saves on this device. Classroom mode (the default) keeps progress only in this browser tab and forgets it after 45 quiet minutes or when a kid taps Next player. */
 const MODE=(()=>{try{return localStorage.getItem('sv_mode')==='home'?'home':'class';}catch(e){return 'class';}})();
@@ -736,7 +750,7 @@ const CLASS_IDLE=45*60*1000;
 function store(){try{return MODE==='home'?localStorage:sessionStorage;}catch(e){return null;}}
 function load(){const st=store();try{
   if(MODE==='class'){const t=Number(st.getItem('sv_class_t')||0);if(Date.now()-t>CLASS_IDLE)st.removeItem(KEY);}
-  const s=JSON.parse(st.getItem(KEY));if(s&&s.profiles&&s.profiles.g2&&s.profiles.g5)return s;}catch(e){}return defaults();}
+  const s=JSON.parse(st.getItem(KEY));if(s&&s.profiles&&s.profiles.g2&&s.profiles.g5){const d=defaults().profiles;['g3','g4'].forEach(k=>{if(!s.profiles[k])s.profiles[k]=d[k];});return s;}}catch(e){}return defaults();}
 function save(){const st=store();try{st.setItem(KEY,JSON.stringify(S));if(MODE==='class')st.setItem('sv_class_t',String(Date.now()));}catch(e){}}
 function nextPlayer(){try{sessionStorage.removeItem(KEY);sessionStorage.removeItem('sv_class_t');}catch(e){}location.href='../index.html?next=1';}
 let S=load(), P=null;
@@ -744,15 +758,19 @@ function ensureDay(p){if(!p.day||p.day.date!==today())p.day={date:today(),round:
 function shownStreak(p){return(p.last===today()||p.last===yesterday())?p.streak:0;}
 
 /* ---------- daily content ---------- */
-const POOLS={2:{math:['coin','gator','frog','chase','pizza'],read:['builder','spell','syllable','compound','fixer','context']},5:{math:['nav','potion','shield','chase','pour'],read:['forge','silly','context','shades','figur','edit']}};
-const ROUNDS={2:4,5:5};
+const POOLS={2:{math:['coin','gator','frog','chase','pizza'],read:['builder','spell','syllable','compound','fixer','context']},
+ 3:{math:['chase','frog','gator','pizza','garden'],read:['forge','context','spell','syllable','fixer','figur']},
+ 4:{math:['chase','potion','shield','coaster','mirror'],read:['forge','context','silly','shades','figur','edit']},5:{math:['nav','potion','shield','chase','pour'],read:['forge','silly','context','shades','figur','edit']}};
+const ROUNDS={2:4,3:4,4:5,5:5};
+/* Grades 3 and 4 don't have Science, Maps, Warp Speed Reading, or Daily Discoveries content yet, so those stay hidden for them. */
+const FULL=g=>g===2||g===5;
 function planFor(p){const rng=seeded(hashStr(p.day.date+'|plan|'+p.id)),pool=POOLS[p.grade],m=shuffle(pool.math,rng),r=shuffle(pool.read,rng),n=ROUNDS[p.grade],out=[];let mi=0,ri=0;
   for(let k=0;k<n;k++)out.push(k%2===0?m[mi++%m.length]:r[ri++%r.length]);
-  if(isSciDay(p.day.date))out[2]=SCI[p.grade][Math.floor(rng()*SCI[p.grade].length)];
+  if(!FULL(p.grade)){}else if(isSciDay(p.day.date))out[2]=SCI[p.grade][Math.floor(rng()*SCI[p.grade].length)];
   else if(isMapDay(p.day.date))out[2]='map';
   if(p.grade===5&&winterOn())out[3]=WGAMES[Math.floor(rng()*WGAMES.length)];return out;}
 const lvFor=(k,n)=>Math.round(k*4/(n-1));
-const allGames=p=>[...POOLS[p.grade].math,...POOLS[p.grade].read,...SCI[p.grade],'map'];
+const allGames=p=>FULL(p.grade)?[...POOLS[p.grade].math,...POOLS[p.grade].read,...SCI[p.grade],'map']:[...POOLS[p.grade].math,...POOLS[p.grade].read];
 const GAME={logic:{name:'Logic Grid',icon:'🧩',sub:'Snowed-In'},sled:{name:'Sled Race',icon:'🛷',sub:'Results'},fort:{name:'Snow Fort',icon:'🏰',sub:'Builders'},aval:{name:'Avalanche',icon:'🏔️',sub:'Text Structure'},esc:{name:'Winter Escape',icon:'🔐'},edit:{name:'Draft Doctor',icon:'🩺'},pour:{name:'Recipe Pour',icon:'🫐'},pizza:{name:'Pizza Chef',icon:'🍕'},map:{name:'Map Builder',icon:'🗺️'},weather:{name:'Weather Station',icon:'🌤️'},magnet:{name:'Magnet Junkyard',icon:'🧲'},circuit:{name:'Circuit Builder',icon:'💡'},laser:{name:'Laser Maze',icon:'🔦'},bowl:{name:'Push Bowling',icon:'🎳'},cycle:{name:'Grow & Watch',icon:'🐸'},hand:{name:'Letter Lab',icon:'✏️'},proof:{name:'Evidence Finder',icon:'🧾'},syllable:{name:'Syllable Slicer',icon:'✂️'},compound:{name:'Word Wheel',icon:'🎡'},fixer:{name:'Sentence Fixer',icon:'🔧'},silly:{name:'Silly Sentences',icon:'🤪'},context:{name:'Clue Detective',icon:'🔍'},shades:{name:'Shades of Meaning',icon:'🌡️'},figur:{name:'Figure It Out',icon:'🎭'},gator:{name:'Feeding Frenzy',icon:'🐊'},frog:{name:'Leap Frog',icon:'🐸'},spell:{name:'Spell It',icon:'✍️'},chase:{name:'Comet Chase',icon:'☄️'},potion:{name:'Potion Lab',icon:'🧪'},shield:{name:'Shield Up',icon:'🛡️'},coin:{name:'Coin Vault',icon:'🪙'},builder:{name:'Word Builder',icon:'🧩'},nav:{name:'Star Navigator',icon:'🚀'},forge:{name:'Safe Cracker',icon:'🔐'}};
 const RIDDLES=[
  {q:'What has keys but can’t open a single lock?',a:'PIANO'},
@@ -790,7 +808,7 @@ function daily(p){
   const riddle=RIDDLES[dayNum%RIDDLES.length];
   const order=shuffle([...Array(ROUNDS[p.grade]).keys()],rng);
   let col;
-  if(p.grade===2){const c=CRITTERS[Math.floor(rng()*CRITTERS.length)],g=GLOWS[Math.floor(rng()*GLOWS.length)];
+  if(p.grade<=3){const c=CRITTERS[Math.floor(rng()*CRITTERS.length)],g=GLOWS[Math.floor(rng()*GLOWS.length)];
     col={kind:'critter',emoji:c[0],name:`${TITLES[Math.floor(rng()*TITLES.length)]} ${NICKS[Math.floor(rng()*NICKS.length)]} the ${c[1]}`,c1:g[0],c2:g[1],id:date};}
   else{const g=GLOWS[Math.floor(rng()*GLOWS.length)];
     col={kind:'planet',name:SYL[Math.floor(rng()*SYL.length)]+SYL[Math.floor(rng()*SYL.length)].toLowerCase()+END[Math.floor(rng()*END.length)]+'-'+(2+Math.floor(rng()*97)),
@@ -850,7 +868,7 @@ function renderVault(fresh){
   w.querySelector('.gal').onclick=renderGallery;
   const shown=dl.order.slice(0,d.round), newest=fresh?dl.order[d.round-1]:-1;
   const clue=w.querySelector('.clue');
-  if(P.grade===5){
+  if(P.grade>=4){
     const card=h(`<div class="paper riddle"><div class="rq"></div><div class="letters"></div></div>`);
     card.querySelector('.rq').textContent=dl.riddle.q;
     for(let i=0;i<5;i++){const on=d.done||shown.includes(i);
@@ -881,8 +899,8 @@ function renderVault(fresh){
     allGames(P).forEach(t=>{const fb=h(`<button class="btn">${GAME[t].icon} ${GAME[t].name}</button>`);fb.onclick=()=>freePlay(t);fun.querySelector('.row').append(fb);});
     cta.append(fun);
   }
-  const q=h(`<div class="row quick">${workshopOn()?'<button class="btn ghost wks">🎅 Santa’s Workshop</button>':''}${P.grade===5&&winterOn()?'<button class="btn ghost wtr">❄️ Winter Lodge</button>':''}<button class="btn ghost wr">🚀 Warp Speed Reading${(()=>{const ws=warpState(P);return ws.reads.length<3&&!ws.reads.some(r=>r.date===today())?'<span class="new">READY</span>':'';})()}</button><button class="btn ghost mp">🗺️ Maps</button><button class="btn ghost sci">🔬 Science</button><button class="btn ghost lab">✏️ Letter Lab</button><button class="btn ghost st">📊 My Stats</button><button class="btn ghost rcd">🖨️ My Report Card</button><button class="btn ghost ds">🔭 Daily Discoveries${P.disc&&P.disc.date===today()&&P.disc.i>=5?'':'<span class="new">NEW</span>'}</button></div>`);
-  {const wb=q.querySelector('.wtr');if(wb)wb.onclick=renderWinter;const ws=q.querySelector('.wks');if(ws)ws.onclick=()=>{location.href='../workshop/index.html?from=vault&kid='+encodeURIComponent(P.id||('g'+P.grade));};}q.querySelector('.st').onclick=renderStats;q.querySelector('.rcd').onclick=renderReport;q.querySelector('.lab').onclick=renderLab;q.querySelector('.sci').onclick=renderScience;q.querySelector('.mp').onclick=renderMaps;q.querySelector('.wr').onclick=renderWarp;q.querySelector('.ds').onclick=renderDisc;w.append(q);
+  const q=h(`<div class="row quick">${workshopOn()?'<button class="btn ghost wks">🎅 Santa’s Workshop</button>':''}${P.grade===5&&winterOn()?'<button class="btn ghost wtr">❄️ Winter Lodge</button>':''}${FULL(P.grade)?'':'<!--'}<button class="btn ghost wr">🚀 Warp Speed Reading${FULL(P.grade)?(()=>{const ws=warpState(P);return ws.reads.length<3&&!ws.reads.some(r=>r.date===today())?'<span class="new">READY</span>':'';})():''}</button><button class="btn ghost mp">🗺️ Maps</button><button class="btn ghost sci">🔬 Science</button>${FULL(P.grade)?'':'-->'}<button class="btn ghost lab">✏️ Letter Lab</button><button class="btn ghost st">📊 My Stats</button><button class="btn ghost rcd">🖨️ My Report Card</button>${FULL(P.grade)?`<button class="btn ghost ds">🔭 Daily Discoveries${P.disc&&P.disc.date===today()&&P.disc.i>=5?'':'<span class="new">NEW</span>'}</button>`:''}</div>`);
+  {const wb=q.querySelector('.wtr');if(wb)wb.onclick=renderWinter;const ws=q.querySelector('.wks');if(ws)ws.onclick=()=>{location.href='../workshop/index.html?from=vault&kid='+encodeURIComponent(P.id||('g'+P.grade));};}const on=(c,f)=>{const b=q.querySelector(c);if(b)b.onclick=f;};on('.st',renderStats);on('.rcd',renderReport);on('.lab',renderLab);on('.sci',renderScience);on('.mp',renderMaps);on('.wr',renderWarp);on('.ds',renderDisc);w.append(q);
   app.append(w);
   if(fresh&&P.grade===2)say('You uncovered another piece!');
 }
@@ -904,7 +922,7 @@ function freePlay(type){renderGame(type,null,()=>{
 function showPiece(){
   const d=P.day,dl=daily(P),pos=dl.order[d.round-1];
   const ov=h(`<div class="overlay"><div class="modal"><h2>Clue piece earned!</h2>
-    ${P.grade===5?`<div class="bigletter">${dl.riddle.a[pos]}</div><p>Letter ${pos+1} of the answer is unlocked.</p>`:`<div class="bigletter">⭐</div><p>Another piece of the picture is ready.</p>`}
+    ${P.grade>=4?`<div class="bigletter">${dl.riddle.a[pos]}</div><p>Letter ${pos+1} of the answer is unlocked.</p>`:`<div class="bigletter">⭐</div><p>Another piece of the picture is ready.</p>`}
     <div class="row"><button class="btn gold">Back to the vault</button></div></div></div>`);
   ov.querySelector('button').onclick=()=>{ov.remove();renderVault(true);};
   document.body.append(ov);burstAt(ov.querySelector('.bigletter'));kidSay('Clue piece earned!');
@@ -920,11 +938,11 @@ function renderPrize(anim){
   const dl=daily(P),c=dl.col;
   const ov=h(`<div class="overlay"><div class="modal"><div class="prizebox">${anim?'<div class="door">🔒</div>':''}
     <div class="reveal" style="${anim?'':'opacity:1;animation:none'}">
-    ${P.grade===5?`<div class="paper ridans"><div class="rq" style="font-weight:700"></div><div class="ra">${dl.riddle.a}</div></div>`:''}
+    ${P.grade>=4?`<div class="paper ridans"><div class="rq" style="font-weight:700"></div><div class="ra">${dl.riddle.a}</div></div>`:''}
     <div class="art">${art(c,160)}</div><div class="cname"></div>
     <p>${c.kind==='planet'?'New planet discovered!':'New Star Critter found!'} ${MODE==='class'?'Show your teacher!':'It’s in your Gallery now.'}</p>
     <div class="row"><button class="btn gold">Back to vault</button><button class="btn ghost">Gallery</button></div></div></div></div></div>`);
-  if(P.grade===5)ov.querySelector('.rq').textContent=dl.riddle.q;
+  if(P.grade>=4)ov.querySelector('.rq').textContent=dl.riddle.q;
   ov.querySelector('.cname').textContent=c.name;
   ov.querySelector('.gold').onclick=()=>{ov.remove();renderVault();};
   ov.querySelector('.ghost').onclick=()=>{ov.remove();renderGallery();};
@@ -937,7 +955,7 @@ function renderGallery(){
   w.querySelector('.back').onclick=()=>renderVault();
   const g=w.querySelector('.ggrid');
   if(P.winter&&P.winter.flakes){const fl=h(`<div class="paper"><div class="sh">❄️ Winter snowflakes (${P.winter.key})</div><div class="gflakes"></div></div>`);for(let k=0;k<P.winter.flakes;k++)fl.querySelector('.gflakes').append(h(`<div>${flakeSVG(k,48)}</div>`));w.insertBefore(fl,g);}
-  if(!P.gallery.length)w.append(h(`<div class="empty">Nothing here yet. Crack today’s vault to add your first ${P.grade===2?'Star Critter':'planet'}!</div>`));
+  if(!P.gallery.length)w.append(h(`<div class="empty">Nothing here yet. Crack today’s vault to add your first ${P.grade<=3?'Star Critter':'planet'}!</div>`));
   [...P.gallery].reverse().forEach(c=>{const card=h(`<div class="gcard">${art(c,110)}<div class="n"></div><div class="d">${prettyDate(c.date)}</div></div>`);
     card.querySelector('.n').textContent=c.name;card.firstElementChild.style.margin='0 auto';g.append(card);});
   app.append(w);
@@ -955,7 +973,9 @@ function renderGrown(){
   app.innerHTML='';
   const w=h(`<div><div class="topbar"><button class="btn ghost sm back">‹ Home</button><div class="who">Grown-ups</div><div style="width:70px"></div></div><div class="gu"></div></div>`);
   w.querySelector('.back').onclick=renderHome;
-  for(const id of['g2','g5']){const p=S.profiles[id];
+  const played=['g2','g3','g4','g5'].filter(id=>{const p=S.profiles[id];return p&&(p.day||p.log&&Object.keys(p.log).length||p.streak);});
+  if(!played.length)w.querySelector('.gu').append(h(`<div class="paper" style="font-weight:700">No Star Vault rounds have been played on this device yet.</div>`));
+  for(const id of played){const p=S.profiles[id];
     const card=h(`<div class="paper"><label for="n${id}">Grade ${p.grade} player name</label><input id="n${id}" maxlength="24">
       <div class="gsec help"></div><div class="gsec warpg"></div><div class="gsec skills"></div><div class="gsec favs"></div>
       <div class="row"><button class="btn sm rt">Reset today’s vault</button><button class="btn sm warn ra">Clear gallery and streak</button></div></div>`);
@@ -980,12 +1000,12 @@ function renderGrown(){
     const best=p.best&&p.best['chase'+p.grade];
     const fv=card.querySelector('.favs');
     fv.append(h(`<h3>❤️ Favorites</h3><div class="muted">${(p.favs||[]).length?(p.favs.map((g,k)=>`${k+1}. ${GAME[g].icon} ${GAME[g].name}`).join(' &nbsp; ')):'Not ranked yet.'}${best?`<br>☄️ Comet Chase best time: ${best.toFixed(1)}s`:''}</div>`));
-    const wg=card.querySelector('.warpg');wg.innerHTML=warpGrownHTML(p);const lb=h('<div class="row" style="justify-content:flex-start;margin-top:8px"><button class="btn sm">🎧 Listening check</button></div>');lb.querySelector('button').onclick=()=>warpListen(p);wg.append(lb);
+    const wg=card.querySelector('.warpg');if(FULL(p.grade)){wg.innerHTML=warpGrownHTML(p);const lb=h('<div class="row" style="justify-content:flex-start;margin-top:8px"><button class="btn sm">🎧 Listening check</button></div>');lb.querySelector('button').onclick=()=>warpListen(p);wg.append(lb);}
     w.querySelector('.gu').append(card);}
   const tm=h(`<div class="paper"><label style="display:flex;align-items:center;gap:10px;font-weight:800;cursor:pointer"><input type="checkbox" class="tester" style="width:22px;height:22px"> 🧪 Tester mode</label><div class="muted" style="margin-top:4px">Unlocks every game, exploration, and Warp read on the vault screen without finishing the daily rounds. Stats still record. Turn it off before the kids play.</div></div>`);
   tm.querySelector('.tester').checked=!!S.tester;tm.querySelector('.tester').onchange=e=>{S.tester=e.target.checked;save();};
   w.querySelector('.gu').append(tm);
-  w.querySelector('.gu').append(h(`<div class="paper" style="font-weight:600">Everything saves on this device only. Grade 2 vault: 4 rounds of 3. Grade 5 vault: 5 rounds. Games rotate daily, alternating math and reading.</div>`));
+  w.querySelector('.gu').append(h(`<div class="paper" style="font-weight:600">Everything saves on this device only. Grades 2 and 3: 4 rounds a day. Grades 4 and 5: 5 rounds a day. Games rotate daily, alternating math and reading.</div>`));
   app.append(w);
 }
 
@@ -997,13 +1017,20 @@ const SKILL={
  nav:['Star Navigator','Coordinate grid'],potion:['Potion Master','Fraction/decimal equivalence'],shield:['Fraction Defender','Equivalent fractions, adding unlike denominators'],
  forge:['Word Smith','Prefixes, suffixes, roots'],silly:['Grammar Guru','Parts of speech'],context:['Clue Detective','Context clues'],
  shades:['Word Thermometer','Shades of meaning'],proof:['Evidence Finder','Context clues: proving it with evidence'],hand:['Handwriting Hero','Letter and number formation (tracing)'],circuit:['Circuit Whiz','Circuits, conductors and insulators'],laser:['Light Bender','Light: reflect, refract, absorb'],bowl:['Force Hero','Pushes and pulls'],cycle:['Life Cycle Pro','Life cycles'],weather:['Weather Watcher','Measuring and graphing weather'],map:['Map Master','Maps and geography'],logic:['Logic Master','Inference with text evidence'],sled:['Race Judge','Comparing, ordering, and rounding decimals'],fort:['Fort Engineer','Volume of rectangular prisms'],aval:['Structure Spotter','Text structure'],esc:['Escape Artist','Mixed winter review'],pour:['Fraction Chef','Multiplying and dividing fractions'],edit:['Draft Doctor','Revising and editing'],pizza:['Pizza Pro','Halves, fourths, and eighths'],magnet:['Magnet Master','Magnetism and separating mixtures'],figur:['Figure-It-Out Pro','Figurative language']};
-function skillName(g,p,adult){if(g==='chase')return adult?(p.grade===2?'Add/subtract facts within 20':'Multiply/divide facts'):'Fact Flash';return SKILL[g]?SKILL[g][adult?1:0]:g;}
+const SKILLG={3:{gator:['Number Muncher','Comparing numbers to 100,000'],frog:['Rounding Ranger','Rounding to the nearest 10 or 100'],pizza:['Pizza Chef','Fractions: equal parts, comparing, equivalent'],
+  fixer:['Sentence Fixer','Capitals (titles, holidays, places) and end marks'],syllable:['Syllable Slicer','Dividing longer words into syllables'],forge:['Word Smith','Prefixes and suffixes'],figur:['Figure It Out','Similes, metaphors, and sound words'],spell:['Super Speller','Spelling (dictation)'],
+  garden:['Garden Boss','Area and perimeter']},
+ 4:{potion:['Potion Master','Fractions and decimals (tenths and hundredths)'],shield:['Fraction Defender','Equivalent fractions, adding and subtracting like denominators'],forge:['Word Smith','Prefixes, suffixes, and roots'],
+  silly:['Grammar Guru','Parts of speech'],figur:['Figure It Out','Figurative language and sound devices'],coaster:['Coaster Engineer','Angles: measure, draw, add, and classify'],mirror:['Laser Pro','Measuring and drawing angles with a protractor']}};
+function skillName(g,p,adult){if(g==='chase')return adult?(p.grade===2?'Add/subtract facts within 20':'Multiply/divide facts'):'Fact Flash';const o=SKILLG[p.grade]&&SKILLG[p.grade][g];if(o)return o[adult?1:0];return SKILL[g]?SKILL[g][adult?1:0]:g;}
 const acc=s=>s&&s.n?Math.round(s.c/s.n*100):0;
 function statOf(type){P.stats=P.stats||{};return P.stats[type]||(P.stats[type]={n:0,c:0,h:0});}
 /* every count also goes in a per-day log, so the Report Card can show a single day or a range */
 function dayLog(){P.log=P.log||{};const d=today(),L=P.log[d]||(P.log[d]={g:{},t0:Date.now(),t1:Date.now()});L.t1=Date.now();return L;}
 function bump(type,f){const s=statOf(type);s[f]=(s[f]||0)+1;const L=dayLog(),g=L.g[type]||(L.g[type]={n:0,c:0,h:0,r:0});g[f]=(g[f]||0)+1;}
-const TEKS={2:{coin:'Math 2.5A, 2.5B',gator:'Math 2.2D',frog:'Math 2.2E, 2.2F, 2.7B',chase:'Math 2.4A',pizza:'Math 2.3A–D',builder:'RLA 2.2B',spell:'RLA 2.2C',syllable:'RLA 2.2B',compound:'RLA 2.2B',fixer:'RLA 2.11D',context:'RLA 2.3B',proof:'RLA 2.3B, 2.7C',bowl:'Science 2.7A, 2.7B',cycle:'Science 2.13D',weather:'Science 2.10B',map:'Social Studies 2.4A, 2.4B',hand:''},
+const TEKS={3:{chase:'Math 3.4F',frog:'Math 3.4B',gator:'Math 3.2D',pizza:'Math 3.3C, 3.3F, 3.3G, 3.3H',garden:'Math 3.6C, 3.7B',context:'RLA 3.3B',proof:'RLA 3.3B',forge:'RLA 3.3C',spell:'RLA 3.2B',syllable:'RLA 3.2A',fixer:'RLA 3.11D',figur:'RLA 3.10D',hand:''},
+  4:{chase:'Review of 3.4F',potion:'Math 4.2G',shield:'Math 4.3C, 4.3E',coaster:'Math 4.6A, 4.7A–E',mirror:'Math 4.7C, 4.7D',context:'RLA 4.3B',proof:'RLA 4.3B',forge:'RLA 4.3C',silly:'RLA 4.11D',figur:'RLA 4.10D',edit:'RLA 4.11C, 4.11D',hand:''},
+  2:{coin:'Math 2.5A, 2.5B',gator:'Math 2.2D',frog:'Math 2.2E, 2.2F, 2.7B',chase:'Math 2.4A',pizza:'Math 2.3A–D',builder:'RLA 2.2B',spell:'RLA 2.2C',syllable:'RLA 2.2B',compound:'RLA 2.2B',fixer:'RLA 2.11D',context:'RLA 2.3B',proof:'RLA 2.3B, 2.7C',bowl:'Science 2.7A, 2.7B',cycle:'Science 2.13D',weather:'Science 2.10B',map:'Social Studies 2.4A, 2.4B',hand:''},
   5:{logic:'RLA 5.6F, 5.7C',sled:'Math 5.2B, 5.2C',fort:'Math 5.4G, 5.4H, 5.6A, 5.6B',aval:'RLA 5.9D, 5.10B',esc:'RLA 5.3B, 5.3C, 5.10D · Math 5.3E, 5.3K, 5.4F, 5.4H',nav:'Math 5.8A–C',potion:'Review of 4.2G',shield:'Math 5.3H',chase:'Review of 3.4F',pour:'Math 5.3I, 5.3J, 5.3L',forge:'RLA 5.3C',silly:'RLA 5.11D',context:'RLA 5.3B',proof:'RLA 5.3B, 5.7C',shades:'RLA 5.3',figur:'RLA 5.10D, 5.10G',edit:'RLA 5.11C, 5.11D',circuit:'Science 5.6A, 5.8A, 5.8B',laser:'Science 5.8C',magnet:'Science 5.6A, 5.6B',map:'Social Studies 5.6C, 5.6D',hand:'RLA 5.2C'}};
 const escH=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function reportData(range){const L=P.log||{},t=today(),wk=(()=>{const d=new Date();d.setDate(d.getDate()-6);return ymd(d);})();
@@ -1384,7 +1411,7 @@ GAMES.potion=function(stage,level,api){
   const lv=level==null?rnd(0,4):level;
   const low=[[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[3,10],[7,10],[9,10]];
   const high=[[3,2],[5,4],[7,4],[9,4],[7,5],[12,5],[5,2],[1,8],[3,8],[5,8],[11,10]];
-  const targets=shuffle(lv<=2?low:high).slice(0,3);
+  const g4=P.grade===4,targets=shuffle(lv<=2?low:g4?[[3,2],[5,4],[7,4],[5,2],[11,10],[13,10],[7,5]]:high).slice(0,3);
   const COL=['#22D3EE','#FF5ACD','#7CFBB2','#FFD93D','#FF8A3D','#A78BFA'];
   let i=0,locked=false;
   function build([n,d]){
@@ -1401,7 +1428,7 @@ GAMES.potion=function(stage,level,api){
       traps.push({l:{k:'dec',s:`0.${d}`},t:'concat'});
       traps.push({l:{k:'f',n:d,d:n},t:'flip'});
       traps.push({l:{k:'f',n:n+1,d:d+1},t:'addSame'},{l:{k:'f',n:n+2,d:d+2},t:'addSame'});
-      if(ds){const v=labVal({k:'dec',s:ds}),s2=decStr(v[0],v[1]*10);if(s2)traps.push({l:{k:'dec',s:s2},t:'place'});}
+      if(ds){const v=labVal({k:'dec',s:ds}),s2=decStr(v[0],v[1]*10);if(s2&&!(P.grade===4&&s2.split('.')[1].length>2))traps.push({l:{k:'dec',s:s2},t:'place'});}
     }else{
       traps.push({l:{k:'dec',s:`${w}.${d}`},t:'mixedDec'},{l:{k:'dec',s:`${w}.${r}`},t:'mixedDec'});
       traps.push({l:{k:'f',n:w+r,d},t:'wrongImp'},{l:{k:'f',n:r,d},t:'dropWhole'},{l:{k:'f',n:d,d:n},t:'flip'});
@@ -1447,6 +1474,10 @@ GAMES.shield=function(stage,level,api){
     return{target:{n:a,d:b},opts:shuffle([ok,...traps])};
   }
   function combo(){
+    if(P.grade===4){const d=pick([3,4,5,6,8,10,12]);let p,q;do{p=rnd(1,d-2);q=rnd(1,d-1-p);}while(p+q>=d);
+      const target={n:p+q,d},pieces=[{n:p,d},{n:q,d}],seen=new Set(pieces.map(x=>x.n));let g=0;
+      while(pieces.length<5&&g++<100){const nn=rnd(1,d-1);if(!seen.has(nn)&&nn!==p+q){seen.add(nn);pieces.push({n:nn,d});}}
+      return{target,sol:pieces.slice(0,2),pieces:shuffle(pieces)};}
     let p,b,q,d,sum;
     do{b=pick([2,3,4]);d=pick([4,6,8,12].filter(x=>x%b===0&&x!==b));p=rnd(1,b-1);q=rnd(1,d-1);sum=p*120/b+q*120/d;}while(sum>=120||gcd(p,b)!==1||gcd(q,d)!==1);
     const g=gcd(sum,120),target={n:sum/g,d:120/g};
@@ -1484,12 +1515,12 @@ GAMES.shield=function(stage,level,api){
         const tot=sel.reduce((s,f)=>s+v120(f),0),goal=v120(it.target);
         if(tot===goal)win();
         else if(tot>goal)api.coach('Too long! Your shield is bigger than the goal. Take a piece off.');
-        else api.coach('Not long enough yet. Try renaming the pieces so they have the same denominator, like 1/2 = 2/4.');};
+        else api.coach(P.grade===4?'Not long enough yet. When the denominators match, add the numerators. How many more pieces do you need?':'Not long enough yet. Try renaming the pieces so they have the same denominator, like 1/2 = 2/4.');};
     }
     if(!build){const ok=it.opts.find(o=>o.ok),k=ok.n/it.target.n;
       api.answer(`${ok.n}/${ok.d} is equal to ${it.target.n}/${it.target.d}. Multiply the top and the bottom by ${k}: ${it.target.n} × ${k} = ${ok.n} and ${it.target.d} × ${k} = ${ok.d}.`,
         ()=>{const b=[...tiles.querySelectorAll('.tile')][it.opts.indexOf(ok)];if(b)b.click();});}
-    else{const [A,B]=it.sol,D=B.d,an=A.n*D/A.d,sum=an+B.n;
+    else{const [A,B]=it.sol,D=B.d,an=A.n*D/A.d,sum=an+B.n;if(P.grade===4){const t=[...tiles.querySelectorAll('.tile')];api.answer(`${A.n}/${D} + ${B.n}/${D} = ${A.n+B.n}/${D}. The denominators match, so add the numerators: ${A.n} + ${B.n} = ${A.n+B.n}.`,()=>{w.clearShield();t[it.pieces.indexOf(A)].click();t[it.pieces.indexOf(B)].click();w.querySelector('.raise').click();});}else
       api.answer(`${A.n}/${A.d} + ${B.n}/${B.d} makes the shield. Rename with the same denominator: ${an}/${D} + ${B.n}/${D} = ${sum}/${D}${sum/D===it.target.n/it.target.d&&(sum!==it.target.n||D!==it.target.d)?`, and ${sum}/${D} = ${it.target.n}/${it.target.d}`:''}.`,
         ()=>{const sel=[];/* rebuild from the real pieces so tapping still works */const pA=it.pieces.find(x=>x.n===A.n&&x.d===A.d),pB=it.pieces.find(x=>x.n===B.n&&x.d===B.d);
           const t=[...tiles.querySelectorAll('.tile')];w.clearShield();t[it.pieces.indexOf(pA)].click();t[it.pieces.indexOf(pB)].click();w.querySelector('.raise').click();});}
@@ -1509,19 +1540,24 @@ function gatorSVG(){return`<svg viewBox="0 0 120 100" width="120" height="100" c
 function cmpWhy(a,b){if(a===b)return`${a} and ${b} have the same digits in every place, so they are equal.`;
   const big=Math.max(a,b),sm=Math.min(a,b),sb=String(big),ss=String(sm);
   if(sb.length!==ss.length)return`${big} has more digits than ${sm}, so ${big} is greater.`;
-  const names=['thousands','hundreds','tens','ones'].slice(4-sb.length);
+  const names=['hundred thousands','ten thousands','thousands','hundreds','tens','ones'].slice(6-sb.length);
   for(let k=0;k<sb.length;k++)if(sb[k]!==ss[k])return`${k?`The ${names.slice(0,k).join(' and ')} are the same. `:''}Look at the ${names[k]}: ${sb[k]} ${names[k]} is more than ${ss[k]} ${names[k]}. So ${big} is greater than ${sm}.`;}
 function placeHint(a,b){
   if(a===b)return'Look again! These numbers have the same digit in every place. That means they are equal.';
   const sa=String(a),sb=String(b);
   if(sa.length!==sb.length)return'Count the digits! A number with more digits is bigger.';
-  const names=['thousands','hundreds','tens','ones'].slice(4-sa.length);
+  const names=['hundred thousands','ten thousands','thousands','hundreds','tens','ones'].slice(6-sa.length);
   for(let k=0;k<sa.length;k++)if(sa[k]!==sb[k])return k===0?`Start with the biggest place, the ${names[0]}. Which meal has more ${names[0]}?`:`Both have the same ${names[k-1]}. Now look at the ${names[k]} place!`;
 }
 GAMES.gator=function(stage,level,api){
   const lv=level==null?rnd(0,4):level,pics=lv<=1,FOOD=['🐟','🍗','🥩','🍖','🦐','🍉'];
   const items=[];
+  const G3=P.grade===3,lo=G3?(lv<=1?1000:10000):100,hi=G3?(lv<=1?9999:99999):1200;
   for(let k=0;k<3;k++){let a,b;
+    if(G3){a=rnd(lo,hi);const kind=Math.random();
+      if(kind<.12)b=a;else if(kind<.55){const L=String(a).length,pos=rnd(1,L-1),pv=10**(L-1-pos),dg=Math.floor(a/pv)%10;let nd;do{nd=rnd(0,9);}while(nd===dg);b=a+(nd-dg)*pv;}
+      else{const t=Math.floor(a/10)%10,o=a%10;b=t!==o?a-t*10-o+o*10+t:a+rnd(1,9);}
+      if(b===a&&kind>=.12)b=a+1;items.push([a,b]);continue;}
     if(lv<=1){a=rnd(100,999);do{b=rnd(100,999);}while(b===a);if(Math.random()<.5)b=Math.floor(a/100)*100+rnd(0,99)||b;if(b===a)b=a+rnd(1,9);}
     else if(Math.random()<.15){a=b=rnd(100,1200);}
     else{a=rnd(100,1200);const t=Math.floor(a/10)%10,o=a%10;
@@ -1542,11 +1578,11 @@ GAMES.gator=function(stage,level,api){
       if(s===right){locked=true;const sym=s==='L'?'>':s==='R'?'<':'=';
         sentence.textContent=`${a.toLocaleString()} ${sym} ${b.toLocaleString()}`;
         void gator.offsetWidth;gator.classList.add('chomp');
-        api.coach(s==='E'?`${a} is equal to ${b}. Share the meal!`:`Chomp! ${Math.max(a,b)} is greater than ${Math.min(a,b)}.`,'good');burstAt(sentence);
+        api.coach(s==='E'?`${a.toLocaleString()} is equal to ${b.toLocaleString()}. Share the meal!`:`Chomp! ${Math.max(a,b).toLocaleString()} is greater than ${Math.min(a,b).toLocaleString()}.`,'good');burstAt(sentence);
         api.later(()=>{i++;i<items.length?show():api.finish();},1900);}
       else{api.coach(placeHint(a,b));setTimeout(()=>{if(!locked)pose('E');},900);}}
     w.querySelector('.L').onclick=()=>choose('L');w.querySelector('.R').onclick=()=>choose('R');w.querySelector('.eq').onclick=()=>choose('E');
-    api.answer(cmpWhy(a,b),()=>choose(right));
+    api.answer(cmpWhy(a,b).replace(/\d{4,}/g,x=>(+x).toLocaleString()),()=>choose(right));
     stage.append(w);kidSay(`The gator wants the bigger meal. ${a} or ${b}?`);
   }
   show();
@@ -1555,6 +1591,7 @@ GAMES.gator=function(stage,level,api){
 /* ---------- Leap Frog (Gr 2) ---------- */
 function frogShape(){return`<g class="fbody"><ellipse cx="-12" cy="9" rx="9" ry="5" fill="#2E9E58"/><ellipse cx="0" cy="3" rx="15" ry="10" fill="#3FBF6F"/><circle cx="10" cy="-6" r="7" fill="#3FBF6F"/><circle cx="11" cy="-9" r="3.6" fill="#fff"/><circle cx="12.4" cy="-9" r="1.8" fill="#0B1026"/><path d="M13 -1 q4 2 7 -1" stroke="#0B1026" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`;}
 GAMES.frog=function(stage,level,api){
+  if(P.grade===3)return frogRound(stage,level,api);
   const lv=level==null?rnd(0,4):level;
   const steps=lv>=2?[1,10,100]:[1,10],types=lv>=2?shuffle(['hop','howmany','find']):shuffle(['find','find','howmany']);
   const unit={1:'ones',10:'tens',100:'hundreds'};
@@ -1623,7 +1660,7 @@ const SPELL=[['because','I smiled because I was happy.'],['friend','My best frie
  ['night','The stars come out at night.'],['might','It might rain today.'],['knock','Please knock on the door.']];
 function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let prev=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=t;}}return m[b.length];}
 GAMES.spell=function(stage,level,api){
-  const items=deal('sp',SPELL,3);let i=0;
+  const items=P.grade===3?deal('sp3',SPELL3,3):P.grade===4?deal('sp4',SPELL4,3):deal('sp',SPELL,3);let i=0;
   function show(){
     const [word,sent]=items[i];let locked=false,miss=0;api.prog(i,items.length);api.clear();stage.innerHTML='';
     const blank=sent.replace(new RegExp(`\\b${word}\\b`,'i'),'_____');
@@ -1660,11 +1697,12 @@ GAMES.spell=function(stage,level,api){
 
 /* ---------- Comet Chase (both) ---------- */
 GAMES.chase=function(stage,level,api){
-  const lv=level==null?rnd(0,4):level,g5=P.grade===5,N=10;
+  const lv=level==null?rnd(0,4):level,g5=P.grade>=3,N=10;
   function gen(){
     if(!g5){if(lv>=2&&Math.random()<.5){const a=rnd(5,20),b=rnd(1,Math.min(10,a));return{q:`${a} − ${b}`,a:a-b,op:'sub',x:a,y:b};}
       const a=rnd(1,10),b=rnd(1,10);return{q:`${a} + ${b}`,a:a+b,op:'add',x:a,y:b};}
-    const m=lv>=2?12:10,a=rnd(2,m),b=rnd(2,m);
+    const m=P.grade===3?10:lv>=2?12:10,a=rnd(2,m),b=rnd(2,m);
+    if(P.grade===4&&lv>=3&&Math.random()<.3){const t=rnd(2,9),c=rnd(2,9)*10;return{q:`${t} × ${c}`,a:t*c,op:'mul',x:t,y:c};}
     if(lv>=2&&Math.random()<.5)return{q:`${a*b} ÷ ${a}`,a:b,op:'div',x:a*b,y:a};
     return{q:`${a} × ${b}`,a:a*b,op:'mul',x:a,y:b};}
   const tip=p=>p.op==='add'?'Start with the bigger number and count on.':p.op==='sub'?`Think addition: ${p.y} + ? = ${p.x}.`:p.op==='mul'?`Use a fact you know, then add or take away one group of ${p.x}.`:`Think multiplication: ${p.y} × ? = ${p.x}.`;
@@ -1696,7 +1734,7 @@ GAMES.chase=function(stage,level,api){
         over=false;t0=performance.now();paint();
         iv=setInterval(()=>{if(!stage.isConnected||over){clearInterval(iv);return;}hp=Math.min(hp+.12,runPct()-9);hole.style.left=hp+'%';tEl.textContent=((performance.now()-t0)/1000).toFixed(1)+'s';},100);}},800);};
   function finishRun(){over=true;clearInterval(iv);document.removeEventListener('keydown',onKey);paint();
-    const t=(performance.now()-t0)/1000;P.best=P.best||{};const key='chase'+(g5?'5':'2'),best=P.best[key],rec=!best||t<best;
+    const t=(performance.now()-t0)/1000;P.best=P.best||{};const key='chase'+P.grade,best=P.best[key],rec=!best||t<best;
     if(rec)P.best[key]=t;save();burstAt(run);
     const ov=h(`<div class="overlay"><div class="modal"><h2>You escaped! 🪐</h2><div class="bigletter" style="font-size:64px">${t.toFixed(1)}s</div>
       <p>${rec?'⭐ New personal record!':`Your best: ${best.toFixed(1)}s. Try to beat it next time!`}</p><div class="row"><button class="btn gold">Continue</button></div></div></div>`);
@@ -1798,8 +1836,9 @@ const LIBS=[{t:'Captain [0] blasted off in a [1] spaceship. On Mars, she met a [
  {t:'At the talent show, my [0] cousin brought a [1]. When the music started, it [2] [3], and the judges gave it a golden [4].',f:['adj','noun','verb','adv','noun']},
  {t:'The weather report said a [0] storm was coming. Then a [1] [2] [3] down Main Street holding a [4].',f:['adj','noun','verb','adv','noun']},
  {t:'Our class pet is a [0] [1] named Pickles. Last night, it [2] out of its cage and [3] [4] around the library.',f:['adj','noun','verb','verb','adv']}];
-const posOf=wd=>Object.keys(POSW).find(k=>POSW[k].includes(wd)).replace('verbT','verb');
+const posOf=wd=>{const W=P&&P.grade===4?POSW4:POSW;return Object.keys(W).find(k=>W[k].includes(wd)).replace('verbT','verb');};
 GAMES.silly=function(stage,level,api){
+  const PW=P.grade===4?POSW4:POSW;
   const modes=['fill','reverse','lib'];let i=0;
   const next=()=>api.later(()=>{i++;i<3?show():api.finish();},2200);
   function show(){api.prog(i,3);api.clear();stage.innerHTML='';({fill,reverse,lib})[modes[i]]();}
@@ -1808,9 +1847,9 @@ GAMES.silly=function(stage,level,api){
     const need={noun:0,verb:0,adj:0,adv:0},hasT=t.includes('verbT');
     t.forEach(x=>{if(x==='verbT')need.verb++;else if(need[x]!=null)need[x]++;});
     const bank=[];
-    for(const ty of ['noun','adj','adv'])shuffle(POSW[ty]).slice(0,need[ty]+1).forEach(wd=>bank.push({wd,pos:ty}));
-    if(hasT){shuffle(POSW.verbT).slice(0,need.verb).forEach(wd=>bank.push({wd,pos:'verb',tr:true}));bank.push({wd:pick(POSW.verb),pos:'verb'});}
-    else shuffle(POSW.verb).slice(0,need.verb+1).forEach(wd=>bank.push({wd,pos:'verb'}));
+    for(const ty of ['noun','adj','adv'])shuffle(PW[ty]).slice(0,need[ty]+1).forEach(wd=>bank.push({wd,pos:ty}));
+    if(hasT){shuffle(PW.verbT).slice(0,need.verb).forEach(wd=>bank.push({wd,pos:'verb',tr:true}));bank.push({wd:pick(PW.verb),pos:'verb'});}
+    else shuffle(PW.verb).slice(0,need.verb+1).forEach(wd=>bank.push({wd,pos:'verb'}));
     const w=h(`<div><div class="paper prompt">Build a silly sentence! Fill each blank with the right kind of word.<div class="silly"></div></div><div class="tiles"></div></div>`);
     const sent=w.querySelector('.silly'),slots=[];
     t.forEach(x=>{if(POS_NAME[x]){const s=h(`<span class="sslot"><span class="sw">&nbsp;</span><span class="sl">${POS_NAME[x]}</span></span>`);s.dataset.pos=x==='verbT'?'verb':x;s.dataset.tr=x==='verbT'?'1':'';slots.push(s);sent.append(s);}
@@ -1842,7 +1881,7 @@ GAMES.silly=function(stage,level,api){
           if(o===ans)ok(`Yes! The blank needs ${an(o)} ${POS_NAME[o]}.`);else{b.classList.add('used');api.coach(`Try reading it with ${an(o)} ${POS_NAME[o]} in the blank. Does it sound right? ${POS_TIP[o]}`);}};opts.append(b);});}
       else{title.innerHTML=`Pick the <b>${POS_NAME[ans].toUpperCase()}</b> that fits the blank.`;
         const others=['noun','adj','adv','verb'].filter(p=>p!==ans);
-        const choices=shuffle([{wd:pick(ans==='verb'?POSW.verbT:POSW[ans]),p:ans},...others.map(p=>({wd:pick(p==='verb'?POSW.verbT:POSW[p]),p}))]);
+        const choices=shuffle([{wd:pick(ans==='verb'?PW.verbT:PW[ans]),p:ans},...others.map(p=>({wd:pick(p==='verb'?PW.verbT:PW[p]),p}))]);
         {const cw=choices.find(c=>c.p===ans).wd;rev=`“${cw}” is the ${POS_NAME[ans]}. ${POS_TIP[ans]}`;}
         choices.forEach(c=>{const b=h(`<button class="tile sm">${c.wd}</button>`);if(c.p===ans)b.dataset.ok='1';b.onclick=()=>{if(locked)return;
           if(c.p===ans){ctx.textContent=s.replace('____',c.wd);ok(`Yes! “${c.wd}” is ${an(ans)} ${POS_NAME[ans]}.`);}
@@ -1855,7 +1894,7 @@ GAMES.silly=function(stage,level,api){
       <div class="row"><button class="btn gold rev">✨ Reveal my story</button></div><div class="libstory paper" hidden></div></div>`);
     const lf=w.querySelector('.libf'),sels=[];
     L.f.forEach((p,k)=>{const want=p;const others=Object.keys(POS_TIP).filter(x=>x!==want);
-      const pool=shuffle([...shuffle(want==='verb'?POSW.verb:POSW[want]).slice(0,2),pick(POSW[others[0]==='verb'?'verb':others[0]]),pick(POSW[others[1]==='verb'?'verb':others[1]])]);
+      const pool=shuffle([...shuffle(want==='verb'?PW.verb:PW[want]).slice(0,2),pick(PW[others[0]==='verb'?'verb':others[0]]),pick(PW[others[1]==='verb'?'verb':others[1]])]);
       const r=h(`<label class="librow"><span class="libn">${k+1}</span><span class="libp">${an(want)} ${POS_NAME[want]}</span><select><option value="">choose…</option>${pool.map(x=>`<option>${x}</option>`).join('')}</select></label>`);
       sels.push(r.querySelector('select'));lf.append(r);});
     w.querySelector('.rev').onclick=()=>{if(locked)return;
@@ -1921,14 +1960,14 @@ const CTX2=[
  {s:'Sam *sprinted* to the finish line to win the race.',o:['ran very fast','walked slowly','hopped'],c:['finish','line','win','race'],e:'🏃'}];
 const bare=x=>x.toLowerCase().replace(/[^a-z’'-]/g,'');
 GAMES.context=function(stage,level,api){
-  const lv=level==null?rnd(0,4):level,g5=P.grade===5,items=deal('ctx'+P.grade+(WPLAY?'w':''),g5?ctxPool():CTX2,3),prove=g5||lv>=3;let i=0;
+  const lv=level==null?rnd(0,4):level,gr=P.grade,g5=gr>=4,items=deal('ctx'+gr+(WPLAY?'w':''),gr===5?ctxPool():gr===4?CTX4:gr===3?CTX3:CTX2,3),prove=g5||lv>=3;let i=0;
   function show(){const it=items[i],word=it.s.match(/\*([^*]+)\*/)[1];let locked=false;api.prog(i,items.length);api.clear();stage.innerHTML='';
-    const w=h(`<div><div class="paper prompt">${it.e?`<div style="font-size:56px">${it.e}</div>`:''}<div class="ptitle">🔍 Use the clues! What does <b>${word}</b> mean?</div><div class="ctxs"></div>${g5?'':'<button class="speak" aria-label="Read aloud">🔊</button>'}</div><div class="opts"></div><div class="row prow" hidden><button class="btn gold pchk">Check my proof</button></div></div>`);
+    const w=h(`<div><div class="paper prompt">${it.e?`<div style="font-size:56px">${it.e}</div>`:''}<div class="ptitle">🔍 Use the clues! What does <b>${word}</b> mean?</div><div class="ctxs"></div>${gr>=4?'':'<button class="speak" aria-label="Read aloud">🔊</button>'}</div><div class="opts"></div><div class="row prow" hidden><button class="btn gold pchk">Check my proof</button></div></div>`);
     const ctx=w.querySelector('.ctxs'),opts=w.querySelector('.opts'),title=w.querySelector('.ptitle');
     ctx.innerHTML=it.s.replace(/\*([^*]+)\*/,'<span class="hl">$1</span>');
     const sp=w.querySelector('.speak');if(sp)sp.onclick=()=>say(it.s.replace(/\*/g,'')+` What does ${word} mean?`);
     const done=msg=>{locked=true;api.coach(msg,'good');burstAt(ctx);api.later(()=>{i++;i<items.length?show():api.finish();},1800);};
-    const synonym=g5&&lv>=3&&i===items.length-1;
+    const synonym=g5&&!!it.y&&lv>=3&&i===items.length-1;
     function proofStep(){api.answer(null);title.innerHTML=`🧾 Prove it! Tap the word${g5?'s':''} in the sentence that helped you figure out <b>${word}</b>.`;opts.innerHTML='';
       const clue=new Set(it.c),sel=new Set();let pMiss=false;
       ctx.innerHTML='';it.s.split(' ').forEach((tok,k)=>{if(tok.includes('*')){ctx.append(h(`<span class="hl">${tok.replace(/\*/g,'')}</span>`));ctx.append(document.createTextNode(' '));return;}
@@ -1962,7 +2001,7 @@ GAMES.context=function(stage,level,api){
       opts.append(b);});
     {const cl=it.s.split(' ').filter(t=>it.c.includes(bare(t))).map(t=>t.replace(/[^A-Za-z’'-]/g,''));
      api.answer(`${word} means “${it.o[0]}.” The clue${cl.length>1?'s are':' is'}: ${cl.join(', ')}.`,()=>{const b=opts.querySelector('[data-ok]');if(b)b.click();});}
-    stage.append(w);if(!g5)say(it.s.replace(/\*/g,'')+` What does ${word} mean?`);}
+    stage.append(w);if(gr===2)say(it.s.replace(/\*/g,'')+` What does ${word} mean?`);}
   show();
 };
 
@@ -2008,16 +2047,16 @@ const FIG_WRONG={simile:'A simile compares two things using “like” or “as.
  personification:'Personification gives human actions to something that isn’t human. Is a non-human thing acting like a person?',
  hyperbole:'Hyperbole is a giant exaggeration that can’t really be true. Is this one stretched way too far?'};
 GAMES.figur=function(stage,level,api){
-  const items=deal(WPLAY?'figw':'fig',figPool(),4);let i=0;
+  const FT=FIG_TYPES[P.grade]||FIG_TYPES[5],items=P.grade===3?deal('fig3',FIG3,4):P.grade===4?deal('fig4',FIG4,4):deal(WPLAY?'figw':'fig',figPool(),4);let i=0;
   const show=()=>{const [s,ans]=items[i];let locked=false;api.prog(i,items.length);api.clear();stage.innerHTML='';
     const w=h(`<div><div class="paper prompt">🎭 What kind of figurative language is this?<div class="ctxs"></div></div><div class="opts"></div></div>`);
     w.querySelector('.ctxs').textContent=`“${s}”`;
-    ['simile','metaphor','personification','hyperbole'].forEach(o=>{const b=h(`<button class="tile sm">${o}</button>`);
+    FT.forEach(o=>{const b=h(`<button class="tile sm">${o}</button>`);
       b.onclick=()=>{if(locked)return;if(o===ans){locked=true;api.coach(`Got it! That’s ${ans}.`,'good');burstAt(b);api.later(()=>{i++;i<items.length?show():api.finish();},1600);}
         else{b.classList.add('used');api.coach(FIG_WRONG[o]);}};
       w.querySelector('.opts').append(b);});
     const FIG_DEF={simile:'It compares two things using “like” or “as.”',metaphor:'It says one thing IS another thing, without “like” or “as.”',personification:'It gives human actions to something that isn’t human.',hyperbole:'It’s a giant exaggeration that can’t really be true.'};
-    api.answer(`That’s ${ans}. ${FIG_DEF[ans]}`,()=>{const b=[...w.querySelectorAll('.opts button')].find(q=>q.textContent===ans);if(b)b.click();});
+    api.answer(`That’s ${ans}. ${FIG_DEFS[ans]}`,()=>{const b=[...w.querySelectorAll('.opts button')].find(q=>q.textContent===ans);if(b)b.click();});
     stage.append(w);};
   show();
 };
@@ -2029,7 +2068,7 @@ const SYLW=[['rab|bit','🐰','vc'],['kit|ten','🐱','vc'],['pic|nic','🧺','v
 const SYLW3=[['but|ter|fly','🦋'],['el|e|phant','🐘'],['di|no|saur','🦕'],['ba|na|na','🍌'],['kan|ga|roo','🦘'],['oc|to|pus','🐙'],['to|ma|to','🍅'],['com|put|er','💻'],['fan|tas|tic','🌟'],['va|ca|tion','✈️'],['pine|ap|ple','🍍']];
 const SYL_TIP={vc:'When two consonants sit side by side, we usually cut between them.',open:'Does the first vowel say its name? Then cut right after that vowel.',cmp:'This word is two small words stuck together. Cut between them!'};
 GAMES.syllable=function(stage,level,api){
-  const lv=level==null?rnd(0,4):level,items=deal('syl'+(lv>=3?3:2),lv>=3?SYLW3:SYLW,3);let i=0;
+  const lv=level==null?rnd(0,4):level,items=P.grade===3?deal('sylg3',SYLG3,3):deal('syl'+(lv>=3?3:2),lv>=3?SYLW3:SYLW,3);let i=0;
   const show=()=>{const [pat,em,p]=items[i],word=pat.replace(/\|/g,''),want=[];let locked=false,pos=0;
     pat.split('|').slice(0,-1).forEach(part=>{pos+=part.length;want.push(pos);});
     api.prog(i,items.length);api.clear();stage.innerHTML='';
@@ -2060,7 +2099,7 @@ const FIX=['My dog Max likes to dig.','Can we go to the park today?','Watch out 
  'Do you like apples or pears?','Help, the cat is stuck in the tree!','Ben has a red bike.','Is Dallas a big city?','My friend Lily lives on Oak Street.','Yay, we won the game!','I saw a deer in the woods.','Wow, look at that rainbow!',
  'We went to the zoo in San Antonio.','Did Max eat all the cookies?','Look out, the paint is wet!','My teacher, Mr. Lee, reads to us every day.','Can Ava come over to play?','I like to swim in the summer.','Where is the Alamo?','Wow, that is a huge pumpkin!','Grace and I rode bikes to the park.','Is it time for lunch yet?'];
 GAMES.fixer=function(stage,level,api){
-  const items=deal('fix',FIX,3);let i=0;
+  const items=P.grade===3?deal('fix3',FIX3,3):deal('fix',FIX,3);let i=0;
   const show=()=>{const s=items[i],end=s.slice(-1),words=s.slice(0,-1).split(' ');let locked=false;api.prog(i,items.length);api.clear();stage.innerHTML='';
     const capW=words.map(x=>x[0]!==x[0].toLowerCase()),state=words.map(()=>false);let mark=null;
     const w=h(`<div><div class="paper"><div class="prompt" style="margin-bottom:10px">🔧 Fix the sentence! Tap words that need a capital letter, then pick the end mark.</div><div class="fixrow"></div></div>
@@ -2075,8 +2114,8 @@ GAMES.fixer=function(stage,level,api){
     w.querySelector('.go').onclick=()=>{if(locked)return;
       if(capW[0]&&!state[0])return api.coach('Every sentence starts with a capital letter!');
       const miss=capW.findIndex((c,k)=>c&&!state[k]);
-      if(miss>=0)return api.coach(words[miss]==='I'?'The word I is always a capital letter, all by itself!':'Names of people and places get capital letters. Is there a name hiding in this sentence?');
-      if(state.some((on,k)=>on&&!capW[k]))return api.coach('Oops, one word has a capital it doesn’t need. Only the first word, names, and I get capitals here.');
+      if(miss>=0)return api.coach(words[miss]==='I'?'The word I is always a capital letter, all by itself!':(P.grade===3?'Names of people, places, and holidays get capital letters, and so do titles like Dr. or Mrs. Is one hiding in this sentence?':'Names of people and places get capital letters. Is there a name hiding in this sentence?'));
+      if(state.some((on,k)=>on&&!capW[k]))return api.coach(`Oops, one word has a capital it doesn’t need. Only the first word, names${P.grade===3?', titles, holidays,':''} and I get capitals here.`);
       if(mark!==end)return api.coach('How should this sentence end? Is it telling something, asking something, or showing a big feeling?');
       locked=true;api.coach('Fixed! That sentence is ready to go.','good');burstAt(row);api.later(()=>{i++;i<items.length?show():api.finish();},1800);};
     {const cw=words.filter((x,k)=>capW[k]).map(x=>x.replace(/[^A-Za-z’']/g,''));const why=end==='?'?'it asks something':end==='!'?'it shows a big feeling':'it tells something';
@@ -2332,10 +2371,10 @@ function warpGrownHTML(p){
 
 const GLYPH={"print":{"a":[55,[[[49.1,68.5],[47.3,63.7],[44.4,59.3],[40.7,55.6],[36.3,52.7],[31.5,50.9],[26.3,50.0],[21.1,50.3],[16.0,51.7],[11.4,54.0],[7.3,57.3],[4.0,61.4],[1.7,66.0],[0.3,71.1],[0.0,76.3],[0.9,81.5],[2.7,86.3],[5.6,90.7],[9.3,94.4],[13.7,97.3],[18.5,99.1],[23.7,100.0],[28.9,99.7],[34.0,98.3],[38.6,96.0],[42.7,92.7],[46.0,88.6],[48.3,84.0],[49.7,78.9],[50.0,73.7],[49.1,68.5]],[[50,50],[50.0,55.0],[50.0,60.0],[50.0,65.0],[50.0,70.0],[50.0,75.0],[50.0,80.0],[50.0,85.0],[50.0,90.0],[50.0,95.0],[50.0,100.0]]]],"b":[50,[[[0,0],[0.0,10.0],[0.0,20.0],[0.0,30.0],[0.0,40.0],[0.0,50.0],[0.0,60.0],[0.0,70.0],[0.0,80.0],[0.0,90.0],[0.0,100.0]],[[0.0,75.0],[0.5,69.8],[2.2,64.8],[4.8,60.3],[8.3,56.4],[12.5,53.3],[17.3,51.2],[22.4,50.1],[27.6,50.1],[32.7,51.2],[37.5,53.3],[41.7,56.4],[45.2,60.3],[47.8,64.8],[49.5,69.8],[50.0,75.0],[49.5,80.2],[47.8,85.2],[45.2,89.7],[41.7,93.6],[37.5,96.7],[32.7,98.8],[27.6,99.9],[22.4,99.9],[17.3,98.8],[12.5,96.7],[8.3,93.6],[4.8,89.7],[2.2,85.2],[0.5,80.2],[0.0,75.0]]]],"c":[50,[[[44.2,58.9],[40.3,55.3],[35.8,52.5],[30.8,50.7],[25.6,50.0],[20.3,50.4],[15.2,52.0],[10.6,54.6],[6.6,58.1],[3.4,62.3],[1.3,67.2],[0.1,72.3],[0.1,77.7],[1.3,82.8],[3.4,87.7],[6.6,91.9],[10.6,95.4],[15.2,98.0],[20.3,99.6],[25.6,100.0],[30.8,99.3],[35.8,97.5],[40.3,94.7],[44.2,91.1]]]],"d":[55,[[[49.1,68.5],[47.3,63.7],[44.4,59.3],[40.7,55.6],[36.3,52.7],[31.5,50.9],[26.3,50.0],[21.1,50.3],[16.0,51.7],[11.4,54.0],[7.3,57.3],[4.0,61.4],[1.7,66.0],[0.3,71.1],[0.0,76.3],[0.9,81.5],[2.7,86.3],[5.6,90.7],[9.3,94.4],[13.7,97.3],[18.5,99.1],[23.7,100.0],[28.9,99.7],[34.0,98.3],[38.6,96.0],[42.7,92.7],[46.0,88.6],[48.3,84.0],[49.7,78.9],[50.0,73.7],[49.1,68.5]],[[50,0],[50.0,10.0],[50.0,20.0],[50.0,30.0],[50.0,40.0],[50.0,50.0],[50.0,60.0],[50.0,70.0],[50.0,80.0],[50.0,90.0],[50.0,100.0]]]],"e":[50,[[[2,75],[6.8,75.0],[11.6,75.0],[16.4,75.0],[21.2,75.0],[26.0,75.0],[30.8,75.0],[35.6,75.0],[40.4,75.0],[45.2,75.0],[50.0,75.0],[49.4,69.8],[47.8,64.8],[45.2,60.2],[41.6,56.3],[37.4,53.3],[32.5,51.2],[27.4,50.1],[22.1,50.2],[17.0,51.3],[12.2,53.5],[8.0,56.7],[4.5,60.6],[2.0,65.2],[0.5,70.3],[0.0,75.5],[0.7,80.7],[2.4,85.7],[5.1,90.2],[8.7,94.0],[13.1,97.0],[17.9,99.0],[23.1,99.9],[28.4,99.8],[33.5,98.5],[38.2,96.2],[42.4,93.0],[44.2,91.1]]]],"f":[42,[[[47.2,11.2],[45.8,8.5],[44.0,6.2],[41.6,4.3],[39.0,2.9],[36.1,2.2],[33.1,2.0],[30.1,2.6],[27.3,3.7],[24.9,5.4],[22.8,7.6],[21.3,10.2],[20.3,13.0],[20.0,16.0],[20.0,24.4],[20.0,32.8],[20.0,41.2],[20.0,49.6],[20.0,58.0],[20.0,66.4],[20.0,74.8],[20.0,83.2],[20.0,91.6],[20.0,100.0]],[[4,50],[7.4,50.0],[10.8,50.0],[14.2,50.0],[17.6,50.0],[21.0,50.0],[24.4,50.0],[27.8,50.0],[31.2,50.0],[34.6,50.0],[38.0,50.0]]]],"g":[55,[[[49.1,68.5],[47.3,63.7],[44.4,59.3],[40.7,55.6],[36.3,52.7],[31.5,50.9],[26.3,50.0],[21.1,50.3],[16.0,51.7],[11.4,54.0],[7.3,57.3],[4.0,61.4],[1.7,66.0],[0.3,71.1],[0.0,76.3],[0.9,81.5],[2.7,86.3],[5.6,90.7],[9.3,94.4],[13.7,97.3],[18.5,99.1],[23.7,100.0],[28.9,99.7],[34.0,98.3],[38.6,96.0],[42.7,92.7],[46.0,88.6],[48.3,84.0],[49.7,78.9],[50.0,73.7],[49.1,68.5]],[[50,50],[50.0,57.2],[50.0,64.4],[50.0,71.6],[50.0,78.8],[50.0,86.0],[50.0,93.2],[50.0,100.4],[50.0,107.6],[50.0,114.8],[50.0,122.0],[49.6,125.8],[48.4,129.4],[46.4,132.7],[43.8,135.6],[40.7,137.8],[37.2,139.2],[33.4,139.9],[29.6,139.8],[25.8,138.9],[22.4,137.2],[19.4,134.9],[17.0,131.9],[15.2,128.5],[14.6,126.7]]]],"h":[46,[[[0,0],[0.0,10.0],[0.0,20.0],[0.0,30.0],[0.0,40.0],[0.0,50.0],[0.0,60.0],[0.0,70.0],[0.0,80.0],[0.0,90.0],[0.0,100.0]],[[0,72],[0.5,67.4],[1.9,63.1],[4.2,59.1],[7.3,55.7],[11.0,52.9],[15.2,51.1],[19.7,50.1],[24.3,50.1],[28.8,51.1],[33.0,52.9],[36.7,55.7],[39.8,59.1],[42.1,63.1],[43.5,67.4],[44.0,72.0],[44.0,77.6],[44.0,83.2],[44.0,88.8],[44.0,94.4],[44.0,100.0]]]],"i":[10,[[[5,50],[5.0,55.0],[5.0,60.0],[5.0,65.0],[5.0,70.0],[5.0,75.0],[5.0,80.0],[5.0,85.0],[5.0,90.0],[5.0,95.0],[5.0,100.0]],[[7.5,30.0],[5.3,32.5],[2.6,30.5],[4.2,27.6],[7.3,29.0],[7.5,30.0]]]],"j":[30,[[[25,50],[25.0,57.2],[25.0,64.4],[25.0,71.6],[25.0,78.8],[25.0,86.0],[25.0,93.2],[25.0,100.4],[25.0,107.6],[25.0,114.8],[25.0,122.0],[24.3,126.1],[22.4,129.8],[19.5,132.6],[15.7,134.5],[11.6,135.0],[7.6,134.2],[3.9,132.2],[1.1,129.1],[-0.6,125.4]],[[27.5,30.0],[25.3,32.5],[22.6,30.5],[24.2,27.6],[27.3,29.0],[27.5,30.0]]]],"k":[42,[[[0,0],[0.0,10.0],[0.0,20.0],[0.0,30.0],[0.0,40.0],[0.0,50.0],[0.0,60.0],[0.0,70.0],[0.0,80.0],[0.0,90.0],[0.0,100.0]],[[38,50],[34.4,52.8],[30.8,55.6],[27.2,58.4],[23.6,61.2],[20.0,64.0],[16.4,66.8],[12.8,69.6],[9.2,72.4],[5.6,75.2],[2.0,78.0],[5.8,80.2],[9.6,82.4],[13.4,84.6],[17.2,86.8],[21.0,89.0],[24.8,91.2],[28.6,93.4],[32.4,95.6],[36.2,97.8],[40.0,100.0]]]],"l":[10,[[[5,0],[5.0,10.0],[5.0,20.0],[5.0,30.0],[5.0,40.0],[5.0,50.0],[5.0,60.0],[5.0,70.0],[5.0,80.0],[5.0,90.0],[5.0,100.0]]]],"m":[66,[[[0,50],[0.0,55.0],[0.0,60.0],[0.0,65.0],[0.0,70.0],[0.0,75.0],[0.0,80.0],[0.0,85.0],[0.0,90.0],[0.0,95.0],[0.0,100.0]],[[0,70],[0.3,66.7],[1.4,63.5],[3.1,60.6],[5.3,58.1],[8.0,56.1],[11.1,54.8],[14.3,54.1],[17.7,54.1],[20.9,54.8],[24.0,56.1],[26.7,58.1],[28.9,60.6],[30.6,63.5],[31.7,66.7],[32.0,70.0],[32.0,73.0],[32.0,76.0],[32.0,79.0],[32.0,82.0],[32.0,85.0],[32.0,88.0],[32.0,91.0],[32.0,94.0],[32.0,97.0],[32.0,100.0]],[[32,70],[32.3,66.7],[33.4,63.5],[35.1,60.6],[37.3,58.1],[40.0,56.1],[43.1,54.8],[46.3,54.1],[49.7,54.1],[52.9,54.8],[56.0,56.1],[58.7,58.1],[60.9,60.6],[62.6,63.5],[63.7,66.7],[64.0,70.0],[64.0,73.0],[64.0,76.0],[64.0,79.0],[64.0,82.0],[64.0,85.0],[64.0,88.0],[64.0,91.0],[64.0,94.0],[64.0,97.0],[64.0,100.0]]]],"n":[46,[[[0,50],[0.0,55.0],[0.0,60.0],[0.0,65.0],[0.0,70.0],[0.0,75.0],[0.0,80.0],[0.0,85.0],[0.0,90.0],[0.0,95.0],[0.0,100.0]],[[0,72],[0.5,67.4],[1.9,63.1],[4.2,59.1],[7.3,55.7],[11.0,52.9],[15.2,51.1],[19.7,50.1],[24.3,50.1],[28.8,51.1],[33.0,52.9],[36.7,55.7],[39.8,59.1],[42.1,63.1],[43.5,67.4],[44.0,72.0],[44.0,77.6],[44.0,83.2],[44.0,88.8],[44.0,94.4],[44.0,100.0]]]],"o":[50,[[[25.0,50.0],[19.8,50.5],[14.8,52.2],[10.3,54.8],[6.4,58.3],[3.3,62.5],[1.2,67.3],[0.1,72.4],[0.1,77.6],[1.2,82.7],[3.3,87.5],[6.4,91.7],[10.3,95.2],[14.8,97.8],[19.8,99.5],[25.0,100.0],[30.2,99.5],[35.2,97.8],[39.7,95.2],[43.6,91.7],[46.7,87.5],[48.8,82.7],[49.9,77.6],[49.9,72.4],[48.8,67.3],[46.7,62.5],[43.6,58.3],[39.7,54.8],[35.2,52.2],[30.2,50.5],[25.0,50.0]]]],"p":[50,[[[0,50],[0.0,59.0],[0.0,68.0],[0.0,77.0],[0.0,86.0],[0.0,95.0],[0.0,104.0],[0.0,113.0],[0.0,122.0],[0.0,131.0],[0.0,140.0]],[[0.0,75.0],[0.5,69.8],[2.2,64.8],[4.8,60.3],[8.3,56.4],[12.5,53.3],[17.3,51.2],[22.4,50.1],[27.6,50.1],[32.7,51.2],[37.5,53.3],[41.7,56.4],[45.2,60.3],[47.8,64.8],[49.5,69.8],[50.0,75.0],[49.5,80.2],[47.8,85.2],[45.2,89.7],[41.7,93.6],[37.5,96.7],[32.7,98.8],[27.6,99.9],[22.4,99.9],[17.3,98.8],[12.5,96.7],[8.3,93.6],[4.8,89.7],[2.2,85.2],[0.5,80.2],[0.0,75.0]]]],"q":[55,[[[49.1,68.5],[47.3,63.7],[44.4,59.3],[40.7,55.6],[36.3,52.7],[31.5,50.9],[26.3,50.0],[21.1,50.3],[16.0,51.7],[11.4,54.0],[7.3,57.3],[4.0,61.4],[1.7,66.0],[0.3,71.1],[0.0,76.3],[0.9,81.5],[2.7,86.3],[5.6,90.7],[9.3,94.4],[13.7,97.3],[18.5,99.1],[23.7,100.0],[28.9,99.7],[34.0,98.3],[38.6,96.0],[42.7,92.7],[46.0,88.6],[48.3,84.0],[49.7,78.9],[50.0,73.7],[49.1,68.5]],[[50,50],[50.0,59.0],[50.0,68.0],[50.0,77.0],[50.0,86.0],[50.0,95.0],[50.0,104.0],[50.0,113.0],[50.0,122.0],[50.0,131.0],[50.0,140.0]]]],"r":[36,[[[0,50],[0.0,55.0],[0.0,60.0],[0.0,65.0],[0.0,70.0],[0.0,75.0],[0.0,80.0],[0.0,85.0],[0.0,90.0],[0.0,95.0],[0.0,100.0]],[[0,72],[0.5,67.7],[1.8,63.6],[4.1,59.9],[7.0,56.8],[10.6,54.4],[14.6,52.7],[18.8,52.0],[23.1,52.2],[27.3,53.4],[31.1,55.4],[32.9,56.7]]]],"s":[44,[[[40.1,57.2],[37.9,54.9],[35.0,53.0],[31.5,51.5],[27.5,50.5],[23.3,50.0],[19.0,50.1],[14.9,50.8],[11.1,52.0],[7.8,53.7],[5.1,55.8],[3.2,58.2],[2.0,62.1],[2.8,66.1],[5.6,69.6],[8.4,71.7],[11.8,73.3],[15.7,74.4],[19.9,74.9],[24.1,75.1],[28.3,75.6],[32.1,76.7],[35.5,78.3],[38.3,80.3],[40.4,82.6],[41.9,86.4],[41.5,90.4],[39.1,94.0],[36.5,96.1],[33.3,97.8],[29.5,99.1],[25.5,99.8],[21.3,100.0],[17.1,99.6],[13.1,98.7],[9.5,97.3],[6.5,95.4],[4.2,93.2],[2.7,90.7]]]],"t":[36,[[[18,8],[18.0,17.2],[18.0,26.4],[18.0,35.6],[18.0,44.8],[18.0,54.0],[18.0,63.2],[18.0,72.4],[18.0,81.6],[18.0,90.8],[18.0,100.0]],[[2,50],[5.2,50.0],[8.4,50.0],[11.6,50.0],[14.8,50.0],[18.0,50.0],[21.2,50.0],[24.4,50.0],[27.6,50.0],[30.8,50.0],[34.0,50.0]]]],"u":[46,[[[0,50],[0.0,55.2],[0.0,60.4],[0.0,65.6],[0.0,70.8],[0.0,76.0],[0.5,80.6],[1.9,84.9],[4.2,88.9],[7.3,92.3],[11.0,95.1],[15.2,96.9],[19.7,97.9],[24.3,97.9],[28.8,96.9],[33.0,95.1],[36.7,92.3],[39.8,88.9],[42.1,84.9],[43.5,80.6],[44.0,76.0],[44.0,70.8],[44.0,65.6],[44.0,60.4],[44.0,55.2],[44.0,50.0]],[[44,50],[44.0,55.0],[44.0,60.0],[44.0,65.0],[44.0,70.0],[44.0,75.0],[44.0,80.0],[44.0,85.0],[44.0,90.0],[44.0,95.0],[44.0,100.0]]]],"v":[46,[[[0,50],[2.3,55.0],[4.6,60.0],[6.9,65.0],[9.2,70.0],[11.5,75.0],[13.8,80.0],[16.1,85.0],[18.4,90.0],[20.7,95.0],[23.0,100.0],[25.3,95.0],[27.6,90.0],[29.9,85.0],[32.2,80.0],[34.5,75.0],[36.8,70.0],[39.1,65.0],[41.4,60.0],[43.7,55.0],[46.0,50.0]]]],"w":[64,[[[0,50],[1.6,55.0],[3.2,60.0],[4.8,65.0],[6.4,70.0],[8.0,75.0],[9.6,80.0],[11.2,85.0],[12.8,90.0],[14.4,95.0],[16.0,100.0],[17.6,95.8],[19.2,91.6],[20.8,87.4],[22.4,83.2],[24.0,79.0],[25.6,74.8],[27.2,70.6],[28.8,66.4],[30.4,62.2],[32.0,58.0],[33.6,62.2],[35.2,66.4],[36.8,70.6],[38.4,74.8],[40.0,79.0],[41.6,83.2],[43.2,87.4],[44.8,91.6],[46.4,95.8],[48.0,100.0],[49.6,95.0],[51.2,90.0],[52.8,85.0],[54.4,80.0],[56.0,75.0],[57.6,70.0],[59.2,65.0],[60.8,60.0],[62.4,55.0],[64.0,50.0]]]],"x":[42,[[[0,50],[4.2,55.0],[8.4,60.0],[12.6,65.0],[16.8,70.0],[21.0,75.0],[25.2,80.0],[29.4,85.0],[33.6,90.0],[37.8,95.0],[42.0,100.0]],[[42,50],[37.8,55.0],[33.6,60.0],[29.4,65.0],[25.2,70.0],[21.0,75.0],[16.8,80.0],[12.6,85.0],[8.4,90.0],[4.2,95.0],[0.0,100.0]]]],"y":[46,[[[0,50],[2.3,55.0],[4.6,60.0],[6.9,65.0],[9.2,70.0],[11.5,75.0],[13.8,80.0],[16.1,85.0],[18.4,90.0],[20.7,95.0],[23.0,100.0]],[[46,50],[42.6,59.0],[39.2,68.0],[35.8,77.0],[32.4,86.0],[29.0,95.0],[25.6,104.0],[22.2,113.0],[18.8,122.0],[15.4,131.0],[12.0,140.0]]]],"z":[42,[[[0,50],[4.2,50.0],[8.4,50.0],[12.6,50.0],[16.8,50.0],[21.0,50.0],[25.2,50.0],[29.4,50.0],[33.6,50.0],[37.8,50.0],[42.0,50.0],[37.8,55.0],[33.6,60.0],[29.4,65.0],[25.2,70.0],[21.0,75.0],[16.8,80.0],[12.6,85.0],[8.4,90.0],[4.2,95.0],[0.0,100.0],[4.2,100.0],[8.4,100.0],[12.6,100.0],[16.8,100.0],[21.0,100.0],[25.2,100.0],[29.4,100.0],[33.6,100.0],[37.8,100.0],[42.0,100.0]]]],"A":[56,[[[28,0],[25.2,10.0],[22.4,20.0],[19.6,30.0],[16.8,40.0],[14.0,50.0],[11.2,60.0],[8.4,70.0],[5.6,80.0],[2.8,90.0],[0.0,100.0]],[[28,0],[30.8,10.0],[33.6,20.0],[36.4,30.0],[39.2,40.0],[42.0,50.0],[44.8,60.0],[47.6,70.0],[50.4,80.0],[53.2,90.0],[56.0,100.0]],[[11,64],[14.4,64.0],[17.8,64.0],[21.2,64.0],[24.6,64.0],[28.0,64.0],[31.4,64.0],[34.8,64.0],[38.2,64.0],[41.6,64.0],[45.0,64.0]]]],"B":[50,[[[0,0],[0.0,10.0],[0.0,20.0],[0.0,30.0],[0.0,40.0],[0.0,50.0],[0.0,60.0],[0.0,70.0],[0.0,80.0],[0.0,90.0],[0.0,100.0]],[[0,0],[4.8,0.0],[9.6,0.0],[14.4,0.0],[19.2,0.0],[24.0,0.0],[29.2,0.5],[34.2,2.2],[38.7,4.8],[42.6,8.3],[45.7,12.5],[47.8,17.3],[48.9,22.4],[48.9,27.6],[47.8,32.7],[45.7,37.5],[42.6,41.7],[38.7,45.2],[34.2,47.8],[29.2,49.5],[24.0,50.0],[19.2,50.0],[14.4,50.0],[9.6,50.0],[4.8,50.0],[0.0,50.0],[5.2,50.0],[10.4,50.0],[15.6,50.0],[20.8,50.0],[26.0,50.0],[31.2,50.5],[36.2,52.2],[40.7,54.8],[44.6,58.3],[47.7,62.5],[49.8,67.3],[50.9,72.4],[50.9,77.6],[49.8,82.7],[47.7,87.5],[44.6,91.7],[40.7,95.2],[36.2,97.8],[31.2,99.5],[26.0,100.0],[20.8,100.0],[15.6,100.0],[10.4,100.0],[5.2,100.0],[0.0,100.0]]]],"C":[76,[[[72.6,17.9],[69.7,14.0],[66.5,10.5],[63.0,7.5],[59.3,4.9],[55.4,2.9],[51.3,1.4],[47.1,0.4],[42.9,0.0],[38.7,0.2],[34.5,0.9],[30.3,2.2],[26.3,4.0],[22.5,6.3],[18.9,9.2],[15.6,12.4],[12.6,16.2],[9.9,20.2],[7.5,24.7],[5.6,29.4],[4.0,34.3],[2.9,39.5],[2.2,44.7],[2.0,50.0],[2.2,55.3],[2.9,60.5],[4.0,65.7],[5.6,70.6],[7.5,75.3],[9.9,79.8],[12.6,83.8],[15.6,87.6],[18.9,90.8],[22.5,93.7],[26.3,96.0],[30.3,97.8],[34.5,99.1],[38.7,99.8],[42.9,100.0],[47.1,99.6],[51.3,98.6],[55.4,97.1],[59.3,95.1],[63.0,92.5],[66.5,89.5],[69.7,86.0],[72.6,82.1]]]],"D":[56,[[[0,0],[0.0,10.0],[0.0,20.0],[0.0,30.0],[0.0,40.0],[0.0,50.0],[0.0,60.0],[0.0,70.0],[0.0,80.0],[0.0,90.0],[0.0,100.0]],[[0,0],[3.0,0.0],[6.0,0.0],[9.0,0.0],[14.6,0.3],[19.1,1.1],[23.6,2.4],[27.9,4.3],[32.0,6.7],[35.9,9.5],[39.4,12.8],[42.7,16.5],[45.6,20.6],[48.1,25.0],[50.2,29.7],[51.8,34.5],[53.0,39.6],[53.8,44.8],[54.0,50.0],[53.8,55.2],[53.0,60.4],[51.8,65.5],[50.2,70.3],[48.1,75.0],[45.6,79.4],[42.7,83.5],[39.4,87.2],[35.9,90.5],[32.0,93.3],[27.9,95.7],[23.6,97.6],[19.1,98.9],[14.6,99.7],[10.0,100.0],[7.0,100.0],[4.0,100.0],[1.0,100.0],[0.0,100.0]]]],"E":[42,[[[0,0],[0.0,10.0],[0.0,20.0],[0.0,30.0],[0.0,40.0],[0.0,50.0],[0.0,60.0],[0.0,70.0],[0.0,80.0],[0.0,90.0],[0.0,100.0]],[[0,0],[4.2,0.0],[8.4,0.0],[12.6,0.0],[16.8,0.0],[21.0,0.0],[25.2,0.0],[29.4,0.0],[33.6,0.0],[37.8,0.0],[42.0,0.0]],[[0,50],[3.4,50.0],[6.8,50.0],[10.2,50.0],[13.6,50.0],[17.0,50.0],[20.4,50.0],[23.8,50.0],[27.2,50.0],[30.6,50.0],[34.0,50.0]],[[0,100],[4.2,100.0],[8.4,100.0],[12.6,100.0],[16.8,100.0],[21.0,100.0],[25.2,100.0],[29.4,100.0],[33.6,100.0],[37.8,100.0],[42.0,100.0]]]],"F":[42,[[[0,0],[0.0,10.0],[0.0,20.0],[0.0,30.0],[0.0,40.0],[0.0,50.0],[0.0,60.0],[0.0,70.0],[0.0,80.0],[0.0,90.0],[0.0,100.0]],[[0,0],[4.2,0.0],[8.4,0.0],[12.6,0.0],[16.8,0.0],[21.0,0.0],[25.2,0.0],[29.4,0.0],[33.6,0.0],[37.8,0.0],[42.0,0.0]],[[0,50],[3.4,50.0],[6.8,50.0],[10.2,50.0],[13.6,50.0],[17.0,50.0],[20.4,50.0],[23.8,50.0],[27.2,50.0],[30.6,50.0],[34.0,50.0]]]],"G":[80,[[[72.6,17.9],[69.8,14.0],[66.6,10.6],[63.1,7.5],[59.4,5.0],[55.6,3.0],[51.5,1.4],[47.4,0.5],[43.2,0.0],[39.0,0.1],[34.8,0.8],[30.7,2.0],[26.7,3.8],[22.9,6.1],[19.3,8.8],[16.0,12.0],[12.9,15.6],[10.2,19.7],[7.8,24.0],[5.8,28.6],[4.2,33.5],[3.1,38.6],[2.3,43.8],[2.0,49.0],[2.1,54.3],[2.7,59.5],[3.7,64.6],[5.2,69.6],[7.0,74.3],[9.3,78.7],[11.9,82.9],[14.8,86.7],[18.0,90.0],[21.5,93.0],[25.3,95.4],[29.2,97.4],[33.2,98.8],[37.4,99.7],[41.6,100.0],[45.8,99.8],[50.0,99.0],[54.1,97.7],[58.0,95.8],[61.8,93.5],[65.3,90.6],[68.6,87.3],[71.6,83.6],[74.3,79.5],[76.6,75.1],[78.5,70.5],[80.0,65.5],[81.1,60.5],[81.8,55.3],[82.0,50.0],[76.8,50.0],[71.6,50.0],[66.4,50.0],[61.2,50.0],[56.0,50.0]]]],"H":[52,[[[0,0],[0.0,10.0],[0.0,20.0],[0.0,30.0],[0.0,40.0],[0.0,50.0],[0.0,60.0],[0.0,70.0],[0.0,80.0],[0.0,90.0],[0.0,100.0]],[[52,0],[52.0,10.0],[52.0,20.0],[52.0,30.0],[52.0,40.0],[52.0,50.0],[52.0,60.0],[52.0,70.0],[52.0,80.0],[52.0,90.0],[52.0,100.0]],[[0,50],[5.2,50.0],[10.4,50.0],[15.6,50.0],[20.8,50.0],[26.0,50.0],[31.2,50.0],[36.4,50.0],[41.6,50.0],[46.8,50.0],[52.0,50.0]]]],"I":[40,[[[20,0],[20.0,10.0],[20.0,20.0],[20.0,30.0],[20.0,40.0],[20.0,50.0],[20.0,60.0],[20.0,70.0],[20.0,80.0],[20.0,90.0],[20.0,100.0]],[[0,0],[4.0,0.0],[8.0,0.0],[12.0,0.0],[16.0,0.0],[20.0,0.0],[24.0,0.0],[28.0,0.0],[32.0,0.0],[36.0,0.0],[40.0,0.0]],[[0,100],[4.0,100.0],[8.0,100.0],[12.0,100.0],[16.0,100.0],[20.0,100.0],[24.0,100.0],[28.0,100.0],[32.0,100.0],[36.0,100.0],[40.0,100.0]]]],"J":[44,[[[40,0],[40.0,7.4],[40.0,14.8],[40.0,22.2],[40.0,29.6],[40.0,37.0],[40.0,44.4],[40.0,51.8],[40.0,59.2],[40.0,66.6],[40.0,74.0],[39.6,77.7],[38.4,81.3],[36.6,84.6],[34.0,87.4],[31.0,89.6],[27.6,91.1],[23.9,91.9],[20.1,91.9],[16.4,91.1],[13.0,89.6],[10.0,87.4],[7.4,84.6],[5.6,81.3],[4.4,77.7],[4.0,74.0]]]],"K":[48,[[[0,0],[0.0,10.0],[0.0,20.0],[0.0,30.0],[0.0,40.0],[0.0,50.0],[0.0,60.0],[0.0,70.0],[0.0,80.0],[0.0,90.0],[0.0,100.0]],[[46,0],[41.4,5.6],[36.8,11.2],[32.2,16.8],[27.6,22.4],[23.0,28.0],[18.4,33.6],[13.8,39.2],[9.2,44.8],[4.6,50.4],[0.0,56.0]],[[16,42],[19.2,47.8],[22.4,53.6],[25.6,59.4],[28.8,65.2],[32.0,71.0],[35.2,76.8],[38.4,82.6],[41.6,88.4],[44.8,94.2],[48.0,100.0]]]],"L":[42,[[[0,0],[0.0,10.0],[0.0,20.0],[0.0,30.0],[0.0,40.0],[0.0,50.0],[0.0,60.0],[0.0,70.0],[0.0,80.0],[0.0,90.0],[0.0,100.0],[4.2,100.0],[8.4,100.0],[12.6,100.0],[16.8,100.0],[21.0,100.0],[25.2,100.0],[29.4,100.0],[33.6,100.0],[37.8,100.0],[42.0,100.0]]]],"M":[64,[[[0,0],[0.0,10.0],[0.0,20.0],[0.0,30.0],[0.0,40.0],[0.0,50.0],[0.0,60.0],[0.0,70.0],[0.0,80.0],[0.0,90.0],[0.0,100.0]],[[0,0],[3.2,7.2],[6.4,14.4],[9.6,21.6],[12.8,28.8],[16.0,36.0],[19.2,43.2],[22.4,50.4],[25.6,57.6],[28.8,64.8],[32.0,72.0],[35.2,64.8],[38.4,57.6],[41.6,50.4],[44.8,43.2],[48.0,36.0],[51.2,28.8],[54.4,21.6],[57.6,14.4],[60.8,7.2],[64.0,0.0],[64.0,10.0],[64.0,20.0],[64.0,30.0],[64.0,40.0],[64.0,50.0],[64.0,60.0],[64.0,70.0],[64.0,80.0],[64.0,90.0],[64.0,100.0]]]],"N":[52,[[[0,0],[0.0,10.0],[0.0,20.0],[0.0,30.0],[0.0,40.0],[0.0,50.0],[0.0,60.0],[0.0,70.0],[0.0,80.0],[0.0,90.0],[0.0,100.0]],[[0,0],[5.2,10.0],[10.4,20.0],[15.6,30.0],[20.8,40.0],[26.0,50.0],[31.2,60.0],[36.4,70.0],[41.6,80.0],[46.8,90.0],[52.0,100.0],[52.0,90.0],[52.0,80.0],[52.0,70.0],[52.0,60.0],[52.0,50.0],[52.0,40.0],[52.0,30.0],[52.0,20.0],[52.0,10.0],[52.0,0.0]]]],"O":[84,[[[42.0,0.0],[37.8,0.3],[33.7,1.1],[29.6,2.4],[25.7,4.3],[22.0,6.7],[18.5,9.5],[15.2,12.8],[12.3,16.5],[9.6,20.6],[7.4,25.0],[5.5,29.7],[4.0,34.5],[2.9,39.6],[2.2,44.8],[2.0,50.0],[2.2,55.2],[2.9,60.4],[4.0,65.5],[5.5,70.3],[7.4,75.0],[9.6,79.4],[12.3,83.5],[15.2,87.2],[18.5,90.5],[22.0,93.3],[25.7,95.7],[29.6,97.6],[33.7,98.9],[37.8,99.7],[42.0,100.0],[46.2,99.7],[50.3,98.9],[54.4,97.6],[58.3,95.7],[62.0,93.3],[65.5,90.5],[68.8,87.2],[71.7,83.5],[74.4,79.4],[76.6,75.0],[78.5,70.3],[80.0,65.5],[81.1,60.4],[81.8,55.2],[82.0,50.0],[81.8,44.8],[81.1,39.6],[80.0,34.5],[78.5,29.7],[76.6,25.0],[74.4,20.6],[71.7,16.5],[68.8,12.8],[65.5,9.5],[62.0,6.7],[58.3,4.3],[54.4,2.4],[50.3,1.1],[46.2,0.3],[42.0,0.0]]]],"P":[48,[[[0,0],[0.0,10.0],[0.0,20.0],[0.0,30.0],[0.0,40.0],[0.0,50.0],[0.0,60.0],[0.0,70.0],[0.0,80.0],[0.0,90.0],[0.0,100.0]],[[0,0],[4.8,0.0],[9.6,0.0],[14.4,0.0],[19.2,0.0],[24.0,0.0],[29.2,0.5],[34.2,2.2],[38.7,4.8],[42.6,8.3],[45.7,12.5],[47.8,17.3],[48.9,22.4],[48.9,27.6],[47.8,32.7],[45.7,37.5],[42.6,41.7],[38.7,45.2],[34.2,47.8],[29.2,49.5],[24.0,50.0],[19.2,50.0],[14.4,50.0],[9.6,50.0],[4.8,50.0],[0.0,50.0]]]],"Q":[84,[[[42.0,0.0],[37.8,0.3],[33.7,1.1],[29.6,2.4],[25.7,4.3],[22.0,6.7],[18.5,9.5],[15.2,12.8],[12.3,16.5],[9.6,20.6],[7.4,25.0],[5.5,29.7],[4.0,34.5],[2.9,39.6],[2.2,44.8],[2.0,50.0],[2.2,55.2],[2.9,60.4],[4.0,65.5],[5.5,70.3],[7.4,75.0],[9.6,79.4],[12.3,83.5],[15.2,87.2],[18.5,90.5],[22.0,93.3],[25.7,95.7],[29.6,97.6],[33.7,98.9],[37.8,99.7],[42.0,100.0],[46.2,99.7],[50.3,98.9],[54.4,97.6],[58.3,95.7],[62.0,93.3],[65.5,90.5],[68.8,87.2],[71.7,83.5],[74.4,79.4],[76.6,75.0],[78.5,70.3],[80.0,65.5],[81.1,60.4],[81.8,55.2],[82.0,50.0],[81.8,44.8],[81.1,39.6],[80.0,34.5],[78.5,29.7],[76.6,25.0],[74.4,20.6],[71.7,16.5],[68.8,12.8],[65.5,9.5],[62.0,6.7],[58.3,4.3],[54.4,2.4],[50.3,1.1],[46.2,0.3],[42.0,0.0]],[[50,72],[53.0,75.2],[56.0,78.4],[59.0,81.6],[62.0,84.8],[65.0,88.0],[68.0,91.2],[71.0,94.4],[74.0,97.6],[77.0,100.8],[80.0,104.0]]]],"R":[50,[[[0,0],[0.0,10.0],[0.0,20.0],[0.0,30.0],[0.0,40.0],[0.0,50.0],[0.0,60.0],[0.0,70.0],[0.0,80.0],[0.0,90.0],[0.0,100.0]],[[0,0],[4.8,0.0],[9.6,0.0],[14.4,0.0],[19.2,0.0],[24.0,0.0],[29.2,0.5],[34.2,2.2],[38.7,4.8],[42.6,8.3],[45.7,12.5],[47.8,17.3],[48.9,22.4],[48.9,27.6],[47.8,32.7],[45.7,37.5],[42.6,41.7],[38.7,45.2],[34.2,47.8],[29.2,49.5],[24.0,50.0],[19.2,50.0],[14.4,50.0],[9.6,50.0],[4.8,50.0],[0.0,50.0]],[[20,50],[23.0,55.0],[26.0,60.0],[29.0,65.0],[32.0,70.0],[35.0,75.0],[38.0,80.0],[41.0,85.0],[44.0,90.0],[47.0,95.0],[50.0,100.0]]]],"S":[54,[[[49.7,14.4],[46.9,9.9],[43.2,6.0],[38.8,3.0],[33.9,1.0],[28.6,0.1],[23.3,0.3],[18.1,1.6],[13.4,4.0],[9.2,7.4],[5.9,11.6],[3.5,16.3],[2.2,21.5],[2.1,26.9],[3.0,32.1],[5.1,37.0],[8.1,41.4],[12.0,45.0],[16.6,47.7],[21.7,49.4],[27.0,50.0],[32.3,50.6],[37.3,52.2],[41.8,54.9],[45.7,58.5],[48.8,62.8],[50.9,67.6],[51.9,72.8],[51.8,78.1],[50.6,83.3],[48.3,88.0],[45.1,92.2],[41.1,95.7],[36.4,98.2],[31.3,99.6],[26.1,100.0],[20.8,99.2],[15.9,97.4],[11.4,94.5],[7.7,90.8],[4.8,86.4],[2.9,81.5]]]],"T":[52,[[[26,0],[26.0,10.0],[26.0,20.0],[26.0,30.0],[26.0,40.0],[26.0,50.0],[26.0,60.0],[26.0,70.0],[26.0,80.0],[26.0,90.0],[26.0,100.0]],[[0,0],[5.2,0.0],[10.4,0.0],[15.6,0.0],[20.8,0.0],[26.0,0.0],[31.2,0.0],[36.4,0.0],[41.6,0.0],[46.8,0.0],[52.0,0.0]]]],"U":[52,[[[0,0],[0.0,7.2],[0.0,14.4],[0.0,21.6],[0.0,28.8],[0.0,36.0],[0.0,43.2],[0.0,50.4],[0.0,57.6],[0.0,64.8],[0.0,72.0],[0.6,77.4],[2.2,82.6],[5.0,87.3],[8.6,91.3],[13.0,94.5],[18.0,96.7],[23.3,97.9],[28.7,97.9],[34.0,96.7],[39.0,94.5],[43.4,91.3],[47.0,87.3],[49.8,82.6],[51.4,77.4],[52.0,72.0],[52.0,64.8],[52.0,57.6],[52.0,50.4],[52.0,43.2],[52.0,36.0],[52.0,28.8],[52.0,21.6],[52.0,14.4],[52.0,7.2],[52.0,0.0]]]],"V":[56,[[[0,0],[2.8,10.0],[5.6,20.0],[8.4,30.0],[11.2,40.0],[14.0,50.0],[16.8,60.0],[19.6,70.0],[22.4,80.0],[25.2,90.0],[28.0,100.0],[30.8,90.0],[33.6,80.0],[36.4,70.0],[39.2,60.0],[42.0,50.0],[44.8,40.0],[47.6,30.0],[50.4,20.0],[53.2,10.0],[56.0,0.0]]]],"W":[76,[[[0,0],[1.8,10.0],[3.6,20.0],[5.4,30.0],[7.2,40.0],[9.0,50.0],[10.8,60.0],[12.6,70.0],[14.4,80.0],[16.2,90.0],[18.0,100.0],[20.0,93.0],[22.0,86.0],[24.0,79.0],[26.0,72.0],[28.0,65.0],[30.0,58.0],[32.0,51.0],[34.0,44.0],[36.0,37.0],[38.0,30.0],[40.0,37.0],[42.0,44.0],[44.0,51.0],[46.0,58.0],[48.0,65.0],[50.0,72.0],[52.0,79.0],[54.0,86.0],[56.0,93.0],[58.0,100.0],[59.8,90.0],[61.6,80.0],[63.4,70.0],[65.2,60.0],[67.0,50.0],[68.8,40.0],[70.6,30.0],[72.4,20.0],[74.2,10.0],[76.0,0.0]]]],"X":[52,[[[0,0],[5.2,10.0],[10.4,20.0],[15.6,30.0],[20.8,40.0],[26.0,50.0],[31.2,60.0],[36.4,70.0],[41.6,80.0],[46.8,90.0],[52.0,100.0]],[[52,0],[46.8,10.0],[41.6,20.0],[36.4,30.0],[31.2,40.0],[26.0,50.0],[20.8,60.0],[15.6,70.0],[10.4,80.0],[5.2,90.0],[0.0,100.0]]]],"Y":[52,[[[0,0],[2.6,5.0],[5.2,10.0],[7.8,15.0],[10.4,20.0],[13.0,25.0],[15.6,30.0],[18.2,35.0],[20.8,40.0],[23.4,45.0],[26.0,50.0]],[[52,0],[49.4,5.0],[46.8,10.0],[44.2,15.0],[41.6,20.0],[39.0,25.0],[36.4,30.0],[33.8,35.0],[31.2,40.0],[28.6,45.0],[26.0,50.0]],[[26,50],[26.0,55.0],[26.0,60.0],[26.0,65.0],[26.0,70.0],[26.0,75.0],[26.0,80.0],[26.0,85.0],[26.0,90.0],[26.0,95.0],[26.0,100.0]]]],"Z":[50,[[[0,0],[5.0,0.0],[10.0,0.0],[15.0,0.0],[20.0,0.0],[25.0,0.0],[30.0,0.0],[35.0,0.0],[40.0,0.0],[45.0,0.0],[50.0,0.0],[45.0,10.0],[40.0,20.0],[35.0,30.0],[30.0,40.0],[25.0,50.0],[20.0,60.0],[15.0,70.0],[10.0,80.0],[5.0,90.0],[0.0,100.0],[5.0,100.0],[10.0,100.0],[15.0,100.0],[20.0,100.0],[25.0,100.0],[30.0,100.0],[35.0,100.0],[40.0,100.0],[45.0,100.0],[50.0,100.0]]]]},"digits":{"0":[50,[[[25.0,0.0],[19.8,1.1],[14.8,4.3],[12.5,6.7],[10.3,9.5],[8.3,12.8],[6.4,16.5],[4.8,20.6],[3.3,25.0],[2.2,29.7],[1.2,34.5],[0.5,39.6],[0.1,44.8],[0.0,50.0],[0.1,55.2],[0.5,60.4],[1.2,65.5],[2.2,70.3],[3.3,75.0],[4.8,79.4],[6.4,83.5],[8.3,87.2],[10.3,90.5],[12.5,93.3],[14.8,95.7],[17.3,97.6],[22.4,99.7],[27.6,99.7],[32.7,97.6],[35.2,95.7],[37.5,93.3],[39.7,90.5],[41.7,87.2],[43.6,83.5],[45.2,79.4],[46.7,75.0],[47.8,70.3],[48.8,65.5],[49.5,60.4],[49.9,55.2],[50.0,50.0],[49.9,44.8],[49.5,39.6],[48.8,34.5],[47.8,29.7],[46.7,25.0],[45.2,20.6],[43.6,16.5],[41.7,12.8],[39.7,9.5],[37.5,6.7],[35.2,4.3],[32.7,2.4],[27.6,0.3],[25.0,0.0]]]],"1":[24,[[[4,16],[6.8,12.8],[9.6,9.6],[12.4,6.4],[15.2,3.2],[18.0,0.0],[18.0,10.0],[18.0,20.0],[18.0,30.0],[18.0,40.0],[18.0,50.0],[18.0,60.0],[18.0,70.0],[18.0,80.0],[18.0,90.0],[18.0,100.0]]]],"2":[50,[[[2.4,16.8],[4.7,12.2],[7.9,8.2],[11.8,4.9],[16.4,2.6],[21.4,1.3],[26.5,1.0],[31.5,1.9],[36.3,3.8],[40.5,6.7],[44.1,10.4],[46.7,14.8],[48.4,19.6],[49.0,24.7],[48.5,29.8],[46.9,34.7],[41.2,43.3],[36.6,49.6],[32.0,55.9],[27.5,62.2],[22.9,68.5],[18.3,74.8],[13.7,81.1],[9.2,87.4],[4.6,93.7],[0.0,100.0],[5.0,100.0],[10.0,100.0],[15.0,100.0],[20.0,100.0],[25.0,100.0],[30.0,100.0],[35.0,100.0],[40.0,100.0],[45.0,100.0],[50.0,100.0]]]],"3":[48,[[[1.3,16.5],[3.4,12.3],[6.3,8.6],[9.9,5.6],[14.0,3.5],[18.5,2.3],[23.2,2.0],[27.8,2.8],[32.2,4.5],[36.1,7.1],[39.3,10.4],[41.8,14.4],[43.4,18.8],[44.0,23.4],[43.6,28.1],[42.3,32.6],[40.0,36.7],[36.9,40.2],[33.2,43.0],[28.9,44.9],[24.3,45.9],[22.0,48.0],[27.5,48.6],[32.7,50.3],[37.5,53.1],[41.6,56.9],[44.7,61.4],[46.9,66.5],[47.9,71.9],[47.8,77.4],[46.5,82.8],[44.1,87.8],[40.7,92.1],[36.4,95.6],[31.5,98.2],[26.2,99.7],[20.7,100.0],[15.2,99.1],[10.1,97.1],[5.5,94.1],[1.6,90.1],[-1.3,85.4],[-2.4,82.9]]]],"4":[52,[[[8,0],[7.6,6.2],[7.2,12.4],[6.8,18.6],[6.4,24.8],[6.0,31.0],[5.6,37.2],[5.2,43.4],[4.8,49.6],[4.4,55.8],[4.0,62.0],[8.8,62.0],[13.6,62.0],[18.4,62.0],[23.2,62.0],[28.0,62.0],[32.8,62.0],[37.6,62.0],[42.4,62.0],[47.2,62.0],[52.0,62.0]],[[38,0],[38.0,10.0],[38.0,20.0],[38.0,30.0],[38.0,40.0],[38.0,50.0],[38.0,60.0],[38.0,70.0],[38.0,80.0],[38.0,90.0],[38.0,100.0]]]],"5":[50,[[[6,0],[5.8,4.8],[5.6,9.6],[5.4,14.4],[5.2,19.2],[5.0,24.0],[4.8,28.8],[4.6,33.6],[4.4,38.4],[4.2,43.2],[4.0,48.0],[9.1,50.7],[13.9,48.0],[19.2,46.4],[24.7,46.0],[30.2,46.7],[35.3,48.6],[40.0,51.5],[44.0,55.4],[47.0,60.0],[49.1,65.1],[50.0,70.5],[49.7,76.0],[48.3,81.4],[45.7,86.3],[42.2,90.5],[37.9,94.0],[33.0,96.4],[27.6,97.7],[22.1,97.9],[16.7,97.0],[11.6,94.9],[7.1,91.7],[3.3,87.7],[0.4,83.0]],[[6,0],[10.0,0.0],[14.0,0.0],[18.0,0.0],[22.0,0.0],[26.0,0.0],[30.0,0.0],[34.0,0.0],[38.0,0.0],[42.0,0.0],[46.0,0.0]]]],"6":[50,[[[42,4],[35.3,5.4],[29.2,7.6],[23.6,10.6],[18.7,14.4],[14.3,19.1],[10.5,24.5],[7.3,30.7],[4.7,37.8],[2.6,45.6],[1.2,54.3],[0.3,63.7],[0.0,74.0],[0.5,79.2],[2.2,84.2],[4.8,88.7],[8.3,92.6],[12.5,95.7],[17.3,97.8],[22.4,98.9],[27.6,98.9],[32.7,97.8],[37.5,95.7],[41.7,92.6],[45.2,88.7],[47.8,84.2],[49.5,79.2],[50.0,74.0],[49.5,68.8],[47.8,63.8],[45.2,59.3],[41.7,55.4],[37.5,52.3],[32.7,50.2],[27.6,49.1],[22.4,49.1],[17.3,50.2],[12.5,52.3],[8.3,55.4],[4.8,59.3],[2.2,63.8],[0.5,68.8],[0.0,74.0]]]],"7":[50,[[[0,0],[5.0,0.0],[10.0,0.0],[15.0,0.0],[20.0,0.0],[25.0,0.0],[30.0,0.0],[35.0,0.0],[40.0,0.0],[45.0,0.0],[50.0,0.0],[46.6,10.0],[43.2,20.0],[39.8,30.0],[36.4,40.0],[33.0,50.0],[29.6,60.0],[26.2,70.0],[22.8,80.0],[19.4,90.0],[16.0,100.0]]]],"8":[48,[[[43.1,13.0],[40.3,9.3],[36.9,6.2],[32.9,3.9],[28.6,2.5],[24.0,2.0],[19.4,2.5],[15.1,3.9],[11.1,6.2],[7.7,9.3],[4.9,13.0],[3.1,17.2],[2.1,21.7],[2.1,26.3],[3.1,30.8],[4.9,35.0],[7.7,38.7],[11.1,41.8],[15.1,44.1],[19.4,45.5],[24.0,46.0],[26.7,48.1],[32.0,49.3],[37.0,51.5],[41.4,54.7],[45.0,58.7],[47.8,63.4],[49.4,68.6],[50.0,74.0],[49.4,79.4],[47.8,84.6],[45.0,89.3],[41.4,93.3],[37.0,96.5],[32.0,98.7],[26.7,99.9],[21.3,99.9],[16.0,98.7],[11.0,96.5],[6.6,93.3],[3.0,89.3],[0.2,84.6],[-1.4,79.4],[-2.0,74.0],[-1.4,68.6],[0.2,63.4],[3.0,58.7],[6.6,54.7],[11.0,51.5],[16.0,49.3],[21.3,48.1],[25.9,44.5],[27.8,41.0],[29.7,37.5],[31.6,34.0],[33.5,30.5],[35.4,27.0],[37.3,23.5],[39.2,20.0],[41.1,16.5],[43.0,13.0]]]],"9":[50,[[[49.9,22.8],[48.9,17.7],[46.9,12.9],[43.9,8.6],[40.0,5.0],[35.6,2.3],[30.6,0.6],[25.4,0.0],[20.2,0.5],[15.2,2.0],[10.7,4.5],[6.7,8.0],[3.6,12.1],[1.4,16.9],[0.2,22.0],[0.1,27.2],[1.1,32.3],[3.1,37.1],[6.1,41.4],[10.0,45.0],[14.4,47.7],[19.4,49.4],[24.6,50.0],[29.8,49.5],[34.8,48.0],[39.3,45.5],[43.3,42.0],[46.4,37.9],[48.6,33.1],[49.8,28.0],[49.9,22.8],[49.9,30.5],[49.9,38.3],[49.9,46.0],[49.9,53.7],[50.0,61.4],[50.0,69.1],[50.0,76.8],[50.0,84.6],[50.0,92.3],[50.0,100.0]]]]},"cursive":{"a":[94,[[[0.0,100],[3.4,97.1],[6.6,94.5],[10.1,91.4],[13.5,87.9],[16.6,84.0],[19.7,79.2],[21.2,76.5],[22.7,73.9],[24.3,71.2],[25.8,68.6],[28.9,64.0],[31.9,60.3],[34.8,57.1],[37.8,54.4],[40.7,52.3],[43.6,50.6],[46.5,49.6],[49.6,49.4],[52.8,49.8],[56.9,50.7],[54.0,48.7],[50.2,47.3],[46.4,47.1],[42.4,47.7],[38.3,49.3],[35.8,50.9],[33.4,53.3],[31.1,56.3],[28.8,59.9],[26.8,63.9],[25.2,68.0],[24.1,72.1],[23.3,76.8],[22.9,81.8],[22.9,86.5],[23.3,90.4],[24.3,93.3],[27.0,96.5],[30.6,98.2],[34.4,98.0],[38.5,95.8],[41.5,93.4],[44.5,90.2],[47.3,86.2],[49.7,81.4],[50.9,78.2],[52.1,74.7],[53.3,71.0],[54.4,67.1],[55.5,63.4],[56.4,59.8],[57.3,56.6],[58.6,52],[57.3,56.6],[56.4,59.8],[55.4,63.4],[54.4,67.1],[53.4,71.0],[52.5,74.7],[51.6,78.2],[51.0,81.4],[50.3,86.2],[50.1,90.1],[50.3,93.2],[51.3,96.6],[54.0,98.6],[57.1,98.1],[60.7,96.4],[64.3,94.2],[67.1,91.9],[70.0,89.3],[72.7,86.7],[75.5,84]]]],"c":[84,[[[0.0,100],[2.3,98.0],[5.6,95.2],[9.5,91.9],[13.6,88.1],[17.5,84.0],[21.5,79.1],[23.5,76.3],[25.6,73.4],[27.8,70.4],[29.8,67.5],[31.9,64.7],[33.8,62.1],[37.2,58.0],[40.2,55.2],[42.8,53.3],[46.0,51.7],[49.6,51.0],[52.5,53.2],[49.3,51.3],[46.1,50.0],[42.5,50.6],[39.5,51.7],[36.5,53.3],[33.7,55.4],[31.2,58.0],[29.2,61.3],[27.2,65.2],[25.6,69.6],[24.4,73.9],[23.8,78.0],[23.9,82.0],[24.6,86.1],[25.7,90.0],[27.1,93.5],[28.9,96.0],[32.0,98.3],[35.9,99.1],[39.0,98.9],[42.4,98.0],[46.8,96.0],[52.1,92.9],[54.8,91.1],[57.5,89.4],[60.0,87.7],[64.1,84.9],[65.5,84]]]],"d":[96,[[[0.0,100],[3.4,97.1],[6.6,94.5],[10.1,91.4],[13.5,87.9],[16.6,84.0],[19.7,79.2],[21.2,76.5],[22.7,73.9],[24.3,71.2],[25.8,68.6],[28.9,64.0],[31.9,60.3],[34.8,57.1],[37.8,54.4],[40.7,52.3],[43.6,50.6],[46.5,49.6],[49.6,49.4],[52.8,49.8],[56.9,50.7],[54.0,48.7],[50.2,47.3],[46.4,47.1],[42.4,47.7],[38.3,49.3],[35.8,50.9],[33.4,53.3],[31.1,56.3],[28.8,59.9],[26.8,63.9],[25.2,68.0],[24.1,72.1],[23.3,76.8],[22.9,81.8],[22.9,86.5],[23.3,90.4],[24.3,93.3],[27.0,96.5],[30.6,98.2],[34.4,98.0],[38.1,97.3],[42.1,95.3],[45.1,91.3],[46.8,88.2],[48.5,84.0],[50.5,78.3],[52.9,70.9],[55.4,62.3],[58.0,52.9],[60.7,43.1],[63.3,33.4],[65.7,24.2],[67.9,15.9],[69.7,9.1],[71.1,4],[70.2,7.4],[69.0,12.0],[67.6,17.4],[66.0,23.4],[64.3,29.9],[62.6,36.5],[60.9,43.1],[59.3,49.3],[57.9,55.0],[56.8,60.0],[55.8,64.4],[54.9,68.7],[54.0,72.8],[53.3,76.6],[52.6,80.2],[52.0,83.6],[51.6,86.7],[51.2,91.9],[51.6,95.7],[53.5,98.6],[56.7,99.1],[60.4,98.0],[63.6,96.1],[67.5,93.0],[71.5,89.5],[75.1,86.2],[77.5,84]]]],"e":[74,[[[0.9,96],[3.8,95.3],[8.0,94.5],[12.8,93.4],[17.7,91.9],[22.2,90.0],[26.5,87.4],[30.8,84.2],[35.0,80.7],[38.8,77.2],[41.7,74.0],[43.8,71.0],[45.3,68.1],[46.5,63.8],[46.8,60.0],[46.0,56.2],[44.2,52.7],[41.9,50.3],[38.0,50.2],[34.4,52.0],[31.9,53.8],[29.7,56.0],[27.4,58.8],[25.0,62.2],[22.8,66.1],[21.0,70.1],[19.7,74.0],[19.1,78.1],[19.0,82.6],[19.3,87.0],[20.1,90.9],[21.3,94.0],[24.1,97.2],[27.9,99.2],[30.9,99.5],[34.2,99.0],[38.3,97.0],[43.2,93.7],[45.7,91.8],[48.1,89.9],[52.5,86.4],[55.5,84]]]],"l":[70,[[[0.9,96],[4.0,94.7],[8.4,93.1],[13.5,91.0],[18.7,88.0],[21.2,86.1],[23.5,84.0],[25.8,81.5],[28.1,78.5],[30.4,75.3],[32.7,71.8],[35.0,68.1],[37.2,64.4],[39.4,60.6],[41.4,56.9],[43.3,53.3],[45.0,50.0],[46.6,46.8],[48.0,43.5],[49.4,40.3],[50.7,37.0],[51.8,33.9],[52.8,30.8],[53.7,27.8],[55.1,22.4],[55.9,17.7],[56.1,13.5],[55.7,9.8],[54.9,6.7],[53.1,4.0],[49.2,3.7],[45.4,5.7],[42.9,8.3],[40.7,12.0],[38.5,16.9],[37.4,19.8],[36.3,22.9],[35.3,26.1],[34.2,29.5],[33.2,33.0],[32.2,36.5],[31.2,40.0],[30.2,43.7],[29.2,47.7],[28.1,52.0],[27.0,56.3],[26.0,60.8],[25.1,65.1],[24.2,69.3],[23.4,73.2],[22.8,76.8],[22.4,80.0],[22.0,85.3],[22.0,89.6],[22.4,93.2],[23.8,97.0],[26.2,99.4],[29.6,100.0],[33.7,99.2],[36.4,98.0],[39.5,95.9],[43.0,92.7],[46.4,89.3],[49.4,86.1],[51.5,84]]]],"o":[88,[[[0.0,100],[2.3,98.0],[5.6,95.2],[9.5,91.9],[13.6,88.1],[17.5,84.0],[21.5,79.1],[23.6,76.3],[25.7,73.4],[27.9,70.4],[30.0,67.4],[32.0,64.6],[33.9,62.1],[37.2,58.0],[39.9,55.4],[43.1,53.4],[46.1,52.3],[42.5,51.1],[38.3,50.7],[34.6,52.0],[32.5,54.4],[30.4,57.8],[28.5,61.8],[26.9,66.0],[25.6,70.0],[24.6,74.1],[23.9,78.4],[23.6,82.8],[23.6,86.7],[24.2,90.0],[26.3,93.8],[29.5,96.5],[33.2,97.9],[37.1,97.6],[40.0,96.5],[43.1,94.8],[45.9,92.6],[48.2,90.0],[50.1,86.7],[51.6,82.6],[52.9,78.2],[53.9,73.9],[54.6,70.0],[55.0,66.5],[55.1,63.1],[55.0,59.9],[54.3,56.0],[51.9,52.9],[48.4,51.9],[45.6,53.9],[46.2,56.9],[49.1,58.8],[53.1,59.7],[56.2,60.0],[59.3,60.1],[62.3,59.8],[65.7,58.9],[69.2,57.6],[72.4,56.4],[75.9,55]]]],"t":[70,[[[0.0,100],[2.9,98.4],[6.9,96.6],[11.7,93.9],[14.2,92.1],[16.7,89.9],[19.2,87.2],[21.5,84.0],[23.9,79.9],[26.5,74.8],[29.3,68.9],[32.0,62.5],[34.8,56.0],[37.5,49.5],[39.9,43.4],[42.1,38.0],[44.0,33.4],[45.4,30],[43.5,35.7],[42.2,39.6],[40.7,43.9],[39.2,48.5],[37.6,53.2],[36.1,57.9],[34.8,62.4],[33.6,66.5],[32.6,70.0],[31.8,73.1],[31.1,76.1],[30.0,81.7],[29.3,86.5],[29.0,90.7],[29.3,94.0],[31.0,97.5],[33.8,99.4],[37.1,99.4],[40.8,97.0],[43.9,93.7],[46.9,89.9],[49.6,86.4],[51.5,84]],[[24.6,52],[30.2,52.0],[35.8,52.0],[41.4,52.0],[47.0,52.0],[52.6,52.0]]]],"i":[62,[[[0.0,100],[2.8,97.7],[6.8,94.7],[11.4,90.9],[13.7,88.8],[16.0,86.7],[18.1,84.4],[20.0,82.0],[21.7,79.4],[23.5,76.3],[25.2,72.9],[26.9,69.4],[28.5,65.9],[30.0,62.4],[31.4,59.2],[32.7,56.3],[34.6,52],[33.2,56.3],[32.3,59.2],[31.3,62.5],[30.2,66.0],[29.2,69.6],[28.1,73.1],[27.2,76.4],[26.5,79.4],[25.6,84.3],[25.1,88.5],[25.0,92.1],[25.5,96.3],[28.0,98.5],[31.6,97.5],[35.3,95.4],[38.1,93.3],[40.3,90.7],[41.9,87.9],[43.1,86]],[[43.6,32.0],[41.2,34.5],[38.4,33.1],[39.6,30.1],[42.8,29.7],[43.6,32.0]]]],"b":[80,[[[0.0,100],[2.7,97.9],[6.5,95.2],[10.9,91.8],[13.2,89.7],[15.6,87.4],[17.8,84.9],[20.0,82.0],[22.1,78.7],[24.3,74.9],[26.6,70.7],[28.9,66.3],[31.2,61.6],[33.4,56.9],[35.6,52.3],[37.6,47.9],[39.5,43.7],[41.2,40.0],[42.7,36.5],[44.2,33.2],[45.5,29.9],[46.8,26.8],[47.9,23.9],[49.8,18.5],[51.0,13.9],[51.5,10.3],[50.6,6.5],[47.7,4.1],[44.6,4.3],[40.9,6.5],[38.9,9.4],[36.9,14.0],[35.9,17.2],[34.8,21.0],[33.6,25.3],[32.5,30.1],[31.3,35.1],[30.1,40.3],[29.0,45.5],[27.8,50.6],[26.8,55.5],[25.8,60.0],[24.9,64.4],[23.9,69.0],[23.0,73.7],[22.1,78.4],[21.2,82.9],[20.4,87.2],[19.7,91.1],[19.0,94.7],[18.4,97.6],[20.9,99.6],[25.0,99.1],[27.9,98.3],[30.7,97.0],[33.3,95.1],[36.2,92.8],[38.9,90.0],[41.5,87.1],[43.5,84.0],[45.2,80.6],[46.5,76.8],[47.6,72.9],[48.2,69.2],[48.5,66.0],[47.8,61.9],[46.2,58.5],[43.7,56.0],[40.2,57.3],[37.6,59.8],[36.7,63.1],[39.0,65.4],[42.2,66.1],[46.9,65.0],[51.4,63.3],[56.2,61.2],[60.4,59.3],[63.2,58]]]],"f":[76,[[[0.0,100],[2.7,97.9],[6.5,95.2],[10.9,91.8],[13.2,89.7],[15.6,87.4],[17.8,84.9],[20.0,82.0],[22.1,78.7],[24.3,74.9],[26.6,70.7],[28.9,66.3],[31.2,61.6],[33.4,56.9],[35.6,52.3],[37.6,47.9],[39.5,43.7],[41.2,40.0],[42.7,36.5],[44.2,33.2],[45.5,29.9],[46.8,26.8],[47.9,23.9],[49.8,18.5],[51.0,13.9],[51.5,10.3],[50.6,6.5],[47.7,4.1],[44.5,4.3],[41.8,5.6],[38.9,9.4],[36.9,14.0],[35.9,17.2],[34.9,21.0],[33.9,25.3],[32.9,30.1],[31.8,35.1],[30.8,40.3],[29.8,45.5],[28.8,50.6],[27.8,55.5],[26.8,60.0],[25.9,64.3],[24.9,68.6],[24.0,72.8],[23.1,77.0],[22.2,81.1],[21.3,85.2],[20.4,89.1],[19.6,92.9],[18.8,96.5],[18.0,100.0],[17.2,103.4],[16.5,106.6],[15.7,109.8],[15.0,112.8],[14.3,115.8],[13.1,121.2],[12.1,125.9],[11.6,129.9],[11.5,133.3],[11.9,137.3],[13.2,140.0],[16.8,139.0],[19.3,136.4],[21.0,132.5],[21.8,128.8],[22.4,124.5],[22.7,120.0],[22.9,115.8],[22.8,112.3],[21.8,109.2],[20.6,106.2],[19.5,102.3],[20.8,99.0],[24.7,96.4],[28.1,94.9],[31.9,93.5],[35.8,92.0],[40.1,90.3],[45.1,88.4],[50.1,86.6],[54.5,85.1],[57.5,84]]]],"g":[92,[[[0.0,100],[3.4,97.1],[6.6,94.5],[10.1,91.4],[13.5,87.9],[16.6,84.0],[19.7,79.2],[21.2,76.5],[22.7,73.9],[24.3,71.2],[25.8,68.6],[28.9,64.0],[31.9,60.3],[34.8,57.1],[37.8,54.4],[40.7,52.3],[43.6,50.6],[46.5,49.6],[49.6,49.4],[52.8,49.8],[56.9,50.7],[54.0,48.7],[50.2,47.3],[46.4,47.1],[42.4,47.7],[38.3,49.3],[35.8,50.9],[33.4,53.3],[31.1,56.3],[28.8,59.9],[26.8,63.9],[25.2,68.0],[24.1,72.1],[23.3,76.8],[22.9,81.8],[22.9,86.5],[23.3,90.4],[24.3,93.3],[27.0,96.5],[30.6,98.2],[34.4,98.0],[38.5,95.8],[41.5,93.4],[44.5,90.2],[47.3,86.2],[49.7,81.4],[50.9,78.2],[52.1,74.7],[53.3,71.0],[54.4,67.1],[55.5,63.4],[56.4,59.8],[57.3,56.6],[58.6,52],[57.9,54.9],[57.1,58.8],[56.1,63.5],[55.0,68.7],[53.8,74.2],[52.6,79.9],[51.3,85.6],[50.1,90.9],[49.0,95.8],[48.0,100.0],[47.1,103.7],[46.3,107.1],[45.5,110.4],[44.7,113.4],[43.2,118.9],[41.6,123.7],[39.8,128.0],[37.8,131.7],[35.6,134.8],[33.3,137.3],[30.1,139.6],[26.4,139.9],[23.9,138.1],[22.6,135.2],[23.0,131.1],[24.2,127.6],[25.9,123.6],[28.0,119.7],[30.5,116.0],[33.3,112.6],[36.6,109.3],[40.2,106.0],[44.0,102.9],[48.0,100.0],[52.6,97.2],[57.8,94.3],[63.0,91.7],[67.5,89.6],[70.6,88]]]],"h":[86,[[[0.0,100],[2.7,97.9],[6.5,95.2],[10.9,91.8],[13.2,89.7],[15.6,87.4],[17.8,84.9],[20.0,82.0],[22.1,78.7],[24.3,74.9],[26.6,70.7],[28.9,66.3],[31.2,61.6],[33.4,56.9],[35.6,52.3],[37.6,47.9],[39.5,43.7],[41.2,40.0],[42.7,36.5],[44.2,33.2],[45.5,29.9],[46.8,26.8],[47.9,23.9],[49.8,18.5],[51.0,13.9],[51.5,10.3],[50.6,6.5],[47.7,4.1],[44.6,4.3],[40.9,6.5],[38.9,9.4],[36.9,14.0],[35.9,17.2],[34.8,21.0],[33.6,25.3],[32.5,30.1],[31.3,35.1],[30.1,40.3],[29.0,45.5],[27.8,50.6],[26.8,55.5],[25.8,60.0],[24.9,64.4],[23.9,69.0],[23.0,73.7],[22.1,78.4],[21.2,82.9],[20.4,87.2],[19.7,91.1],[19.0,94.7],[18.4,97.6],[19.9,92.8],[21.2,87.9],[22.9,82.8],[24.8,78.0],[27.4,73.3],[30.4,68.2],[33.7,63.4],[36.9,59.1],[39.7,56.0],[42.2,54.1],[45.8,52.8],[49.5,53.5],[51.3,56.6],[51.6,60.8],[51.4,64.2],[51.0,68.0],[50.1,72.8],[48.6,78.6],[47.8,81.6],[47.0,84.6],[45.7,90.0],[45.3,94.0],[46.3,97.3],[49.4,98.5],[52.4,98.0],[56.6,95.7],[60.0,93.2],[63.2,90.7],[65.8,88.7],[66.6,88]]]],"j":[74,[[[0.0,100],[2.4,98.1],[5.8,95.5],[9.7,92.3],[13.8,88.5],[17.5,84.0],[19.3,81.3],[21.2,78.1],[23.2,74.6],[25.2,70.8],[27.1,67.0],[29.0,63.3],[30.7,59.8],[32.3,56.6],[34.6,52],[33.9,54.9],[33.1,58.8],[32.0,63.5],[30.9,68.7],[29.7,74.2],[28.4,79.9],[27.2,85.6],[26.0,90.9],[24.9,95.8],[24.0,100.0],[23.2,103.7],[22.5,107.1],[21.9,110.4],[21.3,113.4],[20.3,118.9],[19.2,123.7],[17.8,128.0],[16.2,131.7],[14.5,134.8],[12.6,137.3],[10.0,139.6],[6.6,139.9],[4.0,138.1],[2.6,135.2],[3.0,131.1],[4.2,127.6],[5.9,123.6],[8.0,119.7],[10.5,116.0],[13.3,112.6],[16.5,109.3],[20.0,106.0],[23.9,102.9],[28.0,100.0],[32.9,97.2],[35.6,95.7],[38.5,94.3],[41.4,93.0],[44.2,91.7],[49.2,89.6],[52.6,88]],[[43.6,32.0],[41.2,34.5],[38.4,33.1],[39.6,30.1],[42.8,29.7],[43.6,32.0]]]],"k":[86,[[[0.0,100],[2.7,97.9],[6.5,95.2],[10.9,91.8],[13.2,89.7],[15.6,87.4],[17.8,84.9],[20.0,82.0],[22.1,78.7],[24.3,74.9],[26.6,70.7],[28.9,66.3],[31.2,61.6],[33.4,56.9],[35.6,52.3],[37.6,47.9],[39.5,43.7],[41.2,40.0],[42.7,36.5],[44.2,33.2],[45.5,29.9],[46.8,26.8],[47.9,23.9],[49.8,18.5],[51.0,13.9],[51.5,10.3],[50.6,6.5],[47.7,4.1],[44.6,4.3],[40.9,6.5],[38.9,9.4],[36.9,14.0],[35.9,17.2],[34.8,21.0],[33.6,25.3],[32.5,30.1],[31.3,35.1],[30.1,40.3],[29.0,45.5],[27.8,50.6],[26.8,55.5],[25.8,60.0],[24.9,64.4],[23.9,69.0],[23.0,73.7],[22.1,78.4],[21.2,82.9],[20.4,87.2],[19.7,91.1],[19.0,94.7],[18.4,97.6],[20.0,93.9],[21.9,88.1],[22.9,85.1],[24.0,82.0],[25.2,79.1],[27.7,74.0],[30.6,69.6],[34.0,65.3],[37.5,61.4],[40.8,58.2],[43.7,56.0],[47.5,54.8],[50.7,55.5],[53.2,58.0],[53.2,61.1],[51.9,65.2],[50.4,67.8],[47.4,70.9],[44.3,72.4],[40.6,73.8],[37.1,74.8],[33.3,76],[35.9,77.6],[39.6,80.0],[42.8,82.9],[44.2,86.6],[44.1,89.8],[43.9,93.1],[44.0,97.1],[46.7,99.3],[49.8,99.4],[53.3,98.5],[56.9,96.5],[59.7,94.2],[62.5,91.8],[64.9,89.5],[66.6,88]]]],"m":[116,[[[0.0,100],[1.7,95.7],[2.9,92.8],[4.2,89.6],[5.6,86.1],[7.0,82.6],[8.5,79.1],[9.9,75.7],[11.3,72.6],[13.8,67.6],[16.4,63.2],[18.9,59.1],[21.3,55.7],[23.5,53.0],[26.5,50.7],[29.9,50.3],[32.6,52.0],[34.8,54.8],[35.9,58.3],[36.1,61.8],[35.5,66.8],[34.9,70.2],[34.1,74.2],[33.2,78.4],[32.2,82.8],[31.1,87.0],[30.1,91.1],[29.3,94.7],[28.5,97.8],[29.6,93.9],[31.1,88.2],[31.9,85.2],[32.8,82.2],[33.8,79.2],[35.7,74.0],[38.0,69.3],[40.5,64.7],[43.2,60.4],[45.8,56.8],[48.1,54.0],[51.1,51.7],[54.5,51.2],[57.8,52.8],[59.9,55.4],[60.5,59.8],[60.0,64.8],[59.3,68.4],[58.5,72.5],[57.5,77.0],[56.4,81.6],[55.3,86.2],[54.3,90.5],[53.3,94.4],[52.6,97.6],[53.6,93.9],[55.1,88.2],[55.9,85.2],[56.8,82.2],[57.8,79.2],[59.7,74.0],[62.0,69.3],[64.5,64.7],[67.2,60.4],[69.8,56.8],[72.1,54.0],[75.1,51.7],[78.5,51.2],[81.8,52.9],[83.8,55.8],[84.4,60.1],[84.0,64.4],[83.4,67.4],[82.6,70.9],[81.6,74.6],[80.6,78.4],[79.6,82.2],[78.7,85.8],[78.0,89.0],[77.3,94.0],[78.3,97.7],[81.5,98.7],[84.4,98.0],[88.1,95.7],[91.0,93.2],[93.7,90.7],[96.6,88]]]],"n":[92,[[[0.0,100],[1.7,95.7],[2.9,92.8],[4.2,89.6],[5.6,86.1],[7.0,82.6],[8.5,79.1],[9.9,75.7],[11.3,72.6],[13.8,67.6],[16.4,63.2],[18.9,59.1],[21.3,55.7],[23.5,53.0],[26.5,50.7],[29.9,50.3],[32.6,52.0],[34.8,54.8],[35.9,58.3],[36.1,61.8],[35.5,66.8],[34.9,70.2],[34.1,74.2],[33.2,78.4],[32.2,82.8],[31.1,87.0],[30.1,91.1],[29.3,94.7],[28.5,97.8],[29.6,93.9],[31.1,88.2],[31.9,85.2],[32.8,82.2],[33.8,79.2],[35.7,74.0],[38.0,69.3],[40.5,64.7],[43.2,60.4],[45.8,56.8],[48.1,54.0],[51.1,51.7],[54.5,51.2],[57.8,52.9],[59.8,55.8],[60.4,60.1],[60.0,64.4],[59.4,67.4],[58.6,70.9],[57.6,74.6],[56.6,78.4],[55.6,82.2],[54.7,85.8],[54.0,89.0],[53.3,94.0],[54.3,97.7],[57.5,98.7],[60.4,98.0],[64.1,95.7],[67.0,93.2],[69.7,90.7],[72.6,88]]]],"p":[88,[[[0.0,100],[2.5,97.4],[6.1,93.8],[10.3,89.5],[12.5,87.2],[14.6,84.8],[16.6,82.4],[18.4,80.0],[20.2,77.4],[22.0,74.5],[23.9,71.3],[25.8,68.0],[27.6,64.8],[29.4,61.6],[31.0,58.6],[32.4,55.9],[34.6,52],[33.0,58.0],[31.9,62.0],[30.7,66.4],[29.4,71.2],[28.1,76.3],[26.8,81.4],[25.4,86.5],[24.1,91.4],[22.9,96.0],[21.7,100.6],[20.4,105.5],[19.0,110.6],[17.6,115.7],[16.3,120.8],[15.0,125.6],[13.8,130.0],[12.8,134.0],[11.9,137.4],[12.7,133.0],[13.3,129.9],[14.0,126.5],[14.8,123.0],[15.6,119.5],[16.3,116.1],[17.1,112.9],[18.5,107.4],[19.7,102.4],[20.9,97.8],[22.3,93.2],[24.0,88.5],[26.3,83.4],[27.7,80.6],[29.3,77.7],[30.9,74.7],[32.6,71.8],[34.3,68.9],[36.0,66.2],[39.3,61.7],[42.2,58.6],[45.2,56.6],[48.0,55.5],[51.8,55.3],[55.1,57.5],[56.6,61.4],[57.0,64.6],[56.9,68.2],[56.1,71.9],[54.5,76.5],[52.3,81.5],[49.8,86.3],[47.1,90.4],[44.4,93.3],[41.2,95.4],[37.8,96.8],[34.5,97.6],[30.4,98.0],[27.6,96.9],[25.5,94.5],[23.8,92],[27.7,93.2],[31.4,94.2],[35.4,95.3],[39.2,95.9],[42.5,95.9],[45.5,95.5],[48.5,94.8],[51.4,93.7],[54.3,92.6],[57.2,91.3],[60.4,89.6],[63.6,87.8],[66.4,85.9],[69.5,84]]]],"q":[94,[[[0.0,100],[3.4,97.1],[6.6,94.5],[10.1,91.4],[13.5,87.9],[16.6,84.0],[19.7,79.2],[21.2,76.5],[22.7,73.9],[24.3,71.2],[25.8,68.6],[28.9,64.0],[31.9,60.3],[34.8,57.1],[37.8,54.4],[40.7,52.3],[43.6,50.6],[46.5,49.6],[49.6,49.4],[52.8,49.8],[56.9,50.7],[54.0,48.7],[50.2,47.3],[46.4,47.1],[42.4,47.7],[38.3,49.3],[35.8,50.9],[33.4,53.3],[31.1,56.3],[28.8,59.9],[26.8,63.9],[25.2,68.0],[24.1,72.1],[23.3,76.8],[22.9,81.8],[22.9,86.5],[23.3,90.4],[24.3,93.3],[27.0,96.5],[30.6,98.2],[34.4,98.0],[38.5,95.8],[41.5,93.4],[44.5,90.2],[47.3,86.2],[49.7,81.4],[50.9,78.2],[52.1,74.7],[53.3,71.0],[54.4,67.1],[55.5,63.4],[56.4,59.8],[57.3,56.6],[58.6,52],[57.1,58.7],[56.1,63.2],[55.0,68.2],[53.8,73.6],[52.6,79.2],[51.3,84.8],[50.1,90.3],[49.0,95.4],[48.0,100.0],[47.0,104.4],[46.1,108.8],[45.1,113.3],[44.1,117.7],[43.2,122.0],[42.3,126.0],[41.5,129.7],[40.7,133.0],[39.6,138],[42.9,136.7],[46.2,135.0],[49.0,132.0],[50.3,128.7],[51.5,124.5],[52.4,120.0],[53.1,115.6],[53.4,112.0],[52.3,108.2],[50.2,105.4],[49.6,102.0],[52.5,99.5],[55.5,97.9],[58.8,96.3],[61.9,94.8],[64.6,93.2],[67.4,91.3],[70.1,89.5],[73.5,87.1],[75.1,86]]]],"r":[84,[[[0.0,100],[2.5,97.4],[6.0,93.9],[10.1,89.7],[12.3,87.4],[14.4,85.0],[16.5,82.5],[18.4,80.0],[20.3,77.3],[22.4,74.2],[24.6,70.8],[26.7,67.3],[28.9,63.8],[30.9,60.3],[32.8,57.1],[34.5,54.2],[37.0,50],[39.2,52.3],[41.5,54.5],[44.3,56.2],[47.7,56.3],[48.2,60.0],[46.8,63.6],[45.3,67.7],[44.1,72.0],[43.4,76.1],[42.8,80.9],[42.3,86.0],[42.2,90.7],[42.5,94.6],[44.1,97.9],[47.9,99.0],[51.3,98.4],[54.9,96.6],[57.7,94.4],[60.5,91.9],[62.9,89.6],[64.6,88]]]],"s":[78,[[[0.0,100],[2.5,97.4],[6.0,93.8],[10.0,89.5],[12.2,87.2],[14.3,84.8],[16.4,82.4],[18.4,80.0],[20.4,77.4],[22.6,74.5],[25.0,71.3],[27.3,68.0],[29.6,64.8],[31.9,61.6],[33.9,58.6],[35.8,55.9],[38.6,52],[40.7,56.1],[42.7,60.0],[44.6,64.2],[46.1,68.2],[46.9,71.7],[47.1,75.1],[46.9,78.4],[46.4,81.6],[45.6,84.6],[44.5,87.4],[43.1,90.3],[41.4,93.0],[39.5,95.4],[36.4,98.0],[32.8,99.1],[28.8,99.2],[25.3,98.4],[22.5,95.9],[21.2,93.0],[20.2,90],[23.5,92.4],[27.1,94.6],[30.9,96.0],[35.0,96.2],[39.4,95.6],[42.4,94.9],[45.3,94.0],[48.3,92.7],[51.5,90.8],[54.6,88.9],[57.2,87.2],[59.1,86]]]],"u":[86,[[[0.0,100],[2.0,97.4],[4.8,93.8],[8.1,89.5],[11.4,84.8],[14.4,80.0],[17.2,74.5],[18.6,71.3],[20.0,68.0],[21.4,64.8],[22.7,61.6],[23.9,58.6],[25.8,53.7],[25.1,56.6],[24.1,59.8],[23.0,63.4],[21.9,67.1],[20.7,71.0],[19.6,74.7],[18.7,78.2],[18.0,81.4],[17.3,86.2],[17.3,90.0],[17.8,93.1],[19.2,96.5],[22.0,98.8],[25.1,98.9],[28.6,97.6],[32.0,95.0],[34.4,92.6],[36.8,89.6],[39.2,86.1],[41.4,82.1],[43.4,77.6],[44.4,74.7],[45.4,71.6],[46.3,68.3],[47.2,65.0],[48.0,61.8],[48.8,58.7],[50.1,53.7],[48.7,59.8],[47.9,63.4],[47.0,67.1],[46.1,71.0],[45.3,74.7],[44.5,78.2],[43.9,81.4],[43.2,86.2],[42.9,90.0],[42.9,93.1],[43.5,96.5],[45.9,98.8],[49.0,98.5],[52.5,97.2],[56.1,95.3],[58.8,93.3],[61.6,90.9],[64.3,88.5],[67.1,86]]]],"v":[86,[[[0.0,100],[1.9,96.1],[4.6,90.4],[6.2,87.2],[7.8,84.0],[9.4,80.7],[11.1,77.5],[12.7,74.6],[15.6,69.6],[18.8,64.7],[21.9,60.0],[24.9,56.0],[27.5,53.0],[30.3,51.0],[32.9,52.7],[33.7,56.0],[33.9,59.3],[33.8,63.6],[33.6,68.5],[33.2,73.4],[32.8,78.0],[32.4,82.4],[31.9,87.1],[31.3,91.5],[30.8,95.3],[34.5,95.2],[37.9,92.5],[40.2,90.0],[42.6,86.7],[45.3,82.8],[48.0,78.4],[50.5,74.1],[52.6,70.0],[54.3,66.0],[55.7,61.8],[56.9,57.8],[57.9,54.4],[59.3,58.1],[61.7,60.2],[65.6,59.8],[68.7,59.1],[72.5,58.2],[73.2,58]]]],"w":[98,[[[0.0,100],[1.7,97.4],[4.1,93.8],[6.9,89.5],[9.7,84.8],[12.4,80.0],[15.0,74.5],[16.4,71.3],[17.9,68.0],[19.3,64.8],[20.6,61.6],[21.8,58.6],[23.8,53.7],[22.7,59.8],[21.8,63.4],[20.9,67.1],[20.0,71.0],[19.1,74.7],[18.4,78.2],[17.9,81.4],[17.4,86.2],[17.5,90.1],[18.0,93.2],[19.3,96.6],[21.8,98.6],[25.4,97.5],[28.4,95.0],[31.3,91.4],[33.4,88.1],[35.4,84.3],[37.4,80.2],[39.3,76.0],[41.0,71.2],[42.7,65.7],[44.3,60.2],[45.6,55.4],[46.6,52],[45.4,56.6],[44.7,59.8],[43.8,63.4],[42.9,67.1],[42.0,71.0],[41.1,74.7],[40.4,78.2],[39.9,81.4],[39.4,86.2],[39.4,90.2],[39.8,93.4],[41.2,96.8],[44.2,98.3],[47.8,97.0],[50.3,95.3],[52.7,93.2],[54.7,90.7],[56.4,87.6],[58.0,84.0],[59.5,80.1],[61.0,76.0],[62.5,71.9],[64.1,67.0],[65.6,61.9],[67.0,57.1],[68.2,53.3],[68.9,57.1],[70.8,60.0],[74.7,60.1],[78.2,59.5],[81.6,58.8],[85.2,58]]]],"x":[80,[[[0.0,100],[1.9,96.1],[4.6,90.4],[6.2,87.2],[7.8,84.0],[9.4,80.7],[11.1,77.5],[12.7,74.6],[15.6,69.6],[18.7,64.7],[21.8,60.1],[24.7,56.1],[27.4,53.1],[30.6,50.7],[33.8,51.0],[36.1,54.0],[37.2,58.1],[37.5,61.8],[37.8,65.8],[38.0,70.0],[38.3,74.1],[38.4,78.9],[38.4,83.9],[38.6,88.6],[39.0,92.5],[40.2,96.2],[42.8,98.3],[46.4,98.0],[50.6,95.7],[54.0,93.2],[57.2,90.7],[59.8,88.7],[60.6,88]],[[52.6,52],[49.3,56.8],[46.0,61.6],[42.8,66.4],[39.5,71.2],[36.3,76.0],[33.0,80.8],[29.8,85.6],[26.5,90.4],[23.3,95.2],[20.0,100.0]]]],"y":[84,[[[0.0,100],[2.0,96.1],[4.7,90.4],[6.3,87.2],[7.9,84.0],[9.6,80.7],[11.2,77.5],[12.8,74.6],[15.5,69.5],[18.4,64.4],[21.2,59.5],[23.7,55.4],[25.8,52.7],[28.2,55.1],[28.2,58.4],[28.0,62.1],[27.7,66.1],[26.9,71.3],[25.8,77.2],[25.2,80.2],[24.4,85.7],[24.2,90.0],[24.7,93.1],[26.4,96.4],[29.6,98.1],[33.3,96.6],[36.6,93.3],[38.8,90.1],[41.1,86.0],[43.5,80.1],[44.8,76.3],[46.2,72.4],[47.5,68.2],[48.8,64.2],[49.9,60.4],[51.0,57.0],[52.6,52],[51.9,54.9],[51.1,58.8],[50.1,63.5],[49.0,68.7],[47.8,74.2],[46.6,79.9],[45.3,85.6],[44.1,90.9],[43.0,95.8],[42.0,100.0],[41.1,103.7],[40.3,107.1],[39.5,110.4],[38.7,113.4],[37.2,118.9],[35.6,123.7],[33.8,128.0],[31.8,131.7],[29.6,134.8],[27.3,137.3],[24.1,139.6],[20.4,139.9],[17.9,138.1],[16.6,135.2],[17.0,131.1],[18.2,127.6],[19.9,123.6],[22.0,119.7],[24.5,116.0],[27.3,112.6],[30.6,109.3],[34.2,106.0],[38.0,102.9],[42.0,100.0],[46.6,97.2],[51.8,94.3],[57.0,91.7],[61.5,89.6],[64.6,88]]]],"z":[84,[[[0.0,100],[2.2,96.0],[3.7,93.3],[5.4,90.3],[7.2,87.1],[9.1,83.8],[11.0,80.5],[12.8,77.4],[14.6,74.5],[17.7,69.7],[20.6,65.4],[23.4,61.4],[26.1,57.9],[28.8,55.1],[31.5,53.1],[35.5,51.6],[39.3,51.4],[42.6,52.0],[45.5,53.3],[47.9,55.5],[49.0,58.7],[47.5,63.3],[45.2,67.3],[42.3,71.7],[39.2,76.1],[36.4,80.0],[33.6,83.7],[30.4,87.5],[27.4,90.9],[24.7,93.9],[27.9,94.4],[31.5,93.7],[34.7,95.0],[36.7,98.6],[37.2,102.5],[36.9,105.7],[36.0,110.0],[34.6,114.8],[33.0,119.6],[31.2,124.1],[29.3,127.8],[27.1,131.5],[24.7,134.9],[22.3,137.7],[19.2,140.0],[15.5,139.0],[13.3,136.0],[13.0,132.0],[14.1,128.7],[16.3,124.6],[19.0,120.1],[22.2,115.8],[25.4,112.0],[28.7,108.8],[32.5,105.8],[36.4,103.0],[40.4,100.4],[44.4,98.0],[48.7,95.6],[53.4,93.2],[58.0,91.1],[61.9,89.3],[64.6,88]]]]}};
 /* ---------- Letter Lab (handwriting) ---------- */
-const LAB_SETS={2:[{k:'lower',name:'Lowercase a–z',chars:'abcdefghijklmnopqrstuvwxyz'},{k:'upper',name:'Capitals A–Z',chars:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'},{k:'num',name:'Numbers 0–9',chars:'0123456789'},{k:'tricky',name:'Tricky twins',chars:'bdpq2357 9sjzSJZN'.replace(/ /g,'')}],
+const LAB_SETS={get 3(){return LAB_SETS[5];},get 4(){return LAB_SETS[5];},2:[{k:'lower',name:'Lowercase a–z',chars:'abcdefghijklmnopqrstuvwxyz'},{k:'upper',name:'Capitals A–Z',chars:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'},{k:'num',name:'Numbers 0–9',chars:'0123456789'},{k:'tricky',name:'Tricky twins',chars:'bdpq2357 9sjzSJZN'.replace(/ /g,'')}],
  5:[{k:'curs',name:'Cursive a–z',chars:'abcdefghijklmnopqrstuvwxyz'},{k:'cword',name:'Cursive words',words:['cat','sun','dog','fish','jump','quiz','plant','river','zebra','water','happy','yellow','kite','brave']},{k:'num',name:'Numbers 0–9',chars:'0123456789'}]};
 const MIRROR_CHARS='bdpq2357 9sjzSJZNCE'.replace(/ /g,'');
-const labMode=()=>P.grade===5?'cursive':'print';
+const labMode=()=>P.grade>=3?'cursive':'print';
 function glyphFor(ch,mode){if(/[0-9]/.test(ch))return GLYPH.digits[ch];if(mode==='cursive'&&GLYPH.cursive[ch.toLowerCase()])return GLYPH.cursive[ch.toLowerCase()];return GLYPH.print[ch]||GLYPH.print[ch.toLowerCase()];}
 function labLayout(text,mode){const strokes=[];let x=0,prevEnd=null,prevCur=false,main=null,deferred=[];
   const flush=()=>{strokes.push(...deferred);deferred=[];};
@@ -2381,14 +2420,14 @@ function isMirror(user,exp,cx){const m=exp.map(p=>[2*cx-p[0],p[1]]);const dm=mea
 function renderLab(){
   app.innerHTML='';const sets=LAB_SETS[P.grade];
   const w=h(`<div><div class="topbar"><button class="btn ghost sm back">‹ Vault</button><div class="who">✏️ Letter Lab</div><div style="width:70px"></div></div>
-    <div class="paper prompt" style="text-align:left">${P.grade===5?'Practice cursive: watch it, then trace it 3 times.':'Watch how each letter is made, then trace it 3 times. Start at the green dot and follow the arrow!'}<div class="muted" style="font-size:15px;margin-top:4px">Use your finger, a stylus, or hold the mouse button down and drag.</div></div>
+    <div class="paper prompt" style="text-align:left">${P.grade>=3?'Practice cursive: watch it, then trace it 3 times.':'Watch how each letter is made, then trace it 3 times. Start at the green dot and follow the arrow!'}<div class="muted" style="font-size:15px;margin-top:4px">Use your finger, a stylus, or hold the mouse button down and drag.</div></div>
     <div class="labtabs row"></div><div class="labbody"></div></div>`);
   w.querySelector('.back').onclick=()=>renderVault();
   const tabs=w.querySelector('.labtabs'),body=w.querySelector('.labbody');
   const show=k=>{tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));body.innerHTML='';
-    if(k==='own'){const c=h(`<div class="paper"><div class="sh" style="font-size:20px">Write your own</div><div class="muted">Type your name, a spelling word, anything${P.grade===5?' (cursive capitals are coming soon, so capitals turn lowercase for now)':''}.</div>
+    if(k==='own'){const c=h(`<div class="paper"><div class="sh" style="font-size:20px">Write your own</div><div class="muted">Type your name, a spelling word, anything${P.grade>=3?' (cursive capitals are coming soon, so capitals turn lowercase for now)':''}.</div>
         <input class="spell owntxt" maxlength="14" placeholder="type here" style="font-size:30px"><div class="row"><button class="btn gold go">✏️ Trace it</button><button class="btn ghost pr">🖨️ Practice sheet</button></div></div>`);
-      const inp=c.querySelector('input'),val=()=>{let t=inp.value.replace(/[^A-Za-z0-9 ]/g,'').trim();if(P.grade===5)t=t.toLowerCase();return t;};
+      const inp=c.querySelector('input'),val=()=>{let t=inp.value.replace(/[^A-Za-z0-9 ]/g,'').trim();if(P.grade>=3)t=t.toLowerCase();return t;};
       c.querySelector('.go').onclick=()=>{const t=val();if(t)labPractice([t],renderLab);};
       c.querySelector('.pr').onclick=()=>{const t=val();if(t)labSheet(t);};body.append(c);return;}
     const s=sets.find(x=>x.k===k),items=s.words||[...s.chars];
@@ -2487,7 +2526,7 @@ async function labSheet(text){
 }
 
 /* ---------- Science shared ---------- */
-const SCI={2:['bowl','cycle','weather'],5:['circuit','laser','magnet']};
+const SCI={2:['bowl','cycle','weather'],3:[],4:[],5:['circuit','laser','magnet']};
 function isMapDay(date){const [y,m,d]=date.split('-').map(Number);const wd=new Date(y,m-1,d).getDay();return wd===1||wd===3;}
 function isSciDay(date){const [y,m,d]=date.split('-').map(Number);const wd=new Date(y,m-1,d).getDay();return wd===2||wd===4;}
 const NS_='http://www.w3.org/2000/svg';
@@ -3363,12 +3402,12 @@ GAMES.compound=function(stage,level,api){
 
 /* ---------- Safe Cracker (Word Forge, Gr 5) ---------- */
 GAMES.forge=function(stage,level,api){
-  const base=P.grade===5?forgePool():FORGE,filt=level==null?base:base.filter(f=>level<=2?f.p.length===2:f.p.length===3),pool=filt.length?filt:base;
-  const items=deal((WPLAY?'fgw':'fg')+pool.length,pool,3);let i=0;
+  const base=P.grade===5?forgePool():P.grade===4?FORGE4:P.grade===3?FORGE3:FORGE,filt=level==null?base:base.filter(f=>level<=2?f.p.length===2:f.p.length===3),pool=filt.length?filt:base;
+  const items=deal((WPLAY?'fgw':'fg')+(P.grade===5?'':P.grade)+pool.length,pool,3);let i=0;
   const hl=level==null||level<=2,COLS=['#FF5ACD','#FFD93D','#22D3EE'];
   const stem=s=>s.toLowerCase().replace(/[^a-z ]/g,'').split(' ').filter(x=>x.length>2).map(x=>x.slice(0,4));
   function chunkMap(f){const chunks=[...f.m.matchAll(/\*([^*]+)\*/g)].map(m=>m[1]),used=new Set();return chunks.map(c=>{let best=0,bs=-1;f.p.forEach((p,k)=>{if(used.has(k))return;const a=stem(c),b=stem(MEAN[p]+' '+p);const sc=a.filter(x=>b.some(y=>y===x||x.startsWith(y)||y.startsWith(x))).length;if(sc>bs){bs=sc;best=k;}});used.add(best);return[c,best];});}
-  const posParts=k=>[...new Set(FORGE.filter(f=>f.p[k]).map(f=>f.p[k]))];
+  const posParts=k=>[...new Set(base.filter(f=>f.p[k]).map(f=>f.p[k]))];
   function show(){const it=items[i],n=it.p.length;let locked=false;api.prog(i,items.length);api.clear();stage.innerHTML='';
     const cm=chunkMap(it);let m=it.m;cm.forEach(([c,k])=>{m=m.replace('*'+c+'*',hl?`<span class="hl" style="background:${COLS[k]}">${c}</span>`:c);});
     const CX=260,CY=260,radii=n===3?[[178,232],[118,172],[62,112]]:[[150,222],[66,144]];
@@ -3576,6 +3615,7 @@ function pizzaSVG(cx,cy,R,cuts,opts={}){let s=`<circle cx="${cx}" cy="${cy}" r="
   const rr=seeded(opts.seed||5);for(let k=0;k<(opts.pep||9);k++){const a=rr()*6.28,d=Math.sqrt(rr())*(R-24);s+=`<circle cx="${(cx+Math.cos(a)*d).toFixed(1)}" cy="${(cy+Math.sin(a)*d).toFixed(1)}" r="${R/9}" fill="#D9412B"/>`;}
   (cuts||[]).forEach(L=>s+=`<line x1="${L[0]}" y1="${L[1]}" x2="${L[2]}" y2="${L[3]}" stroke="#7a3d12" stroke-width="4" stroke-linecap="round"/>`);return s;}
 GAMES.pizza=function(stage,level,api){
+  if(P.grade===3)return pizzaG3(stage,level,api);
   const lv=level==null?rnd(0,4):level;
   const kinds=level==null?shuffle(['cut','fair','bigger','count']).slice(0,3):lv<=1?['cut','fair','bigger']:['cut','count','fair'];
   let i=0;const next=()=>api.later(()=>{i++;i<kinds.length?show():api.finish();},2000);
@@ -4065,6 +4105,431 @@ const ESC=[
   ['Each batch of trail mix uses ⅔ cup of raisins. How many cups of raisins do 6 batches need?',['4','2⅔','6⅔','1/9'],'6 groups of ⅔: how many thirds is that? How many wholes?'],
   ['4 teams each had 9 skaters, then 2 skaters left each team. Then 5 judges joined the photo. How many people were in the photo?',['33','39','41','28'],'4 × (9 − 2) + 5. Parentheses first.'],
   ['Lia’s sled run took 9.7 seconds. Max’s took 9.68 seconds. Who was faster, and by how much?',['Max, by 0.02 s','Lia, by 0.02 s','Max, by 0.2 s','Lia, by 0.61 s'],'Line up the decimals: 9.70 and 9.68. The least time wins.']]}];
+
+/* ---------- Grades 3 and 4 content ---------- */
+const CTX3=[
+ {s:'The *gigantic* whale was longer than two school buses parked end to end.',o:['very big','very fast','very loud'],c:['longer','two','school','buses'],e:'🐋'},
+ {s:'Maya felt *anxious* before the spelling bee, so her hands shook and her stomach flipped.',o:['worried','sleepy','proud'],c:['hands','shook','stomach','flipped'],e:'😬'},
+ {s:'The puppy was *exhausted* after playing fetch all afternoon, so it fell asleep on the porch.',o:['very tired','very hungry','very wet'],c:['playing','all','afternoon','fell','asleep'],e:'🐶'},
+ {s:'The old bridge looked *sturdy*; it had held up heavy trucks for fifty years.',o:['strong','broken','tiny'],c:['held','heavy','trucks','fifty','years'],e:'🌉'},
+ {s:'We had to *postpone* the picnic until Saturday because it rained all day Friday.',o:['put off until later','cancel forever','move indoors'],c:['until','saturday','rained'],e:'🧺'},
+ {s:'The *brilliant* fireworks lit up the whole night sky with bright colors.',o:['very bright','very quiet','very small'],c:['lit','bright','colors'],e:'🎆'},
+ {s:'Grandpa is *cautious* on icy roads, so he drives slowly and keeps far behind other cars.',o:['careful','silly','grumpy'],c:['drives','slowly','keeps','far','behind'],e:'🚗'},
+ {s:'The *vacant* lot had no houses, no cars, and no people, just tall weeds.',o:['empty','crowded','noisy'],c:['no','houses','cars','people'],e:'🌾'},
+ {s:'My sister was *delighted* with her gift and hugged everyone in the room.',o:['very pleased','very angry','very scared'],c:['hugged','everyone'],e:'🎁'},
+ {s:'The hikers had to *ascend* the steep trail to reach the top of the mountain.',o:['climb up','slide down','walk around'],c:['steep','reach','top'],e:'⛰️'},
+ {s:'Our cat is *curious*; she sniffs every new box and peeks into every bag.',o:['wanting to know about things','afraid of things','tired of things'],c:['sniffs','every','new','peeks'],e:'🐈'},
+ {s:'The *damp* towel was still a little wet from the pool.',o:['slightly wet','very dry','very hot'],c:['little','wet'],e:'🏊'},
+ {s:'The crowd began to *cheer* loudly when our team scored the winning goal.',o:['shout happily','cry sadly','sit quietly'],c:['loudly','scored','winning'],e:'⚽'},
+ {s:'The *fragrant* roses filled the whole garden with a sweet smell.',o:['nice-smelling','thorny','dried-up'],c:['sweet','smell'],e:'🌹'},
+ {s:'Dad tried to *repair* the broken chair with glue and a few nails.',o:['fix','paint','throw away'],c:['broken','glue','nails'],e:'🪑'},
+ {s:'The *rapid* river rushed so fast that it carried logs downstream.',o:['very fast','very deep','very cold'],c:['rushed','fast'],e:'🌊'},
+ {s:'Ellie was *reluctant* to jump into the cold pool, so she stood at the edge for a long time.',o:['not wanting to','excited','ready'],c:['stood','edge','long','time'],e:'🥶'},
+ {s:'The *ancient* tree was more than one thousand years old.',o:['very old','very tall','very green'],c:['thousand','years','old'],e:'🌳'},
+ {s:'After the storm, the yard was a *mess*, with branches and leaves everywhere.',o:['untidy place','clean place','quiet place'],c:['branches','leaves','everywhere'],e:'🍂'},
+ {s:'The baby giraffe was *wobbly* and kept tipping over as it tried to stand.',o:['shaky','strong','sleepy'],c:['tipping','over','tried','stand'],e:'🦒'},
+ {s:'The teacher asked us to *discard* our trash in the bin by the door.',o:['throw away','keep','share'],c:['trash','bin'],e:'🗑️'},
+ {s:'The *massive* rock was so heavy that ten people could not move it.',o:['huge and heavy','smooth','shiny'],c:['heavy','ten','people','could','not','move'],e:'🪨'},
+ {s:'Liam was *generous* and shared his snack with every kid at the table.',o:['happy to give','unkind','hungry'],c:['shared','every'],e:'🍪'},
+ {s:'The *murky* pond water was so cloudy that we could not see the fish.',o:['dark and cloudy','clear','warm'],c:['cloudy','could','not','see'],e:'🐟'},
+ {s:'The kids were *silent* during the test; not one person made a sound.',o:['quiet','noisy','bored'],c:['not','one','sound'],e:'🤫'},
+ {s:'The lemonade was so *sour* that it made my lips pucker.',o:['sharp-tasting','sweet','cold'],c:['lips','pucker'],e:'🍋'},
+ {s:'The firefighter was *brave* and ran into the smoky building to help.',o:['not afraid','very tired','very small'],c:['ran','into','smoky','help'],e:'🚒'},
+ {s:'We *observed* the caterpillar every day and wrote down what we saw.',o:['watched carefully','touched gently','fed'],c:['every','day','wrote','saw'],e:'🐛'},
+ {s:'The shy turtle would *retreat* into its shell whenever someone came close.',o:['pull back','pop out','sleep'],c:['into','shell','came','close'],e:'🐢'},
+ {s:'The *enormous* sandwich was so tall that I could not fit it in my mouth.',o:['very big','very thin','very old'],c:['tall','could','not','fit'],e:'🥪'},
+ {s:'The *bitter* wind made our cheeks sting and our fingers go numb.',o:['sharp and cold','gentle and warm','sweet-smelling'],c:['cheeks','sting','fingers','numb'],e:'🌬️'},
+ {s:'Jada was *thrilled* to see her grandma at the airport, so she ran and jumped into her arms.',o:['very excited','very bored','very sad'],c:['ran','jumped','arms'],e:'✈️'}];
+const CTX4=[
+ {s:'The *drought* lasted for months; the lake shrank, the grass turned brown, and farmers waited for rain.',o:['a long time without rain','a big flood','a cold winter','a strong wind'],c:['lake','shrank','grass','brown','waited','rain']},
+ {s:'Unlike her *talkative* brother, who never stops chatting, Rosa hardly says a word.',o:['likes to talk a lot','very quiet','very tall','grumpy'],c:['unlike','never','stops','chatting']},
+ {s:'The *transparent* glass was so clear that the bird flew right into it.',o:['see-through','dirty','colorful','thick'],c:['clear','flew','right','into']},
+ {s:'The firefighters had to *evacuate* the building, leading everyone outside before the smoke spread.',o:['move people out of a place','clean up','paint','lock'],c:['leading','everyone','outside','before','smoke']},
+ {s:'The *fatigued* runners slowed to a walk and sat down as soon as they crossed the finish line.',o:['very tired','very fast','cheerful','confused'],c:['slowed','walk','sat','down']},
+ {s:'Mateo was *determined* to learn to ride his bike; he practiced every day even after he fell.',o:['refusing to give up','scared','lazy','bored'],c:['practiced','every','day','even','after','fell']},
+ {s:'The *abundant* garden gave us so many tomatoes that we shared baskets with the whole street.',o:['having plenty','dried up','tiny','new'],c:['so','many','shared','baskets','whole','street']},
+ {s:'Our teacher gave a *brief* talk, only two minutes long, before we started the experiment.',o:['short','loud','boring','important'],c:['only','two','minutes']},
+ {s:'The *hostile* dog growled and barked at anyone who came near the fence.',o:['unfriendly','playful','sleepy','tiny'],c:['growled','barked','anyone','near']},
+ {s:'The *fragile* vase cracked when Mom set it down too hard.',o:['easily broken','very heavy','very old','brightly painted'],c:['cracked','set','too','hard']},
+ {s:'The movie was so *dull* that half the audience fell asleep.',o:['boring','scary','funny','long'],c:['half','audience','fell','asleep']},
+ {s:'Grandma likes to *reminisce* about her childhood, telling stories about the farm where she grew up.',o:['think and talk about the past','plan for the future','complain','sing'],c:['childhood','telling','stories','grew','up']},
+ {s:'The *vast* desert stretched for miles in every direction with no end in sight.',o:['very large','very hot','very empty','very sandy'],c:['stretched','miles','every','direction','no','end']},
+ {s:'Instead of shouting, Ms. Park spoke in a *calm* voice, and the class settled down right away.',o:['peaceful','angry','squeaky','fast'],c:['instead','shouting','settled','down']},
+ {s:'The coach will *select* only five players to compete in the final round.',o:['choose','teach','thank','send home'],c:['only','five','players']},
+ {s:'Water is *essential* for plants; without it they wilt and die.',o:['needed','harmful','extra','colorful'],c:['without','wilt','die']},
+ {s:'The *timid* deer froze and then darted back into the woods when it saw us.',o:['shy and easily scared','curious','hungry','huge'],c:['froze','darted','back']},
+ {s:'The town *celebrated* the new library with music, balloons, and a ribbon cutting.',o:['had a happy event for','argued about','closed','built'],c:['music','balloons','ribbon','cutting']},
+ {s:'The puzzle was so *complex* that it took our whole family three days to finish.',o:['hard; with many parts','easy','small','colorful'],c:['whole','family','three','days']},
+ {s:'Jayden was *furious* when his little brother broke his model rocket; his face turned red and he stomped away.',o:['very angry','very happy','very proud','very calm'],c:['face','turned','red','stomped']},
+ {s:'The museum has *rare* coins; only a few like them exist in the whole world.',o:['hard to find','shiny','heavy','fake'],c:['only','few','exist','whole','world']},
+ {s:'The *obstacle* in the road, a fallen tree, made us turn around and find another way.',o:['something that blocks the way','a shortcut','a sign','a bridge'],c:['fallen','tree','turn','around','another','way']},
+ {s:'The baby *imitated* her big sister, clapping whenever her sister clapped.',o:['copied','ignored','taught','teased'],c:['clapping','whenever','sister','clapped']},
+ {s:'After the long hike, the scouts were *parched* and gulped down two bottles of water each.',o:['very thirsty','very hungry','very lost','very cold'],c:['gulped','two','bottles','water']},
+ {s:'The gentle *drizzle* barely got our jackets wet.',o:['light rain','heavy snow','strong wind','loud thunder'],c:['barely','wet']},
+ {s:'Instead of throwing the box away, we decided to *reuse* it as a home for our hermit crab.',o:['use again','break','sell','paint'],c:['instead','throwing','away','home']},
+ {s:'The magician made the coin *vanish*; one second it was in his hand, and the next it was gone.',o:['disappear','grow','spin','shine'],c:['one','second','next','gone']},
+ {s:'The *loyal* dog waited by the door every afternoon until its owner came home from work.',o:['faithful','lost','sleepy','noisy'],c:['waited','every','afternoon','until']},
+ {s:'The heavy rain caused the river to *overflow*, and water spilled across the road.',o:['flow over the edges','dry up','freeze','turn around'],c:['water','spilled','across']},
+ {s:'Kenji gave a *sincere* apology, looking his friend in the eye and promising to do better.',o:['honest and meant','silly','quick','quiet'],c:['looking','eye','promising']},
+ {s:'The *ancient* pyramids were built thousands of years ago.',o:['very old','very tall','very pointy','very new'],c:['thousands','years','ago']},
+ {s:'The kitten was so *nimble* that it leaped from the couch to the shelf without knocking anything over.',o:['quick and light on its feet','clumsy','sleepy','fluffy'],c:['leaped','without','knocking','anything','over']}];
+/* Safe Cracker word parts. Grade 3: 3.3C affixes. Grade 4: 4.3C mis-, sub-, -ment, -ity/-ty, and roots auto, graph, meter. */
+Object.assign(MEAN,{non:'not',im:'not',ness:'the state of being',y:'full of or like',kind:'kind',dark:'dark',sad:'sad',stop:'stop',fiction:'made-up story',heat:'heat',school:'school',view:'look at',perfect:'perfect',possible:'possible',polite:'polite',like:'like',honest:'honest',complete:'complete',correct:'correct',
+ color:'color',rain:'rain',cloud:'cloud',salt:'salt',dirt:'dirt',luck:'luck',joy:'joy',pain:'pain',play:'play',sense:'sense',fair:'fair',ready:'ready',bright:'bright',quiet:'quiet',wash:'wash',
+ meter:'measure',therm:'heat',bio:'life',spell:'spell',read:'read',lead:'lead',way:'way',merge:'go under',equip:'equip',pay:'pay',move:'move',enjoy:'enjoy',safe:'safe',loyal:'loyal',real:'real',able:'able to be',ity:'the state of being',ty:'the state of being',speed:'speed',pilot:'pilot',baro:'weight or pressure',teach:'teach',count:'count',zero:'zero',arm:'arm'});
+const FORGE3=[
+ {m:'*not* *kind*',p:['un','kind']},{m:'the *state of being* *dark*',p:['dark','ness']},{m:'the *state of being* *sad*',p:['sad','ness']},{m:'*not* *stopping*',p:['non','stop']},
+ {m:'a book that is *not* a *made-up story*',p:['non','fiction']},{m:'to *heat* *before*',p:['pre','heat']},{m:'the school you go to *before* *school*',p:['pre','school']},{m:'to *look at* something *before*',p:['pre','view']},
+ {m:'*not* *perfect*',p:['im','perfect']},{m:'*not* *possible*',p:['im','possible']},{m:'*not* *polite*',p:['im','polite']},{m:'*not* *like*; the opposite of like',p:['dis','like']},
+ {m:'*not* *honest*',p:['dis','honest']},{m:'*not* *complete*',p:['in','complete']},{m:'*not* *correct*',p:['in','correct']},{m:'*full of* *color*',p:['color','ful']},
+ {m:'*full of* *joy*',p:['joy','ful']},{m:'*full of* *pain*',p:['pain','ful']},{m:'*full of* *play*',p:['play','ful']},{m:'*full of* *rain*',p:['rain','y']},
+ {m:'*full of* *clouds*',p:['cloud','y']},{m:'*full of* *salt*',p:['salt','y']},{m:'*full of* *dirt*',p:['dirt','y']},{m:'*full of* *luck*',p:['luck','y']},
+ {m:'*not* *fair*',p:['un','fair']},{m:'*not* *ready*',p:['un','ready']},{m:'the *state of being* *bright*',p:['bright','ness']},{m:'the *state of being* *quiet*',p:['quiet','ness']},
+ {m:'to *wash* *before*',p:['pre','wash']},{m:'*not* making *sense*',p:['non','sense']},
+ {m:'the *state of being* *not* *kind*',p:['un','kind','ness']},{m:'the *state of being* *not* *fair*',p:['un','fair','ness']},{m:'*not* *full of* *joy*',p:['un','joy','ful']},{m:'*not* *full of* *color*',p:['un','color','ful']}];
+const FORGE4=[
+ {m:'to *spell* something *wrongly*',p:['mis','spell']},{m:'to *read* something *wrongly*',p:['mis','read']},{m:'to *lead* someone the *wrong* way',p:['mis','lead']},{m:'to *put* something in the *wrong* spot',p:['mis','place']},
+ {m:'a ship that travels *under* the *sea*',p:['sub','marine']},{m:'a train that travels *under* the ground; an underground *way* to ride',p:['sub','way']},{m:'to *go under*; to sink *under* water',p:['sub','merge']},
+ {m:'the *result of* *equipping*; tools you need',p:['equip','ment']},{m:'the *act of* *paying*',p:['pay','ment']},{m:'the *act of* *moving*',p:['move','ment']},{m:'the *result of* *enjoying*',p:['enjoy','ment']},
+ {m:'the *state of being* *safe*',p:['safe','ty']},{m:'the *state of being* *loyal*',p:['loyal','ty']},{m:'the *state of being* *real*',p:['real','ity']},
+ {m:'your name, *written* by your own *self*',p:['auto','graph']},{m:'a *self*-driving *pilot* for an airplane',p:['auto','pilot']},{m:'a tool that *measures* *heat*',p:['thermo','meter']},
+{m:'the *study of* *life*',p:['bio','logy']},
+ {m:'a picture *drawn* with *light*',p:['photo','graph']},
+ {m:'to *place* something *again*',p:['re','place']},{m:'the *act of* *placing* something in the *wrong* spot',p:['mis','place','ment']},
+ {m:'*not* *able to be* *read*',p:['un','read','able']},
+ {m:'the *result of* *not* *agreeing*',p:['dis','agree','ment']},{m:'*full of* *thanks*',p:['thank','ful']},{m:'*not* *able to be* *seen*',p:['in','vis','ible']},{m:'the *act of* *paying* *again*',p:['re','pay','ment']},{m:'*able to be* *moved*',p:['move','able']}];
+Object.assign(MEAN,{thermo:'heat',auto:'self'});
+const SPELL3=[['because','I wore a jacket because it was chilly.'],['beautiful','The sunset was beautiful tonight.'],['different','My sister and I like different books.'],['favorite','Pizza is my favorite food.'],['enough','Do we have enough chairs?'],
+ ['caught','Leo caught the ball with one hand.'],['thought','I thought the test was easy.'],['through','We walked through the tunnel.'],['bought','Mom bought new shoes.'],['always','I always brush my teeth before bed.'],
+ ['happiness','Her face was full of happiness.'],['careful','Be careful on the stairs.'],['unlock','Can you unlock the door?'],['rewrite','I had to rewrite my story.'],['hopping','The bunny was hopping across the yard.'],
+ ['stopped','The bus stopped at the corner.'],['smiling','The baby was smiling at me.'],['bravely','The knight bravely faced the dragon.'],['knees','I scraped both knees.'],['write','Please write your name at the top.'],
+ ['wrong','I picked the wrong answer.'],['their','The kids rode their bikes.'],['there','Put the box over there.'],['would','Would you like to come?'],['should','You should drink more water.'],
+ ['library','We borrowed books from the library.'],['February','My birthday is in February.'],['together','Let’s work on it together.'],['children','The children played tag.'],['family','My family eats dinner at six.'],
+ ['dollar','The pencil costs one dollar.'],['answer','Raise your hand to answer.']];
+const SPELL4=[['receive','Did you receive my letter?'],['believe','I believe you can do it.'],['neighbor','Our neighbor has a big dog.'],['weight','Check the weight of the box.'],['although','Although it rained, we played outside.'],
+ ['separate','Keep the eggs separate from the flour.'],['necessary','A coat is necessary in the snow.'],['probably','We will probably win.'],['surprise','The party was a surprise.'],['government','The government builds roads.'],
+ ['measure','Measure the table with a ruler.'],['treasure','The pirates buried their treasure.'],['station','The train left the station.'],['vacation','We went to the beach on vacation.'],['explanation','Her explanation made sense.'],
+ ['careless','A careless mistake cost us a point.'],['movement','Dance is a kind of movement.'],['misspell','Try not to misspell your name.'],['subway','We rode the subway downtown.'],['safety','Safety comes first.'],
+ ['knowledge','Books give us knowledge.'],['answered','She answered every question.'],['studying','I was studying for my test.'],['beginning','Start at the beginning.'],['happiest','That was the happiest day ever.'],
+ ['quietly','The cat walked quietly.'],['through','The ball rolled through the grass.'],['thorough','Do a thorough job cleaning up.'],['whether','I don’t know whether it will snow.'],['weather','The weather is warm today.'],
+ ['knew','I knew the answer.'],['library','The library opens at nine.']];
+const SYLG3=[['bas|ket','🧺','vc'],['nap|kin','🧻','vc'],['muf|fin','🧁','vc'],['den|tist','🦷','vc'],['traf|fic','🚦','vc'],['blan|ket','🛏️','vc'],['gob|lin','👺','vc'],['plas|tic','🥤','vc'],
+ ['ro|bot','🤖','open'],['spi|der','🕷️','open'],['mu|sic','🎵','open'],['pi|lot','🧑‍✈️','open'],['ze|bra','🦓','open'],['ba|con','🥓','open'],
+ ['cab|in','🛖','closed'],['lem|on','🍋','closed'],['wag|on','🛒','closed'],['rob|in','🐦','closed'],['sev|en','7️⃣','closed'],['plan|et','🪐','closed'],
+ ['ham|ster','🐹','vccv3'],['mon|ster','👾','vccv3'],['pump|kin','🎃','vccv3'],['hun|dred','💯','vccv3'],
+ ['ta|ble','🍽️','cle'],['pur|ple','🟣','cle'],['tur|tle','🐢','cle'],['bub|ble','🫧','cle'],['puz|zle','🧩','cle'],['ea|gle','🦅','cle'],
+ ['bas|ket|ball','🏀'],['fan|tas|tic','🌟'],['el|e|phant','🐘'],['pop|si|cle','🍡'],['to|ma|to','🍅'],['com|put|er','💻'],['va|ca|tion','✈️'],['ad|ven|ture','🧭']];
+Object.assign(SYL_TIP,{closed:'Try cutting after the consonant. Does the first vowel make its short sound, like in “cab”?',vccv3:'Three consonants in a row! Keep the ones that work together, then cut.',cle:'When a word ends in a consonant plus -le, that consonant joins the -le.'});
+const FIX3=['Our class went to the zoo on Thanksgiving break.','Dr. Ramos fixed my broken arm.','We drove to Austin to see the capitol.','Is Mrs. Chen your new teacher?','My family eats tamales on Christmas Eve.','Watch out for the snake by the Brazos River!',
+ 'Did you visit the Grand Canyon last summer?','Mr. Patel coaches our soccer team.','We watched fireworks on the Fourth of July.','Can we go to Galveston Island this weekend?','Wow, Coach Davis just scored a basket!','Principal Ortiz read us a story.',
+ 'Is Mount Everest the tallest mountain?','My uncle lives in San Diego, California.','We wear green on St. Patrick’s Day.','Did Officer Brown visit your school?','Hooray, Grandma is here for Mother’s Day!','The Rio Grande runs along part of Texas.',
+ 'Have you ever seen the Pacific Ocean?','Judge Lopez spoke at our school.','We made cards for Valentine’s Day.','My cousin goes to school in Houston.','Captain Reyes flew the plane safely.','Is Lake Travis near your house?',
+ 'Yikes, the bus to Dallas is leaving!','We have no school on Labor Day.','Aunt Rosa lives on Maple Street.','Does Senator Hill live in Texas?','I saw the Statue of Liberty in New York.','Happy New Year, everyone!'];
+const FIG3=[['The baby’s cheeks were as red as apples.','simile'],['My brother eats like a hungry bear.','simile'],['The pond was as smooth as glass.','simile'],['She runs as fast as the wind.','simile'],['The kitten’s fur felt like a cotton ball.','simile'],
+ ['The puppy was as playful as a clown.','simile'],['His hands were as cold as ice.','simile'],['The stars sparkled like glitter.','simile'],['The old man was as wise as an owl.','simile'],['The ballerina moved like a feather.','simile'],
+ ['My room is a pigsty.','metaphor'],['The snow was a white blanket over the town.','metaphor'],['Dad is a bear before his morning coffee.','metaphor'],['The playground was a furnace in July.','metaphor'],['My best friend is a ray of sunshine.','metaphor'],
+ ['The moon was a silver coin in the sky.','metaphor'],['The library is a treasure chest of stories.','metaphor'],['Her backpack was a bottomless pit.','metaphor'],['The highway was a parking lot after the game.','metaphor'],['Grandpa’s garden is a jungle.','metaphor'],
+ ['Buzz! The bee zipped past my ear.','onomatopoeia'],['The bacon sizzled in the pan.','onomatopoeia'],['Crash! The tower of blocks hit the floor.','onomatopoeia'],['The dog woofed at the mail carrier.','onomatopoeia'],['Splash! We jumped into the pool.','onomatopoeia'],
+ ['The door creaked as it opened.','onomatopoeia'],['Pop! The balloon burst.','onomatopoeia'],['The clock went tick-tock all night.','onomatopoeia'],['The thunder boomed over the hills.','onomatopoeia'],['Achoo! Maria sneezed three times.','onomatopoeia'],
+ ['The leaves crunched under our boots.','onomatopoeia'],['The duck quacked at the bread.','onomatopoeia']];
+const FIG4=[['The lake was as still as a sleeping cat.','simile'],['He climbed the rope like a monkey.','simile'],['Her laugh was like a bubbling brook.','simile'],['The bread was as hard as a rock.','simile'],['The crowd roared like a lion.','simile'],
+ ['The fog was as thick as soup.','simile'],['The runner was as quick as a rabbit.','simile'],['The classroom was a beehive of activity.','metaphor'],['Her words were daggers.','metaphor'],['The test was a breeze.','metaphor'],
+ ['The city is a jungle of tall buildings.','metaphor'],['His heart was a heavy stone.','metaphor'],['The new puppy is a little tornado.','metaphor'],['Life is a roller coaster.','metaphor'],
+ ['The wind howled outside my window.','personification'],['The old floor groaned under our feet.','personification'],['The flowers danced in the breeze.','personification'],['The sun peeked over the mountains.','personification'],['My stomach growled during the test.','personification'],
+ ['The car coughed and refused to start.','personification'],['The waves whispered on the shore.','personification'],
+ ['Sally sells seashells by the seashore.','alliteration'],['Big brown bears bounce on blue balls.','alliteration'],['Peter picked a peck of purple peppers.','alliteration'],['Six slippery snakes slid south.','alliteration'],['Tiny turtles take time to talk.','alliteration'],
+ ['Many mice munch on moldy muffins.','alliteration'],['Freddy found five fat frogs.','alliteration'],['Lucy likes lemon lollipops.','alliteration'],['Daring dogs dash down the dock.','alliteration'],['Busy bees buzz by the barn.','alliteration']];
+Object.assign(FIG_WRONG,{onomatopoeia:'Onomatopoeia is a word that sounds like the noise it names, like “buzz” or “bang.” Is there a sound word here?',
+ alliteration:'Alliteration repeats the same beginning sound in words close together. Do several words start with the same sound?'});
+const FIG_TYPES={3:['simile','metaphor','onomatopoeia'],4:['simile','metaphor','personification','alliteration'],5:['simile','metaphor','personification','hyperbole']};
+const FIG_DEFS={simile:'It compares two things using “like” or “as.”',metaphor:'It says one thing IS another thing, without “like” or “as.”',personification:'It gives human actions to something that isn’t human.',hyperbole:'It’s a giant exaggeration that can’t really be true.',
+ onomatopoeia:'It uses a word that sounds like the noise it names.',alliteration:'It repeats the same beginning sound in words that are close together.'};
+const POSW4={noun:['penguin','teacher','skateboard','volcano','pancake','dragon','astronaut','backpack','octopus','robot'],
+ verb:['giggled','tiptoed','sneezed','wobbled','danced','splashed','zoomed','tumbled'],
+ verbT:['tossed','painted','grabbed','carried','hugged','chased','kicked','juggled'],
+ adj:['grumpy','sparkly','enormous','sleepy','fuzzy','brave','noisy','sticky'],
+ adv:['quickly','quietly','proudly','sadly','loudly','carefully','happily','slowly']};
+
+/* ---------- Grades 3 and 4: new games and grade versions ---------- */
+Object.assign(GAME,{garden:{name:'Garden Plots',icon:'🌱'},coaster:{name:'Coaster Builder',icon:'🎢'},mirror:{name:'Laser Mirrors',icon:'🔦'}});
+/* typed-number box with an on-screen keypad (keyboard works too) */
+function numPad(w,box,onEnter,max=4){let v='';const pad=h(`<div class="pad g34pad"></div>`);
+  const paint=()=>{box.textContent=v||' ';box.classList.toggle('full',!!v);};
+  const press=k=>{if(k==='⌫')v=v.slice(0,-1);else if(k==='✓'){if(v)onEnter(+v);return;}else if(v.length<max)v+=k;paint();};
+  ['1','2','3','4','5','6','7','8','9','⌫','0','✓'].forEach(k=>{const b=h(`<button class="key ${k==='✓'?'ok':''}">${k}</button>`);b.onclick=()=>press(k);pad.append(b);});
+  const onKey=e=>{if(!w.isConnected){document.removeEventListener('keydown',onKey);return;}if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('⌫');else if(e.key==='Enter')press('✓');};
+  document.addEventListener('keydown',onKey);paint();
+  return{pad,set(x){v=String(x);paint();},clear(){v='';paint();},get:()=>v};}
+
+/* ---------- Leap Frog, Grade 3: rounding on a number line (3.4B) ---------- */
+function frogRound(stage,level,api){
+  const lv=level==null?rnd(0,4):level;
+  const kinds=lv<=1?['t','t','t']:lv<=2?['t','h','t']:['h','t','h'];
+  const items=kinds.map((k,j)=>{const step=k==='t'?1:10,base=k==='t'?10*rnd(1,98):100*rnd(1,9);
+    let off=k==='t'?rnd(1,9):rnd(11,89);if(j===2&&lv>=2)off=k==='t'?5:50;if(k==='h'&&off%10===0)off+=3;return{k,step,base,n:base+off,off};});
+  let i=0;const X=f=>20+f*32;
+  function show(){const it=items[i],unit=it.k==='t'?'ten':'hundred',lo=it.base,hi=it.base+it.step*10,pos=it.off/it.step,ans=it.off*2>=it.step*10?hi:lo;let locked=false;
+    api.prog(i,items.length);api.clear();stage.innerHTML='';
+    let ticks='';for(let k=0;k<=10;k++)ticks+=`<line x1="${X(k)}" y1="${k%5?76:72}" x2="${X(k)}" y2="88" stroke="#B7BEE6" stroke-width="2"/>${k===5?`<text x="${X(k)}" y="104" text-anchor="middle" font-size="11" font-family="Nunito" font-weight="800" fill="#9aa3d4">${(lo+5*it.step).toLocaleString()}</text>`:''}`;
+    const pad=(k,v)=>`<g class="rpad" data-v="${v}" style="cursor:pointer"><rect x="${X(k)-24}" y="30" width="48" height="84" fill="transparent"/><ellipse cx="${X(k)}" cy="72" rx="18" ry="8" fill="#3FBF6F"/><text x="${X(k)}" y="108" text-anchor="middle" font-size="14" font-family="Nunito" font-weight="900" fill="#FFD93D">${v.toLocaleString()}</text></g>`;
+    const w=h(`<div><div class="paper prompt"><div class="chip">Round to the nearest ${unit}</div>The frog is on <b>${it.n.toLocaleString()}</b>. Hop to the ${unit} it is closer to!</div>
+      <svg class="frogsvg" viewBox="0 0 360 120"><rect x="0" y="60" width="360" height="26" rx="13" fill="#2D3B78"/><line x1="10" y1="82" x2="350" y2="82" stroke="#B7BEE6" stroke-width="2"/>${ticks}${pad(0,lo)}${pad(10,hi)}
+      <g transform="translate(${X(pos)},0)"><text y="28" text-anchor="middle" font-size="16">⭐</text><text y="46" text-anchor="middle" font-size="13" font-family="Nunito" font-weight="900" fill="#fff">${it.n.toLocaleString()}</text></g>
+      <g class="frog" style="transform:translate(${X(pos)}px,60px)"><g class="fdir">${frogShape()}</g></g></svg>
+      <div class="paper prob g34prob">${it.n.toLocaleString()} rounds to <span class="g34box">?</span></div></div>`);
+    const frog=w.querySelector('.frog'),fdir=w.querySelector('.fdir'),box=w.querySelector('.g34box');
+    const dLo=it.off,dHi=it.step*10-it.off,away=it.k==='t'?`${dLo} away from ${lo.toLocaleString()} and ${dHi} away from ${hi.toLocaleString()}`:`${dLo} away from ${lo.toLocaleString()} and ${dHi} away from ${hi.toLocaleString()}`;
+    const why=dLo===dHi?`${it.n.toLocaleString()} is exactly halfway, so it rounds up to ${hi.toLocaleString()}.`:`${it.n.toLocaleString()} is ${away}, so it is closer to ${ans.toLocaleString()}.`;
+    w.querySelectorAll('.rpad').forEach(g=>g.addEventListener('click',()=>{if(locked)return;const v=+g.dataset.v;
+      fdir.setAttribute('transform',v<it.n?'scale(-1,1)':'');frog.style.transform=`translate(${X(v===lo?0:10)}px,60px)`;frog.classList.remove('hop');void frog.getBoundingClientRect();frog.classList.add('hop');
+      if(v===ans){locked=true;box.textContent=ans.toLocaleString();box.classList.add('full');api.coach(`Ribbit! ${why}`,'good');burstAt(frog);api.later(()=>{i++;i<items.length?show():api.finish();},2200);}
+      else{api.coach(dLo===dHi?`Look at the middle mark, ${(lo+5*it.step).toLocaleString()}. When a number is exactly halfway, we round up.`:`Count how far ${it.n.toLocaleString()} is from each end. Which end is fewer ${it.k==='t'?'ones':'tens'} away?`);
+        setTimeout(()=>{if(!locked){frog.style.transform=`translate(${X(pos)}px,60px)`;}},800);}}));
+    api.answer(why,()=>{const g=w.querySelector(`.rpad[data-v="${ans}"]`);if(g)g.dispatchEvent(new Event('click'));});
+    stage.append(w);}
+  show();
+}
+
+/* ---------- Pizza Chef, Grade 3: fractions with notation (3.3C, 3.3F–H) ---------- */
+function slicePizza(cx,cy,R,n,on,seed,cls){let s='';const a0=-Math.PI/2;
+  for(let k=0;k<n;k++){const a1=a0+k*2*Math.PI/n,a2=a0+(k+1)*2*Math.PI/n,big=a2-a1>Math.PI?1:0,
+    path=n===1?`M${cx-R} ${cy}A${R} ${R} 0 1 1 ${cx+R} ${cy}A${R} ${R} 0 1 1 ${cx-R} ${cy}Z`:`M${cx} ${cy}L${(cx+Math.cos(a1)*R).toFixed(1)} ${(cy+Math.sin(a1)*R).toFixed(1)}A${R} ${R} 0 ${big} 1 ${(cx+Math.cos(a2)*R).toFixed(1)} ${(cy+Math.sin(a2)*R).toFixed(1)}Z`;
+    s+=`<g class="${cls||''}" data-k="${k}" style="${cls?'cursor:pointer':''}"><path d="${path}" fill="${on[k]?'#6832F6':'transparent'}" opacity="${on[k]?.62:1}" stroke="#22D3EE" stroke-width="${on[k]?3:0}"/></g>`;}
+  const cuts=[];if(n>1)for(let k=0;k<n;k++){const a=a0+k*2*Math.PI/n;cuts.push([cx,cy,+(cx+Math.cos(a)*R).toFixed(1),+(cy+Math.sin(a)*R).toFixed(1)]);}
+  return pizzaSVG(cx,cy,R,cuts,{seed})+s;}
+const FNAME={2:'halves',3:'thirds',4:'fourths',6:'sixths',8:'eighths'};
+function pizzaG3(stage,level,api){
+  const lv=level==null?rnd(0,4):level,kinds=level==null?shuffle(['shade','bigger','same','equiv']).slice(0,3):lv<=1?['shade','bigger','same']:['shade','same','equiv'];
+  let i=0;const next=()=>api.later(()=>{i++;i<kinds.length?show():api.finish();},2200);
+  function show(){api.prog(i,kinds.length);api.clear();stage.innerHTML='';const t=kinds[i];let locked=false;
+    const wrap=(q,body)=>{const w=h(`<div><div class="paper xban"><div><div class="xb1"></div></div></div>${body}</div>`);w.querySelector('.xb1').innerHTML=q;stage.append(w);return w;};
+    if(t==='shade'){const n=pick([3,4,6,8]),a=rnd(1,n-1),on=Array(n).fill(false);
+      const w=wrap(`This order says ${frHTML(a,n)} of the pizza gets extra cheese. Tap slices to add cheese.`,`<svg class="pzsvg" viewBox="0 0 400 300"></svg><div class="paper prob g34prob"><span class="g34box full cnt">0</span> out of ${n} slices = <span class="cfr"></span></div><div class="row"><button class="btn gold big serve" style="width:auto">🍕 Serve it</button></div>`);
+      const svg=w.querySelector('svg'),draw=()=>{svg.innerHTML=slicePizza(200,150,125,n,on,6,'tsl');const c=on.filter(Boolean).length;w.querySelector('.cnt').textContent=c;w.querySelector('.cfr').innerHTML=frHTML(c,n);
+        svg.querySelectorAll('.tsl').forEach(g=>g.addEventListener('click',()=>{if(locked)return;on[+g.dataset.k]=!on[+g.dataset.k];tick(1100,.04,.05);draw();}));};
+      w.querySelector('.serve').onclick=()=>{if(locked)return;const c=on.filter(Boolean).length;
+        if(c===a){locked=true;chime();api.coach(`Yes! ${a} out of ${n} equal slices is ${a}/${n}. The top number counts the slices with cheese; the bottom number counts all the slices.`,'good');burstAt(svg);next();}
+        else api.coach(`The bottom number, ${n}, tells how many equal slices in all. The top number tells how many get cheese. Count your cheesy slices again.`);};
+      api.answer(`${a}/${n} means ${a} of the ${n} equal slices. Put cheese on ${a} slices.`,()=>{on.fill(false);for(let k=0;k<a;k++)on[k]=true;draw();w.querySelector('.serve').click();});draw();return;}
+    if(t==='bigger'){const pair=pick([[2,4],[3,6],[4,8],[2,8],[3,4],[6,8],[2,3]]),sw=Math.random()<.5,L=sw?pair[1]:pair[0],Rn=sw?pair[0]:pair[1];
+      const one=n=>Array.from({length:n},(_,k)=>k===0);
+      const w=wrap(`Two customers each get one slice. Who gets more pizza: ${frHTML(1,L)} or ${frHTML(1,Rn)}? Tap the pizza with the bigger slice.`,`<svg class="pzsvg" viewBox="0 0 440 250"><g class="pl" style="cursor:pointer">${slicePizza(110,115,95,L,one(L),3)}<rect x="10" y="15" width="200" height="200" fill="transparent"/></g><g class="pr" style="cursor:pointer">${slicePizza(330,115,95,Rn,one(Rn),9)}<rect x="230" y="15" width="200" height="200" fill="transparent"/></g></svg><div class="paper prob g34prob">1/${L} <span class="g34box sym">?</span> 1/${Rn}</div>`);
+      const big=L<Rn?'pl':'pr',sym=L<Rn?'>':'<';
+      ['pl','pr'].forEach(c=>w.querySelector('.'+c).addEventListener('click',()=>{if(locked)return;if(c===big){locked=true;w.querySelector('.sym').textContent=sym;w.querySelector('.sym').classList.add('full');api.coach(`Yes! 1/${Math.min(L,Rn)} ${'>'} 1/${Math.max(L,Rn)}. The pizza cut into fewer slices has bigger slices.`,'good');next();}
+        else api.coach('Look at the purple slices. Which one covers more pizza? A pizza cut into MORE slices has SMALLER slices.');}));
+      api.answer(`1/${Math.min(L,Rn)} is bigger. The pizza cut into ${Math.min(L,Rn)} slices has bigger slices than the one cut into ${Math.max(L,Rn)}.`,()=>w.querySelector('.'+big).dispatchEvent(new Event('click')));return;}
+    if(t==='same'){const n=pick([4,6,8]);let a=rnd(1,n-1),b;do{b=rnd(1,n-1);}while(b===a);
+      const ar=k=>Array.from({length:n},(_,j)=>j<k);
+      const w=wrap(`Both pizzas are cut into ${FNAME[n]}. Which customer ate more? Tap that pizza.`,`<svg class="pzsvg" viewBox="0 0 440 250"><g class="pl" style="cursor:pointer">${slicePizza(110,115,95,n,ar(a),3)}<rect x="10" y="15" width="200" height="200" fill="transparent"/></g><g class="pr" style="cursor:pointer">${slicePizza(330,115,95,n,ar(b),9)}<rect x="230" y="15" width="200" height="200" fill="transparent"/></g></svg><div class="paper prob g34prob">${a}/${n} <span class="g34box sym">?</span> ${b}/${n}</div>`);
+      const big=a>b?'pl':'pr',sym=a>b?'>':'<';
+      ['pl','pr'].forEach(c=>w.querySelector('.'+c).addEventListener('click',()=>{if(locked)return;if(c===big){locked=true;w.querySelector('.sym').textContent=sym;w.querySelector('.sym').classList.add('full');api.coach(`Yes! ${a}/${n} ${sym} ${b}/${n}. The slices are the same size, so more slices means more pizza.`,'good');next();}
+        else api.coach(`Both pizzas have the same size slices. Compare the top numbers: which customer ate more slices?`);}));
+      api.answer(`${Math.max(a,b)}/${n} is more. Same size slices, so compare the top numbers: ${Math.max(a,b)} slices is more than ${Math.min(a,b)} slices.`,()=>w.querySelector('.'+big).dispatchEvent(new Event('click')));return;}
+    if(t==='equiv'){const [d1,d2]=pick([[2,4],[2,6],[2,8],[4,8],[3,6]]),a1=d1===2?1:rnd(1,d1-1),want=a1*d2/d1,on=Array(d2).fill(false),ref=Array.from({length:d1},(_,k)=>k<a1);
+      const w=wrap(`Make the second pizza match! Shade the same amount as ${frHTML(a1,d1)}, using slices that are ${FNAME[d2]}.`,`<svg class="pzsvg" viewBox="0 0 440 250"></svg><div class="paper prob g34prob">${a1}/${d1} = <span class="g34box full cnt">0</span>/${d2}</div><div class="row"><button class="btn gold big serve" style="width:auto">✅ Check</button></div>`);
+      const svg=w.querySelector('svg'),draw=()=>{svg.innerHTML=slicePizza(110,115,95,d1,ref,3)+slicePizza(330,115,95,d2,on,9,'tsl');w.querySelector('.cnt').textContent=on.filter(Boolean).length;
+        svg.querySelectorAll('.tsl').forEach(g=>g.addEventListener('click',()=>{if(locked)return;on[+g.dataset.k]=!on[+g.dataset.k];tick(1100,.04,.05);draw();}));};
+      w.querySelector('.serve').onclick=()=>{if(locked)return;const c=on.filter(Boolean).length;
+        if(c===want){locked=true;chime();api.coach(`Same amount! ${a1}/${d1} = ${want}/${d2}. They are equivalent fractions.`,'good');burstAt(svg);next();}
+        else api.coach(c>want?'Too much pizza! Compare the purple parts. Does yours cover more than the first pizza?':'Not enough yet. Does your purple part cover the same amount as the first pizza?');};
+      api.answer(`${a1}/${d1} = ${want}/${d2}. Each ${FNAME[d1].replace(/s$/,'')} slice is the same as ${d2/d1} of the ${FNAME[d2]} slices, so shade ${want}.`,()=>{on.fill(false);for(let k=0;k<want;k++)on[k]=true;draw();w.querySelector('.serve').click();});draw();return;}}
+  show();
+}
+
+/* ---------- Garden Plots (Grade 3: area 3.6C, perimeter 3.7B) ---------- */
+GAMES.garden=function(stage,level,api){
+  const lv=level==null?rnd(0,4):level,kinds=lv<=1?['area','perim','area']:lv<=2?['area','perim','missA']:['perim','missA','missP'];
+  const items=kinds.map(k=>({k,L:rnd(3,8),W:rnd(2,5)}));let i=0;
+  const BOSS='👨🏽‍🌾 <b>Mr. Tomás:</b>';
+  function show(){const it=items[i],{L,W}=it,A=L*W,Pm=2*(L+W);let locked=false;api.prog(i,items.length);api.clear();stage.innerHTML='';
+    const cs=Math.min(46,Math.floor(320/L)),gw=L*cs,gh=W*cs,ox=Math.round((400-gw)/2),oy=50;
+    let prompt,eq,ans,unit;
+    if(it.k==='area'){prompt=`${BOSS} This bed is <b>${L} feet</b> long and <b>${W} feet</b> wide. Cover it with 1-foot squares of soil, then tell me how many squares it took.`;eq=`${L} × ${W} = <span class="g34box">?</span>`;ans=A;unit='square feet';}
+    else if(it.k==='perim'){prompt=`${BOSS} Fence in this bed! Tap each side to put up a fence. Then tell me how many feet of fence we used.`;eq=`${L} + ${W} + ${L} + ${W} = <span class="g34box">?</span>`;ans=Pm;unit='feet of fence';}
+    else if(it.k==='missA'){prompt=`${BOSS} This bed needs <b>${A} squares</b> of soil (${A} square feet). It is <b>${L} feet</b> long. How wide is it? Cover the bed to check.`;eq=`${L} × <span class="g34box">?</span> = ${A}`;ans=W;unit='feet wide';}
+    else{prompt=`${BOSS} We used <b>${Pm} feet</b> of fence all the way around. Three sides are ${L}, ${W}, and ${L} feet. How long is the last side?`;eq=`${L} + ${W} + ${L} + <span class="g34box">?</span> = ${Pm}`;ans=W;unit='feet';}
+    const showTop=it.k!=='missA',showSide=it.k!=='missA'&&it.k!=='missP';
+    const w=h(`<div><div class="paper prompt" style="text-align:left">${prompt}</div>
+      <div class="g34row"><svg class="pzsvg gsvg2" viewBox="0 0 400 ${oy+gh+60}" style="background:#3b2a1c"></svg>
+      <div class="g34side"><div class="paper prob g34prob">${eq}</div><div class="muted g34unit">${unit}</div><div class="g34pw"></div><div class="g34note muted"></div></div></div></div>`);
+    const svg=w.querySelector('svg'),box=w.querySelector('.g34box'),note=w.querySelector('.g34note'),pw=w.querySelector('.g34pw');
+    const filled=new Set(),fence=new Set(),needCover=it.k==='area'||it.k==='missA',needFence=it.k==='perim';
+    function draw(){let s=`<rect x="${ox}" y="${oy}" width="${gw}" height="${gh}" fill="#5a3d26" stroke="#c9a46a" stroke-width="4"/>`;
+      if(needCover)for(let r=0;r<W;r++)for(let c=0;c<L;c++){const on=filled.has(r*L+c);s+=`<rect class="cell" data-i="${r*L+c}" x="${ox+c*cs}" y="${oy+r*cs}" width="${cs}" height="${cs}" fill="${on?'#B07A45':'transparent'}" stroke="${on?'#5a3d26':'#c9a46a'}" stroke-width="${on?2:1}" ${on?'':'stroke-dasharray="3 4"'}/>`;}
+      if(showTop)s+=`<text x="${ox+gw/2}" y="${oy-12}" text-anchor="middle" fill="#FFD93D" font-family="Nunito" font-weight="900" font-size="17">${L} ft</text>`;
+      if(showSide)s+=`<text x="${ox-10}" y="${oy+gh/2+6}" text-anchor="end" fill="#FFD93D" font-family="Nunito" font-weight="900" font-size="17">${W} ft</text>`;
+      if(it.k==='missP'){s+=`<text x="${ox+gw/2}" y="${oy+gh+24}" text-anchor="middle" fill="#FFD93D" font-family="Nunito" font-weight="900" font-size="17">${L} ft</text><text x="${ox+gw+10}" y="${oy+gh/2+6}" fill="#FFD93D" font-family="Nunito" font-weight="900" font-size="17">${W} ft</text><text x="${ox-10}" y="${oy+gh/2+6}" text-anchor="end" fill="#FF8A3D" font-family="Nunito" font-weight="900" font-size="20">?</text>`;}
+      if(needFence){const sides=[[ox,oy,ox+gw,oy],[ox+gw,oy,ox+gw,oy+gh],[ox+gw,oy+gh,ox,oy+gh],[ox,oy+gh,ox,oy]];
+        sides.forEach((q,k)=>{const on=fence.has(k);s+=`<g class="side" data-k="${k}" style="cursor:pointer"><line x1="${q[0]}" y1="${q[1]}" x2="${q[2]}" y2="${q[3]}" stroke="transparent" stroke-width="30"/><line x1="${q[0]}" y1="${q[1]}" x2="${q[2]}" y2="${q[3]}" stroke="${on?'#F5F8FF':'#c9a46a'}" stroke-width="${on?9:3}" stroke-dasharray="${on?'14 5':'6 6'}"/></g>`;});
+        s+=`<text x="${ox+gw/2}" y="${oy+gh+24}" text-anchor="middle" fill="#FFD93D" font-family="Nunito" font-weight="900" font-size="17">${L} ft</text><text x="${ox+gw+10}" y="${oy+gh/2+6}" fill="#FFD93D" font-family="Nunito" font-weight="900" font-size="17">${W} ft</text>`;}
+      if(needCover){const rows=[...Array(W).keys()].filter(r=>[...Array(L).keys()].every(c=>filled.has(r*L+c))).length;note.textContent=`Rows covered: ${rows} of ${W}`;}
+      if(needFence)note.textContent=`Sides fenced: ${fence.size} of 4`;
+      svg.innerHTML=s;
+      svg.querySelectorAll('.side').forEach(g=>g.addEventListener('click',()=>{if(locked)return;const k=+g.dataset.k;fence.has(k)?fence.delete(k):fence.add(k);tick(900,.04,.05);draw();}));}
+    // sweep to fill: press and drag across the cells
+    let painting=null;const cellAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.classList&&el.classList.contains('cell')?+el.dataset.i:null;};
+    if(needCover){svg.style.touchAction='none';
+      svg.addEventListener('pointerdown',e=>{if(locked)return;const c=cellAt(e);if(c==null)return;painting=!filled.has(c);painting?filled.add(c):filled.delete(c);draw();});
+      svg.addEventListener('pointermove',e=>{if(painting==null)return;const c=cellAt(e);if(c==null)return;if(painting&&!filled.has(c)){filled.add(c);draw();}else if(!painting&&filled.has(c)){filled.delete(c);draw();}});
+      window.addEventListener('pointerup',()=>{painting=null;});}
+    const np=numPad(w,box,v=>{if(locked)return;
+      if(needCover&&filled.size<A){api.coach('Cover the whole bed with soil squares first. Press and drag across the bed to fill it.','info');np.clear();return;}
+      if(needFence&&fence.size<4){api.coach('Put a fence on all 4 sides first. Tap each side of the bed.','info');np.clear();return;}
+      if(v===ans){locked=true;box.classList.add('full');chime();
+        const why=it.k==='area'?`${W} rows of ${L} squares: ${L} × ${W} = ${A} square feet. That’s the area.`:it.k==='perim'?`${L} + ${W} + ${L} + ${W} = ${Pm} feet. That’s the perimeter, the distance all the way around.`:it.k==='missA'?`${L} × ${W} = ${A}, so the bed is ${W} feet wide. You can see ${W} rows of ${L}.`:`${L} + ${W} + ${L} = ${2*L+W}, and ${Pm} − ${2*L+W} = ${W}. The last side is ${W} feet.`;
+        api.coach(why,'good');burstAt(svg);api.later(()=>{i++;i<items.length?show():api.finish();},2600);}
+      else{np.clear();
+        if(it.k==='area')api.coach(v===Pm?'That’s the distance around the edge. Area counts the squares INSIDE the bed.':v===L+W?'Area isn’t length plus width. How many squares are in one row? How many rows are there?':'Count the squares in one row, then count the rows. How many squares in all?');
+        else if(it.k==='perim')api.coach(v===A?'That counts the squares inside. Perimeter is the fence all the way AROUND. Add all four sides.':v===L+W?'That’s only two sides! The fence goes all the way around: add all four sides.':'Add the lengths of all four sides, one at a time.');
+        else if(it.k==='missA')api.coach(`Think: ${L} times what number makes ${A}? Count the rows of soil you made.`);
+        else api.coach(`Add the three sides you know first. How much fence is left out of ${Pm} feet?`);}});
+    pw.append(np.pad);
+    api.answer(it.k==='area'?`${L} × ${W} = ${A} square feet.`:it.k==='perim'?`${L} + ${W} + ${L} + ${W} = ${Pm} feet.`:it.k==='missA'?`${L} × ${W} = ${A}, so the bed is ${W} feet wide.`:`${Pm} − ${L} − ${W} − ${L} = ${W} feet.`,
+      ()=>{for(let k=0;k<A;k++)filled.add(k);[0,1,2,3].forEach(k=>fence.add(k));draw();np.set(ans);w.querySelector('.key.ok').click();});
+    draw();stage.append(w);}
+  show();
+};
+
+/* ---------- shared protractor for the angle games ---------- */
+function protractor(cx,cy,R,flip){let s=`<path d="M${cx-R} ${cy} A${R} ${R} 0 0 1 ${cx+R} ${cy} Z" fill="#F5F8FF" opacity=".16" stroke="#F5F8FF" stroke-width="2"/>`;
+  for(let d=0;d<=180;d+=5){const a=(flip?180-d:d)*Math.PI/180,x=Math.cos(a),y=-Math.sin(a),L=d%10?7:d%30?11:15;
+    s+=`<line x1="${(cx+x*R).toFixed(1)}" y1="${(cy+y*R).toFixed(1)}" x2="${(cx+x*(R-L)).toFixed(1)}" y2="${(cy+y*(R-L)).toFixed(1)}" stroke="#F5F8FF" stroke-width="${d%10?1:2}"/>`;
+    if(d%10===0)s+=`<text x="${(cx+x*(R+14)).toFixed(1)}" y="${(cy+y*(R+14)+4).toFixed(1)}" text-anchor="middle" font-size="${d%30?9:11}" font-family="Nunito" font-weight="800" fill="${d%30?'#B7BEE6':'#fff'}">${d}</text>`;}
+  return s+`<circle cx="${cx}" cy="${cy}" r="4" fill="#fff"/>`;}
+const ray=(cx,cy,deg,L)=>[cx+Math.cos(deg*Math.PI/180)*L,cy-Math.sin(deg*Math.PI/180)*L];
+const arcP=(cx,cy,r,d1,d2)=>{const [x1,y1]=ray(cx,cy,d1,r),[x2,y2]=ray(cx,cy,d2,r);return`M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${Math.abs(d2-d1)>180?1:0} 0 ${x2.toFixed(1)} ${y2.toFixed(1)}`;};
+/* drag a ray around a vertex; snaps to 5°. The kid reads the protractor; no live number is shown. */
+function angleDrag(svg,cx,cy,L,onMove){let ang=0,drag=false;const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:0,y:0};};
+  svg.style.touchAction='none';
+  svg.addEventListener('pointerdown',e=>{drag=true;mv(e);});svg.addEventListener('pointermove',e=>{if(drag)mv(e);});window.addEventListener('pointerup',()=>{drag=false;});
+  function mv(e){const q=pt(e);let a=Math.atan2(cy-q.y,q.x-cx)*180/Math.PI;if(a<-90)a=180;if(a<0)a=0;a=Math.round(a/5)*5;if(a!==ang){ang=a;onMove(a);tick(1500,.02,.03);}}
+  return{get:()=>ang,set(a){ang=a;onMove(a);}};}
+const angType=a=>a<90?'acute':a===90?'right':'obtuse';
+
+/* ---------- Coaster Builder (Grade 4: 4.6A, 4.7A–E) ---------- */
+GAMES.coaster=function(stage,level,api){
+  const lv=level==null?rnd(0,4):level;
+  const kinds=level==null?shuffle(['draw','add','loop','beam']).slice(0,3):lv<=1?['draw','beam','loop']:lv<=2?['draw','add','loop']:['add','draw','beam'];
+  let i=0;const built=[];const RAE='🧑🏾‍🔧 <b>Rae:</b> ';
+  function stripSVG(){let x=10,s='';built.forEach(b=>{s+=`<text x="${x}" y="30" font-size="22">${b}</text>`;x+=34;});return`<svg viewBox="0 0 360 40" class="cstrip">${s}<line x1="0" y1="36" x2="360" y2="36" stroke="#FF8A3D" stroke-width="4"/></svg>`;}
+  function done(icon,msg,el){built.push(icon);api.coach(msg,'good');burstAt(el);
+    api.later(()=>{i++;if(i<kinds.length)show();else ride();},2400);}
+  function ride(){stage.innerHTML='';api.clear();api.prog(kinds.length,kinds.length);
+    const w=h(`<div><div class="paper prompt">${RAE}Every piece is locked in. Test ride!</div><div class="ctrackride"><div class="ccart">🛒</div>${stripSVG()}</div><div class="row"><button class="btn gold big cont">Continue ➜</button></div></div>`);
+    w.querySelector('.cont').onclick=()=>api.finish();stage.append(w);setTimeout(()=>w.querySelector('.ccart').classList.add('go'),100);chime();}
+  function show(){const t=kinds[i];let locked=false;api.prog(i,kinds.length);api.clear();stage.innerHTML='';
+    if(t==='draw'){const target=5*rnd(3,33),hill=target<90;
+      const w=h(`<div><div class="paper prompt" style="text-align:left">${RAE}${hill?`The next hill has to climb at exactly <b>${target}°</b>.`:`The track curls back at <b>${target}°</b> to start a loop.`} Drag the yellow track up from the dashed “straight ahead” line until the protractor reads ${target}°.</div>
+        <svg class="pzsvg csvg" viewBox="0 0 400 250"></svg><div class="paper prob g34prob">Track angle: ${target}°</div><div class="row"><button class="btn gold big lock" style="width:auto">✅ Lock the piece</button></div></div>`);
+      const svg=w.querySelector('svg'),CX=200,CY=200,R=150;
+      const base=`<rect width="400" height="250" fill="#2D3B78"/><line x1="0" y1="${CY+22}" x2="400" y2="${CY+22}" stroke="#7CFBB2" stroke-width="3"/><line x1="10" y1="${CY}" x2="${CX}" y2="${CY}" stroke="#FF8A3D" stroke-width="9" stroke-linecap="round"/><line x1="${CX}" y1="${CY}" x2="${CX+R+30}" y2="${CY}" stroke="#9aa3d4" stroke-width="3" stroke-dasharray="8 6"/>${protractor(CX,CY,R)}<text x="${CX+R+28}" y="${CY+42}" text-anchor="end" fill="#B7BEE6" font-family="Nunito" font-weight="800" font-size="11">straight ahead</text>`;
+      const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+      const draw=a=>{const [x,y]=ray(CX,CY,a,R+10);svg.innerHTML=base;g.innerHTML=`<line x1="${CX}" y1="${CY}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#FFD93D" stroke-width="9" stroke-linecap="round"/>${a?`<path d="${arcP(CX,CY,34,0,a)}" fill="none" stroke="#FF5ACD" stroke-width="4"/>`:''}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="#22D3EE" stroke="#fff" stroke-width="3"/>`;svg.append(g);};
+      const ad=angleDrag(svg,CX,CY,R,draw);draw(0);
+      w.querySelector('.lock').onclick=()=>{if(locked)return;const a=ad.get();
+        if(a===target){locked=true;done('⛰️',`Locked! The piece climbs at ${target}°. The track and the new piece make a${target===90?' right':target<90?'n acute':'n obtuse'} angle.`,svg);}
+        else if(a===180-target)api.coach('Check which row of numbers you used. Start at the 0 on the dashed “straight ahead” line, and count up from there.');
+        else api.coach(a<target?'Not far enough yet. Each small tick is 5°, and each longer tick is 10°. Count up from 0.':'Too far! Each small tick is 5°, and each longer tick is 10°. Count up from 0.');};
+      api.answer(`Start at 0 on the dashed “straight ahead” line and count up to ${target}°. Line the yellow track up with ${target}.`,()=>{ad.set(target);w.querySelector('.lock').click();});
+      stage.append(w);return;}
+    if(t==='add'){const whole=pick([90,90,180]),a=5*rnd(3,whole===90?15:30),b=whole-a,ask=pick(['part','whole']);
+      const q=ask==='part'?`The track has to turn <b>${whole}°</b> in all. The first bend turns <b>${a}°</b>. How many degrees should the second bend turn?`:`The first bend turns <b>${a}°</b> and the second bend turns <b>${b}°</b>. How many degrees does the track turn in all?`;
+      const eq=ask==='part'?`${a}° + <span class="g34box">?</span> = ${whole}°`:`${a}° + ${b}° = <span class="g34box">?</span>`,ans=ask==='part'?b:whole;
+      const CX=150,CY=200,R=150,[x1,y1]=ray(CX,CY,a,R),[x2,y2]=ray(CX,CY,whole,R);
+      const w=h(`<div><div class="paper prompt" style="text-align:left">${RAE}${q}</div><div class="g34row"><svg class="pzsvg csvg" viewBox="0 0 ${whole===180?400:320} 230"><rect width="400" height="230" fill="#2D3B78"/>
+        <line x1="${CX}" y1="${CY}" x2="${CX+R}" y2="${CY}" stroke="#FF8A3D" stroke-width="8" stroke-linecap="round"/><line x1="${CX}" y1="${CY}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#FFD93D" stroke-width="8" stroke-linecap="round"/>
+        <line x1="${CX}" y1="${CY}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#9aa3d4" stroke-width="4" stroke-dasharray="8 6"/>
+        <path d="${arcP(CX,CY,50,0,a)}" fill="none" stroke="#FF5ACD" stroke-width="4"/><path d="${arcP(CX,CY,38,a,whole)}" fill="none" stroke="#22D3EE" stroke-width="4"/>
+        <text x="${(ray(CX,CY,a/2,72)[0]).toFixed(0)}" y="${(ray(CX,CY,a/2,72)[1]+6).toFixed(0)}" text-anchor="middle" fill="#FF5ACD" font-family="Nunito" font-weight="900" font-size="18">${a}°</text>
+        <text x="${(ray(CX,CY,(a+whole)/2,64)[0]).toFixed(0)}" y="${(ray(CX,CY,(a+whole)/2,64)[1]+6).toFixed(0)}" text-anchor="middle" fill="#22D3EE" font-family="Nunito" font-weight="900" font-size="18">${ask==='part'?'?':b+'°'}</text>
+        <text x="12" y="24" fill="#fff" font-family="Nunito" font-weight="800" font-size="14">${ask==='part'?`Whole turn = ${whole}°${whole===90?' (a right angle)':' (a straight line)'}`:'Whole turn = ?'}</text></svg>
+        <div class="g34side"><div class="paper prob g34prob">${eq}</div><div class="g34pw"></div></div></div></div>`);
+      const box=w.querySelector('.g34box'),np=numPad(w,box,v=>{if(locked)return;
+        if(v===ans){locked=true;box.classList.add('full');done('↪️',ask==='part'?`${a}° + ${b}° = ${whole}°. The two bends add up to the whole turn.`:`${a}° + ${b}° = ${whole}°. Angles that sit side by side add together.`,w.querySelector('svg'));}
+        else{np.clear();api.coach(ask==='part'?(v===a+whole?'Adding makes it bigger than the whole turn. The two bends together make the whole. What do you add to the first bend to get there?':`Think: ${a} + what number = ${whole}? Or subtract: ${whole} − ${a}.`):(`The two bends sit side by side, so add them: ${a} + ${b}.`));}},3);
+      w.querySelector('.g34pw').append(np.pad);
+      api.answer(ask==='part'?`${whole}° − ${a}° = ${b}°, so ${a}° + ${b}° = ${whole}°.`:`${a}° + ${b}° = ${whole}°.`,()=>{np.set(ans);w.querySelector('.key.ok').click();});
+      stage.append(w);return;}
+    if(t==='loop'){const opt=pick([['quarter',1,4],['half',1,2],['three-quarter',3,4],['full',1,1]]),ans=360*opt[1]/opt[2],ask2=Math.random()<.35&&opt[0]!=='full';
+      const q=ask2?`A full loop turns 360°, and each degree is <b>1/360</b> of the loop. How many one-degree turns are in a <b>${opt[0]} loop</b>?`:`A full loop turns <b>360°</b>. How many degrees does a <b>${opt[0]} loop</b> turn?`;
+      const frac=opt[1]/opt[2],end=90+360*frac,CX=150,CY=115,R=80;
+      const w=h(`<div><div class="paper prompt" style="text-align:left">${RAE}${q}</div><div class="g34row"><svg class="pzsvg csvg" viewBox="0 0 300 230"><rect width="300" height="230" fill="#2D3B78"/>
+        <circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="#9aa3d4" stroke-width="4" stroke-dasharray="7 6"/>
+        ${frac===1?`<circle cx="${CX}" cy="${CY}" r="${R}" fill="#FF5ACD" opacity=".35" stroke="#FFD93D" stroke-width="8"/>`:`<path d="M${CX} ${CY} L${CX} ${CY-R} ${arcP(CX,CY,R,90,end).replace(/^M[^A]+/,'')} Z" fill="#FF5ACD" opacity=".35"/><path d="${arcP(CX,CY,R,90,end)}" fill="none" stroke="#FFD93D" stroke-width="8"/>`}
+        <line x1="${CX-R}" y1="${CY}" x2="${CX+R}" y2="${CY}" stroke="#B7BEE6" stroke-width="1"/><line x1="${CX}" y1="${CY-R}" x2="${CX}" y2="${CY+R}" stroke="#B7BEE6" stroke-width="1"/>
+        <text x="150" y="220" text-anchor="middle" fill="#fff" font-family="Nunito" font-weight="800" font-size="14">The ${opt[0]} loop is ${opt[1]===opt[2]?'the whole circle':`${opt[1]} of ${opt[2]} equal parts`}</text></svg>
+        <div class="g34side"><div class="paper prob g34prob">${opt[1]===opt[2]?'360° = ':opt[2]===4?`360° ÷ 4 × ${opt[1]} = `:'360° ÷ 2 = '}<span class="g34box">?</span>${ask2?'':'°'}</div><div class="g34pw"></div></div></div></div>`);
+      const box=w.querySelector('.g34box'),np=numPad(w,box,v=>{if(locked)return;
+        if(v===ans){locked=true;box.classList.add('full');done('🎡',`${opt[0][0].toUpperCase()+opt[0].slice(1)} loop = ${ans}°${ask2?`, which is ${ans} one-degree turns`:''}. ${opt[1]===opt[2]?'A full turn is 360°.':`It’s ${opt[1]}/${opt[2]} of 360°.`}`,w.querySelector('svg'));}
+        else{np.clear();api.coach(v===90&&ans!==90||v===180&&ans!==180?'Look at how much of the circle is filled in. How many equal parts is the circle cut into, and how many are filled?':'A whole circle is 360°. Split 360 into equal parts, then count the parts that are filled in.');}},3);
+      w.querySelector('.g34pw').append(np.pad);
+      api.answer(`A ${opt[0]} loop is ${opt[1]===opt[2]?'the whole circle':`${opt[1]}/${opt[2]} of the circle`}, so it turns ${ans}°.`,()=>{np.set(ans);w.querySelector('.key.ok').click();});
+      stage.append(w);return;}
+    if(t==='beam'){const perp=Math.random()<.5;
+      if(perp){const angs=shuffle([90,pick([55,65,70]),pick([110,120,125])]);
+        const w=h(`<div><div class="paper prompt" style="text-align:left">${RAE}Support beams should stand <b>perpendicular</b> to the ground. Tap the beam that is perpendicular.</div><svg class="pzsvg csvg" viewBox="0 0 400 230"><rect width="400" height="230" fill="#2D3B78"/><line x1="0" y1="200" x2="400" y2="200" stroke="#7CFBB2" stroke-width="4"/>
+          ${angs.map((a,k)=>{const x=80+k*120,[ex,ey]=ray(x,200,a,140);return`<g class="bm" data-a="${a}" style="cursor:pointer"><line x1="${x}" y1="200" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="transparent" stroke-width="40"/><line x1="${x}" y1="200" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#B7BEE6" stroke-width="10" stroke-linecap="round"/></g>`;}).join('')}</svg></div>`);
+        w.querySelectorAll('.bm').forEach(g=>g.addEventListener('click',()=>{if(locked)return;const a=+g.dataset.a;
+          if(a===90){locked=true;g.querySelectorAll('line')[1].setAttribute('stroke','#FFD93D');done('🏗️','Yes! That beam meets the ground at a right angle, 90°. Lines that meet at a right angle are perpendicular.',w.querySelector('svg'));}
+          else api.coach('Perpendicular lines meet at a right angle, like the corner of a square. Does this beam lean, or does it stand straight up?');}));
+        api.answer('The beam that stands straight up meets the ground at a right angle (90°), so it is perpendicular.',()=>{const g=w.querySelector('.bm[data-a="90"]');if(g)g.dispatchEvent(new Event('click'));});
+        stage.append(w);return;}
+      const a=pick([35,45,60,90,90,120,135,150]),ty=angType(a);
+      const w=h(`<div><div class="paper prompt" style="text-align:left">${RAE}Look at the angle where this beam meets the track. What kind of angle is it?</div><svg class="pzsvg csvg" viewBox="0 0 400 210"><rect width="400" height="210" fill="#2D3B78"/>
+        <line x1="70" y1="170" x2="360" y2="170" stroke="#FF8A3D" stroke-width="9" stroke-linecap="round"/><line x1="200" y1="170" x2="${ray(200,170,a,140)[0].toFixed(1)}" y2="${ray(200,170,a,140)[1].toFixed(1)}" stroke="#B7BEE6" stroke-width="9" stroke-linecap="round"/>
+        ${a===90?'<rect x="200" y="148" width="22" height="22" fill="none" stroke="#FF5ACD" stroke-width="3"/>':`<path d="${arcP(200,170,36,0,a)}" fill="none" stroke="#FF5ACD" stroke-width="4"/>`}</svg>
+        <div class="opts"></div></div>`);
+      const tips={acute:'An acute angle is smaller than a right angle, like a narrow slice.',right:'A right angle is exactly 90°, like the corner of a square.',obtuse:'An obtuse angle opens wider than a right angle but less than a straight line.'};
+      ['acute','right','obtuse'].forEach(o=>{const b=h(`<button class="tile sm">${o}</button>`);b.onclick=()=>{if(locked)return;
+        if(o===ty){locked=true;done('📐',`Yes! It’s ${ty==='right'?'a':'an'} ${ty} angle. ${tips[ty]}`,b);}
+        else{b.classList.add('used');api.coach(`Compare it to the corner of a square (a right angle). Is the pink angle smaller, the same, or wider?`);}};w.querySelector('.opts').append(b);});
+      api.answer(`It’s ${ty==='right'?'a':'an'} ${ty} angle. ${tips[ty]}`,()=>{const b=[...w.querySelectorAll('.opts button')].find(x=>x.textContent===ty);if(b)b.click();});
+      stage.append(w);return;}}
+  show();
+};
+
+/* ---------- Laser Mirrors (Grade 4: 4.7C measure, 4.7D draw) ---------- */
+GAMES.mirror=function(stage,level,api){
+  const lv=level==null?rnd(0,4):level,kinds=lv<=1?['measure','measure','aim']:lv<=2?['measure','aim','measure']:['aim','measure','aim'];
+  let i=0;const VALE='👩🏻‍🔬 <b>Dr. Vale:</b> ';
+  const CX=200,CY=200,R=130;
+  const room=inner=>`<rect width="400" height="250" fill="#050A1A"/>${[...Array(9)].map((_,k)=>`<line x1="${k*50}" y1="0" x2="${k*50}" y2="250" stroke="#1C2444"/>`).join('')}${[...Array(6)].map((_,k)=>`<line x1="0" y1="${k*50}" x2="400" y2="${k*50}" stroke="#1C2444"/>`).join('')}
+    <line x1="${CX-110}" y1="${CY}" x2="${CX+110}" y2="${CY}" stroke="#F5F8FF" stroke-width="7"/><text x="${CX}" y="${CY+26}" text-anchor="middle" fill="#B7BEE6" font-family="Nunito" font-weight="800" font-size="12">mirror</text>${inner}`;
+  function show(){const t=kinds[i];let locked=false;api.prog(i,kinds.length);api.clear();stage.innerHTML='';
+    if(t==='measure'){const a=5*rnd(4,32),[lx,ly]=ray(CX,CY,180-a,175),[tx,ty]=ray(CX,CY,a,175);
+      const w=h(`<div><div class="paper prompt" style="text-align:left">${VALE}Measure the angle between the laser beam and the mirror (the pink arc). Tap <b>Place protractor</b>, read it, and type the angle.</div>
+        <div class="g34row"><svg class="pzsvg msvg" viewBox="0 0 400 250"></svg><div class="g34side"><div class="paper prob g34prob">Angle = <span class="g34box">?</span>°</div><div class="g34pw"></div><div class="row" style="margin:6px 0"><button class="btn ghost sm place">📐 Place protractor</button></div></div></div></div>`);
+      const svg=w.querySelector('svg');let placed=false,lit=false;
+      const draw=()=>{svg.innerHTML=room(`${placed?protractor(CX,CY,R,true):''}<rect x="${(lx-20).toFixed(0)}" y="${(ly-12).toFixed(0)}" width="34" height="22" rx="5" fill="#6832F6"/><text x="${(lx-3).toFixed(0)}" y="${(ly-18).toFixed(0)}" text-anchor="middle" fill="#fff" font-family="Nunito" font-weight="800" font-size="11">LASER</text>
+        <line x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${CX}" y2="${CY}" stroke="#FF5ACD" stroke-width="4"/><path d="${arcP(CX,CY,48,180-a,180)}" fill="none" stroke="#FF5ACD" stroke-width="4"/>
+        <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="16" fill="none" stroke="#7CFBB2" stroke-width="4"/><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="6" fill="${lit?'#7CFBB2':'#2D3768'}"/>
+        ${lit?`<line x1="${CX}" y1="${CY}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="#FF5ACD" stroke-width="4"/>`:''}`);};
+      w.querySelector('.place').onclick=()=>{placed=!placed;draw();};
+      const box=w.querySelector('.g34box'),np=numPad(w,box,v=>{if(locked)return;
+        if(!placed){api.coach('Place the protractor on the mirror first, with its center on the spot where the beam hits.','info');np.clear();return;}
+        if(v===a){locked=true;lit=true;draw();box.classList.add('full');chime();api.coach(`${a}°! The beam bounces off the mirror at the same angle, ${a}°, and lights the target.`,'good');burstAt(svg);api.later(()=>{i++;i<kinds.length?show():api.finish();},2400);}
+        else{np.clear();api.coach(v===180-a?'Check which row of numbers you read. Start at the 0 on the side where the laser comes in, and count up from there.':'Find where the beam crosses the numbers. Each long tick is 10° and each short tick is 5°.');}},3);
+      w.querySelector('.g34pw').append(np.pad);
+      api.answer(`Start at the 0 on the laser’s side of the mirror and count up to where the beam crosses: ${a}°.`,()=>{placed=true;np.set(a);w.querySelector('.key.ok').click();});
+      draw();stage.append(w);return;}
+    // aim: draw the bounce at a given angle so it hits the target
+    const a=5*rnd(4,32),[lx,ly]=ray(CX,CY,180-a,175),[tx,ty]=ray(CX,CY,a,180);
+    const w=h(`<div><div class="paper prompt" style="text-align:left">${VALE}The laser hits the mirror at <b>${a}°</b>. A light beam bounces off at the same angle. Drag the bounce beam to <b>${a}°</b> on the protractor, then fire!</div>
+      <svg class="pzsvg msvg" viewBox="0 0 400 250"></svg><div class="paper prob g34prob">Bounce angle: ${a}°</div><div class="row"><button class="btn gold big fire" style="width:auto">🔦 Fire</button></div></div>`);
+    const svg=w.querySelector('svg');let lit=false;
+    const drawA=b=>{const [bx,by]=ray(CX,CY,b,175);svg.innerHTML=room(`${protractor(CX,CY,R)}<rect x="${(lx-20).toFixed(0)}" y="${(ly-12).toFixed(0)}" width="34" height="22" rx="5" fill="#6832F6"/>
+      <line x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${CX}" y2="${CY}" stroke="#FF5ACD" stroke-width="4"/><path d="${arcP(CX,CY,48,180-a,180)}" fill="none" stroke="#FF5ACD" stroke-width="4"/>
+      <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="16" fill="none" stroke="#7CFBB2" stroke-width="4"/><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="6" fill="${lit?'#7CFBB2':'#2D3768'}"/>
+      <line x1="${CX}" y1="${CY}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${lit?'#FF5ACD':'#FFD93D'}" stroke-width="4" stroke-dasharray="${lit?'':'8 6'}"/>${lit?'':`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="12" fill="#22D3EE" stroke="#fff" stroke-width="3"/>`}`);};
+    const ad=angleDrag(svg,CX,CY,R,drawA);
+    w.querySelector('.fire').onclick=()=>{if(locked)return;const b=ad.get();
+      if(b===a){locked=true;lit=true;drawA(b);chime();api.coach(`Bullseye! The beam left the mirror at ${a}°, the same angle it came in.`,'good');burstAt(svg);api.later(()=>{i++;i<kinds.length?show():api.finish();},2400);}
+      else if(b===180-a)api.coach('That’s the angle on the other side. Start at the 0 on the target’s side of the mirror (the right side) and count up.');
+      else api.coach(b<a?`Not far enough. Count up from 0 on the right side to ${a}°. Long ticks are 10°, short ticks are 5°.`:`Too far. Count up from 0 on the right side to ${a}°. Long ticks are 10°, short ticks are 5°.`);};
+    api.answer(`Start at the 0 on the right side of the mirror and count up to ${a}°. The bounce goes out at the same angle the laser came in.`,()=>{ad.set(a);w.querySelector('.fire').click();});
+    drawA(0);stage.append(w);}
+  show();
+};
 
 (function(){const k=SITE_Q.get('kid');if(k&&S.profiles[k]){P=S.profiles[k];renderVault();}else if(SITE_Q.get('grownups')){gate();}else{renderHome();}})();
 </script>

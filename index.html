@@ -121,6 +121,8 @@ const today = ymd(new Date()), yest = (() => { const d = new Date(); d.setDate(d
 
 const GRADES = [
   { id: "g2", grade: 2, rounds: 4 },
+  { id: "g3", grade: 3, rounds: 4 },
+  { id: "g4", grade: 4, rounds: 5 },
   { id: "g5", grade: 5, rounds: 5 }];
 
 const MISSIONS = {
@@ -202,7 +204,7 @@ function gradeModal(title, list, onPick){
 }
 function pickVault(){
   const home = HOME();
-  gradeModal("🔐 Star Vault", GRADES.map(g => { const st = status(g), streak = home && (st.last === today || st.last === yest) ? st.streak : 0; return { n: g.grade, sub: st.text + (home ? " · ⭐ " + streak + "-day streak" : "") }; }).concat([{ n: 3, soon: true }, { n: 4, soon: true }]).sort((x, y) => x.n - y.n),
+  gradeModal("🔐 Star Vault", GRADES.map(g => { const st = status(g), streak = home && (st.last === today || st.last === yest) ? st.streak : 0; return { n: g.grade, sub: st.text + (home ? " · ⭐ " + streak + "-day streak" : "") }; }),
     n => { location.href = "vault/index.html?kid=g" + n; });
 }
 function pickWorkshop(){ gradeModal("🎅 Santa’s Workshop", [2, 3, 4, 5].map(n => ({ n })), n => { location.href = "workshop/index.html?grade=" + n; }); }
