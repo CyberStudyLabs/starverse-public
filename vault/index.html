@@ -710,6 +710,9 @@ svg.nav{width:100%;height:auto;display:block;touch-action:manipulation;cursor:cr
 .g34pad{display:grid;grid-template-columns:repeat(3,58px);gap:6px;justify-content:center}.g34pad .key.ok{background:var(--mint,#7CFBB2);color:#0B1026}
 .ctrackride{position:relative;max-width:520px;margin:20px auto;padding-top:30px}.ccart{position:absolute;left:0;top:0;font-size:34px;transition:left 3s ease-in-out}.ccart.go{left:calc(100% - 40px)}
 .cstrip{width:100%;height:auto}
+.pickbox{margin-top:6px}.pickh{font-family:'Baloo 2';font-size:22px;text-align:center;margin:0 0 8px}.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.pickc{background:var(--slate,#1C2444);border:2px solid var(--mist,#2D3768);border-radius:16px;padding:10px}.pickl{font-weight:900;color:var(--muted,#B7BEE6);font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.pickg{display:flex;flex-direction:column;gap:8px}.pickb{width:100%;justify-content:flex-start;text-align:left;position:relative}.pstar{margin-right:6px}.pickkey{text-align:center;font-size:13px;color:var(--muted,#B7BEE6);margin-top:8px}
 </style>
 </head>
 <body>
@@ -754,7 +757,15 @@ function load(){const st=store();try{
 function save(){const st=store();try{st.setItem(KEY,JSON.stringify(S));if(MODE==='class')st.setItem('sv_class_t',String(Date.now()));}catch(e){}}
 function nextPlayer(){try{sessionStorage.removeItem(KEY);sessionStorage.removeItem('sv_class_t');}catch(e){}location.href='../index.html?next=1';}
 let S=load(), P=null;
-function ensureDay(p){if(!p.day||p.day.date!==today())p.day={date:today(),round:0,done:false};}
+function ensureDay(p){if(!p.day||p.day.date!==today())p.day={date:today(),round:0,done:false,slots:[]};
+  if(!p.day.slots)p.day.slots=Array.from({length:p.day.round||0},(_,k)=>k);}
+/* each round offers two games from the same subject; kids pick the game and the order */
+function choicesFor(p){const plan=planFor(p),pool=POOLS[p.grade],rng=seeded(hashStr(p.day.date+'|alt|'+p.id)),used=new Set(plan);
+  return plan.map(g=>{const subj=pool.math.includes(g)?'math':pool.read.includes(g)?'read':null;if(!subj)return[g];
+    const left=shuffle(pool[subj].filter(x=>!used.has(x)),rng);let alt=left[0];if(!alt)alt=shuffle(pool[subj].filter(x=>x!==g),rng)[0];if(alt)used.add(alt);
+    return alt?[g,alt]:[g];});}
+const subjOf=(p,g)=>POOLS[p.grade].math.includes(g)?['🔢','Math']:POOLS[p.grade].read.includes(g)?['📖','Reading']:SCI[p.grade]&&SCI[p.grade].includes(g)?['🔬','Science']:g==='map'?['🗺️','Maps']:['❄️','Winter'];
+const needsPractice=g=>{const st=(P.stats||{})[g];return!!(st&&st.n>=4&&acc(st)<70);};
 function shownStreak(p){return(p.last===today()||p.last===yesterday())?p.streak:0;}
 
 /* ---------- daily content ---------- */
@@ -885,12 +896,15 @@ function renderVault(fresh){
     clue.append(card);
   }
   const tray=w.querySelector('.tray');
-  for(let k=0;k<n;k++)tray.append(h(`<div class="slotc ${k<d.round?'on':''} ${k===d.round&&!d.done?'next':''}" title="${GAME[plan[k]].name}">${k<d.round?'⭐':GAME[plan[k]].icon}</div>`));
+  for(let k=0;k<n;k++){const dn=d.done||d.slots.includes(k);tray.append(h(`<div class="slotc ${dn?'on':''}" title="${subjOf(P,plan[k])[1]}">${dn?'⭐':subjOf(P,plan[k])[0]}</div>`));}
   const cta=w.querySelector('.cta');
   if(!d.done){
-    const g=GAME[plan[d.round]];
-    const b=h(`<button class="btn gold big">Play round ${d.round+1}: ${g.icon} ${g.name}</button>`);
-    b.onclick=startRound;cta.append(b);
+    const ch=choicesFor(P),box=h(`<div class="pickbox"><h2 class="pickh">Pick your next game</h2><div class="picks"></div>${ch.some(c=>c.some(needsPractice))?'<div class="pickkey">⭐ = good practice for you</div>':''}</div>`);
+    ch.forEach((opts,k)=>{if(d.slots.includes(k))return;const [ic,lab]=subjOf(P,plan[k]);
+      const card=h(`<div class="pickc"><div class="pickl">${ic} ${lab}</div><div class="pickg"></div></div>`);
+      const fresh2=opts.filter(g=>!(d.games||[]).includes(g));(fresh2.length?fresh2:opts).forEach(g=>{const b=h(`<button class="btn pickb">${needsPractice(g)?'<span class="pstar">⭐</span>':''}${GAME[g].icon} ${GAME[g].name}</button>`);b.onclick=()=>startRound(k,g);card.querySelector('.pickg').append(b);});
+      box.querySelector('.picks').append(card);});
+    cta.append(box);if(P.grade===2&&!fresh)kidSay('Pick a game to play!');
   }else{
     const b=h(`<button class="btn gold big">See today’s prize</button>`);b.onclick=()=>renderPrize(false);cta.append(b);
   }
@@ -905,10 +919,10 @@ function renderVault(fresh){
   if(fresh&&P.grade===2)say('You uncovered another piece!');
 }
 
-function startRound(){
-  const d=P.day,plan=planFor(P),n=plan.length,type=plan[d.round];
+function startRound(k,type){
+  const d=P.day,plan=planFor(P),n=plan.length;if(k==null){k=[...plan.keys()].find(x=>!d.slots.includes(x));type=plan[k];}
   renderGame(type,lvFor(d.round,n),()=>{
-    d.round++;
+    if(!d.slots.includes(k))d.slots.push(k);d.games=d.games||[];d.games.push(type);d.round=d.slots.length;
     if(d.round>=n){completeDay();save();renderPrize(true);}
     else{save();showPiece();}
   },renderVault);
