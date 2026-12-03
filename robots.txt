@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /missions/
+Disallow: /app/report.html
+
+Sitemap: https://starverselearning.com/sitemap.xml
