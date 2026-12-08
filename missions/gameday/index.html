@@ -1156,7 +1156,7 @@ function poster(){
   </div>
   <div class="row"><span class="saved">✓ Saved to your Gallery</span></div>
   <div class="row"><button class="btn go" onclick="hub()">🏟️ Back to the stadium</button></div>`;
-  if(!GD.gal){ GD.gal=true; GD.post({type:"gallery",item:{kind:"gameday",title:`Championship Night at ${S.name}`,line:`${SPORTS[S.sport].replace(/^\S+ /,"")} · 40,447 fans · #1 new stadium record · 678 hot dogs sold`,em:S.mascot}}); S.done.final=true; GD.sentDone=true; GD.post({type:"done"}); }
+  if(!GD.gal){ GD.gal=true; GD.post({type:"gallery",item:{kind:"gameday",title:`Championship Night at ${S.name}`,line:`${SPORTS[S.sport].replace(/^\S+ /,"")} · 40,447 fans · #1 new stadium record · 678 hot dogs sold`,em:S.mascot}}); window.svLater && window.svLater(m => GD.post(m), 600); S.done.final=true; GD.sentDone=true; GD.post({type:"done"}); }
   
 }
 
@@ -1165,6 +1165,23 @@ function poster(){
 setTeam();
 ({setup:setup,gate:gate,wall:wall,snack:snack,merch:merch,cash:cash,final:final}[ST]||gate)();
 (function(){ const send=()=>{ const mm=document.querySelector("main"); const hh=mm?Math.ceil(mm.getBoundingClientRect().bottom+window.scrollY+24):document.body.scrollHeight; GD.post({type:"h",h:hh}); }; new ResizeObserver(send).observe(document.querySelector("main")||document.body); send(); })();
+</script>
+<script>
+/* Starverse: full-color copy of the finished project for "Download my project" */
+window.svSnap=function(root){try{
+  root=root||document.querySelector("main")||document.body;
+  const c=root.cloneNode(true), src=root.querySelectorAll("input,textarea,select"), dst=c.querySelectorAll("input,textarea,select");
+  src.forEach((e,i)=>{ const d=dst[i]; if(!d) return; const s=document.createElement("span"); s.className="sv-val"; s.textContent=e.tagName==="SELECT"?((e.selectedOptions[0]||{}).text||""):e.value; d.replaceWith(s); });
+  c.querySelectorAll("script,.btn,.speak,.readme,.readbtn,.bigbtn,.help,.key,.veil,.toast,[data-nosnap]").forEach(e=>e.remove());
+  c.querySelectorAll(".row").forEach(e=>{ if(!e.textContent.trim()) e.remove(); });
+  let html=c.outerHTML, n=root;
+  while(n.parentElement){ n=n.parentElement; if(n===document.documentElement) break; const s=n.cloneNode(false); s.innerHTML="\u0001"; html=s.outerHTML.replace("\u0001",()=>html); }
+  const css=[...document.querySelectorAll("style")].map(s=>s.textContent).join("\n"), h=document.documentElement;
+  const fb=t=>t.replace(/(['"]|&quot;)(Baloo 2|Nunito|Poppins)\1(?!\s*,)/g,(m)=>m+",system-ui,sans-serif");
+  html=fb(html);
+  return '<!doctype html><html lang="en" style="'+(h.getAttribute("style")||"").replace(/"/g,"&quot;")+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My Starverse project</title><link rel="stylesheet" href="https://starverselearning.com/fonts/fonts.css"><style>'+fb(css)+'\n*{animation-delay:0s!important;animation-duration:0s!important;transition:none!important}.sv-val{font-weight:800}</style></head>'+html+'</html>';
+}catch(e){ return ""; }};
+window.svLater=function(post,ms){ setTimeout(()=>{ const html=window.svSnap(); if(html) post({type:"snap",html}); }, ms||900); };
 </script>
 </body>
 </html>

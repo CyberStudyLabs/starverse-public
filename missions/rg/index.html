@@ -482,7 +482,7 @@ const readPage = (line, pg) => (next) => { ames(line); setPeek(null); S.innerHTM
 
 /* ---------- visitors: she answers by pointing to her display ---------- */
 const visitors = (displayFn, list, opt) => (next) => {
-  let i = 0, solved = false, msg = "", hit = null; setPeek(null);
+  let i = 0, solved = false, msg = "", hit = null, miss = 0; setPeek(null);
   function draw(){
     const v = list[i];
     const body = v.swap
@@ -495,19 +495,19 @@ const visitors = (displayFn, list, opt) => (next) => {
     $("vread").onclick = () => speak(solved ? v.yes : untgt(v.q));
     if (solved) {
       if (hit) S.querySelectorAll(`[data-part="${hit}"]`).forEach(e => e.classList.add("answer"));
-      $("next").onclick = () => { i++; solved = false; msg = ""; hit = null; if (i >= list.length) return next(); enter(); };
+      $("next").onclick = () => { i++; solved = false; msg = ""; hit = null; miss = 0; if (i >= list.length) return next(); enter(); };
       return;
     }
     if (!v.swap) S.querySelectorAll("[data-part]").forEach(el => el.onclick = () => {
       const p = el.dataset.part;
       if (v.ok.includes(p)) { solved = true; hit = p; msg = ""; ames(v.why); draw(); }
-      else { msg = (v.no && v.no[p]) || v.hint; ames(msg); draw(); S.querySelectorAll(`[data-part="${p}"]`).forEach(e => e.classList.add("nope")); }
+      else if (++miss >= 2) { solved = true; hit = v.ok[0]; msg = ""; ames("Here it is. " + v.why); draw(); } else { msg = (v.no && v.no[p]) || v.hint; ames(msg); draw(); S.querySelectorAll(`[data-part="${p}"]`).forEach(e => e.classList.add("nope")); }
     });
   }
   function enter(){
     const v = list[i]; toTop();
     ames(v.swap ? "Help me answer this one. Which word fits in the sentence?" : i === 0 ? opt.first : "Here comes another neighbor.");
-    if (v.swap) setBoard({ placed: () => false, take: () => {}, redraw: draw, place: (p) => { const c = v.swap.chips.find(k => "chip-" + k.x === p); if (c.ok) { solved = true; msg = ""; setBoard(null); ames(v.why); } else { msg = c.co; ames(msg); } draw(); } });
+    if (v.swap) setBoard({ placed: () => false, take: () => {}, redraw: draw, place: (p) => { const c = v.swap.chips.find(k => "chip-" + k.x === p); if (c.ok) { solved = true; msg = ""; setBoard(null); ames(v.why); } else if (++miss >= 2) { solved = true; msg = ""; setBoard(null); ames("Here it is. " + v.why); } else { msg = c.co; ames(msg); } draw(); } });
     else setBoard(null);
     draw();
   }
@@ -758,7 +758,7 @@ const HELPS = [
   { face: "👴🏽", pic: "🌱", say: "My pea vine grew long, and then it flopped over. It has nothing to hold on to.", need: "climb", line: "Flopping over → needs something to climb", yes: "Something to climb! I will give it a stick." }];
 const STAMPS = { water: "💧 more water", shade: "⛱️ less sun", climb: "🪜 something to climb", sun: "☀️ more sun", dry: "🏜️ less water" };
 const plantHelp = (next) => {
-  let i = 0, solved = false, msg = ""; const lines = []; setPeek(null);
+  let i = 0, solved = false, msg = "", miss = 0; const lines = []; setPeek(null);
   function draw(){
     const h = HELPS[i];
     S.innerHTML = `<div class="visit"><div class="vline">${HELPS.map((x, n) => `<span class="${n < i || (n === i && solved) ? "happy" : n === i ? "now" : ""}">${n < i || (n === i && solved) ? "😊" : x.face}</span>`).join("")}</div>
@@ -768,13 +768,13 @@ const plantHelp = (next) => {
       ${solved ? "" : `<div class="pile">${Object.keys(STAMPS).map(k => pieceBtn(k, STAMPS[k])).join("")}</div>`}` + coachBox(msg) +
       (solved ? nextRow(i < HELPS.length - 1 ? "Next neighbor" : "Wave goodbye") : `<p class="how">Drag what the plant needs onto it.</p>`);
     $("vread").onclick = () => speak(solved ? h.yes : h.say);
-    if (solved) $("next").onclick = () => { i++; solved = false; msg = ""; if (i >= HELPS.length) return next(); enter(); };
+    if (solved) $("next").onclick = () => { i++; solved = false; msg = ""; miss = 0; if (i >= HELPS.length) return next(); enter(); };
   }
   function enter(){
     toTop(); ames(i === 0 ? "Neighbors are bringing their own sick plants! Use the clues to find what each one needs." : "Here comes another neighbor.");
     setBoard({ placed: () => false, take: () => {}, redraw: draw, place: (p) => { const h = HELPS[i];
       if (p === h.need) { solved = true; msg = ""; lines.push(h.line); setBoard(null); ames("That is it! And that clue is in your Plant Clue Guide now."); }
-      else { msg = p === "water" ? "More water? Check the clues first, like Ruby learned. What do they tell you?" : "Listen to the clues again. What is the plant missing, or getting too much of?"; ames(msg); }
+      else if (++miss >= 2) { solved = true; msg = ""; lines.push(h.line); setBoard(null); ames("Here is what it needs: " + STAMPS[h.need] + ". That clue is in your Plant Clue Guide now."); } else { msg = p === "water" ? "More water? Check the clues first, like Ruby learned. What do they tell you?" : "Listen to the clues again. What is the plant missing, or getting too much of?"; ames(msg); }
       draw(); } });
     draw();
   }
@@ -906,7 +906,7 @@ function roof(){
   S.innerHTML = roofHTML(false) + (nx ? "" : `<div class="row"><button class="btn" id="grand">🎉 See my whole garden</button></div>`) + bookHTML();
   S.querySelectorAll("[data-st]").forEach(b => b.onclick = () => run(STATIONS.find(s => s.id === b.dataset.st)));
   const g = $("grand"); if (g) g.onclick = () => {
-    post({ type: "final", book: { pages: STATIONS.map(s => ({ title: s.page })) } }); trail("Party on the roof", 0, 0);
+    post({ type: "final", book: { pages: STATIONS.map(s => ({ title: s.page })) } }); window.svLater && window.svLater(m => post(m), 900); trail("Party on the roof", 0, 0);
     ames("Look at your garden! Every plant is happy, and every corner is full. The party is for you, too!");
     S.innerHTML = roofHTML(true) + bookHTML("📗 My Garden Book, all finished") + `<p class="center" style="margin-top:12px;color:#1F7A4E">Your garden and your Garden Book are saved in your Gallery.</p>` + nextRow("Back to the roof"); $("next").onclick = roof;
   };
@@ -925,6 +925,23 @@ $("helpClose").onclick = () => { $("help").hidden = true; };
 $("helpRead").onclick = () => speak(HELPTEXT);
 setTimeout(() => ST.intro ? roof() : intro(), 50);
 })();
+</script>
+<script>
+/* Starverse: full-color copy of the finished project for "Download my project" */
+window.svSnap=function(root){try{
+  root=root||document.querySelector("main")||document.body;
+  const c=root.cloneNode(true), src=root.querySelectorAll("input,textarea,select"), dst=c.querySelectorAll("input,textarea,select");
+  src.forEach((e,i)=>{ const d=dst[i]; if(!d) return; const s=document.createElement("span"); s.className="sv-val"; s.textContent=e.tagName==="SELECT"?((e.selectedOptions[0]||{}).text||""):e.value; d.replaceWith(s); });
+  c.querySelectorAll("script,.btn,.speak,.readme,.readbtn,.bigbtn,.help,.key,.veil,.toast,[data-nosnap]").forEach(e=>e.remove());
+  c.querySelectorAll(".row").forEach(e=>{ if(!e.textContent.trim()) e.remove(); });
+  let html=c.outerHTML, n=root;
+  while(n.parentElement){ n=n.parentElement; if(n===document.documentElement) break; const s=n.cloneNode(false); s.innerHTML="\u0001"; html=s.outerHTML.replace("\u0001",()=>html); }
+  const css=[...document.querySelectorAll("style")].map(s=>s.textContent).join("\n"), h=document.documentElement;
+  const fb=t=>t.replace(/(['"]|&quot;)(Baloo 2|Nunito|Poppins)\1(?!\s*,)/g,(m)=>m+",system-ui,sans-serif");
+  html=fb(html);
+  return '<!doctype html><html lang="en" style="'+(h.getAttribute("style")||"").replace(/"/g,"&quot;")+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My Starverse project</title><link rel="stylesheet" href="https://starverselearning.com/fonts/fonts.css"><style>'+fb(css)+'\n*{animation-delay:0s!important;animation-duration:0s!important;transition:none!important}.sv-val{font-weight:800}</style></head>'+html+'</html>';
+}catch(e){ return ""; }};
+window.svLater=function(post,ms){ setTimeout(()=>{ const html=window.svSnap(); if(html) post({type:"snap",html}); }, ms||900); };
 </script>
 </body>
 </html>

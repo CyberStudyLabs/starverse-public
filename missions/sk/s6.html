@@ -414,7 +414,7 @@ h1{ color:#FFF6E4; } h1 span{ color:#FFD58A; } .sub{ color:#FBE3C8; }
 
   const JOBS = ["recap", "intro", "model", "youssef", "contents", "opening", "choose", "write", "done"];
   let j = 0;
-  const steps = () => { window.__setJob && window.__setJob(JOBS[j]); if (j === JOBS.length - 1 && !window.__doneSent) { window.__doneSent = 1; setTimeout(() => { window.skPost && window.skPost({ type: "nb", nb: NB }); window.skPost && window.skPost({ type: "done" }); window.skPost && window.skPost({ type: "gallery", intro: (NB.filter(x => x.h === "intro").pop() || {}).t || "" }); }, 0); } $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
+  const steps = () => { window.__setJob && window.__setJob(JOBS[j]); if (j === JOBS.length - 1 && !window.__doneSent) { window.__doneSent = 1; setTimeout(() => { window.skPost && window.skPost({ type: "nb", nb: NB }); window.skPost && window.skPost({ type: "done" }); window.skPost && window.skPost({ type: "gallery", intro: (NB.filter(x => x.h === "intro").pop() || {}).t || "" }); window.svLater && window.svLater(m => window.skPost(m), 1600); }, 0); } $("steps").innerHTML = JOBS.slice(0, -1).map((_, i) => `<span class="dot ${i < j ? "done" : i === j ? "now" : ""}"></span>`).join(""); };
   const next = () => { j++; render(); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const head = (t, s) => `<div class="box" style="margin-bottom:12px"><h3>${t}</h3><div style="font-weight:700;line-height:1.6">${s}</div></div>`;
   const goBtn = (t) => `<div class="row"><button class="btn go" id="go">${t}</button></div>`;
@@ -524,5 +524,22 @@ h1{ color:#FFF6E4; } h1 span{ color:#FFD58A; } .sub{ color:#FBE3C8; }
     try { parent.postMessage({ type: "scrollY", y: y }, "*"); } catch (e) {}
   }); }); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
 })();
-</script></body>
+</script><script>
+/* Starverse: full-color copy of the finished project for "Download my project" */
+window.svSnap=function(root){try{
+  root=root||document.querySelector("main")||document.body;
+  const c=root.cloneNode(true), src=root.querySelectorAll("input,textarea,select"), dst=c.querySelectorAll("input,textarea,select");
+  src.forEach((e,i)=>{ const d=dst[i]; if(!d) return; const s=document.createElement("span"); s.className="sv-val"; s.textContent=e.tagName==="SELECT"?((e.selectedOptions[0]||{}).text||""):e.value; d.replaceWith(s); });
+  c.querySelectorAll("script,.btn,.speak,.readme,.readbtn,.bigbtn,.help,.key,.veil,.toast,[data-nosnap]").forEach(e=>e.remove());
+  c.querySelectorAll(".row").forEach(e=>{ if(!e.textContent.trim()) e.remove(); });
+  let html=c.outerHTML, n=root;
+  while(n.parentElement){ n=n.parentElement; if(n===document.documentElement) break; const s=n.cloneNode(false); s.innerHTML="\u0001"; html=s.outerHTML.replace("\u0001",()=>html); }
+  const css=[...document.querySelectorAll("style")].map(s=>s.textContent).join("\n"), h=document.documentElement;
+  const fb=t=>t.replace(/(['"]|&quot;)(Baloo 2|Nunito|Poppins)\1(?!\s*,)/g,(m)=>m+",system-ui,sans-serif");
+  html=fb(html);
+  return '<!doctype html><html lang="en" style="'+(h.getAttribute("style")||"").replace(/"/g,"&quot;")+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My Starverse project</title><link rel="stylesheet" href="https://starverselearning.com/fonts/fonts.css"><style>'+fb(css)+'\n*{animation-delay:0s!important;animation-duration:0s!important;transition:none!important}.sv-val{font-weight:800}</style></head>'+html+'</html>';
+}catch(e){ return ""; }};
+window.svLater=function(post,ms){ setTimeout(()=>{ const html=window.svSnap(); if(html) post({type:"snap",html}); }, ms||900); };
+</script>
+</body>
 </html>

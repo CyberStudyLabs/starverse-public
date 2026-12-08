@@ -455,7 +455,7 @@ h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(
         : frame(5, `<div class="center" style="font-size:64px">🎀</div><div class="center" style="font-family:'Baloo 2';font-weight:800;font-size:26px">All five checks passed!</div><div class="row"><button class="btn go" id="cutb" style="font-family:'Baloo 2';font-size:28px;padding:16px 36px;background:linear-gradient(90deg,#9A6B12,#FF8A3D)">✂️ Cut the ribbon</button></div>`);
       const b = $("cutb"); if (b) b.onclick = () => {
         cut = true;
-        window.museumPost && window.museumPost({ type: "gallery", item: { kind: "exhibit", title: EXH, line: `${AN(TH.name)} exhibit · featuring the ${TH.star}`, em: TH.em } });
+        window.museumPost && window.museumPost({ type: "gallery", item: { kind: "exhibit", title: EXH, line: `${AN(TH.name)} exhibit · featuring the ${TH.star}`, em: TH.em } }); window.svLater && window.svLater(m => window.museumPost(m), 900);
         window.museumPost && window.museumPost({ type: "done" });
         talk(`✂️ The ribbon is cut — "${EXH}" is OPEN! You planned the rooms, labeled every shape, built the cases, paid the team, ran the gift shop, and balanced the budget. That's a whole museum wing — and you built it.`);
         draw();
@@ -467,6 +467,23 @@ h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(
   talk("The crowd is gathering outside…");
   setTimeout(render, 1100);
 })();
+</script>
+<script>
+/* Starverse: full-color copy of the finished project for "Download my project" */
+window.svSnap=function(root){try{
+  root=root||document.querySelector("main")||document.body;
+  const c=root.cloneNode(true), src=root.querySelectorAll("input,textarea,select"), dst=c.querySelectorAll("input,textarea,select");
+  src.forEach((e,i)=>{ const d=dst[i]; if(!d) return; const s=document.createElement("span"); s.className="sv-val"; s.textContent=e.tagName==="SELECT"?((e.selectedOptions[0]||{}).text||""):e.value; d.replaceWith(s); });
+  c.querySelectorAll("script,.btn,.speak,.readme,.readbtn,.bigbtn,.help,.key,.veil,.toast,[data-nosnap]").forEach(e=>e.remove());
+  c.querySelectorAll(".row").forEach(e=>{ if(!e.textContent.trim()) e.remove(); });
+  let html=c.outerHTML, n=root;
+  while(n.parentElement){ n=n.parentElement; if(n===document.documentElement) break; const s=n.cloneNode(false); s.innerHTML="\u0001"; html=s.outerHTML.replace("\u0001",()=>html); }
+  const css=[...document.querySelectorAll("style")].map(s=>s.textContent).join("\n"), h=document.documentElement;
+  const fb=t=>t.replace(/(['"]|&quot;)(Baloo 2|Nunito|Poppins)\1(?!\s*,)/g,(m)=>m+",system-ui,sans-serif");
+  html=fb(html);
+  return '<!doctype html><html lang="en" style="'+(h.getAttribute("style")||"").replace(/"/g,"&quot;")+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My Starverse project</title><link rel="stylesheet" href="https://starverselearning.com/fonts/fonts.css"><style>'+fb(css)+'\n*{animation-delay:0s!important;animation-duration:0s!important;transition:none!important}.sv-val{font-weight:800}</style></head>'+html+'</html>';
+}catch(e){ return ""; }};
+window.svLater=function(post,ms){ setTimeout(()=>{ const html=window.svSnap(); if(html) post({type:"snap",html}); }, ms||900); };
 </script>
 </body>
 </html>

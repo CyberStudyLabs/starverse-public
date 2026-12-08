@@ -517,7 +517,7 @@ const catDisplay = () => `<div class="display"><div class="signhang">${partBtn("
 
 /* ---------- visitors: she answers by pointing to her display ---------- */
 const visitors = (displayFn, list) => (next) => {
-  let i = 0, solved = false, msg = "", hit = null; setPeek(null);
+  let i = 0, solved = false, msg = "", hit = null, miss = 0; setPeek(null);
   function draw(){
     const v = list[i];
     const body = v.swap
@@ -530,19 +530,19 @@ const visitors = (displayFn, list) => (next) => {
     $("vread").onclick = () => speak(solved ? v.yes : untgt(v.q));
     if (solved) {
       if (hit) S.querySelectorAll(`[data-part="${hit}"]`).forEach(e => e.classList.add("answer"));
-      $("next").onclick = () => { i++; solved = false; msg = ""; hit = null; if (i >= list.length) return next(); enter(); };
+      $("next").onclick = () => { i++; solved = false; msg = ""; hit = null; miss = 0; if (i >= list.length) return next(); enter(); };
       return;
     }
     if (!v.swap) S.querySelectorAll("[data-part]").forEach(el => el.onclick = () => {
       const p = el.dataset.part;
       if (v.ok.includes(p)) { solved = true; hit = p; msg = ""; hana(v.why); draw(); }
-      else { msg = (v.no && v.no[p]) || v.hint; hana(msg); draw(); S.querySelectorAll(`[data-part="${p}"]`).forEach(e => e.classList.add("nope")); }
+      else if (++miss >= 2) { solved = true; hit = v.ok[0]; msg = ""; hana("Here it is. " + v.why); draw(); } else { msg = (v.no && v.no[p]) || v.hint; hana(msg); draw(); S.querySelectorAll(`[data-part="${p}"]`).forEach(e => e.classList.add("nope")); }
     });
   }
   function enter(){
     const v = list[i]; toTop();
     hana(v.swap ? "Help me answer this visitor. Which word means the same thing?" : i === 0 ? "Here come the visitors! Your display has the answers." : "Here comes another visitor.");
-    if (v.swap) setBoard({ placed: () => false, take: () => {}, redraw: draw, place: (p) => { const c = v.swap.chips.find(k => "chip-" + k.x === p); if (c.ok) { solved = true; msg = ""; setBoard(null); hana(v.why); } else { msg = c.co; hana(msg); } draw(); } });
+    if (v.swap) setBoard({ placed: () => false, take: () => {}, redraw: draw, place: (p) => { const c = v.swap.chips.find(k => "chip-" + k.x === p); if (c.ok) { solved = true; msg = ""; setBoard(null); hana(v.why); } else if (++miss >= 2) { solved = true; msg = ""; setBoard(null); hana("Here it is. " + v.why); } else { msg = c.co; hana(msg); } draw(); } });
     else setBoard(null);
     draw();
   }
@@ -856,7 +856,7 @@ function hall(){
   S.innerHTML = hallHTML(false) + (nx ? "" : `<div class="row"><button class="btn" id="grand">🎉 Open the exhibit</button></div>`) + filesHTML();
   S.querySelectorAll("[data-st]").forEach(b => b.onclick = () => run(STATIONS.find(s => s.id === b.dataset.st)));
   const g = $("grand"); if (g) g.onclick = () => {
-    post({ type: "final" }); trail("Grand opening", 0, 0);
+    post({ type: "final" }); window.svLater && window.svLater(m => post(m), 900); trail("Grand opening", 0, 0);
     hana("The exhibit is open! Visitors are learning from the displays YOU built. Thank you, helper!");
     S.innerHTML = hallHTML(true) + `<div class="tour"><section><h3>🐈 The cat display</h3>${catDisplay()}</section><section><h3>🐘 The elephant display</h3>${panelHTML({ all: true })}</section><section><h3>🐝 The bee display</h3>${msgDisplay()}</section></div>` + filesHTML() + `<p class="center" style="margin-top:12px;color:#1F7A4E">Your displays and Fact Files are saved in your Gallery.</p>` + nextRow("Back to the exhibit hall"); $("next").onclick = hall;
   };
@@ -877,6 +877,23 @@ $("helpRead").onclick = () => speak(HELPTEXT);
 
 setTimeout(() => ST.intro ? hall() : intro(), 50);
 })();
+</script>
+<script>
+/* Starverse: full-color copy of the finished project for "Download my project" */
+window.svSnap=function(root){try{
+  root=root||document.querySelector("main")||document.body;
+  const c=root.cloneNode(true), src=root.querySelectorAll("input,textarea,select"), dst=c.querySelectorAll("input,textarea,select");
+  src.forEach((e,i)=>{ const d=dst[i]; if(!d) return; const s=document.createElement("span"); s.className="sv-val"; s.textContent=e.tagName==="SELECT"?((e.selectedOptions[0]||{}).text||""):e.value; d.replaceWith(s); });
+  c.querySelectorAll("script,.btn,.speak,.readme,.readbtn,.bigbtn,.help,.key,.veil,.toast,[data-nosnap]").forEach(e=>e.remove());
+  c.querySelectorAll(".row").forEach(e=>{ if(!e.textContent.trim()) e.remove(); });
+  let html=c.outerHTML, n=root;
+  while(n.parentElement){ n=n.parentElement; if(n===document.documentElement) break; const s=n.cloneNode(false); s.innerHTML="\u0001"; html=s.outerHTML.replace("\u0001",()=>html); }
+  const css=[...document.querySelectorAll("style")].map(s=>s.textContent).join("\n"), h=document.documentElement;
+  const fb=t=>t.replace(/(['"]|&quot;)(Baloo 2|Nunito|Poppins)\1(?!\s*,)/g,(m)=>m+",system-ui,sans-serif");
+  html=fb(html);
+  return '<!doctype html><html lang="en" style="'+(h.getAttribute("style")||"").replace(/"/g,"&quot;")+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My Starverse project</title><link rel="stylesheet" href="https://starverselearning.com/fonts/fonts.css"><style>'+fb(css)+'\n*{animation-delay:0s!important;animation-duration:0s!important;transition:none!important}.sv-val{font-weight:800}</style></head>'+html+'</html>';
+}catch(e){ return ""; }};
+window.svLater=function(post,ms){ setTimeout(()=>{ const html=window.svSnap(); if(html) post({type:"snap",html}); }, ms||900); };
 </script>
 </body>
 </html>

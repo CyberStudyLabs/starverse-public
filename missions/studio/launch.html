@@ -444,7 +444,7 @@ h1 span{ color:var(--accent); }
             <div style="margin-top:12px;font-weight:800">Designed by: you · Game Studio</div></div>
           <div class="center" style="margin-top:12px"><span style="display:inline-block;background:#7CFBB2;color:#0B3D27;border-radius:999px;padding:6px 14px;font-weight:800">✓ Poster saved to your Gallery</span></div>`
         : `<div>${checklist(5)}</div><div class="center" style="margin-top:18px"><button class="bigbtn" id="lb">🚀 LAUNCH ${ME.title.toUpperCase()}</button></div>`;
-      const lb = $("lb"); if (lb) lb.onclick = () => { launched = true; studioPost({ type: "gallery", item: { kind: "game", title: ME.title, line: `A ${ME.genre.toLowerCase()} · score: ${ME.scoreShow} · growth: ${ME.growShow}`, em: ME.em } }); studioPost({ type: "done" }); talk(`3… 2… 1… ${ME.title} is LIVE! You mapped it, built the world, wrote the scoring rule, designed how players grow, and fixed the bugs. That's a whole game — and it's yours.`); draw(); };
+      const lb = $("lb"); if (lb) lb.onclick = () => { launched = true; studioPost({ type: "gallery", item: { kind: "game", title: ME.title, line: `A ${ME.genre.toLowerCase()} · score: ${ME.scoreShow} · growth: ${ME.growShow}`, em: ME.em } }); window.svLater && window.svLater(m => studioPost(m), 900); studioPost({ type: "done" }); talk(`3… 2… 1… ${ME.title} is LIVE! You mapped it, built the world, wrote the scoring rule, designed how players grow, and fixed the bugs. That's a whole game — and it's yours.`); draw(); };
     };
     talk("All five checks passed. The launch button is yours.");
     draw();
@@ -453,6 +453,23 @@ h1 span{ color:var(--accent); }
   talk("Loading launch control…");
   setTimeout(render, 1200);
 })();
+</script>
+<script>
+/* Starverse: full-color copy of the finished project for "Download my project" */
+window.svSnap=function(root){try{
+  root=root||document.querySelector("main")||document.body;
+  const c=root.cloneNode(true), src=root.querySelectorAll("input,textarea,select"), dst=c.querySelectorAll("input,textarea,select");
+  src.forEach((e,i)=>{ const d=dst[i]; if(!d) return; const s=document.createElement("span"); s.className="sv-val"; s.textContent=e.tagName==="SELECT"?((e.selectedOptions[0]||{}).text||""):e.value; d.replaceWith(s); });
+  c.querySelectorAll("script,.btn,.speak,.readme,.readbtn,.bigbtn,.help,.key,.veil,.toast,[data-nosnap]").forEach(e=>e.remove());
+  c.querySelectorAll(".row").forEach(e=>{ if(!e.textContent.trim()) e.remove(); });
+  let html=c.outerHTML, n=root;
+  while(n.parentElement){ n=n.parentElement; if(n===document.documentElement) break; const s=n.cloneNode(false); s.innerHTML="\u0001"; html=s.outerHTML.replace("\u0001",()=>html); }
+  const css=[...document.querySelectorAll("style")].map(s=>s.textContent).join("\n"), h=document.documentElement;
+  const fb=t=>t.replace(/(['"]|&quot;)(Baloo 2|Nunito|Poppins)\1(?!\s*,)/g,(m)=>m+",system-ui,sans-serif");
+  html=fb(html);
+  return '<!doctype html><html lang="en" style="'+(h.getAttribute("style")||"").replace(/"/g,"&quot;")+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My Starverse project</title><link rel="stylesheet" href="https://starverselearning.com/fonts/fonts.css"><style>'+fb(css)+'\n*{animation-delay:0s!important;animation-duration:0s!important;transition:none!important}.sv-val{font-weight:800}</style></head>'+html+'</html>';
+}catch(e){ return ""; }};
+window.svLater=function(post,ms){ setTimeout(()=>{ const html=window.svSnap(); if(html) post({type:"snap",html}); }, ms||900); };
 </script>
 </body>
 </html>

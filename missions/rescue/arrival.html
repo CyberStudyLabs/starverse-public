@@ -510,7 +510,7 @@ h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(
       draw(); return;
     }
 
-    window.rescuePost && window.rescuePost({ type: "gallery", item: { kind: "care", title: `${PLAN.name}'s care plan`, line: `${NEW.what} · ${NAME}`, em: NEW.em } });
+    window.rescuePost && window.rescuePost({ type: "gallery", item: { kind: "care", title: `${PLAN.name}'s care plan`, line: `${NEW.what} · ${NAME}`, em: NEW.em } }); window.svLater && window.svLater(m => window.rescuePost(m), 900);
     window.rescuePost && window.rescuePost({ type: "done" });
     talk(`${PLAN.name} is all settled in at ${NAME}. You ran a whole week at an animal rescue — every meal, mix, dose, and habitat, measured exactly. The care plan is saved to your Gallery!`);
     S.innerHTML = `<div style="max-width:560px;margin:0 auto"><div class="center" style="font-size:64px">${NEW.em}</div>${planCard(true)}<div class="center" style="margin-top:10px"><span style="display:inline-block;background:#7CFBB2;color:#0B3D27;border-radius:999px;padding:6px 14px;font-weight:800">✓ Care plan saved to your Gallery</span></div></div>`;
@@ -518,6 +518,23 @@ h1{ font-family:'Baloo 2','Nunito',sans-serif; font-weight:800; font-size:clamp(
   talk("Someone's at the door…");
   setTimeout(render, 1100);
 })();
+</script>
+<script>
+/* Starverse: full-color copy of the finished project for "Download my project" */
+window.svSnap=function(root){try{
+  root=root||document.querySelector("main")||document.body;
+  const c=root.cloneNode(true), src=root.querySelectorAll("input,textarea,select"), dst=c.querySelectorAll("input,textarea,select");
+  src.forEach((e,i)=>{ const d=dst[i]; if(!d) return; const s=document.createElement("span"); s.className="sv-val"; s.textContent=e.tagName==="SELECT"?((e.selectedOptions[0]||{}).text||""):e.value; d.replaceWith(s); });
+  c.querySelectorAll("script,.btn,.speak,.readme,.readbtn,.bigbtn,.help,.key,.veil,.toast,[data-nosnap]").forEach(e=>e.remove());
+  c.querySelectorAll(".row").forEach(e=>{ if(!e.textContent.trim()) e.remove(); });
+  let html=c.outerHTML, n=root;
+  while(n.parentElement){ n=n.parentElement; if(n===document.documentElement) break; const s=n.cloneNode(false); s.innerHTML="\u0001"; html=s.outerHTML.replace("\u0001",()=>html); }
+  const css=[...document.querySelectorAll("style")].map(s=>s.textContent).join("\n"), h=document.documentElement;
+  const fb=t=>t.replace(/(['"]|&quot;)(Baloo 2|Nunito|Poppins)\1(?!\s*,)/g,(m)=>m+",system-ui,sans-serif");
+  html=fb(html);
+  return '<!doctype html><html lang="en" style="'+(h.getAttribute("style")||"").replace(/"/g,"&quot;")+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My Starverse project</title><link rel="stylesheet" href="https://starverselearning.com/fonts/fonts.css"><style>'+fb(css)+'\n*{animation-delay:0s!important;animation-duration:0s!important;transition:none!important}.sv-val{font-weight:800}</style></head>'+html+'</html>';
+}catch(e){ return ""; }};
+window.svLater=function(post,ms){ setTimeout(()=>{ const html=window.svSnap(); if(html) post({type:"snap",html}); }, ms||900); };
 </script>
 </body>
 </html>
