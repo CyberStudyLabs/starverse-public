@@ -184,6 +184,18 @@ main{position:relative;z-index:2;max-width:820px;margin:0 auto;padding:64px 16px
 .lkdoor{text-align:center;min-width:240px}.lkrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}.lkl{background:#fff;border:2px solid #d9c7a8;border-radius:10px;padding:3px 8px;font-weight:800;color:#2a1710}.lkl.cur{border-color:#C8283C}.lkl.open{background:#e5f4e4}
 .lkd{display:inline-block;min-width:22px;border-bottom:3px solid #2a1710}
 .snsvg{width:100%;max-width:640px;height:auto;display:block;margin:0 auto}.snbox{padding:6px}.snelf.hit{transform-box:fill-box;animation:snhit .6s ease-out forwards}@keyframes snhit{to{opacity:.35}}
+
+/* batch 4 */
+.crid{flex:1 1 380px}.crt{font:700 22px/1.7 Nunito,sans-serif}.crw{all:unset;cursor:pointer;border-bottom:3px dotted #C8283C;font-weight:900;padding:0 3px;border-radius:6px;position:relative;display:inline-block;line-height:1.3}
+.crw.sel{background:#22D3EE44;border-bottom-style:solid}.crw.done{border-bottom:3px solid #1F7A4D;color:#1F7A4D}.crw small{display:block;font-size:12px;color:#1F7A4D;line-height:1}
+.crtiles{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.crtile.used{opacity:.35;pointer-events:none}.shake{animation:shk .35s}@keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.crbook{flex:0 1 280px;text-align:center}.crtitle{margin-top:10px;font:800 24px/1.5 'Baloo 2',Nunito,sans-serif}.crs{display:inline-block;margin:0 2px}.crs.got{color:#1F7A4D}
+.crs:not(.got):not(.given){min-width:50px;border-bottom:3px solid #2a1710;color:#C8283C}.crbook.lit{box-shadow:0 0 0 4px #FFD93D,0 0 30px #FFD93D}
+.lrow>.paper.bscale{flex:1 1 520px}.bsvg{width:100%;max-width:620px;height:auto;display:block}.lrow>.paper.crid{flex:1 1 420px}.bscale+.paper .prob:first-child{font-size:26px}
+.ornbox{text-align:center}.ornsvg.glow{filter:drop-shadow(0 0 16px #FFD93D)}.dials{display:flex;gap:10px;justify-content:center}
+.dial{display:flex;flex-direction:column;align-items:center}.dial button{border:0;background:#2D3B78;color:#fff;border-radius:8px;width:56px;height:30px;font-size:16px;cursor:pointer}
+.dial .dv{width:56px;height:62px;margin:4px 0;border:4px solid #C8283C;border-radius:12px;background:#fff;font:800 40px 'Baloo 2',sans-serif;display:flex;align-items:center;justify-content:center;color:#2a1710}.ornbox .dial small{font-weight:800;color:#FFE9C9}
+.ornclues{flex:1 1 300px}.oc{padding:6px 10px;border-radius:10px;margin:5px 0;font-weight:700;background:#fff;border:2px solid #d9c7a8}.oc.ok{background:#e5f4e4;border-color:#1F7A4D}
 </style></head><body>
 <div id="snow"></div><svg id="lights" viewBox="0 0 820 56" preserveAspectRatio="none"></svg>
 <main id="app"></main>
@@ -271,9 +283,12 @@ const ST={gift:{n:'Gift Machine',ic:'🎁',c:'#C8283C',elf:'glimmer',sub:{2:'Add
           cookie:{n:'Cookie Kitchen',ic:'🍪',c:'#b8732f',elf:'opa',sub:{2:'Recipe order',3:'Recipe order',4:'Recipe order',5:'Recipe order'}},
           lab:{n:'Hot Cocoa Lab',ic:'🧪',c:'#22818a',elf:'peri',sub:{2:'Hot vs. cold',3:'Hot vs. cold',4:'Temperature test',5:'Temperature test'}},
           light:{n:'Light Patterns',ic:'✨',c:'#b8732f',elf:'star',sub:{2:'Patterns, 10 and 100 more or less',3:'Number patterns and rules'}},
-          assign:{n:'Elf Assignments',ic:'📋',c:'#2D3B78',elf:'snick',sub:{4:'Logic puzzles',5:'Logic puzzles'}},
+          assign:{n:'Elf Assignments',ic:'📋',c:'#2D3B78',elf:'snick',sub:{2:'Logic puzzles',3:'Logic puzzles',4:'Logic puzzles with math clues',5:'Logic puzzles with math clues'}},
+          carol:{n:'Carol Clues',ic:'🎶',c:'#7a1420',elf:'peri',sub:{4:'Vocabulary: fancy words',5:'Vocabulary: fancy words'}},
+          balance:{n:'Present Balance',ic:'⚖️',c:'#1F7A4D',elf:'opa',sub:{2:'Find the missing number',3:'Find the missing number',4:'Equations with an unknown',5:'Equations with an unknown'}},
+          orn:{n:'Mystery Ornament',ic:'🔮',c:'#C8283C',elf:'glimmer',sub:{2:'Place value riddles',3:'Number riddles',4:'Factors and multiples',5:'Primes and factors'}},
           tag:{n:'Gift Tag Studio',ic:'🏷️',c:'#C8283C',elf:'glimmer',sub:{3:'Similes, metaphors, sound words',4:'Figurative language',5:'Figurative language'}},
-          path:{n:'Reindeer Flight Path',ic:'🗺️',c:'#5a3320',elf:'snick',sub:{5:'Coordinate grid'}},
+          path:{n:'Reindeer Flight Path',ic:'🗺️',c:'#5a3320',elf:'snick',sub:{5:'Coordinate grid: plot, read, dodge, patterns'}},
           snow:{n:'Snowball Battle',ic:'❄️',c:'#2D3B78',elf:'glimmer',sub:{4:'Measuring and drawing angles'}},
           lock:{n:'Workshop Lockdown',ic:'🔒',c:'#7a1420',elf:'snick',sub:{2:'Weekly escape: new every Monday',3:'Weekly escape: new every Monday',4:'Weekly escape: new every Monday',5:'Weekly escape: new every Monday'}},
           stock:{n:'Decorate Your Stocking',ic:'🧦',c:'#1F7A4D',elf:'glimmer',fun:true,sub:{2:'Just for fun',3:'Just for fun',4:'Just for fun',5:'Just for fun'}}};
@@ -1048,11 +1063,11 @@ const ASSIGN={4:[
   {e:['Glimmer','Periwinkle','Opa','Snickerdoodle'],j:['Wrap','Bake','Feed reindeer','Paint'],c:['Glimmer and Periwinkle are the baker and the painter, in some order.','Glimmer is allergic to paint fumes.','Opa is not wrapping.','Snickerdoodle isn’t baking.'],s:[1,3,2,0],pq:'Which clue tells you Glimmer can’t be the painter?',pk:1},
   {e:['Stardust','Opa','Glimmer','Snickerdoodle'],j:['Build','Sort mail','Wrap','Bake'],c:['Stardust is either the builder or the baker.','Stardust doesn’t bake.','Glimmer does not wrap and does not bake.','Opa is not baking.'],s:[0,2,1,3],pq:'Which clue tells you Stardust can’t be the baker?',pk:1}]};
 STATION.assign=function(stage,api){
-  const L=shuffle(ASSIGN[G]).slice(0,2);let i=0;
+  const L=pickAssign(G);let i=0;
   function show(){api.prog(i,L.length);api.clear();stage.innerHTML='';const P=L[i],n=P.e.length;const grid=P.e.map(()=>Array(n).fill(''));let phase=1,done=false;
     const w=h(`<div>${ticketHTML('snick',`<div class="k" style="color:var(--red)">CLIPBOARD ${i+1} OF ${L.length}</div>Each elf gets <b>one</b> job, and every job gets <b>one</b> elf. Use the clues to fill in the grid. Tap a box once for <b>✗</b> (can’t be), twice for <b>✓</b> (has to be).`,false)}
       <div class="arow"><div class="paper aclues"><div class="k" style="color:var(--red)">CLUES</div><ol>${P.c.map((c,k)=>`<li><button class="aclue" data-k="${k}">${c}</button></li>`).join('')}</ol><div class="row" style="justify-content:flex-start">${readBtn('.aclues ol')}</div></div>
-      <div class="paper"><table class="agrid"><tr><th></th>${P.j.map(j=>`<th>${JOBI[j]}<br>${j}</th>`).join('')}</tr>${P.e.map((e,r)=>`<tr><th>${e}</th>${P.j.map((_,c)=>`<td><button class="acell" data-r="${r}" data-c="${c}"></button></td>`).join('')}</tr>`).join('')}</table>
+      <div class="paper"><table class="agrid"><tr><th></th>${P.j.map(j=>`<th>${JOBI[j]||'🎁'}<br>${j}</th>`).join('')}</tr>${P.e.map((e,r)=>`<tr><th>${e}</th>${P.j.map((_,c)=>`<td><button class="acell" data-r="${r}" data-c="${c}"></button></td>`).join('')}</tr>`).join('')}</table>
       <div class="row"><button class="btn sm chk">✅ Assign the elves</button></div></div></div><div class="aprove paper" hidden></div></div>`);
     const paint=()=>w.querySelectorAll('.acell').forEach(b=>{const v=grid[+b.dataset.r][+b.dataset.c];b.textContent=v;b.className='acell '+(v==='✓'?'yes':v==='✗'?'no':'');});
     w.querySelectorAll('.acell').forEach(b=>b.onclick=()=>{if(phase!==1)return;const r=+b.dataset.r,c=+b.dataset.c;grid[r][c]=grid[r][c]===''?'✗':grid[r][c]==='✗'?'✓':'';tone(1400,.02,.03);paint();});
@@ -1066,7 +1081,7 @@ STATION.assign=function(stage,api){
     w.querySelector('.chk').onclick=()=>{if(phase!==1)return;const picks=grid.map(row=>row.indexOf('✓')),dup=new Set(picks.filter(x=>x>=0)).size!==picks.filter(x=>x>=0).length;
       if(picks.some(x=>x<0)||grid.some(row=>row.filter(v=>v==='✓').length>1)||dup){api.coach('Every elf needs exactly one ✓, and no two elves can share a job.','info');return;}
       const bad=picks.findIndex((c,r)=>c!==P.s[r]);if(bad<0){jingle();burstAt(w.querySelector('.agrid'));proof();return;}
-      clunk();api.coach(`Uh-oh, the line jammed at the ${P.j[picks[bad]].toLowerCase()} table! Something about ${P.e[bad]} doesn’t match the clues. Reread each clue that names ${P.e[bad]}.`);};
+      clunk();api.coach(/gifts/.test(P.j[0])?`Uh-oh, the gift count doesn’t add up! Something about ${P.e[bad]} doesn’t match the clues. Check the math in each clue that names ${P.e[bad]}.`:`Uh-oh, the line jammed at the ${P.j[picks[bad]].toLowerCase()} table! Something about ${P.e[bad]} doesn’t match the clues. Reread each clue that names ${P.e[bad]}.`);};
     paint();stage.append(w);}
   show();};
 
@@ -1255,7 +1270,215 @@ STATION.snow=function(stage,api){
     draw();stage.append(w);}
   show();};
 
-const TEKS_W={light:{2:'Math 2.7B',3:'Math 3.5E'},assign:{4:'RLA 4.6F',5:'RLA 5.6F'},tag:{3:'RLA 3.10D',4:'RLA 4.10D',5:'RLA 5.10D'},path:{5:'Math 5.8A–C'},snow:{4:'Math 4.7C–E'},lock:{2:'Review',3:'Review',4:'Review',5:'Review'},gift:{2:'Math 2.4C, 2.6A–B',3:'Math 3.4K, 3.5A',4:'Math 4.4H, 4.5A',5:'Math 5.4E–F'},cocoa:{2:'Math 2.3A–C',3:'Math 3.3C, 3.3F–G',4:'Math 4.3E, 4.3C',5:'Math 5.3I–L'},
+
+/* ================= Batch 4: Carol Clues, Present Balance, Mystery Ornament + upgrades ================= */
+
+/* ---------- Elf Assignments: Grade 2–3 grids and math-clue grids for Grades 4–5 ---------- */
+ASSIGN[2]=[
+  {e:['Glimmer','Opa','Periwinkle'],j:['Paint','Wrap','Bake'],c:['Opa is baking cookies.','Glimmer is not painting.'],s:[1,2,0],pq:'Which clue tells you Opa bakes?',pk:0},
+  {e:['Stardust','Snickerdoodle','Glimmer'],j:['Feed reindeer','Build','Sort mail'],c:['Stardust feeds the reindeer.','Snickerdoodle does not sort mail.'],s:[0,1,2],pq:'Which clue tells you Stardust feeds the reindeer?',pk:0},
+  {e:['Periwinkle','Opa','Stardust'],j:['Wrap','Paint','Feed reindeer'],c:['Periwinkle does not wrap, and she does not paint.','Opa wraps the gifts.'],s:[2,0,1],pq:'Which clue tells you Opa wraps?',pk:1},
+  {e:['Snickerdoodle','Glimmer','Opa'],j:['Bake','Build','Paint'],c:['Glimmer is painting.','Opa is not baking.'],s:[0,2,1],pq:'Which clue tells you Glimmer paints?',pk:0}];
+ASSIGN[3]=ASSIGN[4].slice();
+const ASSIGN_MATH={4:[
+  {e:['Glimmer','Opa','Periwinkle'],j:['6 gifts','12 gifts','18 gifts'],c:['Glimmer made 3 times as many gifts as Opa.','Opa made fewer gifts than Periwinkle.'],s:[2,0,1],pq:'Which clue tells you Glimmer made 18 gifts?',pk:0},
+  {e:['Stardust','Snickerdoodle','Glimmer'],j:['8 gifts','15 gifts','20 gifts'],c:['Snickerdoodle made an odd number of gifts.','Glimmer made 12 more gifts than Stardust.'],s:[0,1,2],pq:'Which clue tells you Snickerdoodle made 15 gifts?',pk:0},
+  {e:['Opa','Periwinkle','Stardust'],j:['10 gifts','14 gifts','28 gifts'],c:['Periwinkle made double the gifts Opa made.','Stardust made the fewest gifts.'],s:[1,2,0],pq:'Which clue tells you Stardust made 10 gifts?',pk:1}],
+ 5:[
+  {e:['Glimmer','Opa','Periwinkle','Stardust'],j:['7 gifts','12 gifts','21 gifts','36 gifts'],c:['Stardust made 3 times as many gifts as Opa.','Glimmer’s number of gifts is a prime number.','Periwinkle’s number is a multiple of 7.'],s:[0,1,2,3],pq:'Which clue tells you Glimmer made 7 gifts?',pk:1},
+  {e:['Snickerdoodle','Glimmer','Opa','Stardust'],j:['9 gifts','16 gifts','24 gifts','30 gifts'],c:['Opa made 6 more gifts than Glimmer.','Snickerdoodle’s number is a square number (like 4 = 2 × 2).','Stardust made an odd number of gifts.'],s:[1,2,3,0],pq:'Which clue tells you Stardust made 9 gifts?',pk:2}]};
+const pickAssign=g=>g>=4?shuffle([pick(ASSIGN[g]),pick(ASSIGN_MATH[g])]):shuffle(ASSIGN[g]).slice(0,2);
+
+/* ---------- Gift Machine, Grade 5: Elf Instructions (order of operations written as steps) ---------- */
+const ELF_INSTR=[
+  ()=>{const a=rnd(4,9),b=rnd(2,6),c=rnd(2,4),d=rnd(2,9);return{s:`📜 <b>Elf Instructions:</b> Start with <b>${a} elves</b>. Add <b>${b} more</b>, then multiply the whole group by <b>${c}</b>. Finally, subtract the <b>${d}</b> who went on break. Write it as one expression.`,e:['(',a,'+',b,')','×',c,'−',d]};},
+  ()=>{let a,b,c;do{c=rnd(3,8);b=rnd(3,15);a=b+c*rnd(3,9);}while(a>99);return{s:`📜 <b>Elf Instructions:</b> Take <b>${a} candy canes</b>. Subtract the <b>${b}</b> broken ones, then split what’s left equally into <b>${c} stockings</b>. Write it as one expression.`,e:['(',a,'−',b,')','÷',c]};},
+  ()=>{const a=rnd(2,6),b=rnd(2,8),c=rnd(2,8),d=rnd(3,20);return{s:`📜 <b>Elf Instructions:</b> Find the sum of <b>${b}</b> and <b>${c}</b>. Multiply it by <b>${a}</b>. Then add <b>${d}</b>. Write it as one expression.`,e:[a,'×','(',b,'+',c,')','+',d]};},
+  ()=>{const a=rnd(5,15),b=rnd(5,15),c=rnd(2,9);return{s:`📜 <b>Elf Instructions:</b> Double the sum of <b>${a}</b> and <b>${b}</b>, then take away <b>${c}</b>. (Hint: double means multiply by 2.) Write it as one expression.`,e:[2,'×','(',a,'+',b,')','−',c]};}];
+const _giftOrder=giftOrder;
+giftOrder=function(g){const o=_giftOrder(g);if(g===5){o[rnd(0,o.length-1)]=pick(ELF_INSTR)();}return o;};
+
+/* ---------- Reindeer Flight Path: Dodge the Snowballs and Find the Missing Stop ---------- */
+STATION.path=function(stage,api){
+  const steps=[pick(['plot','read']),pick(['dodge','missing']),'table'];let i=0;const N=10,C=36,O=40;
+  const X=x=>O+x*C,Y=y=>O+N*C-y*C;
+  const gridSVG=(inner)=>{let s=`<svg viewBox="0 0 ${O*2+N*C} ${O*2+N*C}" class="psvg"><rect width="100%" height="100%" fill="#FFF8EC"/>`;
+    for(let k=0;k<=N;k++){s+=`<line x1="${X(k)}" y1="${Y(0)}" x2="${X(k)}" y2="${Y(N)}" stroke="#e4d5bd"/><line x1="${X(0)}" y1="${Y(k)}" x2="${X(N)}" y2="${Y(k)}" stroke="#e4d5bd"/>
+      <text x="${X(k)}" y="${Y(0)+20}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="13" fill="#2a1710">${k}</text>${k?`<text x="${X(0)-14}" y="${Y(k)+5}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="13" fill="#2a1710">${k}</text>`:''}`;}
+    s+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(N)+10}" y2="${Y(0)}" stroke="#2a1710" stroke-width="3"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(N)-10}" stroke="#2a1710" stroke-width="3"/>
+      <text x="${X(N)+4}" y="${Y(0)-8}" font-family="Nunito" font-weight="900" font-size="12" fill="#C8283C">x</text><text x="${X(0)+8}" y="${Y(N)-2}" font-family="Nunito" font-weight="900" font-size="12" fill="#C8283C">y</text>
+      <text x="${X(0)-6}" y="${Y(0)+6}" font-size="22" text-anchor="middle">🏭</text>`;
+    for(let x=0;x<=N;x++)for(let y=0;y<=N;y++)s+=`<circle class="pt" data-x="${x}" data-y="${y}" cx="${X(x)}" cy="${Y(y)}" r="13" fill="transparent"/>`;
+    return s+inner+'</svg>';};
+  const pair=()=>{let a,b;do{a=rnd(1,9);b=rnd(1,9);}while(a===b);return[a,b];};
+  function show(){api.prog(i,steps.length);api.clear();stage.innerHTML='';const k=steps[i];let done=false;
+    if(k!=='read'){let targets,intro,balls=[],shown=[];
+      if(k==='plot'){targets=[pair(),pair()];intro=`Santa’s route tonight: first the house at <b>(${targets[0].join(', ')})</b>, then <b>(${targets[1].join(', ')})</b>. Tap each spot on the map. Start at 0, go <b>across</b> first, then <b>up</b>.`;}
+      else if(k==='dodge'){targets=[];while(targets.length<3){const p=pair();if(!targets.some(t=>t[0]===p[0]&&t[1]===p[1]||t[0]===p[1]&&t[1]===p[0]))targets.push(p);}balls=targets.map(t=>[t[1],t[0]]);
+        intro=`❄️ <b>Dodge the snowballs!</b> The other elves hid snowballs all over the map. Land the sleigh at <b>(${targets.map(t=>t.join(', ')).join(')</b>, then <b>(')})</b>. Land on the wrong spot and… splat!`;}
+      else if(k==='missing'){const add=Math.random()<.5,a=add?rnd(1,4):2,f=x=>add?x+a:a*x,gap=rnd(1,3);const all=[0,1,2,3,4].map(x=>[x+1,f(x+1)]).filter(p=>p[1]<=10);
+        shown=all.filter((_,q)=>q!==gap);targets=[all[gap]];intro=`🔎 <b>Find the missing stop!</b> The sleigh stops in a pattern, but one stop fell off the map. Look at how far <b>across</b> and how far <b>up</b> the sleigh moves each time. Tap the missing stop.`;}
+      else{const add=Math.random()<.5,a=add?rnd(1,4):2;const f=x=>add?x+a:a*x;targets=[1,2,3].map(x=>[x,f(x)]);
+        intro=`The sleigh flies a pattern! The rule is <b>y = ${add?`x + ${a}`:`${a} × x`}</b>. Plot every point in the table.<table class="ptab"><tr><th>x</th>${targets.map(t=>`<td>${t[0]}</td>`).join('')}</tr><tr><th>y</th>${targets.map(t=>`<td>${t[1]}</td>`).join('')}</tr></table>`;}
+      let got=0,trail=[[0,0]];
+      const w=h(`<div>${ticketHTML('snick',`<div class="k" style="color:var(--red)">ROUTE ${i+1} OF ${steps.length}</div>${intro}`)}<div class="paper pmap"></div><div class="prob pnow"></div></div>`);
+      const map=w.querySelector('.pmap'),now=w.querySelector('.pnow');
+      const draw=(splat)=>{const path=trail.map(p=>`${X(p[0])},${Y(p[1])}`).join(' ');const houses=targets.map((t,q)=>q<got?`<text x="${X(t[0])}" y="${Y(t[1])+8}" text-anchor="middle" font-size="22">🏠</text>`:'').join('');
+        const sb=balls.map(b=>`<circle cx="${X(b[0])}" cy="${Y(b[1])}" r="10" fill="#fff" stroke="#9aa3d4" stroke-width="3"/>`).join('');
+        const sh=shown.map(p=>`<text x="${X(p[0])}" y="${Y(p[1])+8}" text-anchor="middle" font-size="22">🏠</text>`).join('');
+        map.innerHTML=gridSVG(`${k==='missing'?'':`<polyline points="${path}" fill="none" stroke="#C8283C" stroke-width="3" stroke-dasharray="7 5"/>`}${sb}${sh}${houses}${splat?`<text x="${X(splat[0])}" y="${Y(splat[1])+8}" text-anchor="middle" font-size="26">💥</text>`:''}${got>=targets.length&&k!=='missing'?`<text x="${X(trail[trail.length-1][0])+16}" y="${Y(trail[trail.length-1][1])-6}" font-size="24">🛷</text>`:''}`);
+        now.innerHTML=got<targets.length?(k==='missing'?'Which stop is missing?':`Next stop: (${targets[got].join(', ')})`):'Route complete!';
+        map.querySelectorAll('.pt').forEach(c=>c.addEventListener('click',()=>{if(done)return;const x=+c.dataset.x,y=+c.dataset.y,t=targets[got];
+          if(x===t[0]&&y===t[1]){trail.push([x,y]);got++;tone(1700,.04,.06);api.clear();draw();
+            if(got>=targets.length){done=true;jingle();burstAt(map);
+              api.coach(k==='plot'?'Every house got its presents! The first number goes across, the second goes up.':k==='dodge'?'No snowballs hit! Across first, then up, every time.':k==='missing'?`Found it: (${t.join(', ')}). Each stop moves the same way, so the pattern fills the gap.`:'All on the path! The points line up in a straight line.','good');
+              api.later(()=>{i++;i<steps.length?show():api.finish();},2800);}
+            else setAns();return;}
+          clunk();const hitBall=balls.some(b=>b[0]===x&&b[1]===y);if(hitBall)draw([x,y]);
+          api.coach(hitBall||x===t[1]&&y===t[0]?(hitBall?'Splat! You landed on a snowball. ':'')+'The FIRST number tells how far to go across. The second number tells how far up.'
+            :k==='missing'?'Not that one. From one stop to the next, how many spaces across and how many up does the sleigh move?':'Start at 0. Count across for the first number, then up for the second.');}));};
+      const setAns=()=>{const t=targets[got];api.answer(k==='missing'?`The missing stop is (${t.join(', ')}). It keeps the same pattern as the stops around it.`:`(${t.join(', ')}) means go across ${t[0]}, then up ${t[1]}.`,()=>{const c=map.querySelector(`.pt[data-x="${t[0]}"][data-y="${t[1]}"]`);c&&c.dispatchEvent(new Event('click'));});};
+      draw();setAns();stage.append(w);say(w.querySelector('.tic').textContent);return;}
+    const t=pair();let part=0;
+    const w=h(`<div>${ticketHTML('snick',`<div class="k" style="color:var(--red)">ROUTE ${i+1} OF ${steps.length}</div>Santa marked a house with a star ⭐ but forgot to write down where it is! <b>What ordered pair names that point?</b>`)}
+      <div class="lrow"><div class="paper pmap">${gridSVG(`<text x="${X(t[0])}" y="${Y(t[1])+8}" text-anchor="middle" font-size="24">⭐</text>`)}</div>
+      <div class="paper"><div class="prob">( <span class="lbx cur" data-q="0">?</span> , <span class="lbx" data-q="1">?</span> )</div><div class="lpad"></div></div></div></div>`);
+    const bx=q=>w.querySelector(`.lbx[data-q="${q}"]`);
+    const pad=wsPad(()=>bx(part),v=>{if(done)return;
+      if(v===t[part]){bx(part).textContent=v;bx(part).classList.add('full');bx(part).classList.remove('cur');pad.clear();tone(1700,.04,.06);api.clear();part++;
+        if(part>1){done=true;jingle();burstAt(w.querySelector('.pmap'));api.coach(`(${t.join(', ')}): ${t[0]} across, ${t[1]} up. Delivered!`,'good');api.later(()=>{i++;i<steps.length?show():api.finish();},2600);return;}
+        bx(1).classList.add('cur');api.answer(`The star is ${t[1]} up, so the second number is ${t[1]}.`,()=>{pad.set(t[1]);pad.press('✓');});return;}
+      pad.clear();clunk();api.coach(v===t[1-part]?(part===0?'That’s how far UP it is. The first number tells how far ACROSS.':'That’s how far across. The second number tells how far UP.'):(part===0?'Start at 0 and count across to the line the star is on.':'Count up from 0 to the line the star is on.'));},2);
+    api.answer(`The star is ${t[0]} across, so the first number is ${t[0]}.`,()=>{pad.set(t[0]);pad.press('✓');});
+    w.querySelector('.lpad').append(pad.pad);stage.append(w);say(w.querySelector('.tic').textContent);}
+  show();};
+
+/* ---------- 🎶 Carol Clues (G4–5): translate fancy words back to the carol title ---------- */
+/* Only traditional, public-domain, non-religious carols and winter songs. [fancy|plain] marks a word to translate. */
+const CAROLS=[
+  {r:'[Ornament|Deck] the [hallways|Halls] with branches of prickly holly.',t:'Deck the Halls',d:['Paint','Rooms','Doors']},
+  {r:'[Tinkle|Jingle] [chimes|Bells]! A one-horse open sleigh is on its way.',t:'Jingle Bells',d:['Silver','Ring','Horns']},
+  {r:'We [hope|Wish] you a [jolly|Merry] Christmas. Now bring us some fig pudding!',t:'We Wish You a Merry Christmas',d:['Want','Happy','Sing']},
+  {r:'O Christmas [evergreen|Tree], how lovely are your branches!',t:'O Christmas Tree',d:['Star','Wreath']},
+  {r:'[Above|Up] on the [rooftop|Housetop], the reindeer pause.',t:'Up on the Housetop',d:['Down','Chimney','Porch']},
+  {r:'For a [dozen|Twelve] [sunrises|Days] of Christmas, someone keeps mailing you birds.',t:'The Twelve Days of Christmas',d:['Ten','Nights','Weeks']},
+  {r:'[Cheerful|Jolly] [elderly|Old] Saint Nicholas, lean your ear this way.',t:'Jolly Old Saint Nicholas',d:['Young','Grumpy','New']},
+  {r:'[Across|Over] the [stream|River] and through the [forest|Wood], to Grandmother’s house we go.',t:'Over the River and Through the Wood',d:['Under','Lake','Park']},
+  {r:'Christmas is [approaching|Coming], and the goose is getting fat.',t:'Christmas Is Coming',d:['Leaving','Waiting']},
+  {r:'The [prickly red-berried bush|Holly] and the [climbing vine|Ivy], when they are both full grown.',t:'The Holly and the Ivy',d:['Pine','Rose','Mistletoe']},
+  {r:'Here we [arrive|Come] a-caroling among the leaves so green.',t:'Here We Come A-Caroling',d:['Go','Sit']},
+  {r:'[Kind|Good] [ruler|King] Wenceslas looked out across the snow.',t:'Good King Wenceslas',d:['Mean','Queen','Bad']}];
+STATION.carol=function(stage,api){
+  const L=shuffle(CAROLS).slice(0,3);let i=0;
+  function show(){api.prog(i,L.length);api.clear();stage.innerHTML='';const C=L[i];
+    const words=[...C.r.matchAll(/\[([^|\]]+)\|([^\]]+)\]/g)].map(m=>({f:m[1],p:m[2],done:false}));let sel=null,done=false,miss={};
+    const tiles=shuffle(words.map(w=>w.p).concat(C.d));
+    const w=h(`<div>${ticketHTML('peri',`<div class="k" style="color:var(--red)">RIDDLE ${i+1} OF ${L.length}</div>The carolers wrote their song list in super-fancy words! <b>Tap a dotted fancy word, then tap the plain word that means the same thing.</b> Then you’ll know the carol.`,false)}
+      <div class="lrow"><div class="paper crid"><div class="crt"></div><div class="k" style="color:var(--red);margin-top:12px">PLAIN WORDS</div><div class="crtiles"></div></div>
+      <div class="paper crbook"><div style="font-size:38px">📖</div><b>Songbook</b><div class="crtitle"></div></div></div></div>`);
+    const rt=w.querySelector('.crt'),tl=w.querySelector('.crtiles'),bk=w.querySelector('.crtitle');
+    const paint=()=>{let k=0;rt.innerHTML='“'+C.r.replace(/\[([^|\]]+)\|([^\]]+)\]/g,()=>{const W=words[k],q=k++;return`<button class="crw ${W.done?'done':''} ${sel===q?'sel':''}" data-q="${q}">${W.done?`<small>${W.p}</small>`:''}${W.f}</button>`;})+'”';
+      rt.querySelectorAll('.crw').forEach(b=>b.onclick=()=>{if(done)return;const q=+b.dataset.q;if(words[q].done)return;sel=q;paint();setAns();});
+      let title=C.t;words.forEach(W=>{if(!W.done)title=title.replace(new RegExp('\\b'+W.p+'\\b'),'_'.repeat(Math.max(3,W.p.length)));});
+      bk.innerHTML=title.split(' ').map(x=>/^_+$/.test(x)?'<span class="crs">?</span>':`<span class="crs ${words.some(W=>W.done&&W.p===x)?'got':'given'}">${x}</span>`).join(' ');};
+    tiles.forEach(t=>{const b=h(`<button class="tile crtile">${t}</button>`);b.onclick=()=>{if(done)return;if(sel==null){api.coach('First tap one of the dotted fancy words in the riddle.','info');return;}
+      const W=words[sel];if(t===W.p){W.done=true;b.classList.add('used');tone(1700,.04,.06);api.clear();sel=null;paint();
+        if(words.every(x=>x.done)){done=true;w.querySelector('.crbook').classList.add('lit');jingle();burstAt(w.querySelector('.crbook'));
+          api.coach(`🎶 “${C.t}”! ${words.map(x=>`“${x.f}” means “${x.p.toLowerCase()}”`).join(', ')}.`,'good');api.later(()=>{i++;i<L.length?show():api.finish();},3000);}
+        else{const nx=words.findIndex(x=>!x.done);sel=nx;paint();setAns();}return;}
+      miss[sel]=(miss[sel]||0)+1;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);
+      api.coach(`Does “${t.toLowerCase()}” mean the same as “${W.f}”? Put it in the sentence and reread it. Does it still make sense?`);};tl.append(b);});
+    const setAns=()=>{if(sel==null)return;const W=words[sel];api.answer(`“${W.f}” means “${W.p.toLowerCase()}.”`,()=>{const b=[...tl.querySelectorAll('.crtile')].find(x=>x.textContent===W.p&&!x.classList.contains('used'));b&&b.click();});};
+    sel=0;paint();setAns();stage.append(w);say(w.querySelector('.tic').textContent);}
+  show();};
+
+/* ---------- ⚖️ Present Balance (G2–5): find the mystery box’s weight ---------- */
+function balanceOrder(g,k){
+  if(g===2){if(k===0){const a=rnd(10,40),x=rnd(5,30),b=rnd(10,a+x-5);return{L:[a,'?'],R:[b,a+x-b],x,eq:`${a} + ? = ${b} + ${a+x-b}`};}
+    const x=rnd(10,45),b=rnd(5,30);return{L:['?',b],R:[x+b],x,eq:`? + ${b} = ${x+b}`};}
+  if(g===3){if(k===0){const n=rnd(2,4),x=rnd(2,9);return{L:Array(n).fill('?'),R:[n*x],x,eq:`${n} × ? = ${n*x}`,same:true};}
+    if(k===1){const a=rnd(20,80),x=rnd(10,60);return{L:[a,'?'],R:[a+x],x,eq:`${a} + ? = ${a+x}`};}
+    const n=rnd(2,3),x=rnd(3,9),c=rnd(2,8);return{L:Array(n).fill('?').concat([c]),R:[n*x+c],x,eq:`${n} × ? + ${c} = ${n*x+c}`,same:true};}
+  if(g===4){if(k===0){const s=rnd(3,9),n=rnd(2,3),x=rnd(4,15);return{L:Array(n).fill(s).concat(['?']),R:[n*s+x],x,eq:`${n} × ${s} + ? = ${n*s+x}`};}
+    if(k===1){const n=rnd(3,5),x=rnd(4,12);return{L:Array(n).fill('?'),R:[n*x],x,eq:`${n} × ? = ${n*x}`,same:true};}
+    const n=rnd(2,3),x=rnd(5,12),c=rnd(3,10);return{L:Array(n).fill('?').concat([c]),R:[n*x+c],x,eq:`${n} × ? + ${c} = ${n*x+c}`,same:true};}
+  if(k===0){const n=rnd(3,5),x=rnd(6,15),c=rnd(4,20);return{L:Array(n).fill('?').concat([c]),R:[n*x+c],x,eq:`${n} × ? + ${c} = ${n*x+c}`,same:true};}
+  if(k===1){const n=rnd(2,4),x=rnd(5,14),c=rnd(10,30),d=n*x+c-rnd(5,c);return{L:Array(n).fill('?').concat([c]),R:[d,n*x+c-d],x,eq:`${n} × ? + ${c} = ${d} + ${n*x+c-d}`,same:true};}
+  const n=rnd(2,4),x=rnd(8,20),c=rnd(3,x-1);return{L:Array(n).fill('?'),R:[n*(x-c),n*c],x,eq:`${n} × ? = ${n*(x-c)} + ${n*c}`,same:true};}
+STATION.balance=function(stage,api){
+  const items=[0,1,2].map(k=>balanceOrder(G,k));let i=0;
+  const COLS=['#C8283C','#1F7A4D','#FFD93D','#2D3B78','#b8732f'];
+  function show(){api.prog(i,items.length);api.clear();stage.innerHTML='';const B=items[i];let done=false,guess=null;
+    const sumR=B.R.reduce((a,b)=>a+b,0);
+    const w=h(`<div>${ticketHTML('opa',`<div class="k" style="color:var(--red)">SCALE ${i+1} OF ${items.length}</div>The tag fell off the purple ${B.same?'boxes':'box'}! The scale is <b>balanced</b>, so both sides weigh the same.${B.same?' Every purple box weighs the same amount.':''} <b>How much does ${B.same?'one purple box':'the purple box'} weigh?</b> Type a weight and put the tag on to test it.`,true)}
+      <div class="lrow"><div class="paper bscale"></div><div class="paper"><div class="prob">${B.eq}</div><div class="prob" style="font-size:20px;margin-top:6px">Purple box: <span class="lbx cur">?</span> lb</div><div class="lpad"></div></div></div></div>`);
+    const sc=w.querySelector('.bscale'),bx=w.querySelector('.lbx');
+    const box=(v,x,y,k)=>{const q=v==='?',lab=q?(guess==null?'?':guess):v,wd=q?40:Math.min(70,30+String(v).length*8);return`<g><rect x="${x}" y="${y-(q?50:40)}" width="${wd}" height="${q?50:40}" rx="5" fill="${q?'#6832F6':COLS[k%COLS.length]}" stroke="#fff" stroke-width="2"/><rect x="${x+wd/2-3}" y="${y-(q?50:40)}" width="6" height="${q?50:40}" fill="#fff" opacity=".5"/><text x="${x+wd/2}" y="${y-(q?20:14)}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="13" fill="${q?'#fff':k%COLS.length===2?'#2a1710':'#fff'}">${lab}${q&&guess==null?'':' lb'}</text></g>`;};
+    const pan=(arr,cx,cy)=>{let tot=arr.reduce((s,v)=>s+(v==='?'?40:Math.min(70,30+String(v).length*8))+4,0),x=cx-tot/2,s='';arr.forEach((v,k)=>{s+=box(v,x,cy,k);x+=(v==='?'?40:Math.min(70,30+String(v).length*8))+4;});return s;};
+    const draw=tilt=>{const a=tilt||0,cx=280,cy=110,arm=190,lx=cx-arm*Math.cos(a*Math.PI/180),ly=cy-arm*Math.sin(a*Math.PI/180),rx=cx+arm*Math.cos(a*Math.PI/180),ry=cy+arm*Math.sin(a*Math.PI/180);
+      sc.innerHTML=`<svg viewBox="0 0 560 320" class="bsvg"><polygon points="270,290 290,290 302,312 258,312" fill="#6b4028"/><rect x="276" y="${cy}" width="8" height="${290-cy}" fill="#6b4028"/>
+        <line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" stroke="#6b4028" stroke-width="9" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="11" fill="#FFD93D"/>
+        <line x1="${lx}" y1="${ly}" x2="${lx-70}" y2="${ly+100}" stroke="#999"/><line x1="${lx}" y1="${ly}" x2="${lx+70}" y2="${ly+100}" stroke="#999"/><path d="M${lx-85} ${ly+100} H${lx+85} Q${lx+70} ${ly+130} ${lx} ${ly+130} Q${lx-70} ${ly+130} ${lx-85} ${ly+100}Z" fill="#d9c7a8"/>
+        <line x1="${rx}" y1="${ry}" x2="${rx-70}" y2="${ry+100}" stroke="#999"/><line x1="${rx}" y1="${ry}" x2="${rx+70}" y2="${ry+100}" stroke="#999"/><path d="M${rx-85} ${ry+100} H${rx+85} Q${rx+70} ${ry+130} ${rx} ${ry+130} Q${rx-70} ${ry+130} ${rx-85} ${ry+100}Z" fill="#d9c7a8"/>
+        ${pan(B.L,lx,ly+100)}${pan(B.R,rx,ry+100)}</svg>`;};
+    let anim=null;const tiltTo=t=>{let a=0;clearInterval(anim);let s=0;anim=setInterval(()=>{if(!w.isConnected){clearInterval(anim);return;}s++;a=t*Math.min(1,s/10)+(s>10&&t===0?0:0);draw(a);if(s>=14){clearInterval(anim);}},30);};
+    const pad=wsPad(bx,v=>{if(done)return;guess=v;const nq=B.L.filter(x=>x==='?').length,sumL=B.L.reduce((s,x)=>s+(x==='?'?v:x),0);
+      if(v===B.x){done=true;bx.textContent=v;bx.classList.add('full');draw(0);jingle();burstAt(sc);
+        const known=B.L.filter(x=>x!=='?'),kn=known.reduce((a,b)=>a+b,0);
+        api.coach(`Balanced! ${B.same&&nq>1?`${nq} × ${B.x}`:B.x}${kn?` + ${known.join(' + ')}`:''} = ${sumR}, the same as the other side.`,'good');api.later(()=>{i++;i<items.length?show():api.finish();},2800);return;}
+      clunk();const heavy=sumL>sumR;tiltTo(heavy?-12:12);setTimeout(()=>{if(!done){guess=null;pad.clear();draw(0);}},1400);
+      api.coach(heavy?`The scale tipped down on the purple side: ${v} lb is too heavy. ${B.same&&nq>1?'Remember, every purple box weighs the same.':''} What does the other side add up to?`:`The scale tipped up on the purple side: ${v} lb is too light. ${B.same&&nq>1?'Remember, every purple box weighs the same.':''} What does the other side add up to?`);},3);
+    const known=B.L.filter(x=>x!=='?'),kn=known.reduce((a,b)=>a+b,0),nq=B.L.filter(x=>x==='?').length;
+    api.answer(`The right side weighs ${sumR} lb.${kn?` Take away the ${kn} lb you know: ${sumR} − ${kn} = ${sumR-kn}.`:''}${nq>1?` Share that among ${nq} purple boxes: ${sumR-kn} ÷ ${nq} = ${B.x}.`:''} Each purple box weighs ${B.x} lb.`,()=>{pad.set(B.x);pad.press('✓');});
+    w.querySelector('.lpad').append(pad.pad);draw(0);stage.append(w);say(w.querySelector('.tic').textContent);}
+  show();};
+
+/* ---------- 🔮 Mystery Ornament (G2–5): build the secret number from clues ---------- */
+const isPrime=n=>{if(n<2)return false;for(let d=2;d*d<=n;d++)if(n%d===0)return false;return true;};
+function ornamentPuzzle(g){
+  const digits=g===2?3:g===3?3:g===4?2:2,lo=10**(digits-1),hi=10**digits-1;
+  const ds=n=>String(n).split('').map(Number),sum=n=>ds(n).reduce((a,b)=>a+b,0);
+  const place=['hundreds','tens','ones'].slice(3-digits);
+  for(let tries=0;tries<400;tries++){const n=rnd(lo,hi),D=ds(n);const C=[];
+    C.push([`I’m a ${digits}-digit number.`,x=>x>=lo&&x<=hi]);
+    C.push([`My digits add to ${sum(n)}.`,x=>sum(x)===sum(n)]);
+    if(digits===3){const h=Math.floor(n/100)*100;C.push([`I’m between ${h} and ${h+99}.`,x=>x>=h&&x<=h+99]);
+      if(D[1]!==D[2])C.push([`My tens digit is ${D[1]>D[2]?'greater':'less'} than my ones digit.`,x=>D[1]>D[2]?ds(x)[1]>ds(x)[2]:ds(x)[1]<ds(x)[2]]);
+      if(D[1]===2*D[0]&&D[0])C.push([`My tens digit is twice my hundreds digit.`,x=>ds(x)[1]===2*ds(x)[0]]);
+      if(D[2]===D[0])C.push([`My ones digit is the same as my hundreds digit.`,x=>ds(x)[2]===ds(x)[0]]);}
+    C.push([`My ones digit is ${D[digits-1]%2?'odd':'even'}.`,x=>ds(x)[digits-1]%2===D[digits-1]%2]);
+    if(g===3){const r10=Math.round(n/10)*10;C.push([`Rounded to the nearest ten, I’m ${r10}.`,x=>Math.round(x/10)*10===r10]);}
+    if(g===2&&digits===3)C.push([`I have ${D[0]} hundreds.`,x=>ds(x)[0]===D[0]]);
+    if(g>=4){[3,4,5,6,7,9].forEach(k=>{if(n%k===0)C.push([`I’m a multiple of ${k}.`,x=>x%k===0]);});
+      if(g===5){if(isPrime(n))C.push(['I’m a prime number.',isPrime]);else C.push(['I’m not a prime number.',x=>!isPrime(x)]);}
+      const t=Math.floor(n/10)*10;C.push([`I’m between ${t-1} and ${t+10}.`,x=>x>=t&&x<t+10]);
+      if(D[0]>D[1])C.push(['My tens digit is greater than my ones digit.',x=>ds(x)[0]>ds(x)[1]]);}
+    // greedy: add clues until only n fits
+    const base=C[0],rest=shuffle(C.slice(1));const use=[base];let cand=[];for(let x=lo;x<=hi;x++)cand.push(x);
+    for(const c of rest){const nc=cand.filter(c[1]);if(nc.length<cand.length){use.push(c);cand=nc;}if(cand.length===1)break;}
+    if(cand.length===1&&cand[0]===n&&use.length>=3&&use.length<=5)return{n,digits,place,clues:use};}
+  return{n:lo+1,digits,place,clues:[[`I’m ${lo+1}.`,x=>x===lo+1]]};}
+STATION.orn=function(stage,api){
+  const P=[0,1,2].map(()=>ornamentPuzzle(G));let i=0;
+  function show(){api.prog(i,P.length);api.clear();stage.innerHTML='';const Z=P[i];let done=false;const dig=Array(Z.digits).fill(0);dig[0]=1;
+    const w=h(`<div>${ticketHTML('glimmer',`<div class="k" style="color:var(--red)">ORNAMENT ${i+1} OF ${P.length}</div>This ornament only glows for its <b>secret number</b>. Turn the dials. Each clue turns green when your number fits it. When every clue is green, hang it on the tree!`,true)}
+      <div class="lrow"><div class="paper ornbox"><svg viewBox="0 0 200 200" width="170" height="170" class="ornsvg"><rect x="88" y="4" width="24" height="18" fill="#d8c08a"/><circle cx="100" cy="110" r="84" fill="#C8283C"/><circle cx="70" cy="80" r="16" fill="#fff" opacity=".25"/><text class="ornn" x="100" y="128" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="52" fill="#fff"></text></svg>
+        <div class="dials">${Z.place.map((p,k)=>`<div class="dial" data-k="${k}"><button class="up">▲</button><div class="dv"></div><button class="dn">▼</button><small>${p}</small></div>`).join('')}</div></div>
+      <div class="paper ornclues"><b>Clues</b><div class="cl"></div><div class="row" style="margin-top:8px"><button class="btn sm hang">⭐ Hang it on the tree</button></div></div></div></div>`);
+    const num=()=>+dig.join(''),cl=w.querySelector('.cl');
+    const paint=()=>{w.querySelectorAll('.dial').forEach(d=>d.querySelector('.dv').textContent=dig[+d.dataset.k]);w.querySelector('.ornn').textContent=num();
+      cl.innerHTML=Z.clues.map(c=>`<div class="oc ${c[1](num())?'ok':''}">${c[1](num())?'✅':'⬜'} ${c[0]}</div>`).join('');};
+    w.querySelectorAll('.dial').forEach(d=>{const k=+d.dataset.k;d.querySelector('.up').onclick=()=>{if(done)return;dig[k]=(dig[k]+1)%10;if(k===0&&dig[0]===0)dig[0]=1;tone(1500,.02,.03);paint();};
+      d.querySelector('.dn').onclick=()=>{if(done)return;dig[k]=(dig[k]+9)%10;if(k===0&&dig[0]===0)dig[0]=9;tone(1300,.02,.03);paint();};});
+    const win=()=>{done=true;dig.splice(0,dig.length,...String(Z.n).split('').map(Number));paint();w.querySelector('.ornsvg').classList.add('glow');jingle();burstAt(w.querySelector('.ornbox'));
+      api.coach(`${Z.n} fits every clue! The ornament is glowing.`,'good');api.later(()=>{i++;i<P.length?show():api.finish();},2600);};
+    w.querySelector('.hang').onclick=()=>{if(done)return;const bad=Z.clues.findIndex(c=>!c[1](num()));if(bad<0)return win();clunk();
+      api.coach(`Not every clue is green yet. Look at clue ${bad+1}: “${Z.clues[bad][0]}” Change a dial so your number fits it, and keep the other clues green.`);};
+    api.answer(`Use the clues one at a time to narrow it down. The secret number is ${Z.n}.`,()=>win());
+    paint();stage.append(w);say(w.querySelector('.tic').textContent);}
+  show();};
+
+const TEKS_W={carol:{4:'RLA 4.3B',5:'RLA 5.3B'},balance:{2:'Math 2.7C',3:'Math 3.5A, 3.5B',4:'Math 4.5A',5:'Math 5.4B'},orn:{2:'Math 2.2A',3:'Math 3.2A, 3.4B',4:'',5:'Math 5.4A'},light:{2:'Math 2.7B',3:'Math 3.5E'},assign:{2:'RLA 2.6F',3:'RLA 3.6F',4:'RLA 4.6F',5:'RLA 5.6F'},tag:{3:'RLA 3.10D',4:'RLA 4.10D',5:'RLA 5.10D'},path:{5:'Math 5.8A–C'},snow:{4:'Math 4.7C–E'},lock:{2:'Review',3:'Review',4:'Review',5:'Review'},gift:{2:'Math 2.4C, 2.6A–B',3:'Math 3.4K, 3.5A',4:'Math 4.4H, 4.5A',5:'Math 5.4E–F'},cocoa:{2:'Math 2.3A–C',3:'Math 3.3C, 3.3F–G',4:'Math 4.3E, 4.3C',5:'Math 5.3I–L'},
   box:{2:'Math 2.8B',3:'Math 3.6A'},line:{2:'Math 2.2E–F, 2.7B',3:'Math 3.3A–B, 3.7A'},flight:{4:'Math 4.2F',5:'Math 5.2B–C'},sleigh:{4:'Math 4.5D',5:'Math 5.4G–H, 5.6A–B'},
   cookie:{2:'RLA 2.9D',3:'RLA 3.9D',4:'RLA 4.9D',5:'RLA 5.9D'},dear:{2:'RLA 2.3B',3:'RLA 3.3B',4:'RLA 4.3B',5:'RLA 5.3B'},mys:{2:'RLA 2.6F',3:'RLA 3.6F',4:'RLA 4.6F',5:'RLA 5.6F'},
   rd:{2:'RLA 2.3C',3:'RLA 3.3C',4:'RLA 4.3C',5:'RLA 5.3C'},mail:{2:'RLA 2.9D',3:'RLA 3.9D',4:'RLA 4.9D',5:'RLA 5.9D'},world:{2:'RLA 2.9D',3:'RLA 3.9D',4:'RLA 4.9D',5:'RLA 5.9D'}};
