@@ -219,7 +219,7 @@ function pickVault(){
     n => { location.href = "vault/index.html?kid=g" + n; });
 }
 function pickWorkshop(){ gradeModal("🎅 Santa’s Workshop", [2, 3, 4, 5].map(n => ({ n })), n => { location.href = "workshop/index.html?grade=" + n; }); }
-function pickMissions(){ const ov = gradeModal("🚀 Missions", [2, 3, 4, 5].map(n => n === 3 || n === 4 ? { n, soon: true } : { n, sub: "Reading and Math Missions" }), n => { location.href = "app/index.html?kid=g" + n; });
+function pickMissions(){ const ov = gradeModal("🚀 Missions", [2, 3, 4, 5].map(n => n === 4 ? { n, soon: true } : { n, sub: n === 3 ? "Math Missions" : "Reading and Math Missions" }), n => { location.href = "app/index.html?kid=g" + n; });
   const b = h('<button class="btn ghost" style="width:100%;margin-top:10px">🔑 I have a resume code</button>'); b.onclick = () => { ov.remove(); codeEntry(); }; $(".gpick", ov).after(b); }
 let mg = 2;
 function renderMissions(){

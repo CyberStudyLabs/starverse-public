@@ -54,7 +54,7 @@ const R = window.SV_RESUME, Q = new URLSearchParams(location.search), NEXT = Q.g
 const $ = s => document.querySelector(s), esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const today = new Date().toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
 const data = R.load();
-const grades = Q.get("kid") ? [Number(Q.get("kid").replace("g", ""))] : [2, 5].filter(g => { const k = R.kidFor(data, g); return k && k.used; });
+const grades = Q.get("kid") ? [Number(Q.get("kid").replace("g", ""))] : [2, 3, 5].filter(g => { const k = R.kidFor(data, g); return k && k.used; });
 
 function skillRows(log) {
   const by = {};

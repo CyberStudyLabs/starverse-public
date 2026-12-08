@@ -27,6 +27,10 @@
         e: [["cookie.dough", [0, 1, 2, 3]], ["cookie.frost", [0, 1, 2, 3, 4]], ["cookie.spr", [0, 1, 2, 3]], ["cookie.name", [0, 1, 2, 3]]] },
       { q: "quest|g2math|U4", t: "The Party Planner", sub: "Math", em: "🎉", d: ["goodie", "balloons", "cake", "banner", "time"], e: [["theme", ["space", "ocean", "dino", "rainbow", "sports"]]] },
       { q: "quest|g2math|U5", t: "The Backyard Fort", sub: "Math", em: "🏰", d: ["lumber", "floor", "vote", "opening"], e: [["fort", ["tree", "castle", "rocket", "cabin"]], ["flag", [0, 1, 2, 3, 4]]] }
+    ],
+    3: [
+      { q: "quest|g3math|U1", t: "Game Day", sub: "Math", em: "🏟️", d: ["gate", "wall", "snack", "merch", "cash", "final"],
+        e: [["sport", ["football", "soccer", "baseball", "rodeo"]], ["col", [0, 1, 2, 3]], ["masc", [0, 1, 2, 3, 4]], ["nm", [0, 1, 2]]] }
     ]
   };
   const GRADES = [2, 3, 4, 5], VER = 1;
@@ -86,7 +90,7 @@
   function kidFor(data, grade) { return (data.kids || []).find(k => k.id === "g" + grade); }
   function restore(r) {
     const data = load(), kids = data.kids || [], id = "g" + r.grade;
-    const base = { id, name: "Grade " + r.grade + " Explorer", grade: r.grade, avatar: r.grade === 5 ? "🐉" : "🦊", pathways: ["g" + r.grade + "reading", "g" + r.grade + "math"], streak: 0, badges: [], progress: {}, studio: [] };
+    const base = { id, name: "Grade " + r.grade + " Explorer", grade: r.grade, avatar: r.grade === 5 ? "🐉" : r.grade === 3 ? "🦉" : "🦊", pathways: r.grade === 3 ? ["g3math"] : ["g" + r.grade + "reading", "g" + r.grade + "math"], streak: 0, badges: [], progress: {}, studio: [] };
     const k = Object.assign(base, kids.find(x => x.id === id) || {}, { quest: r.quest, coins: r.coins, used: true });
     const out = { kids: kids.filter(x => x.id !== id).concat([k]), queue: data.queue || [], at: Date.now() };
     try { store().setItem("starverse_v1", JSON.stringify(out)); return true; } catch (e) { return false; }
