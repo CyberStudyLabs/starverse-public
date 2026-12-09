@@ -32,6 +32,14 @@ a{ color:#6832F6; font-weight:700; }
 .card b{ display:block; font-size:18px; color:#2D3B78; }
 .card span{ font-size:15px; }
 .fine{ color:#56608F; font-size:15px; }
+.signup{background:#fff;border:3px solid #6832F6;border-radius:18px;padding:16px 18px;margin:18px 0}
+.signup .st{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:24px;color:#2D3B78}
+.signup label{display:block;font-weight:800;margin:10px 0 4px}
+.signup input[type=email],.signup select{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:10px 12px;border:2px solid #C9CEF5;border-radius:12px;background:#fff;color:#1C2444}
+.signup .chk{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin-top:12px}.signup .chk input{width:20px;height:20px;margin-top:3px;flex:none}
+.signup button{margin-top:14px;font:inherit;font-weight:900;font-size:18px;background:#FFD93D;color:#2A2000;border:none;border-radius:999px;padding:12px 22px;box-shadow:0 4px 0 #C9A400;cursor:pointer}
+.signup button[disabled]{opacity:.6;cursor:default}.signup .msg{min-height:24px;font-weight:800;margin-top:10px}.signup .msg.ok{color:#0E7A4F}.signup .msg.err{color:#B4531E}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 details{background:#fff;border:1px solid #dfe3f5;border-radius:12px;padding:8px 14px;margin:8px 0}summary{cursor:pointer;font-size:18px;color:#2D3B78}details p{margin:8px 0}
 </style>
 </head>
@@ -39,8 +47,8 @@ details{background:#fff;border:1px solid #dfe3f5;border-radius:12px;padding:8px 
 <main>
   <p><a href="index.html">‹ Back to Starverse</a></p>
   <h1>For Parents &amp; Teachers</h1>
-  <p class="date">Updated December 3, 2026</p>
-  <div class="box">Starverse Learning is free, TEKS-aligned practice for elementary kids. There are no sign-ins, no accounts, no ads, and nothing collected. Kids just pick an activity and their grade, and play.</div>
+  <p class="date">Updated December 9, 2026</p>
+  <div class="box">Starverse Learning is free, TEKS-aligned practice for elementary kids. There are no sign-ins, no accounts, and no ads, and nothing is ever collected from children. Kids just pick an activity and their grade, and play.</div>
 
   <h2>What’s inside</h2>
   <div class="cards">
@@ -49,6 +57,25 @@ details{background:#fff;border:1px solid #dfe3f5;border-radius:12px;padding:8px 
     <div class="card"><b>🚀 Missions</b><span>Bigger Reading and Math projects for Grades 2 and 5 (Grades 3 and 4 are coming soon). Kids build something real, like a detective case file, a newspaper front page, or a racing drone, and use their skills along the way.</span></div>
   </div>
 
+  <h2 id="early">What’s free, and what’s coming</h2>
+  <p>Right now, <b>everything on Starverse is free</b> while we’re in early access. Soon we’ll add <b>Starverse Plus</b>, a paid option that keeps the projects growing.</p>
+  <div class="cards">
+    <div class="card"><b>Always free</b><span>🔐 Star Vault daily games · 🎅 Santa’s Workshop (December) · 🚀 Mission 1 in Reading and Math for every grade · report cards and resume codes</span></div>
+    <div class="card"><b>⭐ Starverse Plus</b><span>Every Mission after Mission 1, plus deeper grown-up reports (which mistakes keep coming up and progress over time). Marked with a ⭐ on the site, and free for everyone until Plus launches.</span></div>
+  </div>
+  <form class="signup" id="signup" novalidate>
+    <div class="st">🚀 Enjoying Starverse?</div>
+    <p>Everything is free during early access. Leave your email and get <b>30% off your first year</b> of Starverse Plus when it launches.</p>
+    <label for="su-email">Your email</label>
+    <input id="su-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+    <label for="su-role">I’m a…</label>
+    <select id="su-role" name="role"><option value="">Choose one (optional)</option><option>Parent or guardian</option><option>Teacher</option><option>Homeschool parent</option><option>Other</option></select>
+    <label class="chk"><input id="su-adult" type="checkbox" required> I’m a parent, guardian, or teacher, and I’m 18 or older.</label>
+    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+    <button type="submit">Get my early-access discount</button>
+    <div class="msg" role="status" aria-live="polite"></div>
+    <p class="fine">Grown-ups only. We’ll only email you about Starverse, and you can unsubscribe anytime. Your email is stored with our form service, Formspree. See our <a href="privacy.html">Privacy page</a>.</p>
+  </form>
   <h2>What kids practice in each grade</h2>
   <div class="grades">
     <details open><summary><b>Grade 2</b></summary>
@@ -95,11 +122,30 @@ details{background:#fff;border:1px solid #dfe3f5;border-radius:12px;padding:8px 
   <p>Activities line up with the Texas Essential Knowledge and Skills (TEKS) for each grade. Starverse is practice and review. It doesn’t replace a child’s school or teacher, and it isn’t affiliated with or endorsed by the Texas Education Agency.</p>
 
   <h2>Privacy</h2>
-  <p>We don’t collect personal information from anyone, including children. Read the full <a href="privacy.html">Privacy page</a> and our <a href="terms.html">Terms of Use</a>.</p>
+  <p>We never collect personal information from children. The only thing we ever collect is a grown-up’s email, and only if they sign up for early-access news above. Read the full <a href="privacy.html">Privacy page</a> and our <a href="terms.html">Terms of Use</a>.</p>
 
   <h2>Questions or ideas?</h2>
   <p>We’d love to hear from you: <a href="mailto:admin@novacoretechllc.com">admin@novacoretechllc.com</a></p>
   <p class="fine">© 2026 <a href="https://www.novacoretechllc.com/" target="_blank" rel="noopener">NovaCore Technologies LLC</a>. All rights reserved.</p>
 </main>
+<script>
+(function(){
+  var f=document.getElementById('signup');if(!f)return;
+  var msg=f.querySelector('.msg'),btn=f.querySelector('button'),email=f.querySelector('#su-email'),adult=f.querySelector('#su-adult');
+  var say=function(t,ok){msg.textContent=t;msg.className='msg '+(ok?'ok':'err');};
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!email.value||!email.checkValidity()){say('Please type a valid email address.');email.focus();return;}
+    if(!adult.checked){say('Please check the box to confirm you’re a grown-up (18+).');adult.focus();return;}
+    btn.disabled=true;say('Sending…',true);
+    fetch('https://formspree.io/f/xrpkeqbw',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)})
+      .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
+      .then(function(x){if(x.ok){f.reset();say('You’re on the list! We’ll email your 30% early-supporter discount before Starverse Plus launches. ⭐',true);}
+        else{say((x.d&&x.d.errors&&x.d.errors.map(function(e){return e.message;}).join(' '))||'Something went wrong. Please try again, or email admin@novacoretechllc.com.');}})
+      .catch(function(){say('We couldn’t reach the sign-up service. Please check your connection and try again.');})
+      .then(function(){btn.disabled=false;});
+  });
+})();
+</script>
 </body>
 </html>
