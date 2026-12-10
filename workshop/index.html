@@ -271,12 +271,12 @@ ${style==='long'?`<path d="M36 84 Q22 128 36 162 Q46 168 58 160 Q46 128 50 92Z" 
 <path d="M30 100 L14 84 L30 118Z" fill="${skin}"/><path d="M130 100 L146 84 L130 118Z" fill="${skin}"/>
 <circle cx="80" cy="104" r="46" fill="${skin}"/><path d="M32 72 Q80 50 128 72 L126 88 Q80 68 34 88Z" fill="#FFF6E5" stroke="#B9A27E" stroke-width="3" stroke-linejoin="round"/><path d="M44 78 Q80 62 116 78" stroke="#E6D8BF" stroke-width="3" fill="none" stroke-dasharray="2 6" stroke-linecap="round"/>
 <path d="M40 90 Q50 76 66 82 Q60 88 50 94Z" fill="${hair}"/><path d="M120 90 Q110 76 94 82 Q100 88 110 94Z" fill="${hair}"/>
-<circle cx="64" cy="104" r="6" fill="#2b1a10"/><circle cx="96" cy="104" r="6" fill="#2b1a10"/><circle cx="66" cy="102" r="2" fill="#fff"/><circle cx="98" cy="102" r="2" fill="#fff"/>
+${style==='short'?`<path d="M33 84 Q26 110 38 126 Q42 106 50 92Z" fill="${hair}" stroke="#C99A2E" stroke-width="2"/><path d="M127 84 Q134 110 122 126 Q118 106 110 92Z" fill="${hair}" stroke="#C99A2E" stroke-width="2"/>`:''}<circle cx="64" cy="104" r="6" fill="#2b1a10"/><circle cx="96" cy="104" r="6" fill="#2b1a10"/><circle cx="66" cy="102" r="2" fill="#fff"/><circle cx="98" cy="102" r="2" fill="#fff"/>
 <circle cx="56" cy="120" r="7" fill="#E07A6B" opacity=".5"/><circle cx="104" cy="120" r="7" fill="#E07A6B" opacity=".5"/>
 <path d="M66 124 Q80 136 94 124" stroke="#2b1a10" stroke-width="4" fill="none" stroke-linecap="round"/>
 <path d="M42 150 Q80 140 118 150 L126 200 L34 200Z" fill="#1F7A4D"/><path d="M58 152 L102 152 L108 200 L52 200Z" fill="#C8283C"/><circle cx="80" cy="168" r="5" fill="#FFD93D"/>
 ${wave?`<path d="M120 156 Q150 130 148 104" stroke="#1F7A4D" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="148" cy="100" r="9" fill="${skin}"/>`:''}</svg>`;}
-const ELF={snick:['#8D5524','#2b1a10'],glimmer:['#F1C27D','#C8102E','long'],opa:['#C68642','#5a3a1a'],peri:['#E0AC69','#2b1a10','long'],star:['#FFE0BD','#E8C547']};
+const ELF={snick:['#8D5524','#2b1a10'],glimmer:['#F1C27D','#C8102E','long'],opa:['#C68642','#5a3a1a'],peri:['#E0AC69','#2b1a10','long'],star:['#FFE0BD','#EBC04A','short']};
 const elfOf=(size,k,wave)=>elfSVG(size,ELF[k][0],ELF[k][1],wave,ELF[k][2]);
 /* each grade has its own head elf */
 const HEAD={2:'snick',3:'glimmer',4:'opa',5:'peri'},ELFNAME={snick:'Snickerdoodle',glimmer:'Glimmer',opa:'Opa',peri:'Periwinkle',star:'Stardust'};
@@ -313,7 +313,7 @@ function doneToday(t){if(t==='lock')return lockDoneThisWeek();const d=gs().days[
 function markDone(t){const g=gs(),d=g.days[today()]=g.days[today()]||[];if(!d.includes(t))d.push(t);save();}
 function logBump(t,f){const g=gs();g.log=g.log||{};const L=g.log[t]=g.log[t]||{h:0,r:0};L[f]=(L[f]||0)+1;save();}
 /* stations by grade (only built ones appear: no empty doors) */
-const ST={cold:{n:'Built for the Cold',ic:'🧣',c:'#22818a',elf:'snick',sub:{2:'Science: animal body parts',3:'Science: how animals survive winter'}},
+const ST={cold:{n:'Built for the Cold',ic:'🧣',c:'#22818a',elf:'snick',sub:{2:'Science: body parts for food, water, and air',3:'Science: how animals survive winter'}},
           tree:{n:'Light Up the Tree',ic:'🎄',c:'#2D3B78',elf:'opa',sub:{4:'Science: circuits and conductors',5:'Science: circuits and energy'}},
           wreath:{n:'Science Wreath',ic:'🔬',c:'#1F7A4D',elf:'peri',sub:{2:'Science: flexible or rigid',3:'Science: magnetic or not',4:'Science: sinks or floats',5:'Science: conductors and insulators'}},
           gift:{n:'Gift Machine',ic:'🎁',c:'#C8283C',elf:'glimmer',sub:{2:'Adding and subtracting',3:'Multiplying and dividing',4:'Multi-step × and ÷',5:'Order of operations'}},
@@ -1761,8 +1761,8 @@ const COLD_PARTS={
    hint:'Big, bare body parts let heat escape. Which ears would stay warm in the snow?',job:'hold on to its body heat'},
  nose:{lab:'Nose',ic:'👃',opts:[['furry','Furry muzzle','🧣',1,'The furry muzzle warms the freezing air before it goes into the reindeer’s body.'],['shiny','Bare, shiny nose','✨',0,'coughed on the freezing air'],['snout','Long, bare snout','🐽',0,'coughed on the freezing air']],
    hint:'Breathing freezing air is hard on the body. Which nose would warm the air up first?',job:'warm the freezing air it breathes in'}};
-const COLD_Q={2:[['hooves','Stardust asks: which part helps the reindeer <b>walk on top of the snow</b> without sinking? <b>Tap it on your reindeer.</b>'],['coat','Stardust asks: which part helps the reindeer <b>keep its body warm</b>? <b>Tap it.</b>'],['ears','Stardust asks: big body parts let heat escape. Which part is <b>small and furry</b> so it stays warm? <b>Tap it.</b>']],
- 3:[['nose','Stardust asks: which part <b>warms the freezing air</b> before the reindeer breathes it in? <b>Tap it on your reindeer.</b>'],['hooves','Stardust asks: reindeer dig through snow to find food. Which part would they <b>dig with</b>? <b>Tap it.</b>'],['coat','Stardust asks: which part works like a <b>puffy jacket</b>? <b>Tap it.</b>']]};
+const COLD_Q={2:[['hooves','Stardust asks: reindeer dig through the snow to <b>find food</b> (moss and lichen) hidden underneath. Which part do they <b>dig with</b>? <b>Tap it on your reindeer.</b>','The wide hooves work like shovels, digging through the snow to the food underneath.'],['nose','Stardust asks: which part <b>warms the freezing air</b> before the reindeer breathes it in? <b>Tap it.</b>'],['hooves','Stardust asks: when ponds freeze, reindeer <b>get water by eating snow</b>. But the snow has a hard, icy crust on top. Which part can <b>break through the crust</b>? <b>Tap it.</b>','The hard, wide hooves stomp and scrape through the icy crust to reach the snow underneath.']],
+ 3:[['nose','Stardust asks: which part <b>warms the freezing air</b> before the reindeer breathes it in? <b>Tap it on your reindeer.</b>'],['hooves','Stardust asks: reindeer dig through snow to find food. Which part would they <b>dig with</b>? <b>Tap it.</b>','The wide hooves work like shovels, digging through the snow to the food underneath.'],['coat','Stardust asks: which part works like a <b>puffy jacket</b>? <b>Tap it.</b>']]};
 const WINTER_PLAN={mig:[['🦋','monarch butterfly','flies south to warm forests in Mexico for the winter. It migrates.'],['🐦','Canada goose','flies south in a V-shaped flock to find open water and food. It migrates.'],['🐋','humpback whale','swims to warm ocean water to have its babies. It migrates.'],['🦅','osprey','flies south to warmer places where it can still catch fish. It migrates.']],
  hib:[['🐻','black bear','sleeps in a den through the coldest months, living off its body fat. It hibernates.'],['🦇','little brown bat','hangs in a cave and sleeps through the winter. It hibernates.'],['🐿️','chipmunk','sleeps in its burrow most of the winter, waking now and then to snack on stored seeds. It hibernates.'],['🐸','wood frog','freezes almost solid under the leaves and thaws out in spring. It hibernates.']],
  stay:[['🦊','arctic fox','grows a thick white coat and keeps hunting all winter. It stays active.'],['🐇','snowshoe hare','turns white and hops on big furry feet all winter. It stays active.'],['🦉','snowy owl','keeps hunting in the snow, with feathers all the way down its toes. It stays active.'],['🦌','reindeer','stays out in the snow all winter, digging for food with its hooves. It stays active.']]};
@@ -1771,13 +1771,14 @@ function reindeerSVG(pick,opt={}){const P=k=>pick[k];const coat=P('coat')||'none
   const ring=k=>sel===k?' stroke="#22D3EE" stroke-width="5"':'';const sink=opt.test&&P('hooves')==='thin';
   let s=`<svg viewBox="0 0 320 250" class="rdsvg${opt.test&&opt.shiver?' shiver':''}"><rect x="0" y="0" width="320" height="250" fill="#1C2444" rx="14"/>`;
   for(let i=0;i<18;i++)s+=`<circle cx="${(i*53)%320}" cy="${(i*37)%150+8}" r="${i%3?1.6:2.4}" fill="#fff" opacity=".8"/>`;
+  s+=`<path d="M0 202 Q80 196 160 202 T320 202 V250 H0Z" fill="#F5F8FF"/>`;
   s+=`<g class="rdp" data-p="coat"><path d="M70 120 Q60 95 85 92 L215 92 Q245 100 238 130 Q232 160 205 165 L95 165 Q68 160 70 120Z" fill="${fill}"${ring('coat')} ${coat==='none'?'stroke="#b9a682" stroke-width="3" stroke-dasharray="7 5"':''}/>`;
   if(coat==='thick'){s+=`<path d="M200 98 q10 20 0 40 q-6 14 6 22" fill="none" stroke="#F5E6CC" stroke-width="14" stroke-linecap="round"/>`;for(let x=82;x<230;x+=14)s+=`<circle cx="${x}" cy="94" r="7" fill="${fill}"/>`;}
   if(coat==='scales')for(let x=90;x<220;x+=18)for(let y=105;y<160;y+=16)s+=`<path d="M${x} ${y} q9 9 18 0" fill="none" stroke="#5c6d65" stroke-width="2"/>`;
   s+=`<path d="M200 105 L225 60 L250 66 L232 112Z" fill="${fill}"/></g>`;
   /* legs + hooves */
   const legs=[100,122,180,202];s+=`<g class="rdp" data-p="hooves">`;legs.forEach(x=>{s+=`<rect x="${x-5}" y="160" width="11" height="48" rx="4" fill="${fill==='#d9c7a8'?'#8B5A2B':fill}"/>`;
-    const h=P('hooves');s+=h==='wide'?`<ellipse cx="${x}" cy="210" rx="14" ry="6" fill="#3b2114"/>`:h==='thin'?`<path d="M${x-5} 206 L${x+6} 206 L${x} 216Z" fill="#3b2114"/>`:h==='webbed'?`<path d="M${x-12} 214 L${x} 204 L${x+12} 214 Q${x} 210 ${x-12} 214Z" fill="#FF8A3D"/>`:`<circle cx="${x}" cy="210" r="8" fill="none" stroke="#b9a682" stroke-width="2" stroke-dasharray="3 3"/>`;});
+    const h=P('hooves');s+=h==='wide'?`<ellipse cx="${x}" cy="210" rx="14" ry="6" fill="#3b2114"/>`:h==='thin'?`<path d="M${x-6} 206 L${x+6} 206 L${x} 218Z" fill="#3b2114"/>`:h==='webbed'?`<path d="M${x-12} 214 L${x} 204 L${x+12} 214 Q${x} 210 ${x-12} 214Z" fill="#FF8A3D"/>`:`<circle cx="${x}" cy="210" r="8" fill="none" stroke="#b9a682" stroke-width="2" stroke-dasharray="3 3"/>`;});
   s+=`<rect x="60" y="150" width="200" height="70" fill="transparent"${ring('hooves')}/></g>`;
   /* head */
   s+=`<ellipse cx="252" cy="62" rx="30" ry="20" fill="${fill==='#d9c7a8'?'#8B5A2B':fill}"/><circle cx="258" cy="55" r="3.5" fill="#1a0d07"/>`;
@@ -1789,16 +1790,16 @@ function reindeerSVG(pick,opt={}){const P=k=>pick[k];const coat=P('coat')||'none
   else s+=furry;
   s+=`<path d="M70 118 l-14 -8" stroke="${fill==='#d9c7a8'?'#8B5A2B':fill}" stroke-width="8" stroke-linecap="round"/>`;
   /* snow */
-  s+=`<path d="M0 ${sink?196:214} Q80 ${sink?188:206} 160 ${sink?196:214} T320 ${sink?196:214} V250 H0Z" fill="#F5F8FF"/>`;
+  if(sink)s+=`<path d="M0 194 Q80 188 160 194 T320 194 V250 H0Z" fill="#F5F8FF"/>`;
   if(opt.test){const f=opt.fails||[];if(f.includes('ears'))s+=`<text x="215" y="40" font-size="20">❄️</text>`;if(f.includes('nose'))s+=`<text x="292" y="98" font-size="18">💨</text>`;if(f.includes('hooves')&&P('hooves')==='webbed')s+=`<text x="140" y="238" font-size="15" font-family="Nunito" font-weight="900" fill="#2D3B78">slip! slide!</text>`;}
   return s+`</svg>`;}
-STATION.cold=function(stage,api){const parts=G===3?['hooves','coat','ears','nose']:['hooves','coat','ears'];const pick={};const elf=HEAD[G];let tab=parts[0];
+STATION.cold=function(stage,api){const parts=['hooves','coat','ears','nose'];const pick={};const elf=HEAD[G];let tab=parts[0];
   const total=G===3?3:2;let job=0;
   function frame(html,who){api.prog(job,total);api.clear();stage.innerHTML='';const w=h(`<div>${ticketHTML(who||elf,html)}<div class="lrow"><div class="paper rdbox"></div><div class="rdside"></div></div></div>`);stage.append(w);say(w.querySelector('.tic').textContent);return w;}
   function build(){const w=frame(`<div class="k" style="color:var(--red)">BUILD A REINDEER</div>A young reindeer is joining the team for the snowy North Pole run, and it needs a body that’s <b>built for the cold</b>. <b>Pick each body part</b>, then press <b>Test run</b> to see how it does in the snow.`);
     const box=w.querySelector('.rdbox'),side=w.querySelector('.rdside');let fails=[];
     api.answer(`A reindeer’s body is built for snow and cold. ${parts.map(k=>COLD_PARTS[k].opts[0][4]).join(' ')}`,()=>{parts.forEach(k=>pick[k]=COLD_PARTS[k].opts[0][0]);draw();pass();});
-    const draw=(tst)=>{box.innerHTML=reindeerSVG(pick,{nose:G===3,test:tst,fails,shiver:tst&&fails.includes('coat')})+`<div class="rdres"></div>`;
+    const draw=(tst)=>{box.innerHTML=reindeerSVG(pick,{nose:true,test:tst,fails,shiver:tst&&fails.includes('coat')})+`<div class="rdres"></div>`;
       side.innerHTML=`<div class="paper"><div class="rdtabs">${parts.map(k=>`<button class="rdtab${tab===k?' on':''}${pick[k]?' done':''}" data-k="${k}">${COLD_PARTS[k].ic} ${COLD_PARTS[k].lab}${pick[k]?' ✓':''}</button>`).join('')}</div>
         <div class="rdopts">${shuffleSeeded(COLD_PARTS[tab].opts,tab).map(o=>`<button class="rdopt${pick[tab]===o[0]?' sel':''}" data-o="${o[0]}"><span>${o[2]}</span>${o[1]}</button>`).join('')}</div></div>
         <button class="btn go rdgo"${parts.every(k=>pick[k])?'':' disabled'}>🏃 Test run</button>`;
@@ -1815,12 +1816,12 @@ STATION.cold=function(stage,api){const parts=G===3?['hooves','coat','ears','nose
     draw();}
   function ask(qi){const Q=COLD_Q[G][qi];const w=frame(`<div class="k" style="color:var(--red)">VISITOR QUESTION ${qi+1} OF 3</div>${Q[1]}`,'star');const box=w.querySelector('.rdbox'),side=w.querySelector('.rdside');let done=false;
     side.innerHTML=`<div class="paper rdkey">${parts.map(k=>`<div>${COLD_PARTS[k].ic} <b>${COLD_PARTS[k].lab}</b></div>`).join('')}</div>`;
-    const P=COLD_PARTS[Q[0]];api.answer(`It’s the ${P.lab.toLowerCase()}. ${P.opts[0][4]}`,()=>tap(Q[0]));
-    const tap=k=>{if(done)return;box.innerHTML=reindeerSVG(pick,{nose:G===3,sel:k});bind();
-      if(k===Q[0]){done=true;jingle();burstAt(box);api.coach(`Yes! ${P.opts[0][4]}`,'good');api.later(()=>qi<2?ask(qi+1):(G===3?plans():showcase()),2800);}
+    const P=COLD_PARTS[Q[0]];api.answer(`It’s the ${P.lab.toLowerCase()}. ${Q[2]||P.opts[0][4]}`,()=>tap(Q[0]));
+    const tap=k=>{if(done)return;box.innerHTML=reindeerSVG(pick,{nose:true,sel:k});bind();
+      if(k===Q[0]){done=true;jingle();burstAt(box);api.coach(`Yes! ${Q[2]||P.opts[0][4]}`,'good');api.later(()=>qi<2?ask(qi+1):(G===3?plans():showcase()),2800);}
       else{clunk();api.coach(`The ${COLD_PARTS[k].lab.toLowerCase()} help${k==='hooves'||k==='ears'?'':'s'} the reindeer ${COLD_PARTS[k].job}. Which part would help with what Stardust asked?`);}};
     const bind=()=>box.querySelectorAll('.rdp').forEach(g=>g.onclick=()=>tap(g.dataset.p));
-    box.innerHTML=reindeerSVG(pick,{nose:G===3});bind();}
+    box.innerHTML=reindeerSVG(pick,{nose:true});bind();}
   function plans(){job=2;const items=shuffle(['mig','hib','stay'].flatMap(c=>shuffle(WINTER_PLAN[c]).slice(0,3).map(x=>({ic:x[0],n:x[1],w:x[2],c}))));const tries={};let sel=null,busy=false,doneN=0;
     const w=frame(`<div class="k" style="color:var(--red)">WINTER PLANS</div>Reindeer stay out in the snow all winter. Other animals have different plans! When it gets cold, some <b>migrate</b> (travel somewhere warmer), some <b>hibernate</b> (sleep through the cold), and some <b>stay active</b>. <b>Sort each animal.</b> Tap an animal, then tap its plan.`);
     const box=w.querySelector('.rdbox'),side=w.querySelector('.rdside');box.classList.add('wpbox');
@@ -1837,13 +1838,13 @@ STATION.cold=function(stage,api){const parts=G===3?['hooves','coat','ears','nose
     box.querySelectorAll('.wpcol').forEach(b=>b.onclick=()=>{if(sel==null){api.coach('Tap an animal first, then tap its winter plan.','info');return;}place(sel,b.dataset.c);});
     drawTray();}
   function showcase(){api.prog(total,total);api.clear();stage.innerHTML='';
-    const s=h(`<div class="wrshow"><div class="ltstage rdstage"><div class="wrsign">❄️ Ready for the North Pole Run ❄️</div>${reindeerSVG(pick,{nose:G===3})}<div class="rdlist">${parts.map(k=>`<span>${COLD_PARTS[k].opts[0][2]} ${COLD_PARTS[k].opts[0][1]}</span>`).join('')}</div></div>
+    const s=h(`<div class="wrshow"><div class="ltstage rdstage"><div class="wrsign">❄️ Ready for the North Pole Run ❄️</div>${reindeerSVG(pick,{nose:true})}<div class="rdlist">${parts.map(k=>`<span>${COLD_PARTS[k].opts[0][2]} ${COLD_PARTS[k].opts[0][1]}</span>`).join('')}</div></div>
       <div class="paper" style="text-align:center;max-width:520px;margin:12px auto 0"><b>Your reindeer is built for the cold!</b><br>Every body part helps it live in the snow.<div class="row" style="justify-content:center;margin-top:10px"><button class="btn">Get my ornament ➜</button></div></div></div>`);
     stage.append(s);jingle();burstAt(s.querySelector('.rdstage'));api.coach('The newest reindeer is ready to fly!','good');s.querySelector('.btn').onclick=()=>api.finish();}
   build();};
 function shuffleSeeded(arr,seed){const a=arr.slice();let x=0;for(const ch of seed)x=(x*31+ch.charCodeAt(0))%9973;for(let i=a.length-1;i>0;i--){x=(x*7919+17)%9973;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 
-const TEKS_W={cold:{2:'',3:'Science 3.12A, 3.13A'},tree:{4:'Science 4.8B, 4.8C',5:'Science 5.6A, 5.8A, 5.8B'},wreath:{2:'Science 2.6A',3:'Science 3.6A',4:'Science 4.6A',5:'Science 5.6A'},carol:{4:'RLA 4.3B',5:'RLA 5.3B'},balance:{2:'Math 2.7C',3:'Math 3.5A, 3.5B',4:'Math 4.5A',5:'Math 5.4B'},orn:{2:'Math 2.2A',3:'Math 3.2A, 3.4B',4:'',5:'Math 5.4A'},light:{2:'Math 2.7B',3:'Math 3.5E'},assign:{2:'RLA 2.6F',3:'RLA 3.6F',4:'RLA 4.6F',5:'RLA 5.6F'},tag:{3:'RLA 3.10D',4:'RLA 4.10D',5:'RLA 5.10D'},path:{5:'Math 5.8A–C'},snow:{4:'Math 4.7C–E'},lock:{2:'Review',3:'Review',4:'Review',5:'Review'},gift:{2:'Math 2.4C, 2.6A–B',3:'Math 3.4K, 3.5A',4:'Math 4.4H, 4.5A',5:'Math 5.4E–F'},cocoa:{2:'Math 2.3A–C',3:'Math 3.3C, 3.3F–G',4:'Math 4.3E, 4.3C',5:'Math 5.3I–L'},
+const TEKS_W={cold:{2:'Science 2.13B',3:'Science 3.12A, 3.13A'},tree:{4:'Science 4.8B, 4.8C',5:'Science 5.6A, 5.8A, 5.8B'},wreath:{2:'Science 2.6A',3:'Science 3.6A',4:'Science 4.6A',5:'Science 5.6A'},carol:{4:'RLA 4.3B',5:'RLA 5.3B'},balance:{2:'Math 2.7C',3:'Math 3.5A, 3.5B',4:'Math 4.5A',5:'Math 5.4B'},orn:{2:'Math 2.2A',3:'Math 3.2A, 3.4B',4:'',5:'Math 5.4A'},light:{2:'Math 2.7B',3:'Math 3.5E'},assign:{2:'RLA 2.6F',3:'RLA 3.6F',4:'RLA 4.6F',5:'RLA 5.6F'},tag:{3:'RLA 3.10D',4:'RLA 4.10D',5:'RLA 5.10D'},path:{5:'Math 5.8A–C'},snow:{4:'Math 4.7C–E'},lock:{2:'Review',3:'Review',4:'Review',5:'Review'},gift:{2:'Math 2.4C, 2.6A–B',3:'Math 3.4K, 3.5A',4:'Math 4.4H, 4.5A',5:'Math 5.4E–F'},cocoa:{2:'Math 2.3A–C',3:'Math 3.3C, 3.3F–G',4:'Math 4.3E, 4.3C',5:'Math 5.3I–L'},
   box:{2:'Math 2.8B',3:'Math 3.6A'},line:{2:'Math 2.2E–F, 2.7B',3:'Math 3.3A–B, 3.7A'},flight:{4:'Math 4.2F',5:'Math 5.2B–C'},sleigh:{4:'Math 4.5D',5:'Math 5.4G–H, 5.6A–B'},
   cookie:{2:'RLA 2.9D',3:'RLA 3.9D',4:'RLA 4.9D',5:'RLA 5.9D'},dear:{2:'RLA 2.3B',3:'RLA 3.3B',4:'RLA 4.3B',5:'RLA 5.3B'},mys:{2:'RLA 2.6F',3:'RLA 3.6F',4:'RLA 4.6F',5:'RLA 5.6F'},
   rd:{2:'RLA 2.3C',3:'RLA 3.3C',4:'RLA 4.3C',5:'RLA 5.3C'},mail:{2:'RLA 2.9D',3:'RLA 3.9D',4:'RLA 4.9D',5:'RLA 5.9D'},world:{2:'RLA 2.9D',3:'RLA 3.9D',4:'RLA 4.9D',5:'RLA 5.9D'}};
