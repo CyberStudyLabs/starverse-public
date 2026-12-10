@@ -198,6 +198,26 @@ main{position:relative;z-index:2;max-width:820px;margin:0 auto;padding:64px 16px
 .dial{display:flex;flex-direction:column;align-items:center}.dial button{border:0;background:#2D3B78;color:#fff;border-radius:8px;width:56px;height:30px;font-size:16px;cursor:pointer}
 .dial .dv{width:56px;height:62px;margin:4px 0;border:4px solid #C8283C;border-radius:12px;background:#fff;font:800 40px 'Baloo 2',sans-serif;display:flex;align-items:center;justify-content:center;color:#2a1710}.ornbox .dial small{font-weight:800;color:#FFE9C9}
 .ornclues{flex:1 1 300px}.oc{padding:6px 10px;border-radius:10px;margin:5px 0;font-weight:700;background:#fff;border:2px solid #d9c7a8}.oc.ok{background:#e5f4e4;border-color:#1F7A4D}
+
+/* batch 5: science wreath */
+.wrbox{flex:1 1 330px;text-align:center}.wrsvg{width:100%;max-width:380px;height:auto}.wseg.pk{cursor:pointer}.wseg.pk:hover path{stroke:#22D3EE;stroke-width:4}
+.wrkey{display:flex;gap:14px;justify-content:center;font-weight:800;font-size:15px;flex-wrap:wrap}.wrkey i{display:inline-block;width:16px;height:16px;border-radius:4px;margin-right:5px;vertical-align:-2px;border:2px solid #2a170e}
+.wrside{flex:1 1 380px;display:flex;flex-direction:column;gap:10px}.wrtest{padding:10px 14px}.wrth{font-weight:900;color:var(--red2)}.wrtb{min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.wrtip{color:#6b3d26;font-weight:700}.wrres{font:800 20px 'Baloo 2',Nunito,sans-serif;color:var(--pine);min-height:28px}
+.wrbk{display:flex;gap:10px}.wrb{flex:1;border:4px dashed #FFF6E5;border-radius:18px;padding:10px;color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.wrb.A{background:#1F7A4D}.wrb.B{background:#C8283C}.wrb .bi{font-size:30px}.wrb b{font-size:20px}.wrb small{font-weight:700;opacity:.95}.wrb.over{border-style:solid;border-color:#FFD93D;transform:scale(1.04)}
+.wrtray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.wrc{border:3px solid #d9c7a8;background:#fff;border-radius:14px;padding:6px 12px;font:800 16px Nunito,sans-serif;color:#2a1710;cursor:grab;touch-action:none;display:flex;align-items:center;gap:6px}
+.wrc span{font-size:26px}.wrc.sel{border-color:#22D3EE;background:#e6fbff;box-shadow:0 0 0 3px #22D3EE55}.wrc.ghost{position:fixed;z-index:60;pointer-events:none;opacity:.9}
+.wrt{position:relative;height:84px;width:240px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:40px}
+.wrt.bend .wrhand{font-size:30px;position:absolute;bottom:-4px}.wrt.bend.flex .wri{animation:wrflex .9s ease-in-out}.wrt.bend.stiff .wri{animation:shk .35s 2}
+@keyframes wrflex{30%{transform:rotate(-25deg) skewX(20deg)}60%{transform:rotate(25deg) skewX(-20deg)}}
+.wrt.mag .wrm{position:absolute;left:10px}.wrt.mag .wri{transition:transform .6s}.wrt.mag.pull .wri{transform:translateX(-62px)}.wrt.mag.nopull .wrm{animation:shk .35s 2}
+.wrt.water .tub{position:relative;width:150px;height:80px;border:4px solid #8aa;border-top:0;border-radius:0 0 18px 18px;background:linear-gradient(#fff0 0 20%,#22D3EE88 20%)}
+.wrt.water .wri{position:absolute;left:50%;top:-22px;transform:translateX(-50%);transition:top .9s ease-in;font-size:34px}.wrt.water.float .wri{top:-6px;animation:bob 1s ease-in-out .9s 2}.wrt.water.sink .wri{top:36px}
+@keyframes bob{50%{transform:translate(-50%,4px)}}
+.wrt.circ .wl{width:24px;height:5px;background:#2a1710}.wrt.circ .wri{font-size:34px}.wrt.circ .bulb{filter:grayscale(1) brightness(.6);transition:filter .4s}.wrt.circ.lit .bulb{filter:drop-shadow(0 0 14px #FFD93D)}
+.wrshow{text-align:center}.wrdoor{display:inline-block;background:linear-gradient(90deg,#5e3622,#7a4a2e 50%,#5e3622);border:8px solid #3b2114;border-radius:24px 24px 6px 6px;padding:16px 26px 20px;max-width:460px;width:100%}
+.wrdoor .wrsvg{max-width:340px}.wrsign{display:inline-block;background:var(--cream);color:var(--red2);font:800 22px 'Baloo 2',Nunito,sans-serif;border-radius:10px;padding:2px 14px;margin-bottom:6px}.wrdoor .wrkey{color:#FFF6E5}
 </style></head><body>
 <div id="snow"></div><svg id="lights" viewBox="0 0 820 56" preserveAspectRatio="none"></svg>
 <main id="app"></main>
@@ -271,7 +291,8 @@ function doneToday(t){if(t==='lock')return lockDoneThisWeek();const d=gs().days[
 function markDone(t){const g=gs(),d=g.days[today()]=g.days[today()]||[];if(!d.includes(t))d.push(t);save();}
 function logBump(t,f){const g=gs();g.log=g.log||{};const L=g.log[t]=g.log[t]||{h:0,r:0};L[f]=(L[f]||0)+1;save();}
 /* stations by grade (only built ones appear: no empty doors) */
-const ST={gift:{n:'Gift Machine',ic:'🎁',c:'#C8283C',elf:'glimmer',sub:{2:'Adding and subtracting',3:'Multiplying and dividing',4:'Multi-step × and ÷',5:'Order of operations'}},
+const ST={wreath:{n:'Science Wreath',ic:'🔬',c:'#1F7A4D',elf:'peri',sub:{2:'Science: flexible or rigid',3:'Science: magnetic or not',4:'Science: sinks or floats',5:'Science: conductors and insulators'}},
+          gift:{n:'Gift Machine',ic:'🎁',c:'#C8283C',elf:'glimmer',sub:{2:'Adding and subtracting',3:'Multiplying and dividing',4:'Multi-step × and ÷',5:'Order of operations'}},
           cocoa:{n:'Cocoa Kitchen',ic:'☕',c:'#8B4A2B',elf:'opa',sub:{2:'Halves and fourths',3:'Fractions',4:'Adding fractions',5:'Multiplying and dividing fractions'}},
           box:{n:'Which Box Fits?',ic:'📦',c:'#7a1420',elf:'peri',sub:{2:'3D shapes',3:'Faces, edges, and vertices'}},
           line:{n:'Number Line Lights',ic:'💡',c:'#1F7A4D',elf:'star',sub:{2:'Counting up and back',3:'Fractions on a number line'}},
@@ -295,7 +316,7 @@ const ST={gift:{n:'Gift Machine',ic:'🎁',c:'#C8283C',elf:'glimmer',sub:{2:'Add
           lock:{n:'Workshop Lockdown',ic:'🔒',c:'#7a1420',elf:'snick',sub:{2:'Weekly escape: new every Monday',3:'Weekly escape: new every Monday',4:'Weekly escape: new every Monday',5:'Weekly escape: new every Monday'}},
           stock:{n:'Decorate Your Stocking',ic:'🧦',c:'#1F7A4D',elf:'glimmer',fun:true,sub:{2:'Just for fun',3:'Just for fun',4:'Just for fun',5:'Just for fun'}}};
 const BAND={2:'23',3:'23',4:'45',5:'45'};
-const NUM={gift:1,cocoa:2,balance:3,orn:4,assign:5,dear:6,mys:7,rd:8,mail:9,world:10,cookie:11,lab:12,lock:13,stock:14,box:15,line:16,light:17,tag:18,flight:19,sleigh:20,carol:21,snow:22,path:23};
+const NUM={gift:1,cocoa:2,balance:3,orn:4,assign:5,dear:6,mys:7,rd:8,mail:9,world:10,cookie:11,lab:12,lock:13,stock:14,box:15,line:16,light:17,tag:18,flight:19,sleigh:20,carol:21,snow:22,path:23,wreath:24};
 const stationsFor=g=>Object.keys(ST).filter(t=>ST[t].sub[g]).sort((a,b)=>NUM[a]-NUM[b]);
 const app=document.getElementById('app');
 
@@ -1483,7 +1504,117 @@ STATION.orn=function(stage,api){
     paint();stage.append(w);say(w.querySelector('.tic').textContent);}
   show();};
 
-const TEKS_W={carol:{4:'RLA 4.3B',5:'RLA 5.3B'},balance:{2:'Math 2.7C',3:'Math 3.5A, 3.5B',4:'Math 4.5A',5:'Math 5.4B'},orn:{2:'Math 2.2A',3:'Math 3.2A, 3.4B',4:'',5:'Math 5.4A'},light:{2:'Math 2.7B',3:'Math 3.5E'},assign:{2:'RLA 2.6F',3:'RLA 3.6F',4:'RLA 4.6F',5:'RLA 5.6F'},tag:{3:'RLA 3.10D',4:'RLA 4.10D',5:'RLA 5.10D'},path:{5:'Math 5.8A–C'},snow:{4:'Math 4.7C–E'},lock:{2:'Review',3:'Review',4:'Review',5:'Review'},gift:{2:'Math 2.4C, 2.6A–B',3:'Math 3.4K, 3.5A',4:'Math 4.4H, 4.5A',5:'Math 5.4E–F'},cocoa:{2:'Math 2.3A–C',3:'Math 3.3C, 3.3F–G',4:'Math 4.3E, 4.3C',5:'Math 5.3I–L'},
+/* ================= batch 5: Science Wreath (station 24) ================= */
+const CANE='<svg viewBox="0 0 24 36" width="1em" height="1em" style="vertical-align:-.15em"><path d="M7 34 V12 a6 6 0 0 1 12 0 v3" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M7 34 V12 a6 6 0 0 1 12 0 v3" fill="none" stroke="#C8283C" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 4"/></svg>';
+const aN=n=>(/^[aeiou]/i.test(n)?'an ':'a ')+n;
+const wrIc=it=>it[0]==='CANE'?CANE:it[0];
+/* [icon, name, why (finishes "The <name> ..."), metal?] */
+const WREATH={
+ 2:{A:'Flexible',As:'bends without breaking',B:'Rigid',Bs:'stays stiff',Ai:'🌀',Bi:'🧱',test:'bend',anyA:'Anything flexible works',anyB:'Anything rigid works',
+  intro:'<b>Flexible</b> things bend without breaking. <b>Rigid</b> things stay stiff, and some snap if you push too hard.',
+  hintA:n=>`Picture bending the ${n} in your hands. Could you bend it and not break it?`,
+  hintB:n=>`Picture bending the ${n} in your hands. Would it really bend, or would it stay stiff or snap?`,
+  Ab:[['🎀','ribbon','bends and twists without breaking, so it is flexible.'],['🧶','ball of yarn','can bend any way you like, so it is flexible.'],['🧤','wool mitten','folds and bends with your hand, so it is flexible.'],['🧦','felt stocking','bends and folds without breaking, so it is flexible.'],['✨','tinsel garland','bends around the tree without breaking, so it is flexible.'],['🧣','scarf','wraps around your neck without breaking, so it is flexible.'],['📜','wrapping paper','folds around a present without breaking, so it is flexible.']],
+  Bb:[['CANE','candy cane','is hard. If you try to bend it, it snaps, so it is rigid.'],['🔮','glass ornament','keeps its shape and could crack, so it is rigid.'],['🛷','wooden sled','stays stiff when you push on it, so it is rigid.'],['☕','cocoa mug','keeps its shape and would break before it bent, so it is rigid.'],['🔔','jingle bell','is hard metal that keeps its shape, so it is rigid.'],['🧱','toy block','stays stiff no matter how you push, so it is rigid.'],['🍪','gingerbread cookie','is crunchy. It snaps instead of bending, so it is rigid.']],
+  q:[{s:'Stardust needs something to <b>tie a bow</b> around a present. <b>Tap a piece of the wreath</b> that would work.',c:'A',good:(n)=>`Yes! The ${n} is flexible, so it can wrap around and tie.`,hint:n=>`Could you tie a bow with ${aN(n)}? Would it bend all the way around the present?`},
+     {s:'A visitor needs something that <b>keeps its shape</b> to hold up a sign. <b>Tap a piece of the wreath</b> that would work.',c:'B',good:n=>`Yes! The ${n} is rigid, so it stays stiff and holds the sign up.`,hint:n=>`Would ${aN(n)} stand up straight on its own, or would it flop over?`}]},
+ 3:{A:'Magnetic',As:'a magnet pulls it',B:'Not magnetic',Bs:'a magnet doesn’t pull it',Ai:'🧲',Bi:'🚫',test:'magnet',anyA:'Anything magnetic works',anyB:'Anything not magnetic works',
+  intro:'A magnet pulls on things made of <b>iron or steel</b>. It doesn’t pull on wood, glass, paper, or plastic, and it doesn’t pull on every metal either.',
+  hintA:n=>`What is the ${n} made of? Think about which materials a magnet pulls.`,
+  hintB:n=>`What is the ${n} made of? Remember, a magnet only pulls iron and steel, and not every metal is iron or steel.`,
+  Ab:[['📎','steel paper clip','is made of steel, so a magnet pulls it.'],['🧷','safety pin','is made of steel, so a magnet pulls it.'],['🔩','steel bolt','is made of steel, so a magnet pulls it.'],['🥫','soup can','is made of steel (with a thin coat on it), so a magnet pulls it.'],['🍳','iron skillet','is made of iron, so a magnet pulls it.'],['🪝','steel ornament hook','is made of steel, so a magnet pulls it.']],
+  Bb:[['🪙','penny','is metal, but it’s copper and zinc, not iron or steel. A magnet doesn’t pull it.',1],['✨','aluminum foil star','is metal, but aluminum isn’t pulled by a magnet.',1],['🥧','aluminum pie pan','is metal, but aluminum isn’t pulled by a magnet.',1],['🔮','glass ornament','is glass. A magnet doesn’t pull glass.'],['🦌','wooden reindeer','is wood. A magnet doesn’t pull wood.'],['❄️','paper snowflake','is paper. A magnet doesn’t pull paper.'],['CANE','plastic candy cane','is plastic. A magnet doesn’t pull plastic.'],['🎀','ribbon','is cloth. A magnet doesn’t pull cloth.']],
+  q:[{s:'Glimmer wants to hang a sign on the workshop’s steel door using <b>only a magnet</b>. <b>Tap a piece of the wreath</b> that would stick to the door the same way.',c:'A',good:n=>`Yes! The ${n} is magnetic, so a magnet holds it to the steel door.`,hint:n=>`Would a magnet pull on ${aN(n)}? What is it made of?`},
+     {s:'Stardust says, “Magnets pull on <b>all</b> metal.” <b>Tap a piece of the wreath that proves Stardust wrong.</b>',c:'M',good:n=>`Yes! The ${n} is metal, but a magnet doesn’t pull it. Only some metals, like iron and steel, are magnetic.`,
+      hintM:(n,it)=>it.c==='A'?`A magnet does pull the ${n}, so it agrees with Stardust. Look for metal that the magnet did NOT pull.`:`The ${n} isn’t metal, so it can’t prove anything about metal. Find something made of metal that the magnet did NOT pull.`}]},
+ 4:{A:'Floats',As:'light for its size',B:'Sinks',Bs:'heavy for its size',Ai:'🛟',Bi:'⚓',test:'water',anyA:'Anything that floats works',anyB:'Anything that sinks works',
+  intro:'Whether something floats isn’t just about how heavy it is. Ask: is it <b>heavy or light for its size</b> compared to water? Light for its size floats. Heavy for its size sinks.',
+  hintA:n=>`Think about the ${n}. Is it packed tight and heavy for its size, or light and airy for its size?`,
+  hintB:n=>`Think about the ${n}. Is it packed tight and heavy for its size, or light and airy for its size?`,
+  Ab:[['🪵','wooden block','is light for its size (less dense than water), so it floats.'],['🧊','ice cube','is a little lighter for its size than water, so it floats, even though it’s frozen water.'],['🍎','apple','has tiny air pockets inside, so it is light for its size and floats.'],['🕯️','wax candle','is wax, which is light for its size, so it floats.'],['🦆','rubber duck toy','is hollow and full of air, so it is light for its size and floats.'],['⛄','foam snowman','is foam, full of tiny air bubbles, so it floats.']],
+  Bb:[['🔮','glass marble','is solid glass, heavy for its size, so it sinks.'],['🪙','coin','is solid metal, heavy for its size, so it sinks.'],['🔑','metal key','is solid metal, heavy for its size, so it sinks.'],['🥄','metal spoon','is solid metal, heavy for its size, so it sinks.'],['🪨','rock','is heavy for its size, so it sinks.'],['CANE','candy cane','is hard sugar packed tight, heavy for its size, so it sinks.']],
+  q:[{s:'A toy snowman fell into the pond! <b>Tap a piece of the wreath</b> you could tie to it to help it stay on top of the water.',c:'A',good:n=>`Yes! The ${n} floats, so it helps hold the toy up.`,hint:n=>`Would ${aN(n)} stay on top of the water, or drop to the bottom and pull the toy down?`},
+     {s:'Opa needs a weight to hold his fishing line <b>down under the water</b>. <b>Tap a piece of the wreath</b> that would work.',c:'B',good:n=>`Yes! The ${n} sinks, so it pulls the line down.`,hint:n=>`Would ${aN(n)} pull the line down, or bob back up to the top?`}]},
+ 5:{A:'Conductor',As:'electricity flows through it',B:'Insulator',Bs:'it blocks electricity',Ai:'⚡',Bi:'🧤',test:'circuit',anyA:'Any conductor works',anyB:'Any insulator works',
+  intro:'A <b>conductor</b> lets electricity flow through it. An <b>insulator</b> blocks electricity. Think about what each decoration is made of.',
+  hintA:n=>`What is the ${n} made of? Think about which materials let electricity flow.`,
+  hintB:n=>`What is the ${n} made of? Think about which materials let electricity flow and which block it.`,
+  Ab:[['🔌','copper wire','is copper, a metal. Electricity flows through it, so it is a conductor.'],['✨','aluminum foil','is aluminum, a metal. Electricity flows through it, so it is a conductor.'],['📎','paper clip','is steel, a metal. Electricity flows through it, so it is a conductor.'],['🥄','metal spoon','is metal. Electricity flows through it, so it is a conductor.'],['🔑','metal key','is metal. Electricity flows through it, so it is a conductor.'],['🔩','steel bolt','is steel, a metal. Electricity flows through it, so it is a conductor.']],
+  Bb:[['🧤','wool mitten','is wool. It blocks electricity, so it is an insulator.'],['🥾','rubber boot','is rubber. It blocks electricity, so it is an insulator.'],['CANE','plastic candy cane','is plastic. It blocks electricity, so it is an insulator.'],['🪵','wooden block','is wood. It blocks electricity, so it is an insulator.'],['🔮','glass ornament','is glass. It blocks electricity, so it is an insulator.'],['🎀','ribbon','is cloth. It blocks electricity, so it is an insulator.'],['🕯️','wax candle','is wax. It blocks electricity, so it is an insulator.']],
+  q:[{s:'A string of lights has a <b>gap in its wire</b>. <b>Tap a piece of the wreath</b> that could bridge the gap so the lights come back on.',c:'A',good:n=>`Yes! The ${n} is a conductor, so electricity can flow across the gap.`,hint:n=>`Would electricity flow through ${aN(n)}? What is it made of?`},
+     {s:'Periwinkle needs to push a loose wire back into place <b>without getting shocked</b>. <b>Tap a piece of the wreath</b> that is safe to hold it with.',c:'B',good:n=>`Yes! The ${n} is an insulator, so it blocks the electricity and keeps her safe.`,hint:n=>`Would electricity flow through ${aN(n)} and into her hand? What is it made of?`}]}
+};
+function wrSet(g){const W=WREATH[g];let A=shuffle(W.Ab).slice(0,4),B=shuffle(W.Bb).slice(0,4);
+  if(g===3&&!B.some(x=>x[3])){B[0]=pick(W.Bb.filter(x=>x[3]));}
+  return shuffle([...A.map(x=>({ic:x[0],n:x[1],w:x[2],m:!!x[3],c:'A'})),...B.map(x=>({ic:x[0],n:x[1],w:x[2],m:!!x[3],c:'B'}))]);}
+function wreathSVG(items,filled,opt={}){const cx=150,cy=150,R1=132,R0=78,N=items.length;let s=`<svg viewBox="0 0 300 318" class="wrsvg">`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${(R1+R0)/2}" fill="none" stroke="#16452f" stroke-width="${R1-R0+10}"/>`;
+  const P=(a,r)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];
+  for(let k=0;k<N;k++){const a0=-Math.PI/2+k*2*Math.PI/N+.035,a1=-Math.PI/2+(k+1)*2*Math.PI/N-.035,[x0,y0]=P(a0,R1),[x1,y1]=P(a1,R1),[x2,y2]=P(a1,R0),[x3,y3]=P(a0,R0);
+    const it=filled[k],col=it?(it.c==='A'?'#2E9E5B':'#C8283C'):'#F3EAD6',sel=opt.sel===k;
+    s+=`<g class="wseg${it?' f':''}${opt.pick&&it?' pk':''}" data-k="${k}"><path d="M${x0} ${y0} A${R1} ${R1} 0 0 1 ${x1} ${y1} L${x2} ${y2} A${R0} ${R0} 0 0 0 ${x3} ${y3}Z" fill="${col}" stroke="${sel?'#22D3EE':it?'#2a170e':'#b9a682'}" stroke-width="${sel?6:2}" ${it?'':'stroke-dasharray="5 4"'}/>`;
+    const [mx,my]=P((a0+a1)/2,(R1+R0)/2);
+    if(it){s+=it.ic==='CANE'?`<g transform="translate(${mx-13} ${my-19}) scale(1.1)"><path d="M7 34 V12 a6 6 0 0 1 12 0 v3" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M7 34 V12 a6 6 0 0 1 12 0 v3" fill="none" stroke="#7a1420" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 4"/></g>`:`<text x="${mx}" y="${my+11}" text-anchor="middle" font-size="30">${it.ic}</text>`;}
+    else s+=`<text x="${mx}" y="${my+7}" text-anchor="middle" font-size="20" fill="#b9a682" font-weight="900">?</text>`;s+=`</g>`;}
+  s+=`<g transform="translate(150 294) scale(.75)"><path d="M0 0 L-34 -18 L-38 14 Z M0 0 L34 -18 L38 14 Z" fill="#FFD93D" stroke="#b8941c" stroke-width="3"/><path d="M-4 2 L-16 34 M4 2 L16 34" stroke="#FFD93D" stroke-width="8" stroke-linecap="round"/><circle r="9" fill="#FFD93D" stroke="#b8941c" stroke-width="3"/></g>`;
+  if(opt.label)s+=`<text x="150" y="146" text-anchor="middle" font-family="Baloo 2,Nunito" font-weight="800" font-size="17" fill="#FFF6E5">${opt.label[0]}</text><text x="150" y="168" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#FFD93D">${opt.label[1]}</text>`;
+  return s+`</svg>`;}
+function wrTestHTML(g,it,phase){const W=WREATH[g],ic=wrIc([it.ic]),yes=it.c==='A';
+  if(W.test==='bend')return`<div class="wrt bend ${phase?(yes?'flex':'stiff'):''}"><div class="wri">${ic}</div><div class="wrhand">👐</div></div>`;
+  if(W.test==='magnet')return`<div class="wrt mag ${phase?(yes?'pull':'nopull'):''}"><div class="wrm">🧲</div><div class="wri">${ic}</div></div>`;
+  if(W.test==='water')return`<div class="wrt water ${phase?(yes?'float':'sink'):''}"><div class="tub"><div class="wri">${ic}</div></div></div>`;
+  return`<div class="wrt circ ${phase?(yes?'lit':'dark'):''}"><span>🔋</span><span class="wl"></span><div class="wri">${ic}</div><span class="wl"></span><span class="bulb">💡</span></div>`;}
+const WRTEST={bend:['Bend test','It bends!','It stays stiff!'],magnet:['Magnet test','The magnet pulls it!','Nothing happens.'],water:['Water test','It floats!','It sinks!'],circuit:['Circuit test','The bulb lights!','The bulb stays dark.']};
+STATION.wreath=function(stage,api){const W=WREATH[G],items=wrSet(G),filled=[],elf=HEAD[G],tries={};let sel=null,busy=false;
+  api.answer('');
+  const reveal=(text,fn)=>{logBump('wreath','r');const ov=h(`<div class="overlay"><div class="modal"><div style="font-size:50px">💡</div><h2>Let’s look at it together</h2><p></p><div class="row"><button class="btn">Got it ➜</button></div></div></div>`);
+    ov.querySelector('p').textContent=text;ov.querySelector('button').onclick=()=>{ov.remove();if(stage.isConnected){api.clear();fn();}};document.body.append(ov);say(text);};
+  api.prog(0,3);
+  const w=h(`<div>${ticketHTML(elf,`<div class="k" style="color:var(--red)">THE SCIENCE WREATH</div>The Winter Science Fair is tomorrow! Our science wreath shows what each decoration does when we test it. ${W.intro} <b>Sort each decoration into the right basket.</b> Tap a decoration, then tap a basket (or drag it).`)}
+    <div class="lrow"><div class="paper wrbox"><div class="wrwrap"></div><div class="wrkey"><span><i style="background:#2E9E5B"></i>${W.A}</span><span><i style="background:#C8283C"></i>${W.B}</span></div></div>
+    <div class="wrside"><div class="paper wrtest"><div class="wrth">🔬 ${WRTEST[W.test][0]}</div><div class="wrtb"><div class="wrtip">Sort a decoration to test it.</div></div></div>
+    <div class="wrbk"><button class="wrb A" data-c="A"><span class="bi">${W.Ai}</span><b>${W.A}</b><small>${W.As}</small></button><button class="wrb B" data-c="B"><span class="bi">${W.Bi}</span><b>${W.B}</b><small>${W.Bs}</small></button></div>
+    <div class="paper wrtray"></div></div></div></div>`);
+  const wrap=w.querySelector('.wrwrap'),tray=w.querySelector('.wrtray'),tb=w.querySelector('.wrtb');
+  const drawW=(o)=>{wrap.innerHTML=wreathSVG(items,filled,o||{});};
+  const drawTray=()=>{tray.innerHTML=items.map((it,k)=>it.done?'':`<button class="wrc${sel===k?' sel':''}" data-k="${k}"><span>${wrIc([it.ic])}</span>${it.n}</button>`).join('')||'<div class="wrtip">All sorted! ✨</div>';
+    tray.querySelectorAll('.wrc').forEach(b=>hook(b,+b.dataset.k));};
+  const place=(k,c)=>{if(busy)return;const it=items[k];if(it.done)return;
+    if(c!==it.c){tries[k]=(tries[k]||0)+1;clunk();const b=tray.querySelector(`.wrc[data-k="${k}"]`);if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');}
+      if(tries[k]>=2){api.coach((it.c==='A'?W.hintA:W.hintB)(it.n));setTimeout(()=>{if(stage.isConnected)reveal(`The ${it.n} ${it.w} It goes in the ${W[it.c]} basket.`,()=>place(k,it.c));},1200);}
+      else api.coach((it.c==='A'?W.hintA:W.hintB)(it.n));sel=null;drawTray();return;}
+    busy=true;sel=null;it.done=true;drawTray();tb.innerHTML=wrTestHTML(G,it,0)+`<div class="wrres"></div>`;
+    setTimeout(()=>{if(!stage.isConnected)return;tb.firstChild.outerHTML=wrTestHTML(G,it,1);const yes=it.c==='A';tb.querySelector('.wrres').textContent=WRTEST[W.test][yes?1:2];yes?tone(660,.12):tone(330,.12);},350);
+    setTimeout(()=>{if(!stage.isConnected)return;filled.push(it);drawW();jingle();burstAt(wrap);api.coach(`The ${it.n} ${it.w}`,'info');busy=false;
+      if(filled.length===items.length)api.later(()=>{api.coach('The wreath is full! Now let’s use it.','good');api.later(()=>ask(0),1800);},1500);},1500);};
+  function hook(b,k){let sx,sy,drag=false,gh=null;
+    b.onpointerdown=e=>{if(busy)return;sx=e.clientX;sy=e.clientY;drag=false;b.setPointerCapture(e.pointerId);};
+    b.onpointermove=e=>{if(sx==null)return;if(!drag&&Math.hypot(e.clientX-sx,e.clientY-sy)>8){drag=true;gh=b.cloneNode(true);gh.classList.add('ghost');document.body.append(gh);}
+      if(drag){gh.style.left=e.clientX-40+'px';gh.style.top=e.clientY-20+'px';const el=document.elementFromPoint(e.clientX,e.clientY);w.querySelectorAll('.wrb').forEach(x=>x.classList.toggle('over',x.contains(el)));}};
+    b.onpointerup=e=>{if(sx==null)return;sx=null;if(gh){gh.remove();gh=null;}w.querySelectorAll('.wrb').forEach(x=>x.classList.remove('over'));
+      if(drag){const el=document.elementFromPoint(e.clientX,e.clientY),bk=el&&el.closest('.wrb');if(bk)place(k,bk.dataset.c);}
+      else{sel=sel===k?null:k;drawTray();}};
+    b.onpointercancel=()=>{sx=null;if(gh){gh.remove();gh=null;}};}
+  w.querySelectorAll('.wrb').forEach(bk=>bk.onclick=()=>{if(sel==null){api.coach('Tap a decoration first, then tap its basket.','info');return;}place(sel,bk.dataset.c);});
+  function ask(qi){const Q=W.q[qi];api.prog(qi+1,3);let done=false;
+    const ok=it=>Q.c==='M'?(it.m&&it.c==='B'):it.c===Q.c;
+    const first=filled.findIndex(ok);
+    api.answer(Q.c==='M'?`The ${filled[first].n} is metal, but a magnet didn’t pull it. That proves not all metals are magnetic.`:`${W['any'+Q.c]}. The ${filled[first].n} ${filled[first].w}`,()=>pickK(first));
+    w.querySelector('.wrside').innerHTML=`${ticketHTML('star',`<div class="k" style="color:var(--red)">VISITOR QUESTION ${qi+1} OF 2</div>${Q.s}`)}`;
+    say(w.querySelector('.wrside .tic').textContent);
+    const pickK=k=>{if(done)return;const it=filled[k];drawW({pick:1,sel:k});bind();
+      if(ok(it)){done=true;jingle();burstAt(wrap);api.coach(Q.good(it.n),'good');api.later(()=>qi<1?ask(qi+1):showcase(),2600);}
+      else{clunk();api.coach(Q.hintM?Q.hintM(it.n,it):Q.hint(it.n));}};
+    const bind=()=>wrap.querySelectorAll('.wseg').forEach(g=>g.onclick=()=>pickK(+g.dataset.k));
+    drawW({pick:1});bind();}
+  function showcase(){api.prog(3,3);api.clear();stage.innerHTML='';
+    const s=h(`<div class="wrshow"><div class="wrdoor"><div class="wrsign">Winter Science Fair</div><div class="wrwrap"></div><div class="wrkey"><span><i style="background:#2E9E5B"></i>${W.A}: ${W.As}</span><span><i style="background:#C8283C"></i>${W.B}: ${W.Bs}</span></div></div>
+      <div class="paper" style="text-align:center;max-width:520px;margin:12px auto 0"><b>Your science wreath is hanging on the workshop door!</b><br>Visitors can see every test result.<div class="row" style="justify-content:center;margin-top:10px"><button class="btn">Get my ornament ➜</button></div></div></div>`);
+    s.querySelector('.wrwrap').innerHTML=wreathSVG(items,filled,{label:['Science Wreath',W.A+' · '+W.B]});stage.append(s);jingle();burstAt(s.querySelector('.wrwrap'));
+    api.coach('Great science! Every decoration on the wreath is sorted and tested.','good');s.querySelector('.btn').onclick=()=>api.finish();}
+  stage.append(w);drawW();drawTray();say(w.querySelector('.tic').textContent);};
+
+const TEKS_W={wreath:{2:'Science 2.6A',3:'Science 3.6A',4:'Science 4.6A',5:'Science 5.6A'},carol:{4:'RLA 4.3B',5:'RLA 5.3B'},balance:{2:'Math 2.7C',3:'Math 3.5A, 3.5B',4:'Math 4.5A',5:'Math 5.4B'},orn:{2:'Math 2.2A',3:'Math 3.2A, 3.4B',4:'',5:'Math 5.4A'},light:{2:'Math 2.7B',3:'Math 3.5E'},assign:{2:'RLA 2.6F',3:'RLA 3.6F',4:'RLA 4.6F',5:'RLA 5.6F'},tag:{3:'RLA 3.10D',4:'RLA 4.10D',5:'RLA 5.10D'},path:{5:'Math 5.8A–C'},snow:{4:'Math 4.7C–E'},lock:{2:'Review',3:'Review',4:'Review',5:'Review'},gift:{2:'Math 2.4C, 2.6A–B',3:'Math 3.4K, 3.5A',4:'Math 4.4H, 4.5A',5:'Math 5.4E–F'},cocoa:{2:'Math 2.3A–C',3:'Math 3.3C, 3.3F–G',4:'Math 4.3E, 4.3C',5:'Math 5.3I–L'},
   box:{2:'Math 2.8B',3:'Math 3.6A'},line:{2:'Math 2.2E–F, 2.7B',3:'Math 3.3A–B, 3.7A'},flight:{4:'Math 4.2F',5:'Math 5.2B–C'},sleigh:{4:'Math 4.5D',5:'Math 5.4G–H, 5.6A–B'},
   cookie:{2:'RLA 2.9D',3:'RLA 3.9D',4:'RLA 4.9D',5:'RLA 5.9D'},dear:{2:'RLA 2.3B',3:'RLA 3.3B',4:'RLA 4.3B',5:'RLA 5.3B'},mys:{2:'RLA 2.6F',3:'RLA 3.6F',4:'RLA 4.6F',5:'RLA 5.6F'},
   rd:{2:'RLA 2.3C',3:'RLA 3.3C',4:'RLA 4.3C',5:'RLA 5.3C'},mail:{2:'RLA 2.9D',3:'RLA 3.9D',4:'RLA 4.9D',5:'RLA 5.9D'},world:{2:'RLA 2.9D',3:'RLA 3.9D',4:'RLA 4.9D',5:'RLA 5.9D'}};
