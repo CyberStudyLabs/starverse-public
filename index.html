@@ -105,6 +105,19 @@ h2.sec{ font-family:"Baloo 2",sans-serif; font-size:30px; margin:0 0 10px; text-
 .shoot{ position:fixed; top:0; left:0; width:130px; height:2px; pointer-events:none; z-index:0; border-radius:2px; background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.9) 80%,#FFD93D); filter:drop-shadow(0 0 6px #fff); opacity:0; animation:shoot 1.3s ease-out forwards; }
 @keyframes shoot{ 0%{ opacity:0; transform:translate(var(--x),var(--y)) rotate(var(--r)) translateX(0); } 12%{ opacity:1; } 100%{ opacity:0; transform:translate(var(--x),var(--y)) rotate(var(--r)) translateX(var(--d)); } }
 @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
+/* tiles and buttons come alive */
+.act,.gpick button,.btn{transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .2s,filter .2s}
+@media(hover:hover){
+ .act:hover{transform:translateY(-8px) scale(1.03);box-shadow:0 14px 30px #0008,0 0 28px var(--glow,#22D3EE88)}
+ .act.santa{--glow:#FFD93Daa}.act.vault{--glow:#8F6BFFaa}.act.miss{--glow:#22D3EEaa}
+ .act:hover .ic{animation:icbob .8s ease-in-out infinite}
+ .gpick button:not(.soon):hover{transform:translateX(6px) scale(1.02);box-shadow:0 0 0 2px var(--orbit),0 0 20px #22D3EE66}
+ .btn:hover{transform:translateY(-2px) scale(1.04);filter:brightness(1.1)}
+}
+.act:active{transform:translateY(2px) scale(.97)!important}
+.gpick button:not(.soon):active,.btn:active{transform:scale(.95)!important}
+@keyframes icbob{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-6px) rotate(-8deg)}60%{transform:translateY(-2px) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.act,.act .ic,.gpick button,.btn{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
