@@ -724,6 +724,16 @@ svg.nav{width:100%;height:auto;display:block;touch-action:manipulation;cursor:cr
 .pickbox{margin-top:6px}.pickh{font-family:'Baloo 2';font-size:22px;text-align:center;margin:0 0 8px}.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
 .pickc{background:var(--slate,#1C2444);border:2px solid var(--mist,#2D3768);border-radius:16px;padding:10px}.pickl{font-weight:900;color:var(--muted,#B7BEE6);font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
 .pickg{display:flex;flex-direction:column;gap:8px}.pickb{width:100%;justify-content:flex-start;text-align:left;position:relative}.pstar{margin-right:6px}.pickkey{text-align:center;font-size:13px;color:var(--muted,#B7BEE6);margin-top:8px}
+
+/* juice + tap-to-hear */
+.jsnap{animation:jsnap .45s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:center}@keyframes jsnap{0%{transform:scale(.7)}55%{transform:scale(1.15)}80%{transform:scale(.96)}100%{transform:scale(1)}}
+.jpop{position:fixed;z-index:80;pointer-events:none;width:0;height:0}.jpop .jring{position:absolute;left:-10px;top:-10px;width:20px;height:20px;border:4px solid;border-radius:50%;animation:jring .55s ease-out forwards}
+@keyframes jring{to{transform:scale(3.4);opacity:0}}.jpop b{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;animation:jspark .6s ease-out forwards}@keyframes jspark{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+.jbump{animation:jbump .28s ease-out}@keyframes jbump{40%{transform:translateY(-5px) scale(1.006)}100%{transform:none}}
+.jstreak{opacity:0;transform:scale(.6);transition:opacity .2s,transform .2s;background:linear-gradient(90deg,#FF8A3D,#FF5ACD);color:#fff;font:800 14px Nunito,sans-serif;border-radius:999px;padding:3px 11px;white-space:nowrap;box-shadow:0 0 14px #FF8A3D88}.jstreak.on{opacity:1;transform:none}
+.rbtn{border:0;background:#EEF0FF;color:#2D3B78;border-radius:999px;width:34px;height:34px;font-size:17px;cursor:pointer;flex:0 0 auto;line-height:1}.msg .cread{margin-left:auto;align-self:center}
+.paper.prompt{position:relative}.pread{position:absolute;right:8px;top:8px}.spon{background:#2D3B78!important;color:#fff!important;box-shadow:0 0 0 3px #22D3EE88}
+@media (prefers-reduced-motion:reduce){.jsnap,.jbump{animation:none!important}}
 </style>
 </head>
 <body>
@@ -743,12 +753,42 @@ function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'
 const today=()=>ymd(new Date());
 const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return ymd(d);};
 function prettyDate(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric'});}
-function say(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\p{Extended_Pictographic}/gu,'').replace(/¢/g,' cents'));u.rate=.9;speechSynthesis.speak(u);}catch(e){}}
-const kidSay=t=>{if(P&&P.grade===2)say(t);};
+let _spBtn=null,_voice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));const us=vs.filter(v=>/^en[-_]US/i.test(v.lang));const pool=us.length?us:vs;const pref=[/natural/i,/neural/i,/enhanced|premium/i,/samantha/i,/aria|jenny|ava|allison/i,/google us english/i];for(const p of pref){const v=pool.find(v=>p.test(v.name));if(v)return v;}return pool[0]||null;}catch(e){return null;}}
+try{speechSynthesis.onvoiceschanged=()=>{_voice=pickVoice();};}catch(e){}
+function spStop(){try{speechSynthesis.cancel();}catch(e){}if(_spBtn){_spBtn.classList.remove('spon');_spBtn=null;}}
+function speak(t,btn){try{if(!('speechSynthesis' in window))return;if(btn&&_spBtn===btn){spStop();return;}spStop();_voice=_voice||pickVoice();
+  const u=new SpeechSynthesisUtterance(String(t).replace(/\p{Extended_Pictographic}/gu,'').replace(/¢/g,' cents').replace(/\s+/g,' ').trim());if(_voice)u.voice=_voice;u.rate=(P&&P.grade===2)?.9:1;u.pitch=1.08;
+  if(btn){_spBtn=btn;btn.classList.add('spon');u.onend=u.onerror=()=>{if(_spBtn===btn){btn.classList.remove('spon');_spBtn=null;}};}speechSynthesis.speak(u);}catch(e){}}
+function say(t){const ev=window.event,b=ev&&ev.type==='click'&&ev.target&&ev.target.closest?ev.target.closest('button'):null;if(!b)return;speak(t,b);}/* speaks only from a tap */
+document.addEventListener('click',e=>{const b=e.target.closest('.cread,.mread,.pread');if(!b)return;e.stopPropagation();
+  const src=b.classList.contains('cread')?b.closest('.msg').querySelector('.mtx'):b.classList.contains('mread')?b.closest('.modal').querySelector('p'):b.closest('.prompt');
+  if(src)speak(src.innerText.replace('🔊',''),b);},true);
+document.addEventListener('click',e=>{if(e.target.closest('.back')||e.target.closest('.overlay .btn'))spStop();},true);
+try{new MutationObserver(()=>{document.querySelectorAll('.overlay .modal.reveal').forEach(m=>{const p=m.querySelector('p');if(p&&!m.querySelector('.mread'))p.insertAdjacentHTML('afterend','<div><button class="mread rbtn" aria-label="Read to me">🔊</button></div>');});
+  document.querySelectorAll('.stage .paper.prompt').forEach(p=>{if(!p.querySelector('.speak,.pread,.hear')&&p.textContent.trim().length>12)p.insertAdjacentHTML('beforeend','<button class="pread rbtn" aria-label="Read to me">🔊</button>');});}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+const kidSay=t=>{};/* no automatic reading */
 function burst(x,y,n=14){for(let i=0;i<n;i++){const s=document.createElement('span');s.className='spark';s.textContent=pick(['✦','★','✧','⭐']);
   s.style.left=x+'px';s.style.top=y+'px';s.style.color=pick(['#FFD93D','#22D3EE','#FF5ACD','#7CFBB2']);
   const a=Math.random()*Math.PI*2,d=70+Math.random()*90;s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');
   document.body.append(s);setTimeout(()=>s.remove(),1000);}}
+
+/* ===== juice: snap, pop, streak ===== */
+let jN=0,jLast=null;
+function jTone(f,d,v){try{_ac=_ac||new (window.AudioContext||window.webkitAudioContext)();const o=_ac.createOscillator(),g=_ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,_ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,_ac.currentTime+d);o.connect(g);g.connect(_ac.destination);o.start();o.stop(_ac.currentTime+d);}catch(e){}}
+function jSnap(el){if(!el)return;el.classList.remove('jsnap');void el.getBoundingClientRect();el.classList.add('jsnap');}
+function jPopAt(x,y,col){const wrap=document.createElement('div');wrap.className='jpop';wrap.style.left=x+'px';wrap.style.top=y+'px';const ring=document.createElement('i');ring.className='jring';ring.style.borderColor=col||'#FFD93D';wrap.append(ring);
+  for(let k=0;k<8;k++){const d=document.createElement('b');const a=k*Math.PI/4;d.style.setProperty('--dx',Math.cos(a)*46+'px');d.style.setProperty('--dy',Math.sin(a)*46+'px');d.style.background=k%2?(col||'#FFD93D'):'#22D3EE';wrap.append(d);}document.body.append(wrap);setTimeout(()=>wrap.remove(),700);}
+function jPopEl(el,col){if(!el)return;const r=el.getBoundingClientRect();if(!r.width)return;jPopAt(r.left+r.width/2,r.top+r.height/2,col);}
+function jHop(){const st=document.querySelector('.stage');if(!st)return;st.classList.remove('jbump');void st.offsetWidth;st.classList.add('jbump');}
+function jStreak(hit){const top=document.querySelector('.topbar');if(!top||!top.querySelector('.gname'))return;let el=top.querySelector('.jstreak');
+  if(!el){el=document.createElement('div');el.className='jstreak';top.querySelector('.gname').after(el);}
+  if(!hit){jN=0;el.classList.remove('on');return;}
+  jN++;const f=660*Math.pow(1.122,Math.min(jN,10));jTone(f,.14,.05);setTimeout(()=>jTone(f*1.5,.12,.035),70);jHop();
+  if(jN>=2){el.innerHTML=`🔥 <b>${jN}</b> in a row${jN>=8?' · UNSTOPPABLE!':jN>=5?' · ON FIRE!':''}`;el.classList.add('on');jSnap(el);if(jN===3||jN===5||jN===8){setTimeout(chime,150);burstAt(el);}}}
+document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('button,[data-k],[data-i],[data-v],.tile,.opt,.chip');if(t&&t.closest('.stage'))jLast=t;},true);
+function jWin(){jStreak(1);if(jLast&&jLast.isConnected){jSnap(jLast);jPopEl(jLast);}}
+
 function burstAt(el){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2);}
 
 /* ---------- storage ---------- */
@@ -927,7 +967,7 @@ function renderVault(fresh){
   const q=h(`<div class="row quick">${workshopOn()?'<button class="btn ghost wks">🎅 Santa’s Workshop</button>':''}${P.grade===5&&winterOn()?'<button class="btn ghost wtr">❄️ Winter Lodge</button>':''}${FULL(P.grade)?'':'<!--'}<button class="btn ghost wr">🚀 Warp Speed Reading${FULL(P.grade)?(()=>{const ws=warpState(P);return ws.reads.length<3&&!ws.reads.some(r=>r.date===today())?'<span class="new">READY</span>':'';})():''}</button><button class="btn ghost mp">🗺️ Maps</button><button class="btn ghost sci">🔬 Science</button>${FULL(P.grade)?'':'-->'}<button class="btn ghost lab">✏️ Letter Lab</button><button class="btn ghost st">📊 My Stats</button><button class="btn ghost rcd">🖨️ My Report Card</button>${FULL(P.grade)?`<button class="btn ghost ds">🔭 Daily Discoveries${P.disc&&P.disc.date===today()&&P.disc.i>=5?'':'<span class="new">NEW</span>'}</button>`:''}</div>`);
   {const wb=q.querySelector('.wtr');if(wb)wb.onclick=renderWinter;const ws=q.querySelector('.wks');if(ws)ws.onclick=()=>{location.href='../workshop/index.html?from=vault&kid='+encodeURIComponent(P.id||('g'+P.grade));};}const on=(c,f)=>{const b=q.querySelector(c);if(b)b.onclick=f;};on('.st',renderStats);on('.rcd',renderReport);on('.lab',renderLab);on('.sci',renderScience);on('.mp',renderMaps);on('.wr',renderWarp);on('.ds',renderDisc);w.append(q);
   app.append(w);
-  if(fresh&&P.grade===2)say('You uncovered another piece!');
+  if(0)say('You uncovered another piece!');
 }
 
 function startRound(k,type){
@@ -1131,7 +1171,7 @@ function deal(key,pool,n){P.decks=P.decks||{};const id=x=>String(hashStr(typeof 
 /* ---------- game shell ---------- */
 const GAMES={};
 function renderGame(type,level,onDone,onBack){
-  app.innerHTML='';
+  app.innerHTML='';jN=0;spStop();
   const g=GAME[type];
   const w=h(`<div><div class="topbar"><button class="btn ghost sm back">‹ Vault</button><div class="gname">${g.icon} ${g.name}</div><button class="btn ghost sm helpme" aria-label="I need help">🙋</button><div class="prog"></div></div>
     <div class="stage"></div><div class="coach" aria-live="polite"></div></div>`);
@@ -1146,7 +1186,7 @@ function renderGame(type,level,onDone,onBack){
   const api={
     answer(text,fn){ans=text?{text,fn}:null;missN=0;rtok++;},
     prog(i,n){prog.innerHTML=Array.from({length:n},(_,k)=>`<span class="dot ${k<i?'on':''} ${k===i?'cur':''}"></span>`).join('');},
-    coach(msg,kind='hint'){coachEl.innerHTML='';const m=h(`<div class="msg ${kind}"><span class="ico">${kind==='good'?'✨':'🧭'}</span><span></span></div>`);m.lastChild.textContent=msg;coachEl.append(m);kidSay(msg);
+    coach(msg,kind='hint'){coachEl.innerHTML='';spStop();try{if(kind==='good')jWin();if(kind==='hint')jStreak(0);}catch(e){}const m=h(`<div class="msg ${kind}"><span class="ico">${kind==='good'?'✨':'🧭'}</span><span class="mtx"></span><button class="cread rbtn" aria-label="Read to me">🔊</button></div>`);m.querySelector('.mtx').textContent=msg;coachEl.append(m);
       if(kind==='hint'){missed=true;bump(type,'h');save();missN++;
         if(missN>=2&&ans){const a=ans,tk=++rtok;ans=null;setTimeout(()=>{if(alive&&tk===rtok&&stage.isConnected)reveal(a);},1300);}}
       if(kind==='good'){rtok++;ans=null;api.tick();}},
@@ -1296,7 +1336,7 @@ GAMES.builder=function(stage,level,api){
         else{b.classList.add('used');api.coach(WB_HINT[it.p]);}};
       w.querySelector('.tiles').append(b);});
     api.answer(`The missing letters are “${ans.split('_').join(' … ')}.” The word is ${it.w}.`,()=>{const b=[...w.querySelectorAll('.tiles .tile')].find(x=>x.textContent===ans.replace('_',' _ '));if(b)b.click();});
-    stage.append(w);say(prompt);
+    stage.append(w);
   }
   show();
 };
@@ -2026,7 +2066,7 @@ GAMES.context=function(stage,level,api){
       opts.append(b);});
     {const cl=it.s.split(' ').filter(t=>it.c.includes(bare(t))).map(t=>t.replace(/[^A-Za-z’'-]/g,''));
      api.answer(`${word} means “${it.o[0]}.” The clue${cl.length>1?'s are':' is'}: ${cl.join(', ')}.`,()=>{const b=opts.querySelector('[data-ok]');if(b)b.click();});}
-    stage.append(w);if(gr===2)say(it.s.replace(/\*/g,'')+` What does ${word} mean?`);}
+    stage.append(w);if(0)say(it.s.replace(/\*/g,'')+` What does ${word} mean?`);}
   show();
 };
 
@@ -3106,14 +3146,14 @@ function exploreShell(id,sceneHTML,setup){
       card.querySelector('.ex').onclick=()=>card.hidden=true;
       const mb=card.querySelector('.more');if(mb)mb.onclick=()=>{const m=card.querySelector('.emore');m.textContent=x.more;m.hidden=false;mb.remove();mark('more:'+hid);};
       const sp=card.querySelector('.speak');if(sp)sp.onclick=()=>say(x.t+'. '+txt);
-      if(P.grade===2)say(x.t+'. '+txt);},
+      if(0)say(x.t+'. '+txt);},
     mark,found:J.found,isDone:()=>(MISS[id][P.grade]||[]).every(m=>missDone(m,J.found)),paint};
   function mark(hid){if(J.found.includes(hid))return;const before=api.isDone();J.found.push(hid);save();paint();
     if(!before&&api.isDone()){J.done=today();save();setTimeout(()=>{const ov=h(`<div class="overlay"><div class="modal"><div style="font-size:70px">${E.sticker}</div><h2>All challenges done!</h2><p>You explored ${E.name} like a pro. A new sticker is in your Field Journal.</p><div class="row"><button class="btn gold">Awesome!</button></div></div></div>`);ov.querySelector('button').onclick=()=>ov.remove();document.body.append(ov);burstAt(ov.querySelector('.modal'));kidSay('All challenges done! A new sticker is in your Field Journal.');},900);}}
   app.append(w);
   w.querySelectorAll('[data-hs]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();api.open(el.dataset.hs);}));
   paint();setup&&setup(w,api);
-  if(P.grade===2)setTimeout(()=>say(b1.textContent),300);
+  if(0)setTimeout(()=>say(b1.textContent),300);
   return w;}
 const TAG=(x,y,id,extra='')=>`<g data-hs="${id}" class="xtag ${extra}" transform="translate(${x} ${y})"><rect x="-17" y="-17" width="36" height="36" rx="11" fill="#FFD93D" stroke="#fff" stroke-width="3"/><text class="q" x="1" y="9" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="24" fill="#1C2444">?</text><text class="ck" x="1" y="8" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="20" fill="#0B1026">✓</text></g>`;
 
