@@ -302,6 +302,12 @@ main.hubwide{max-width:1180px}
 @media(hover:hover){.stage button:not(:disabled):hover{translate:0 -2px;filter:brightness(1.07)}.stage button:not(.btn):not(:disabled):hover{box-shadow:0 0 0 3px #FFD93D77,0 6px 14px #0004}}
 .stage button:not(:disabled):active{scale:.95;translate:0 1px}
 @media (prefers-reduced-motion:reduce){.stage button{transition:none!important;translate:none!important;scale:none!important}}
+
+.scene .stk,.scene .gift{cursor:pointer;transform-box:fill-box;transform-origin:50% 0}.scene .gift{transform-origin:50% 100%}
+.scene .stk.jig{animation:stkswing .6s ease-in-out}.scene .gift.jig{animation:giftjig .45s ease-in-out}
+@keyframes stkswing{25%{rotate:-10deg}60%{rotate:7deg}85%{rotate:-3deg}}@keyframes giftjig{25%{translate:0 -6px;rotate:-4deg}55%{translate:0 0;rotate:3deg}80%{translate:0 -2px}}
+.hero .guide{cursor:pointer}.hero .guide.giggling svg,.tkelf.giggling svg{animation:elfwob .8s ease-in-out;transform-origin:50% 100%}.tkelf svg{cursor:pointer}
+@media (prefers-reduced-motion:reduce){.scene .stk.jig,.scene .gift.jig{animation:none}}
 </style></head><body>
 <div id="snow"></div><svg id="lights" viewBox="0 0 820 56" preserveAspectRatio="none"></svg>
 <main id="app"></main>
@@ -328,15 +334,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('.tkread,.cread')
 document.addEventListener('click',e=>{if(e.target.closest('.bk')||e.target.closest('.overlay .btn:not(.mread)'))spStop();},true);
 document.addEventListener('click',e=>{const b=e.target.closest('.mread');if(!b)return;e.stopPropagation();const p=b.closest('.modal').querySelector('p');if(p)speak(p.textContent,b);},true);
 try{new MutationObserver(()=>{document.querySelectorAll('.overlay .modal').forEach(m=>{const p=m.querySelector('p');if(p&&!m.querySelector('.mread')&&/look at it together/i.test(m.textContent)){p.insertAdjacentHTML('afterend','<div><button class="mread cread" aria-label="Read to me">🔊</button></div>');}});}).observe(document.body,{childList:true});}catch(e){}
-let _ac=null;function tone(f=1800,d=.03,v=.06,type='square'){try{_ac=_ac||new (window.AudioContext||window.webkitAudioContext)();const o=_ac.createOscillator(),g=_ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,_ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,_ac.currentTime+d);o.connect(g);g.connect(_ac.destination);o.start();o.stop(_ac.currentTime+d);}catch(e){}}
+let _ac=null;function tone(f=1800,d=.03,v=.06,type='square'){if(typeof soundOn==='function'&&!soundOn())return;try{_ac=_ac||new (window.AudioContext||window.webkitAudioContext)();const o=_ac.createOscillator(),g=_ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,_ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,_ac.currentTime+d);o.connect(g);g.connect(_ac.destination);o.start();o.stop(_ac.currentTime+d);}catch(e){}}
 function jingle(){[1568,1760,2093,1760,2349].forEach((f,i)=>setTimeout(()=>tone(f,.16,.04,'triangle'),i*80));}
-function clunk(){tone(140,.2,.09,'sawtooth');}
+function clunk(){if(!(typeof sfx==='function'&&sfx('bonk')))tone(140,.2,.09,'sawtooth');}
 function burst(x,y,n=16){for(let i=0;i<n;i++){const s=document.createElement('span');s.className='spark';s.textContent=pick(['❄','✦','★','🎁','✧']);s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--dx',(Math.random()*200-100)+'px');s.style.setProperty('--dy',(Math.random()*-160-20)+'px');document.body.append(s);setTimeout(()=>s.remove(),950);}}
 
 /* ===== juice: shared feel layer (snap, pop, streak, elf reactions) ===== */
 let jN=0;
 let jLast=null;document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('button,[data-k],[data-s],[data-p],[data-b],[data-c],.wseg,.door');if(t&&t.closest('.stage'))jLast=t;},true);
-function jWin(){jStreak(1);if(jLast&&jLast.isConnected){jSnap(jLast);jPopEl(jLast);}}
+function jWin(){if(/^(rd|flight|path|cold)$/.test(window.__wsT||''))sfxT('deer',1800);jStreak(1);if(jLast&&jLast.isConnected){jSnap(jLast);jPopEl(jLast);}}
 function jSnap(el){if(!el)return;el.classList.remove('jsnap');void el.getBoundingClientRect();el.classList.add('jsnap');}
 function jPopAt(x,y,col){const wrap=document.createElement('div');wrap.className='jpop';wrap.style.left=x+'px';wrap.style.top=y+'px';
   const ring=document.createElement('i');ring.className='jring';ring.style.borderColor=col||'#FFD93D';wrap.append(ring);
@@ -359,6 +365,27 @@ function jElf(kind){const svg=[...document.querySelectorAll('.stage .tkelf svg')
   else if(kind==='hint'){m.setAttribute('d','M74 128 a6 7 0 1 0 12 0 a6 7 0 1 0 -12 0');m.setAttribute('fill','#7a2a1a');box.classList.add('oops');}
   else return;
   box._jt=setTimeout(()=>{m.setAttribute('d',J_MOUTH);m.setAttribute('fill','none');box.classList.remove('cheer','oops');},1500);}
+
+
+/* ===== sound: real recorded effects + one on/off switch for all Workshop sound ===== */
+const soundOn=()=>{try{return sessionStorage.getItem('wsSound')!=='off';}catch(e){return true;}};
+const SFXV={door:.55,jingle:.7,sleigh:.13,bonk:.45,giggle:.6,success:.6,deer:.5,fire:.045};
+const _sfx={};let _sfxLoading=false;
+function sfxCtx(){_ac=_ac||new (window.AudioContext||window.webkitAudioContext)();if(_ac.state==='suspended')_ac.resume();return _ac;}
+function sfxLoad(){if(_sfxLoading)return;_sfxLoading=true;Object.keys(SFXV).forEach(k=>{fetch('sfx/'+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>sfxCtx().decodeAudioData(b,ok,no))).then(buf=>{_sfx[k]=buf;if(k==='fire')ambUpdate();}).catch(()=>{});});}
+function sfx(k,vol){if(!soundOn())return false;try{const c=sfxCtx();sfxLoad();const b=_sfx[k];if(!b)return false;const src=c.createBufferSource(),g=c.createGain();src.buffer=b;g.gain.value=(vol==null?SFXV[k]:vol);src.connect(g);g.connect(c.destination);src.start();src._g=g;return src;}catch(e){return false;}}
+const _throt={};function sfxT(k,ms){const t=Date.now();if(_throt[k]&&t-_throt[k]<ms)return false;_throt[k]=t;sfx(k);return true;}
+/* home-page ambience: soft fireplace loop + an occasional sleigh-bell shake */
+let _fireSrc=null,_fireGain=null,_sleighT=null,_sleighSrc=null,_sleighDone=false;
+function ambOn(){return soundOn()&&!!document.querySelector('.doors');}
+function ambUpdate(){try{if(ambOn()){const c=sfxCtx();sfxLoad();
+    if(!_fireSrc&&_sfx.fire){_fireSrc=c.createBufferSource();_fireSrc.buffer=_sfx.fire;_fireSrc.loop=true;_fireSrc.loopStart=.03;_fireSrc.loopEnd=_sfx.fire.duration-.03;_fireGain=c.createGain();_fireGain.gain.setValueAtTime(0,c.currentTime);_fireGain.gain.linearRampToValueAtTime(SFXV.fire,c.currentTime+1.5);_fireSrc.connect(_fireGain);_fireGain.connect(c.destination);_fireSrc.start();}
+    if(!_sleighDone){_sleighDone=true;_sleighT=setTimeout(()=>{if(ambOn())_sleighSrc=sfx('sleigh');},500);}}
+  else ambStop();}catch(e){}}
+function ambStop(){try{if(_fireSrc){const c=_ac,g=_fireGain,s0=_fireSrc;g.gain.cancelScheduledValues(c.currentTime);g.gain.setValueAtTime(g.gain.value,c.currentTime);g.gain.linearRampToValueAtTime(0,c.currentTime+.4);setTimeout(()=>{try{s0.stop();}catch(e){}},450);_fireSrc=null;}}catch(e){}clearTimeout(_sleighT);_sleighT=null;try{if(_sleighSrc&&_sleighSrc._g){const c=_ac,g=_sleighSrc._g,s1=_sleighSrc;g.gain.setValueAtTime(g.gain.value,c.currentTime);g.gain.linearRampToValueAtTime(0,c.currentTime+.4);setTimeout(()=>{try{s1.stop();}catch(e){}},450);}}catch(e){}_sleighSrc=null;}
+document.addEventListener('pointerdown',()=>{sfxLoad();if(document.querySelector('.doors'))setTimeout(ambUpdate,50);},true);
+function soundBtnHTML(){return `<button class="btn ghost sm sndbtn" aria-label="Sound on or off">${soundOn()?'🔊 Sound on':'🔇 Sound off'}</button>`;}
+document.addEventListener('click',e=>{const b=e.target.closest('.sndbtn');if(!b)return;const on=!soundOn();try{sessionStorage.setItem('wsSound',on?'on':'off');}catch(x){}document.querySelectorAll('.sndbtn').forEach(x=>x.textContent=on?'🔊 Sound on':'🔇 Sound off');if(on){sfxCtx();ambUpdate();}else ambStop();},true);
 
 function burstAt(el){try{const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2);}catch(e){}}
 /* ================= scenery ================= */
@@ -448,22 +475,27 @@ const app=document.getElementById('app');
 
 /* ================= screens ================= */
 function backOut(){if(FROM==='vault')location.href='../vault/index.html'+(KID?'?kid='+encodeURIComponent(KID):'');else location.href='../index.html';}
-function renderPick(){hubWide(0);G=null;app.innerHTML='';const w=h(`<div><div class="top"><button class="bk">‹ Home</button><h1>🎅 Santa’s Workshop</h1><span style="width:70px"></span></div>
+function renderPick(){hubWide(0);ambStop();G=null;app.innerHTML='';const w=h(`<div><div class="top"><button class="bk">‹ Home</button><h1>🎅 Santa’s Workshop</h1><span style="width:70px"></span></div>
   <div class="paper pick"><div class="bub" style="text-align:center;margin:0 auto 14px;max-width:520px">Welcome to the workshop! Every grade has its own head elf. What grade are you in?</div>
   <div class="gbtns" style="grid-template-columns:repeat(${[2,3,4,5].filter(g=>stationsFor(g).length).length},1fr)">${[2,3,4,5].filter(g=>stationsFor(g).length).map(g=>`<button class="gb" data-g="${g}">${elfOf(70,HEAD[g],false)}<span class="gbn">Grade ${g}</span><small>${ELFNAME[HEAD[g]]}</small></button>`).join('')}</div></div><div class="scene">${FIREPLACE}</div></div>`);
   w.querySelector('.bk').onclick=backOut;w.querySelectorAll('.gb').forEach(b=>b.onclick=()=>{if(b.dataset.go)return;b.dataset.go=1;try{jPopEl(b,'#FFD93D');tone(880,.1,.04,'triangle');setTimeout(()=>tone(1320,.12,.035,'triangle'),70);}catch(e){}setTimeout(()=>{G=+b.dataset.g;renderHub();},reduceMo()?0:260);});app.append(w);}
 const reduceMo=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
 function hubWide(on){try{app.closest('main').classList.toggle('hubwide',!!on);}catch(e){}}
-function renderHub(){app.innerHTML='';hubWide(1);const list=stationsFor(G),g=gs();
+document.addEventListener('click',e=>{const t=e.target.closest('.tkelf');if(t&&e.target.closest('svg')&&sfxT('giggle',1200)!==false){t.classList.remove('giggling');void t.offsetWidth;t.classList.add('giggling');setTimeout(()=>t.classList.remove('giggling'),900);}},true);
+function renderHub(){app.innerHTML='';hubWide(1);window.__wsT='';_sleighDone=false;setTimeout(ambUpdate,60);const list=stationsFor(G),g=gs();
   if(!list.length){const w=h(`<div><div class="top"><button class="bk">‹ Grades</button><h1>🎅 Santa’s Workshop</h1><span style="width:70px"></span></div><div class="paper"><div class="guide">${headElf(110,true)}<div class="bub">The Grade ${G} toy line is still being set up! Check back soon.</div></div></div></div>`);w.querySelector('.bk').onclick=renderPick;app.append(w);return;}
   const next=list.find(t=>!doneToday(t)&&!ST[t].fun);
-  const w=h(`<div><div class="top"><button class="bk">‹ ${FROM==='vault'?'Vault':Q.get('grade')?'Home':'Grades'}</button><h1>🎅 Santa’s Workshop</h1><span class="pill">${daysLeft()}</span></div><div class="row" style="justify-content:flex-end;margin:-4px 0 6px"><button class="btn ghost sm rep">📄 Report card</button>${IS_CLASS()?'<button class="btn sm np">✅ Done, next player</button>':''}</div>
+  const w=h(`<div><div class="top"><button class="bk">‹ ${FROM==='vault'?'Vault':Q.get('grade')?'Home':'Grades'}</button><h1>🎅 Santa’s Workshop</h1><span class="pill">${daysLeft()}</span></div><div class="row" style="justify-content:flex-end;margin:-4px 0 6px">${soundBtnHTML()}<button class="btn ghost sm rep">📄 Report card</button>${IS_CLASS()?'<button class="btn sm np">✅ Done, next player</button>':''}</div>
    <div class="hero"><div><div class="guide">${headElf(150,true)}<div class="bub glow">${next?`The toy line needs help! <b>Pick any station to start.</b> Each one you finish hangs an ornament.`:`You finished every station today! Come back tomorrow for new orders.`}</div></div></div>
    <div class="paper treebox"><div class="k" style="color:var(--pine)">ORNAMENTS · ${Math.min(g.orn,12)} of 12</div>${treeSVG(Math.min(g.orn,12),g.gold)}<div style="font-size:12px;color:#6b3d26">Finish a station to hang an ornament. 12 puts the star on top!</div></div></div>
    <div class="doors">${list.map(t=>`<button class="door" data-t="${t}" style="--c:${ST[t].c}"><span class="no">${NUM[t]}</span>${doneToday(t)?'<span class="done">✓</span>':''}<div class="arch">${ST[t].ic}</div><div class="dn">${ST[t].n}</div><div class="ds">${ST[t].sub[G]}</div></button>`).join('')}</div>
    <div class="scene">${myFireplace()}</div></div>`);
   w.querySelector('.bk').onclick=()=>(FROM==='vault'||Q.get('grade'))?backOut():renderPick();
-  w.querySelector('.rep').onclick=()=>renderReport(false);{const np=w.querySelector('.np');if(np)np.onclick=()=>renderReport(true);}w.querySelectorAll('.door').forEach(d=>d.onclick=()=>{if(d.classList.contains('opening'))return;d.classList.add('opening');try{jPopEl(d.querySelector('.arch'),'#FFD93D');tone(880,.1,.04,'triangle');setTimeout(()=>tone(1320,.12,.035,'triangle'),70);}catch(e){}setTimeout(()=>renderStation(d.dataset.t),reduceMo()?0:420);});app.append(w);if(next)say(`Next up: the ${ST[next].n}.`);}
+  w.querySelector('.rep').onclick=()=>renderReport(false);{const np=w.querySelector('.np');if(np)np.onclick=()=>renderReport(true);}(()=>{const sc=w.querySelector('.scene svg');if(sc){sc.querySelectorAll('g[transform^="translate("]').forEach(g=>{if(/translate\(\d+ 66\)/.test(g.getAttribute('transform')))g.classList.add('stk');});
+      sc.querySelectorAll('g').forEach(g=>{const r=g.firstElementChild;if(r&&r.tagName==='rect'&&+r.getAttribute('x')>=600)g.classList.add('gift');});
+      sc.querySelectorAll('.stk,.gift').forEach(g=>{const ring=()=>{sfxT('jingle',1300);g.classList.remove('jig');void g.getBBox();g.classList.add('jig');};g.addEventListener('mouseenter',ring);g.addEventListener('click',ring);});}
+    const ge=w.querySelector('.hero .guide');if(ge){const gig=()=>{if(sfxT('giggle',1500)!==false){ge.classList.remove('giggling');void ge.offsetWidth;ge.classList.add('giggling');setTimeout(()=>ge.classList.remove('giggling'),900);}};ge.addEventListener('mouseenter',gig);ge.addEventListener('click',gig);}})();
+  w.querySelectorAll('.door').forEach(d=>d.onclick=()=>{if(d.classList.contains('opening'))return;d.classList.add('opening');try{jPopEl(d.querySelector('.arch'),'#FFD93D');if(!sfx('door')){tone(880,.1,.04,'triangle');setTimeout(()=>tone(1320,.12,.035,'triangle'),70);}else setTimeout(()=>sfx('jingle'),250);}catch(e){}setTimeout(()=>renderStation(d.dataset.t),reduceMo()?0:420);});app.append(w);if(next)say(`Next up: the ${ST[next].n}.`);}
 function myFireplace(){const D=gs().stock;if(!D||(!(D.st||[]).length&&!D.t&&D.c==='#C8283C'))return FIREPLACE;const e=x=>String(x||'').replace(/[<&"]/g,'');
   const st=(D.st||[]).slice(-3).map((x,k)=>`<text x="${12+k*7}" y="${30+k*12}" font-size="11" text-anchor="middle">${e(x[0])}</text>`).join('');
   const tag=`<rect x="-4" y="80" width="42" height="14" rx="5" fill="#FFD93D"/><text x="17" y="90.5" font-size="8.5" font-weight="900" text-anchor="middle" fill="#2a1710">${e(D.t)||'MINE'}</text>`;
@@ -471,10 +503,10 @@ function myFireplace(){const D=gs().stock;if(!D||(!(D.st||[]).length&&!D.t&&D.c=
 function daysLeft(){const n=new Date(),x=new Date(n.getFullYear(),11,25);const d=Math.ceil((x-n)/864e5);return d>1?`${d} days to go!`:d===1?'1 day to go!':'Merry Christmas!';}
 function earnOrnament(){const g=gs();g.orn=(g.orn||0)+1;g.gold=g.gold||[];const gold=!!window.__goldNext;window.__goldNext=false;if(gold&&g.orn<=12)g.gold.push(g.orn-1);save();const n=Math.min(g.orn,12);
   const ov=h(`<div class="overlay"><div class="modal"><div>${treeSVG(n,gs().gold)}</div><h2>${n>=12?'The star is on top!':'New ornament!'}</h2><p>${n>=12?'You filled the whole tree!':`Ornament ${n} of 12 is on the tree.`}</p><div class="row"><button class="btn">Back to the workshop</button></div></div></div>`);
-  ov.querySelector('button').onclick=()=>{ov.remove();renderHub();};document.body.append(ov);jingle();say(n>=12?'The star is on top!':'New ornament!');}
+  ov.querySelector('button').onclick=()=>{ov.remove();renderHub();};document.body.append(ov);if(!sfx('success'))jingle();say(n>=12?'The star is on top!':'New ornament!');}
 
 /* ================= station engine ================= */
-function renderStation(t){hubWide(0);app.innerHTML='';const S0=ST[t];
+function renderStation(t){hubWide(0);ambStop();window.__wsT=t;if(/^(rd|flight|path|cold)$/.test(t))setTimeout(()=>{if(window.__wsT===t)sfx('deer');},1900);app.innerHTML='';const S0=ST[t];
   const w=h(`<div><div class="top"><button class="bk">‹ Workshop</button><h1 style="font-size:26px">${S0.ic} ${S0.n}</h1><div class="dots"></div></div><div class="stage"></div><div class="coach" aria-live="polite"></div></div>`);
   jN=0;spStop();const stage=w.querySelector('.stage'),coachEl=w.querySelector('.coach'),dots=w.querySelector('.dots');let alive=true,ans=null,missN=0,rtok=0;
   function reveal(a){const ov=h(`<div class="overlay"><div class="modal"><div style="font-size:50px">💡</div><h2>Let’s look at it together</h2><p></p><div class="row"><button class="btn">Got it ➜</button></div></div></div>`);
