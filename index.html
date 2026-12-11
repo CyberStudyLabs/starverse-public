@@ -188,7 +188,7 @@ function render(){
     : '<span>🏫 Classroom mode: nothing is saved</span>';
   const aw = $("#acts"); aw.innerHTML = "";
   const dec = new Date().getMonth() === 11;
-  if (dec) { const x = h(`<button class="act santa"><span class="ribbon">Open all December</span><div class="ic">🎅</div><div class="nm">Santa’s Workshop</div><div class="what">Help the elves with holiday math. Hang an ornament for every station.</div></button>`); x.onclick = pickWorkshop; aw.append(x); }
+  if (dec) { const x = h(`<button class="act santa"><span class="ribbon">Open all December</span><div class="ic">🎅</div><div class="nm">Santa’s Workshop</div><div class="what">Help the elves with holiday math, reading, and science. Hang an ornament for every station.</div></button>`); x.onclick = pickWorkshop; aw.append(x); }
   const v = h(`<button class="act vault"><div class="ic">🔐</div><div class="nm">Star Vault</div><div class="what">A few quick games every day. Win them all to open the vault.</div></button>`); v.onclick = pickVault; aw.append(v);
   const m = h(`<button class="act miss"><div class="ic">🚀</div><div class="nm">Missions</div><div class="what">Big projects where you build something real: a case file, a drone, a newspaper, a museum wing.</div></button>`); m.onclick = pickMissions; aw.append(m);
   const f = $("#foot"); f.innerHTML = "";
