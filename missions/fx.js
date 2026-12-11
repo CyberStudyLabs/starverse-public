@@ -29,7 +29,11 @@
 .fx-streak{display:inline-block;background:linear-gradient(90deg,#FF8A3D,#FF5ACD);color:#fff;font:800 15px Nunito,system-ui,sans-serif;border-radius:999px;padding:4px 12px;margin:0 0 8px;box-shadow:0 0 14px #FF8A3D88;animation:fxsnap .5s cubic-bezier(.3,1.6,.5,1)}
 .fx-chipwrap{display:block;text-align:center}.fx-chipwrap .fx-streak{margin:0 0 6px}
 .fx-on{box-shadow:0 0 0 3px #22D3EE!important;background:#2D3B78!important;color:#fff!important}
-@media (prefers-reduced-motion:reduce){.fx-snap,.fx-streak{animation:none!important}}`;
+@media (prefers-reduced-motion:reduce){.fx-snap,.fx-streak{animation:none!important}}
+main button,main .tok,main .piece,main .opt{transition:translate .18s cubic-bezier(.3,1.6,.5,1),scale .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s,filter .18s}
+@media(hover:hover){main button:not(:disabled):hover,main .tok:hover,main .piece:hover{translate:0 -2px;filter:brightness(1.06)}}
+main button:not(:disabled):active,main .tok:active,main .piece:active{scale:.95;translate:0 1px}
+@media (prefers-reduced-motion:reduce){main button,main .tok,main .piece,main .opt{transition:none!important;translate:none!important;scale:none!important}}`;
   const st=document.createElement('style');st.textContent=css;(document.head||document.documentElement).append(st);
 
   /* ---------- juice ---------- */

@@ -296,6 +296,12 @@ main.hubwide{max-width:1180px}
 .gb:active{transform:translateY(3px) scale(.95)!important;box-shadow:0 2px 0 #1a0d07!important}
 @keyframes elfwob{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg) translateY(-3px)}40%{transform:rotate(5deg)}60%{transform:rotate(-4deg) translateY(-2px)}80%{transform:rotate(3deg)}}
 @media (prefers-reduced-motion:reduce){.bk,.btn,.gb,.treebox,.hero .guide svg{animation:none!important;transition:none!important}}
+
+/* in-game buttons: gentle hover lift, press on click (same for every choice) */
+.stage button{transition:translate .18s cubic-bezier(.3,1.6,.5,1),scale .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s,filter .18s}
+@media(hover:hover){.stage button:not(:disabled):hover{translate:0 -2px;filter:brightness(1.07)}.stage button:not(.btn):not(:disabled):hover{box-shadow:0 0 0 3px #FFD93D77,0 6px 14px #0004}}
+.stage button:not(:disabled):active{scale:.95;translate:0 1px}
+@media (prefers-reduced-motion:reduce){.stage button{transition:none!important;translate:none!important;scale:none!important}}
 </style></head><body>
 <div id="snow"></div><svg id="lights" viewBox="0 0 820 56" preserveAspectRatio="none"></svg>
 <main id="app"></main>
