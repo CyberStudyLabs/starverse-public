@@ -181,6 +181,18 @@ function status(g){
   return { text: (p.day.round || 0) + " of " + g.rounds + " clues", open: false, streak: p.streak, last: p.last };
 }
 
+
+/* Santa's Workshop tile: double sleigh-bell jingle on hover or tap (sound unlocks after the first tap on the page) */
+(function(){let ac=null,buf=null,last=0,loading=false;
+  const off=()=>{try{return sessionStorage.getItem('wsSound')==='off';}catch(e){return false;}};
+  const load=()=>{if(loading)return;loading=true;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fetch('workshop/sfx/jingle.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(x=>{buf=x;}).catch(()=>{});}catch(e){}};
+  const play=()=>{if(off()||!ac||!buf)return;const t=Date.now();if(t-last<1300)return;last=t;try{if(ac.state==='suspended')ac.resume();const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;g.gain.value=.55;s.connect(g);g.connect(ac.destination);s.start();}catch(e){}};
+  document.addEventListener('pointerdown',()=>{load();if(ac&&ac.state==='suspended')ac.resume();},true);
+  document.addEventListener('mouseover',e=>{const a=e.target.closest&&e.target.closest('.act.santa');if(a&&!a.contains(e.relatedTarget))play();});
+  document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.act.santa'))setTimeout(play,30);});
+  if(matchMedia('(hover:hover)').matches){document.addEventListener('pointermove',function once(){load();document.removeEventListener('pointermove',once);});}
+})();
+
 function render(){
   const home = HOME();
   $("#mode").innerHTML = home

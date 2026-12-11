@@ -289,7 +289,7 @@ main.hubwide{max-width:1180px}
  .btn:not(.ghost):hover{transform:translateY(-2px) scale(1.04);filter:brightness(1.08);box-shadow:0 6px 0 #b8941c,0 0 16px #FFD93D99}
  .gb:hover{transform:translateY(-7px) rotate(-1.5deg) scale(1.04);box-shadow:0 12px 0 #1a0d07,0 0 26px var(--gold)}
  .gb:nth-child(even):hover{transform:translateY(-7px) rotate(1.5deg) scale(1.04)}
- .hero .guide svg{transition:transform .2s}.hero .guide:hover svg{animation:elfwob .9s ease-in-out infinite;transform-origin:50% 100%}
+ .hero .guide svg{transition:transform .2s}.hero .guide .elfn:hover svg{animation:elfwob .9s ease-in-out infinite;transform-origin:50% 100%}
  .treebox{transition:box-shadow .3s,transform .3s}.treebox:hover{box-shadow:0 0 0 4px #FFD93D,0 0 34px #FFD93Dcc;transform:scale(1.02)}.treebox:hover svg{filter:drop-shadow(0 0 10px #FFD93D) brightness(1.12)}
 }
 .bk:active,.btn:active{transform:translateY(2px) scale(.95)!important;box-shadow:none!important}
@@ -306,7 +306,7 @@ main.hubwide{max-width:1180px}
 .scene .stk,.scene .gift{cursor:pointer;transform-box:fill-box;transform-origin:50% 0}.scene .gift{transform-origin:50% 100%}
 .scene .stk.jig{animation:stkswing .6s ease-in-out}.scene .gift.jig{animation:giftjig .45s ease-in-out}
 @keyframes stkswing{25%{rotate:-10deg}60%{rotate:7deg}85%{rotate:-3deg}}@keyframes giftjig{25%{translate:0 -6px;rotate:-4deg}55%{translate:0 0;rotate:3deg}80%{translate:0 -2px}}
-.hero .guide{cursor:pointer}.hero .guide.giggling svg,.tkelf.giggling svg{animation:elfwob .8s ease-in-out;transform-origin:50% 100%}.tkelf svg{cursor:pointer}
+.hero .guide .elfn{pointer-events:none}.hero .guide .elfn svg *,.hero .guide .ntag{pointer-events:auto;cursor:pointer}.hero .guide.giggling svg,.tkelf.giggling svg{animation:elfwob .8s ease-in-out;transform-origin:50% 100%}.tkelf svg{cursor:pointer}
 @media (prefers-reduced-motion:reduce){.scene .stk.jig,.scene .gift.jig{animation:none}}
 </style></head><body>
 <div id="snow"></div><svg id="lights" viewBox="0 0 820 56" preserveAspectRatio="none"></svg>
@@ -494,7 +494,7 @@ function renderHub(){app.innerHTML='';hubWide(1);window.__wsT='';_sleighDone=fal
   w.querySelector('.rep').onclick=()=>renderReport(false);{const np=w.querySelector('.np');if(np)np.onclick=()=>renderReport(true);}(()=>{const sc=w.querySelector('.scene svg');if(sc){sc.querySelectorAll('g[transform^="translate("]').forEach(g=>{if(/translate\(\d+ 66\)/.test(g.getAttribute('transform')))g.classList.add('stk');});
       sc.querySelectorAll('g').forEach(g=>{const r=g.firstElementChild;if(r&&r.tagName==='rect'&&+r.getAttribute('x')>=600)g.classList.add('gift');});
       sc.querySelectorAll('.stk,.gift').forEach(g=>{const ring=()=>{sfxT('jingle',1300);g.classList.remove('jig');void g.getBBox();g.classList.add('jig');};g.addEventListener('mouseenter',ring);g.addEventListener('click',ring);});}
-    const ge=w.querySelector('.hero .guide');if(ge){const gig=()=>{if(sfxT('giggle',1500)!==false){ge.classList.remove('giggling');void ge.offsetWidth;ge.classList.add('giggling');setTimeout(()=>ge.classList.remove('giggling'),900);}};ge.addEventListener('mouseenter',gig);ge.addEventListener('click',gig);}})();
+    const ge=w.querySelector('.hero .guide'),gel=w.querySelector('.hero .guide .elfn');if(ge&&gel){const gig=()=>{if(sfxT('giggle',1500)!==false){ge.classList.remove('giggling');void ge.offsetWidth;ge.classList.add('giggling');setTimeout(()=>ge.classList.remove('giggling'),900);}};gel.addEventListener('mouseenter',gig);gel.addEventListener('click',gig);}})();
   w.querySelectorAll('.door').forEach(d=>d.onclick=()=>{if(d.classList.contains('opening'))return;d.classList.add('opening');try{jPopEl(d.querySelector('.arch'),'#FFD93D');if(!sfx('door')){tone(880,.1,.04,'triangle');setTimeout(()=>tone(1320,.12,.035,'triangle'),70);}else setTimeout(()=>sfx('jingle'),250);}catch(e){}setTimeout(()=>renderStation(d.dataset.t),reduceMo()?0:420);});app.append(w);if(next)say(`Next up: the ${ST[next].n}.`);}
 function myFireplace(){const D=gs().stock;if(!D||(!(D.st||[]).length&&!D.t&&D.c==='#C8283C'))return FIREPLACE;const e=x=>String(x||'').replace(/[<&"]/g,'');
   const st=(D.st||[]).slice(-3).map((x,k)=>`<text x="${12+k*7}" y="${30+k*12}" font-size="11" text-anchor="middle">${e(x[0])}</text>`).join('');
