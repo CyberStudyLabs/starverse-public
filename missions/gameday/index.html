@@ -211,6 +211,7 @@ input.name{font:800 16px 'Nunito';border:3px solid var(--line);border-radius:999
 .mocknav{display:none} #note{display:none}
 body{min-height:auto} main{padding-bottom:16px} button,select,input{font-family:inherit}
 </style>
+<script>window.FX_MANUAL=1</script><script src="../fx.js"></script>
 </head>
 <body>
 <main>
@@ -238,7 +239,8 @@ body{min-height:auto} main{padding-bottom:16px} button,select,input{font-family:
   <section class="panel" id="stage"></section>
   <div class="note" id="note"></div>
 </main>
-<div class="veil" id="veil"><div class="banner"><h3 id="bh">Nice work!</h3><div class="work" id="bw"></div><div class="why" id="by"></div><div class="row"><button class="btn go" id="bnext">Next ➜</button></div></div></div>
+
+<div class="veil" id="veil"><div class="banner"><div id="fxs"></div><h3 id="bh">Nice work!</h3><div class="work" id="bw"></div><div class="why" id="by"></div><div class="row"><button class="btn go" id="bnext">Next ➜</button></div></div></div>
 <script>
 
 const $=id=>document.getElementById(id);
@@ -258,8 +260,9 @@ $("speak").onclick=()=>{ try{ speechSynthesis.cancel(); const u=new SpeechSynthe
 function banner(h,work,why,next){
   if(window.__job && !NOLOG.test(h)){ GD.post({type:"log",job:window.__job,ok:!/^Here/.test(h)&&GD.miss===0}); }
   GD.miss=0;
+  try{ if(window.FX){ if(/^Here/.test(h)){ FX.reset(); $("fxs").innerHTML=""; } else if(!NOLOG.test(h)) FX.win($("fxs")); else $("fxs").innerHTML=""; FX.snap(document.querySelector("#veil .banner")); } }catch(e){}
   $("bh").textContent=h; $("bw").innerHTML=work; $("bw").style.display=work?"block":"none"; $("by").innerHTML=why; $("veil").classList.add("show"); $("bnext").onclick=()=>{ $("veil").classList.remove("show"); window.scrollTo(0,0); next&&next(); }; }
-function coach(el,msg){ GD.miss++; el.innerHTML="🧭 "+msg; el.classList.add("show"); }
+function coach(el,msg){ GD.miss++; try{ window.FX&&FX.miss(); }catch(e){} el.innerHTML="🧭 "+msg; el.classList.add("show"); }
 function setTeam(){ document.documentElement.style.setProperty("--team1",S.colors[0]); document.documentElement.style.setProperty("--team2",S.colors[1]); }
 function navOn(){}
 function boardBar(){ const b=$("board"); if(b) b.style.display="none"; }
