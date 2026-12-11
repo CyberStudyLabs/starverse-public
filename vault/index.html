@@ -734,6 +734,19 @@ svg.nav{width:100%;height:auto;display:block;touch-action:manipulation;cursor:cr
 .rbtn{border:0;background:#EEF0FF;color:#2D3B78;border-radius:999px;width:34px;height:34px;font-size:17px;cursor:pointer;flex:0 0 auto;line-height:1}.msg .cread{margin-left:auto;align-self:center}
 .paper.prompt{position:relative}.pread{position:absolute;right:8px;top:8px}.spon{background:#2D3B78!important;color:#fff!important;box-shadow:0 0 0 3px #22D3EE88}
 @media (prefers-reduced-motion:reduce){.jsnap,.jbump{animation:none!important}}
+
+/* buttons come alive: menus lift and glow; in-game buttons get a gentle lift (same for every choice) */
+button{transition:translate .18s cubic-bezier(.3,1.6,.5,1),scale .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s,filter .18s}
+@media(hover:hover){
+ button:not(:disabled):hover{translate:0 -2px;filter:brightness(1.07)}
+ .stage button:not(:disabled):hover{box-shadow:0 0 0 3px #22D3EE66,0 6px 14px #0006}
+ .pickb:not(:disabled):hover{translate:0 -5px;scale:1.04;box-shadow:0 9px 0 #3d1a9e,0 0 22px #8F6BFFcc}
+ .topbar .btn:hover,.btn.ghost:hover{scale:1.05;box-shadow:0 0 16px #22D3EE88}
+ .gcard{transition:translate .2s,box-shadow .2s}.gcard:hover{translate:0 -4px;box-shadow:0 0 0 2px #8F6BFF,0 0 22px #8F6BFF88}
+ .slotc{transition:scale .2s}.slotc:hover{scale:1.12}
+}
+button:not(:disabled):active{scale:.95;translate:0 1px}
+@media (prefers-reduced-motion:reduce){button,.gcard,.slotc{transition:none!important;translate:none!important;scale:none!important}}
 </style>
 </head>
 <body>
@@ -788,6 +801,10 @@ function jStreak(hit){const top=document.querySelector('.topbar');if(!top||!top.
   if(jN>=2){el.innerHTML=`🔥 <b>${jN}</b> in a row${jN>=8?' · UNSTOPPABLE!':jN>=5?' · ON FIRE!':''}`;el.classList.add('on');jSnap(el);if(jN===3||jN===5||jN===8){setTimeout(chime,150);burstAt(el);}}}
 document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('button,[data-k],[data-i],[data-v],.tile,.opt,.chip');if(t&&t.closest('.stage'))jLast=t;},true);
 function jWin(){jStreak(1);if(jLast&&jLast.isConnected){jSnap(jLast);jPopEl(jLast);}}
+
+
+/* menu clicks sparkle and chime */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.pickb,.topbar .btn,.cta');if(!b)return;try{jPopEl(b,'#FFD93D');jTone(880,.1,.04);setTimeout(()=>jTone(1320,.12,.035),70);}catch(x){}},true);
 
 function burstAt(el){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2);}
 
