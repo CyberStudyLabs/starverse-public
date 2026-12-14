@@ -30,7 +30,9 @@
     ],
     3: [
       { q: "quest|g3math|U1", t: "Game Day", sub: "Math", em: "🏟️", d: ["gate", "wall", "snack", "merch", "cash", "final"],
-        e: [["sport", ["football", "soccer", "baseball", "rodeo"]], ["col", [0, 1, 2, 3]], ["masc", [0, 1, 2, 3, 4]], ["nm", [0, 1, 2]]] }
+        e: [["sport", ["football", "soccer", "baseball", "rodeo"]], ["col", [0, 1, 2, 3]], ["masc", [0, 1, 2, 3, 4]], ["nm", [0, 1, 2]]] },
+      { q: "quest|g3math|U2", t: "The Robot Workshop", sub: "Math", em: "🤖", d: ["bench", "parts", "order", "price", "track", "fair"],
+        e: [["ty", ["helper", "pet", "explorer"]], ["col", [0, 1, 2, 3, 4]], ["w", [4, 6]], ["a", [2, 3]], ["nm", [0, 1, 2]], ["bc", [0, 1, 2, 3]], ["bs", [0, 1, 2, 3]], ["bd", [0, 1, 2, 3]]] }
     ]
   };
   const GRADES = [2, 3, 4, 5], VER = 1;
@@ -56,13 +58,17 @@
     return out.match(/.{1,4}/g).join("-");
   }
 
-  function decode(code) {
+  /* Codes written before a grade gained a Mission are shorter; if the full list does not fit, try the older list. */
+  function decode(code) { return decodeN(code, 0) || decodeN(code, 1); }
+  function decodeN(code, cut) {
     const clean = String(code || "").toUpperCase().replace(/[\s-]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1").replace(/U/g, "V");
     if (!clean || /[^0-9A-Z]/.test(clean)) return null;
     const bits = []; for (const ch of clean) { const v = AL.indexOf(ch); if (v < 0) return null; for (let i = 4; i >= 0; i--) bits.push((v >> i) & 1); }
     let p = 0; const take = n => { let v = 0; for (let i = 0; i < n; i++) v = v * 2 + (bits[p++] || 0); return v; };
     if (take(2) !== VER) return null;
-    const grade = GRADES[take(2)], ms = MISSIONS[grade]; if (!ms) return null;
+    const grade = GRADES[take(2)], all = MISSIONS[grade]; if (!all) return null;
+    if (cut && (grade !== 3 || cut >= all.length)) return null;
+    const ms = cut ? all.slice(0, cut) : all;
     const quest = {};
     ms.forEach(m => {
       const dn = {}; m.d.forEach(id => { if (take(1)) dn[id] = 1; });
@@ -79,7 +85,7 @@
     const coins = take(12), used = p, chk = take(6);
     let sum = 0; for (let i = 0; i < used; i++) if (bits[i]) sum = (sum + i * 7 + 11) % 64;
     if (sum !== chk) return null;
-    const total = ms.reduce((a, m) => a + m.d.length, 0);
+    const total = all.reduce((a, m) => a + m.d.length, 0);
     if (clean.length !== Math.ceil((used + 6) / 5)) return null;
     return { grade, quest, coins, total };
   }
