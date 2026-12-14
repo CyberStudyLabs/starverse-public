@@ -409,13 +409,19 @@ const SFX=(()=>{ let ac=null,out=null,nb=null,on=true; try{ on=sessionStorage.ge
     snap(v=1){ nz("highpass",2600,2600,1,.022,.4*v); tone("square",1300,620,.04,.1*v); tone("sine",700,700,.07,.12*v,.055); },
     light(v=1){ tone("sine",1320,1320,.09,.16*v); tone("sine",1980,1980,.06,.06*v); },
     slide(){ nz("bandpass",420,1700,2.2,.22,.22); tone("sine",115,68,.09,.5,.21); nz("lowpass",700,400,1,.04,.2,.21); },
-    stamp(){ tone("sine",95,38,.28,.9); nz("lowpass",520,200,1,.09,.6); nz("highpass",2000,2000,1,.015,.2); },
-    bonk(){ tone("triangle",230,150,.16,.28); tone("sine",115,90,.16,.2); },
+    stamp(v=1){ tone("sine",95,38,.28,.9*v); nz("lowpass",520,200,1,.09,.6*v); nz("highpass",2000,2000,1,.015,.2*v); },
+    tap(){ tone("sine",520,700,.04,.07); },                                               /* any button or card */
+    confetti(){ nz("highpass",4000,7000,1,.12,.12); for(let i=0;i<14;i++){ const f=1500+Math.random()*2600; tone("sine",f,f*1.05,.09,.1,.04+i*.035+Math.random()*.02); } },
+    roll(d=.7){ const a=ctx(),t=a.currentTime,o=a.createOscillator(),o2=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain(); o.type="sawtooth"; o2.type="square"; f.type="lowpass"; f.frequency.value=1100; f.Q.value=2;
+      [o,o2].forEach((x,i)=>{ const m=i?2.01:1; x.frequency.setValueAtTime(85*m,t); x.frequency.exponentialRampToValueAtTime(230*m,t+d*.35); x.frequency.setValueAtTime(230*m,t+d*.7); x.frequency.exponentialRampToValueAtTime(75*m,t+d); });
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.12,t+.06); g.gain.setValueAtTime(.12,t+d*.75); g.gain.exponentialRampToValueAtTime(.0001,t+d+.04);
+      o.connect(f); o2.connect(f); f.connect(g); g.connect(out); [o,o2].forEach(x=>{ x.start(t); x.stop(t+d+.08); }); tone("sine",120,70,.08,.3,d); },
+    bonk(){ K._b=Date.now(); tone("triangle",230,150,.16,.28); tone("sine",115,90,.16,.2); },
     pop(){ tone("sine",420,900,.07,.2); nz("highpass",3000,3000,1,.012,.08,.06); },
     key(){ nz("highpass",3500,3500,1,.012,.1); tone("sine",880,760,.025,.05); },                        /* a number key */
     count(at=0){ tone("sine",660,660,.06,.16,at); tone("sine",880,880,.08,.16,at+.07); },                  /* a count box fills itself */
     good(){ const n=Date.now(); if(n-(K._g||0)<200) return; K._g=n; tone("sine",420,900,.07,.18); tone("triangle",988,988,.1,.17,.05); tone("triangle",1319,1319,.16,.15,.12); },   /* a right step */
-    shown(){ tone("sine",523,523,.14,.1); tone("sine",392,392,.2,.09,.12); },                              /* the answer is shown after two tries */
+    shown(){ K._b=Date.now(); tone("sine",523,523,.14,.1); tone("sine",392,392,.2,.09,.12); },                              /* the answer is shown after two tries */
     happy(){ [523,659,784,1047].forEach((f,i)=>tone("triangle",f,f,.13,.2,i*.075)); tone("sine",1568,1568,.25,.12,.32); } };
   const api={ part:(p,v)=>api[p==="l"?"light":"snap"](v) };
   Object.keys(K).forEach(k=>api[k]=(...a)=>{ if(!on) return; try{ K[k](...a); }catch(e){} });
@@ -430,7 +436,18 @@ ${[1,2,3,4,5,6,7,8].map(i=>`.lineup svg:nth-child(${i}){animation-delay:${(i-1)*
 .shake{animation:fxshake .3s}@keyframes fxshake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .turnin{animation:fxturn .55s cubic-bezier(.3,1.3,.5,1) both}@keyframes fxturn{0%{transform:rotate(-90deg) scale(.85)}100%{transform:none}}
 .plan.caught .stamp{animation:fxslam .28s cubic-bezier(.2,1.8,.4,1) both}@keyframes fxslam{0%{transform:rotate(8deg) scale(3.2);opacity:0}100%{transform:rotate(8deg) scale(1);opacity:1}}
-@media (prefers-reduced-motion:reduce){.fxin,.hole.drop,.bcol.hop svg,.lineup svg,.shake,.turnin,.plan.caught .stamp{animation:none!important}}`; document.head.append(st);
+.fxbit{position:fixed;top:-14px;width:9px;height:14px;border-radius:2px;z-index:70;pointer-events:none;animation:fxfall 1.9s ease-in forwards}@keyframes fxfall{to{transform:translate(var(--dx),105vh) rotate(var(--rot));opacity:.9}}
+.lseg.fxgrow{animation:fxgrow .5s ease-out both}@keyframes fxgrow{from{max-width:0;opacity:.3;padding-left:0;padding-right:0}to{max-width:420px;opacity:1}}
+.lbot.fxrun{display:inline-block;animation:fxrun 1.15s cubic-bezier(.4,0,.2,1) both}@keyframes fxrun{from{transform:translateX(var(--run))}85%{transform:translateX(6px)}to{transform:none}}
+.fsold.fxslam{animation:fxslam2 .3s cubic-bezier(.2,1.8,.4,1) both}@keyframes fxslam2{0%{transform:rotate(-8deg) scale(3.4);opacity:0}100%{transform:rotate(-8deg) scale(1);opacity:1}}
+.fcrowd.fxcheer{animation:fxhop .45s ease-out 3}
+.fstar.hop svg{animation:fxhop .5s ease-out 2}
+@media (prefers-reduced-motion:reduce){.lseg.fxgrow,.lbot.fxrun,.fsold.fxslam,.fcrowd.fxcheer,.fstar.hop svg,.fxin,.hole.drop,.bcol.hop svg,.lineup svg,.shake,.turnin,.plan.caught .stamp{animation:none!important}}`; document.head.append(st);
+  document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("#stage button:not(.key),#stage .plan,#stage .pb.pick,#stage .tp,#stage .chip"); if(t&&!t.disabled) api.tap(); },true);
+  let lastCo=""; const stg=document.getElementById("stage");
+  if(stg) new MutationObserver(()=>{ const c=document.getElementById("co"), tx=c&&c.classList.contains("show")?c.textContent:""; if(tx===lastCo) return; lastCo=tx; if(tx&&Date.now()-(K._b||0)>350) api.bonk(); }).observe(stg,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["class"]});
+  api.burst=()=>{ if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches) return; const C=["#FFD93D","#22D3EE","#FF5ACD","#7CFBB2","#FF8A3D","#6832F6"];
+    for(let i=0;i<36;i++){ const b=document.createElement("i"); b.className="fxbit"; b.style.cssText=`left:${8+Math.random()*84}vw;background:${C[i%6]};animation-delay:${Math.random()*.35}s;--dx:${(Math.random()*120-60)|0}px;--rot:${(Math.random()*720-360)|0}deg`; document.body.append(b); setTimeout(()=>b.remove(),2400); } };
   return api; })();
 document.addEventListener("keydown",e=>{ if(!KB||$("veil").classList.contains("show")||e.target.tagName==="INPUT"||e.target.tagName==="SELECT") return; if(/^\d$/.test(e.key)) KB.type(e.key); else if(e.key==="Backspace"){ e.preventDefault(); KB.del(); } else if(e.key==="Enter") KB.enter(); });
 const pad=()=>`<div class="padwrap"><div class="numrow">${[1,2,3,4,5,6,7,8,9,0].map(k=>`<button class="key" data-k="${k}">${k}</button>`).join("")}<button class="key" data-k="del">⌫</button></div></div>`;
@@ -701,7 +718,7 @@ function packJob(o){ let made=o.model?1:0, pend=false, fast=!!o.fast, asked=fals
     if(pend){ const prev=left+Z; return answer($("lf"),left,{right:()=>{ pend=false; msg=""; toast(`✓ ${left} left!`); draw(); },reveal:()=>{ pend=false; msg=`${prev} − ${Z} = ${left}.`; draw(); },
       wrong:x=>x===prev?`${prev} was the count before this ${o.group.toLowerCase()}. Take away ${Z}.`:x===prev-1?`You took away 1. A ${o.group.toLowerCase()} holds ${Z}, so take away ${Z}.`:x===prev+Z?`You added. Packing a ${o.group.toLowerCase()} takes ${Z} away.`:`Take away ${Z}: ${prev} − ${Z}. Use your paper.`}); }
     if(done) return answer($("ab"),G,{right:()=>fin(),reveal:()=>fin(true),wrong:x=>x===Z?`${Z} is how many are in each ${o.group.toLowerCase()}. Count the ${o.groups}.`:x===T?`${T} is all the ${o.item[1]}. Count the ${o.groups} you packed.`:`Count the ${o.groups}. That's how many times you subtracted ${Z}.`});
-    $("pk").onclick=()=>{ made++; pend=!!o.typed; msg=""; draw(); };
+    $("pk").onclick=()=>{ SFX.snap(); made++; pend=!!o.typed; msg=""; draw(); };
   }; draw();
 }
 function pJob1(){ const w=S.w, T=7*w; packJob({job:1,total:T,size:w,item:["wh","wheels"],group:"Kit",groups:"kits",model:true,typed:true,
@@ -721,7 +738,7 @@ function pJob2(){ const T=30,B=5; let have=0, asked=false; ++ANIM; KB=null; pTop
      <div class="coach" id="co"></div>`,[`<b>30</b> bolts`,...Array.from({length:have},(_,j)=>`− 5 <small>round ${j+1}</small> = <b>${T-(j+1)*B}</b>`)],"BOLTS LEFT");
     if(done) return answer($("ab"),6,{right:()=>banner("Fair shares!",W,Y,pJob3),reveal:()=>banner("Here's the share",W,Y,pJob3),
       wrong:x=>x===5?"5 is the number of benches. Count the bolts on one bench.":x===30?"30 is all the bolts. Count the bolts on one bench.":"Count the bolts on any one bench."});
-    $("dl").onclick=()=>{ have++; draw(); };
+    $("dl").onclick=()=>{ SFX.bolts(5); have++; draw(); };
   }; draw();
 }
 function pJob3(){ packJob({job:3,total:40,size:5,item:["li","lights"],group:"Strip",groups:"strips",fast:true,
@@ -767,7 +784,7 @@ function pJob6(){ let c=0, asked=false; ++ANIM; KB=null; pTop(6);
     ${done?`<div class="eq2 big">Bolts in each row: <span class="q" id="ab"></span></div>${pad()}`:`<div class="row"><button class="btn go" id="ad">Add 1 bolt to every row</button></div>`}<div class="coach" id="co"></div>`,[`<b>24</b> bolts`,...Array.from({length:c},(_,j)=>`− 4 <small>1 for every row</small> = <b>${24-4*(j+1)}</b>`)],"BOLTS LEFT");
     if(done) return answer($("ab"),6,{right:()=>banner("Every bolt has a spot!",W,Y,pJob7),reveal:()=>banner("Here's the tray",W,Y,pJob7),
       wrong:x=>x===4?"4 is the number of rows. Count the bolts across one row.":x===24?"24 is all the bolts. Count the bolts across one row.":"Count the bolts across any one row."});
-    $("ad").onclick=()=>{ c++; draw(); };
+    $("ad").onclick=()=>{ SFX.bolts(4); c++; draw(); };
   }; draw();
 }
 function pJob7(){ const N=5, my=++ANIM; let loaded=0, cur=-1, msg="", asked=false; const v=Array(N).fill(""); KB=null; pTop(7);
@@ -778,7 +795,7 @@ function pJob7(){ const N=5, my=++ANIM; let loaded=0, cur=-1, msg="", asked=fals
      <div class="shelves"><div class="shhd">total batteries<br>so far</div>${Array.from({length:6},(_,i)=>`<div class="sh ${!asked&&cur<0&&i===loaded&&i<N?"now":""}" data-i="${i}"><span class="rnum">Shelf ${i+1}</span><div class="pts">${i<loaded?dots(12,"ba"):""}</div>${i<N?`<span class="lad tot ${v[i]?"ok":""} ${v[i]&&v[i+1]?"old":""}" data-i="${i}">${v[i]}</span>`:`<span class="lad tot none"></span>`}</div>`).join("")}</div>
      ${asked?`<div class="eq2 big">Shelves needed: <span class="q" id="ab"></span></div>`:""}${pad()}<div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`,["60 batteries","12 on each shelf",`<span class="rory">Rory thinks they need 6 shelves</span>`],"RORY'S NOTE");
     if(asked) return answer($("ab"),5,{right:()=>banner("Rory's note is fixed!",W,Y,pJob8),reveal:()=>banner("Here's the count",W,Y,pJob8),wrong:x=>x===6?"6 is Rory's guess. Count only the shelves with batteries on them.":"Count the shelves you loaded."});
-    document.querySelectorAll(".sh.now").forEach(s=>s.onclick=()=>{ const i=loaded, w=12*(i+1); loaded++; cur=i; msg=""; draw();
+    document.querySelectorAll(".sh.now").forEach(s=>s.onclick=()=>{ const i=loaded, w=12*(i+1); loaded++; cur=i; msg=""; SFX.slide(); draw();
       const nx=m=>{ v[i]=""+w; cur=-1; msg=m||""; if(loaded===N){ asked=true; say("All 60 are shelved. <b>How many shelves did it take?</b>"); } else say(`<b>Tap Shelf ${loaded+1}</b> to load it. Then type the <b>total batteries so far</b>.`); draw(); };
       answer(document.querySelector(`#stage .lad.tot[data-i="${i}"]`),w,{right:()=>{ toast(`✓ ${w} total so far!`); nx(); },reveal:()=>nx(`It's ${w}: ${w-12} + 12.`),
         wrong:x=>!i?"Shelf 1 holds 12. What is the total so far?":x===12?`12 is just this shelf. Add it on: ${12*i} + 12.`:`Add 12 for this shelf: ${12*i} + 12. Line them up on your paper.`}); });
@@ -822,7 +839,7 @@ function partsDone(){ S.done.parts=true; ++ANIM; KB=null; boardBar("parts"); job
   $("subt").textContent=`${S.name} · Station 2 · done`;
   $("stage").innerHTML=`<div class="mlist">${[["📦 Wheel kits",`${7*w} ÷ ${w} = 7 kits`],["🔩 Bolts per bench","30 ÷ 5 = 6"],["💡 Light strips","40 ÷ 5 = 8"],["🏷️ Label fixed",`${48/w} × ${w} = 48`],["🧾 Sticky notes","3 facts undone"],["🔩 Rory's tray","24 ÷ 4 = 6"],["🔋 Battery shelves","60 ÷ 12 = 5"],["🚚 Crates","28 ÷ 4 = 7"],["🚚 Truck","9 × 4 = 36 bots"],["📝 Rory's notes",`60 ÷ ${w} · 6 × 4 · 35 ÷ 5`]].map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join("")}</div>
    <div class="row"><button class="btn go" id="back">🏠 Back to the workshop</button></div>`;
-  $("back").onclick=hub;
+  $("back").onclick=hub; SFX.happy();
 }
 /* ---------- ORDER DESK (7 jobs): two-step orders ---------- */
 const OJ=7;
@@ -843,10 +860,10 @@ function oJob1(){ const w=S.w, T=6*w, my=++ANIM; let vis=0, st=0, cap="", starte
     if($("watch")) $("watch").onclick=watch; if($("mine")) $("mine").onclick=oJob2; };
   async function watch(){ started=true; say("Watch the strip.");
     cap=`🗨️ "The school wants 3 crates of bots. I draw one box for each crate."`; draw(); await sl(1600);
-    for(vis=1;vis<=3;vis++){ draw(); await sl(800); if(my!==ANIM) return; } vis=3; await sl(1200); if(my!==ANIM) return;
-    cap=`🗨️ "Each crate holds 2 bots. 3 crates of 2: I multiply. 3 × 2 = 6 bots."`; st=1; draw(); await sl(4600); if(my!==ANIM) return;
-    cap=`🗨️ "Each bot needs ${w} wheels. That is 6 sets of ${w}."`; st=2; draw(); await sl(4200); if(my!==ANIM) return;
-    cap=`🗨️ "I multiply again: 6 × ${w} = ${T} wheels."`; st=3; draw(); await sl(1500); if(my!==ANIM) return;
+    for(vis=1;vis<=3;vis++){ draw(); SFX.pop(); await sl(800); if(my!==ANIM) return; } vis=3; await sl(1200); if(my!==ANIM) return;
+    cap=`🗨️ "Each crate holds 2 bots. 3 crates of 2: I multiply. 3 × 2 = 6 bots."`; st=1; draw(); SFX.count(); await sl(4600); if(my!==ANIM) return;
+    cap=`🗨️ "Each bot needs ${w} wheels. That is 6 sets of ${w}."`; st=2; draw(); SFX.count(); await sl(4200); if(my!==ANIM) return;
+    cap=`🗨️ "I multiply again: 6 × ${w} = ${T} wheels."`; st=3; draw(); SFX.count(); await sl(1500); if(my!==ANIM) return;
     say(`Two steps: I <b>multiplied</b> to find the bots, then <b>multiplied again</b> to find the wheels. Now you try one.`); }
   draw();
 }
@@ -918,7 +935,7 @@ function oJob6(){ let found=false, fs=0, tries=0, msg="", rev=false; const my=++
     if(found){ if(fs>=2) return setTimeout(()=>{ if(my===ANIM) banner(rev?"Here's the fix":"Ticket fixed!",W,Y,oJob7); },msg?2400:900);
       const x=F[fs], nx=m=>{ fs++; msg=m||""; if(fs===1) say(`Now Rory's bench has 12 screws. <b>How many go in each of the 4 cups?</b>`); draw(); };
       return answer($("ab"),x.want,{right:()=>{ toast(`✓ ${x.want}!`); nx(); },reveal:()=>{ rev=true; nx(x.why); },wrong:x.wrong}); }
-    document.querySelectorAll(".tp").forEach(e=>e.onclick=()=>{ const i=+e.dataset.i; const hit=m=>{ found=true; msg=m||""; say(`Yes, he forgot the screws were shared among 3 benches first. <b>Fix his ticket:</b> how many screws did Rory's bench get?`); draw(); };
+    document.querySelectorAll(".tp").forEach(e=>e.onclick=()=>{ const i=+e.dataset.i; const hit=m=>{ found=true; msg=m||""; SFX.stamp(.45); say(`Yes, he forgot the screws were shared among 3 benches first. <b>Fix his ticket:</b> how many screws did Rory's bench get?`); draw(); };
       if(i===1){ toast("✓ He skipped the 3 benches!"); return hit(); } if((RW.miss++,++tries)>=2){ rev=true; return hit("He left out the sharing among 3 benches."); }
       msg=i===0?"Rory used the 36 screws: 36 ÷ 4. Find the part that isn't in his work.":"Rory used the 4 cups: 36 ÷ 4. Find the part that isn't in his work."; draw(); });
   }; draw();
@@ -947,7 +964,7 @@ function orderDone(){ S.done.order=true; ++ANIM; KB=null; boardBar("order"); job
   $("subt").textContent=`${S.name} · Station 3 · done`;
   $("stage").innerHTML=`<div class="mlist">${[["🏫 School",`3 × 2 = 6 bots, 6 × ${w} = ${6*w} wheels`],["🔩 Bolt trays","30 ÷ 5 = 6, 6 × 2 = 12 bolts"],["🔋 Batteries","24 ÷ 2 = 12, 12 ÷ 3 = 4 in a charger"],["🚒 Fire station","40 ÷ 8 = 5, 5 × 3 = 15 lights"],["🏛️ Museum","2 × 4 = 8 bots, 8 × 5 = 40 lights"],["🧾 Rory's ticket","36 ÷ 3 = 12, 12 ÷ 4 = 3 screws"],["🦒 Zoo",`${8*a} arms · 20 lights · 3 bolts a side`]].map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join("")}</div>
    <div class="row"><button class="btn go" id="back">🏠 Back to the workshop</button></div>`;
-  $("back").onclick=hub;
+  $("back").onclick=hub; SFX.happy();
 }
 /* ---------- PRICE BOARD (6 jobs): tables of number pairs and their rules ---------- */
 const BJP=6; const OPS={plus:"+",minus:"−",times:"×","divided by":"÷"};
@@ -966,8 +983,8 @@ function prJob1(){ const w=S.w, my=++ANIM; let hot=-1, done=0, rule=false, cap="
     if($("watch")) $("watch").onclick=watch; if($("mine")) $("mine").onclick=prJob2; };
   async function watch(){ started=true; say("Watch the board.");
     cap=`🗨️ "Each row is one order. The left number is the bots. The right number is the wheels."`; draw(); await sl(4500); if(my!==ANIM) return;
-    for(let i=0;i<3;i++){ hot=i; done=i+1; cap=`🗨️ "${rows[i][0]} ${i?"bots":"bot"}: ${rows[i][0]} × ${w} = ${rows[i][1]} wheels. That matches the board."`; draw(); await sl(3800); if(my!==ANIM) return; }
-    hot=-1; cap=`🗨️ "Every row works the same way. That is the board's rule."`; rule=true; draw(); await sl(1200); if(my!==ANIM) return;
+    for(let i=0;i<3;i++){ hot=i; done=i+1; cap=`🗨️ "${rows[i][0]} ${i?"bots":"bot"}: ${rows[i][0]} × ${w} = ${rows[i][1]} wheels. That matches the board."`; draw(); SFX.count(); await sl(3800); if(my!==ANIM) return; }
+    hot=-1; cap=`🗨️ "Every row works the same way. That is the board's rule."`; rule=true; draw(); SFX.good(); await sl(1200); if(my!==ANIM) return;
     say(`Every row follows <b>one rule</b>: the number of wheels is the number of bots <b>times ${w}</b>. Now you fill in a board.`); }
   draw();
 }
@@ -1047,42 +1064,43 @@ function priceDone(){ S.done.price=true; ++ANIM; KB=null; boardBar("price"); job
   $("subt").textContent=`${S.name} · Station 4 · done`;
   $("stage").innerHTML=`<div class="mlist">${[["🛞 Wheels board",`wheels = bots times ${w}`],["💡 Lights board","lights = bots times 5"],["💵 Price board","dollars = bots times 8"],["🦾 Rory's boards",`arms = bots times ${a}`],["🔧 Build board",`bots = wheels divided by ${w}`],["📦 Crate board","bots = crates times 4"],["💡 Light strip board","bots = lights divided by 5"]].map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join("")}</div>
    <div class="row"><button class="btn go" id="back">🏠 Back to the workshop</button></div>`;
-  $("back").onclick=hub;
+  $("back").onclick=hub; SFX.happy();
 }
 /* ---------- TEST TRACK (7 jobs): "times as far" and two-digit × one-digit ---------- */
 const TJ=7;
 function tTop(job){ window.__job=job?"j"+job:""; boardBar("track"); setTimeout(()=>navOn('track')); $("ttl").innerHTML="🏁 Test <span>Track</span>"; $("subt").textContent=`${S.name} · Station 5`; jobsBar(job,TJ); }
 /* one lane: a label, then n lengths laid end to end */
-const lane=(who,n,len,o={})=>`<div class="lane"><span class="lwho">${who}</span><div class="lsegs">${Array.from({length:n},(_,i)=>`<div class="lseg ${o.cls||""}" style="width:${len*(o.px||9)}px">${len} ft</div>`).join("")}${n?`<span class="lbot">🤖</span>`:""}</div>${o.total!=null?`<span class="ltot">${o.total}</span>`:""}</div>`;
+const lane=(who,n,len,o={})=>`<div class="lane"><span class="lwho">${who}</span><div class="lsegs">${Array.from({length:n},(_,i)=>`<div class="lseg ${o.cls||""} ${o.grow&&i===n-1?"fxgrow":""}" style="width:${len*(o.px||9)}px">${len} ft</div>`).join("")}${n?`<span class="lbot">🤖</span>`:""}</div>${o.total!=null?`<span class="ltot">${o.total}</span>`:""}</div>`;
 function testTrack(){ tJob1(); }
 /* job 1: Mr. Patel models "3 times as far" */
-function tJob1(){ const my=++ANIM; let n=0, st=0, cap="", started=false; KB=null; tTop(1);
+function tJob1(){ const my=++ANIM; let n=0, st=0, cap="", started=false, grow=false; KB=null; tTop(1);
   say(`Before a bot ships, we test how far it rolls. Tap <b>Watch</b> to see what <b>“times as far”</b> means.`);
   const draw=()=>{ if(my!==ANIM) return;
-    $("stage").innerHTML=`<div class="capline">${cap||"&nbsp;"}</div><div class="trk">${lane("Rory's bot",1,5,{px:22,cls:"rory2",total:"5 feet"})}${lane("Your bot",n,5,{px:22,total:st>=2?"<b>15</b> feet":n?"? feet":""})}</div>
+    $("stage").innerHTML=`<div class="capline">${cap||"&nbsp;"}</div><div class="trk">${lane("Rory's bot",1,5,{px:22,cls:"rory2",total:"5 feet"})}${lane("Your bot",n,5,{px:22,grow,total:st>=2?"<b>15</b> feet":n?"? feet":""})}</div>
       ${st>=2?`<div class="eqlines"><div class="eqline dn">3 lengths of 5 feet: &nbsp;5 × 3 = <b>15</b> feet</div></div>`:""}
       ${!started?`<div class="row"><button class="btn go" id="watch">▶ Watch</button></div>`:st>=2?`<div class="row"><button class="btn go" id="mine">My turn ➜</button></div>`:""}`;
     if($("watch")) $("watch").onclick=watch; if($("mine")) $("mine").onclick=tJob2; };
   async function watch(){ started=true; say("Watch the track.");
     cap=`🗨️ "Rory's bot rolled 5 feet."`; draw(); await sl(3000); if(my!==ANIM) return;
     cap=`🗨️ "Your bot went 3 times as far. That means 3 lengths of 5 feet."`; draw(); await sl(2200);
-    for(n=1;n<=3;n++){ draw(); await sl(1100); if(my!==ANIM) return; } n=3; st=1; await sl(900); if(my!==ANIM) return;
+    for(n=1;n<=3;n++){ grow=true; draw(); grow=false; SFX.roll(.6); await sl(1100); if(my!==ANIM) return; } n=3; st=1; await sl(900); if(my!==ANIM) return;
     cap=`🗨️ "3 lengths of 5: I multiply. 5 × 3 = 15 feet."`; st=2; draw(); await sl(1500); if(my!==ANIM) return;
     say(`<b>“3 times as far”</b> means 3 copies of the other bot's distance. Now you set the track.`); }
   draw();
 }
 /* job 2: kid lays the lengths, then multiplies */
-function tJob2(){ const my=++ANIM; let n=0, tries=0, msg="", set=false; KB=null; tTop(2);
+function tJob2(){ const my=++ANIM; let n=0, tries=0, msg="", set=false, grow=false; KB=null; tTop(2);
   say(`Rory's bot rolled <b>6 feet</b>. Your bot must go <b>4 times as far</b>. Add 6-foot lengths to your bot's lane until the track is right.`);
   const W=eqs("4 lengths of 6 feet","6 × 4 = 24 feet"), Y="“4 times as far” means 4 copies of Rory's 6 feet. That is 6 × 4.";
   const draw=()=>{ if(my!==ANIM) return;
-    $("stage").innerHTML=`<div class="trk">${lane("Rory's bot",1,6,{px:18,cls:"rory2",total:"6 feet"})}${lane("Your bot",n,6,{px:18,total:n?"? feet":""})}</div>
+    $("stage").innerHTML=`<div class="trk">${lane("Rory's bot",1,6,{px:18,cls:"rory2",total:"6 feet"})}${lane("Your bot",n,6,{px:18,grow,total:n?"? feet":""})}</div>
       ${set?`<div class="eqlines"><div class="eqline">6 feet × 4 = <span class="q" id="ab"></span> feet</div></div>${pad()}`
         :`<div class="row"><button class="btn ghost" id="mi" ${n?"":"disabled"}>− Take a length away</button><button class="btn go" id="pl" ${n<6?"":"disabled"}>+ Add a 6-foot length</button></div><div class="row"><button class="btn go" id="rdy" ${n?"":"disabled"}>The track is set ➜</button></div>`}
       <div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`;
     if(set) return answer($("ab"),24,{right:()=>banner("Test passed!",W,Y,tJob3),reveal:()=>banner("Here's the distance",W,Y,tJob3),wrong:x=>x===10?"10 is 6 + 4. “4 times as far” means 4 lengths of 6 feet.":x===6?"6 feet is Rory's bot. Your bot went 4 lengths of 6.":"4 lengths of 6 feet. Count up by 6s."});
-    const go=m=>{ set=true; msg=m||""; say(`Your bot's lane has <b>4 lengths of 6 feet</b>. How many <mark>feet</mark> is that?`); draw(); };
-    $("pl").onclick=()=>{ n++; msg=""; draw(); }; $("mi").onclick=()=>{ n--; msg=""; draw(); };
+    const go=m=>{ set=true; msg=m||""; say(`Your bot's lane has <b>4 lengths of 6 feet</b>. How many <mark>feet</mark> is that?`); draw();
+      const bt=[...document.querySelectorAll("#stage .lbot")].pop(); if(bt){ bt.style.setProperty("--run","-"+(4*6*18)+"px"); bt.classList.add("fxrun"); } SFX.roll(1.15); };
+    $("pl").onclick=()=>{ n++; msg=""; grow=true; draw(); grow=false; SFX.roll(.45); }; $("mi").onclick=()=>{ n--; msg=""; draw(); };
     $("rdy").onclick=()=>{ if(n===4){ toast("✓ 4 lengths of 6 feet!"); return go(); } if((RW.miss++,++tries)>=2){ n=4; return go("“4 times as far” means 4 lengths of Rory's 6 feet. Here they are."); }
       msg=`“4 times as far” means 4 copies of Rory's 6 feet. Your lane has ${n} ${n===1?"length":"lengths"}.`; draw(); };
   }; draw();
@@ -1140,7 +1158,7 @@ function tJob6(){ let found=false, fs=0, tries=0, msg="", rev=false; const my=++
     if(found){ if(fs>=2) return setTimeout(()=>{ if(my===ANIM) banner(rev?"Here's the fix":"Paper fixed!",W,Y,tJob7); },msg?2400:900);
       const x=F[fs], nx=m=>{ fs++; msg=m||""; if(fs===1) say(`Now write the fixed answer: 32 tens and 4 ones. <b>What is 54 × 6?</b>`); draw(); };
       return answer($("ab"),x.want,{right:()=>{ toast(`✓ ${x.want}!`); nx(); },reveal:()=>{ rev=true; nx(x.why); },wrong:x.wrong}); }
-    document.querySelectorAll(".tp").forEach(e=>e.onclick=()=>{ const i=+e.dataset.i; const hit=m=>{ found=true; msg=m||""; say(`Yes. He forgot the <b>2 tens waiting</b> above the tens. Fix it: <mark>add</mark> the waiting tens to his 30 tens.`); draw(); };
+    document.querySelectorAll(".tp").forEach(e=>e.onclick=()=>{ const i=+e.dataset.i; const hit=m=>{ found=true; msg=m||""; SFX.stamp(.45); say(`Yes. He forgot the <b>2 tens waiting</b> above the tens. Fix it: <mark>add</mark> the waiting tens to his 30 tens.`); draw(); };
       if(i===2){ toast("✓ He forgot the waiting tens!"); return hit(); } if((RW.miss++,++tries)>=2){ rev=true; return hit("The last step is wrong: he wrote 30 tens and never added the 2 tens that were waiting."); }
       msg=i===0?"6 × 4 is 24, and he put the 2 tens above the tens. That step is right. Look further down.":"6 × 5 tens is 30 tens. That step is right. Look at what he did next."; draw(); });
   }; draw();
@@ -1166,7 +1184,7 @@ function trackDone(){ S.done.track=true; ++ANIM; KB=null; boardBar("track"); job
   $("subt").textContent=`${S.name} · Station 5 · done`;
   $("stage").innerHTML=`<div class="mlist">${[["🏁 3 times as far","5 × 3 = 15 feet"],["🏁 4 times as far","6 × 4 = 24 feet"],["📝 Score sheet","27 feet is 3 times as far as 9 feet"],["🔋 Battery test","23 × 4 = 92 feet"],["📏 Distance test","39 × 8 = 312 feet"],["🧾 Rory's paper","54 × 6 = 324"],["🏁 Last test","7 × 5 = 35 feet · 37 × 6 = 222 feet"]].map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join("")}</div>
    <div class="row"><button class="btn go" id="back">🏠 Back to the workshop</button></div>`;
-  $("back").onclick=hub;
+  $("back").onclick=hub; SFX.happy();
 }
 /* ---------- ROBOT FAIR (finale): design the booth, 5 jobs, showcase ---------- */
 const FJ=5;
@@ -1240,6 +1258,9 @@ function fairDone(){ S.done.fair=true; ++ANIM; KB=null; boardBar("fair"); jobsBa
   if(!RW.gal){ RW.gal=true; RW.post({type:"gallery",item:{kind:"robot",title:`${S.name} at the Robot Fair`,line:`Sold out! · ${S.w} wheels · ${S.a} arms · 5 lights · 24 bots on display`,em:"🤖"}}); window.svLater && window.svLater(m => RW.post(m), 600); RW.sentDone=true; RW.post({type:"done"}); }
   
   $("back").onclick=hub;
+  const so=document.querySelector("#stage .fsold"); if(so) so.classList.add("fxslam"); SFX.stamp();
+  setTimeout(()=>{ if(!document.querySelector("#stage .fsold")) return; SFX.confetti(); SFX.burst(); const st=document.querySelector("#stage .fstar"), cr=document.querySelector("#stage .fcrowd"); if(st) st.classList.add("hop"); if(cr) cr.classList.add("fxcheer"); },350);
+  setTimeout(()=>{ if(document.querySelector("#stage .fsold")) SFX.happy(); },800);
 }
 
 /* boot */
