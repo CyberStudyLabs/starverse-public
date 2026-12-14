@@ -211,7 +211,7 @@ input.name{font:800 16px 'Nunito';border:3px solid var(--line);border-radius:999
 .mocknav{display:none} #note{display:none}
 body{min-height:auto} main{padding-bottom:16px} button,select,input{font-family:inherit}
 </style>
-<script>window.FX_MANUAL=1</script><script src="../fx.js"></script>
+<script>window.FX_MANUAL=1;window.SFX_USE=1;try{var __d=JSON.parse(decodeURIComponent(location.hash.slice(1)));window.SV_SND0=__d.snd===0?false:__d.snd===1?true:null}catch(e){}</script><script src="../fx.js"></script>
 </head>
 <body>
 <main>
@@ -252,6 +252,8 @@ const COLS=[["#C8102E","#FFD93D"],["#2F6FED","#FF8A3D"],["#1F7A4A","#F5F8FF"],["
 const MASC=[["🦅","Falcons"],["🦬","Bison"],["🐺","Wolves"],["🦈","Sharks"],["🐎","Mustangs"]];
 const S={ name:D.name||NAMES[D.nm!=null?D.nm:0]||NAMES[0], colors:COLS[D.col!=null?D.col:0]||COLS[0], mascot:(MASC[D.masc!=null?D.masc:0]||MASC[0])[0], mname:(MASC[D.masc!=null?D.masc:0]||MASC[0])[1], sport:SPORTS[D.sport]?D.sport:"football", nm:D.nm!=null?D.nm:0, col:D.col!=null?D.col:0, masc:D.masc!=null?D.masc:0, done:{} };
 const GD={ post(m){ try{ m.__gameday=1; parent.postMessage(m,"*"); }catch(e){} }, miss:0, sentDone:false };
+window.SV_SNDCB=v=>GD.post({type:"sound",on:!!v});
+const SX=new Proxy({},{get:(_,k)=>(...a)=>{ try{ return window.SFX&&window.SFX[k]&&window.SFX[k](...a); }catch(e){} }});   /* sounds; does nothing if the shared file is missing */
 window.__job="";
 const NOLOG=/^(All four gates are counted!|The Wall of Records is finished!|The Snack Stand is ready for halftime!|The Merch Tent is ready!|The Cash Room is closed out!)$/;
 let lastSay="";
@@ -261,8 +263,9 @@ function banner(h,work,why,next){
   if(window.__job && !NOLOG.test(h)){ GD.post({type:"log",job:window.__job,ok:!/^Here/.test(h)&&GD.miss===0}); }
   GD.miss=0;
   try{ if(window.FX){ if(/^Here/.test(h)){ FX.reset(); $("fxs").innerHTML=""; } else if(!NOLOG.test(h)) FX.win($("fxs")); else $("fxs").innerHTML=""; FX.snap(document.querySelector("#veil .banner")); } }catch(e){}
+  if(/^Here/.test(h)) SX.shown();
   $("bh").textContent=h; $("bw").innerHTML=work; $("bw").style.display=work?"block":"none"; $("by").innerHTML=why; $("veil").classList.add("show"); $("bnext").onclick=()=>{ $("veil").classList.remove("show"); window.scrollTo(0,0); next&&next(); }; }
-function coach(el,msg){ GD.miss++; try{ window.FX&&FX.miss(); }catch(e){} el.innerHTML="🧭 "+msg; el.classList.add("show"); }
+function coach(el,msg){ GD.miss++; try{ window.FX&&FX.miss(); }catch(e){} el.innerHTML="🧭 "+msg; el.classList.add("show"); SX.bonk(); el.classList.remove("fxshake"); void el.offsetWidth; el.classList.add("fxshake"); }
 function setTeam(){ document.documentElement.style.setProperty("--team1",S.colors[0]); document.documentElement.style.setProperty("--team2",S.colors[1]); }
 function navOn(){}
 function boardBar(){ const b=$("board"); if(b) b.style.display="none"; }
@@ -332,11 +335,11 @@ function buildJob(job,gate,target,intro,coachFn,why,next){
   const draw=()=>{ $("stage").innerHTML=gateTop(job)+`<div class="report">📋 Gate ${gate} stub report: <span class="big">${fmt(target)} tickets</span></div>
     ${trayHTML(t,{supply:true})}<div class="pvchart">${t.map(n=>`<div>${n}</div>`).join("")}</div>
     <div class="row"><button class="btn ghost" id="clr">Clear tray</button><button class="btn go" id="send" ${t.every(x=>!x)?"disabled":""}>Send to the scoreboard ➜</button></div><div class="coach" id="co"></div>`;
-    document.querySelectorAll(".sup").forEach(b=>b.onclick=()=>{ const i=+b.dataset.a; if(t[i]<9) t[i]++; draw(); });
+    document.querySelectorAll(".sup").forEach(b=>b.onclick=()=>{ const i=+b.dataset.a; if(t[i]<9) t[i]++; draw(); SX.pack(); SX.last(`.tray .col:nth-child(${i+1}) .stack .pk`,"fxdrop"); });
     document.querySelectorAll(".stack .pk[data-r]").forEach(p=>p.onclick=()=>{ const i=+p.dataset.r; if(t[i]>0) t[i]--; draw(); });
     $("clr").onclick=()=>{ t=[0,0,0,0,0]; draw(); };
-    $("send").onclick=()=>{ if(valOf(t)===target){ gates[gate]=target; banner(`Gate ${gate} is on the board!`,why.work,why.text,next); return; }
-      tries++; if(tries>=2){ gates[gate]=target; banner("Here's how to pack it",why.work,why.text,next); return; }
+    $("send").onclick=()=>{ if(valOf(t)===target){ gates[gate]=target; SX.flip(); banner(`Gate ${gate} is on the board!`,why.work,why.text,next); return; }
+      tries++; if(tries>=2){ gates[gate]=target; SX.flip(); banner("Here's how to pack it",why.work,why.text,next); return; }
       coach($("co"),coachFn(t,firstWrong(t,target))); };
   }; draw();
 }
@@ -359,11 +362,11 @@ function gateJob3(){
     ${trayHTML(t,{trade:true})}
     <div class="minisb"><div class="lcd ${over?"err":""}" id="lcd">${over?"CAN'T READ: a column has 10 or more":"—"}</div></div>
     ${over?"":`<div class="row">${pad()}</div>`}<div class="coach" id="co"></div>`;
-    document.querySelectorAll(".trade").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; t[i]-=10; t[i-1]+=1; draw(); });
+    document.querySelectorAll(".trade").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; t[i]-=10; t[i-1]+=1; draw(); SX.shuffle(); SX.last(`.tray .col:nth-child(${i}) .stack .pk`,"fxdrop"); });
     if(!over){ say("The scoreboard can read the tray now. <b>Read your tray</b> and type Gate C's count."); const reset=wirePad("lcd",v=>{
       const W={work:"7 boxes + 0 bundles + 2 strips + 5 singles = 7,025",text:"15 singles trade into 1 strip with 5 left. That makes 12 strips, which trade into 1 bundle with 2 left. That makes 70 bundles, which trade into 7 boxes."};
-      if(v==="7025"){ gates.C=7025; banner("Gate C is on the board!",W.work,W.text,gateJob4); return; }
-      tries++; if(tries>=2){ gates.C=7025; banner("Here's how it works",W.work,W.text,gateJob4); return; }
+      if(v==="7025"){ gates.C=7025; SX.flip(); banner("Gate C is on the board!",W.work,W.text,gateJob4); return; }
+      tries++; if(tries>=2){ gates.C=7025; SX.flip(); banner("Here's how it works",W.work,W.text,gateJob4); return; }
       if(v==="70025") coach($("co"),"70 bundles traded into boxes. Look at your Boxes column: how many thousands is that?");
       else if(v==="7015") coach($("co"),"Check the Strips column. Did the 15 singles trade 10 for a strip?");
       else if(v==="691115") coach($("co"),"Those digits came from the slip in the order you saw them. Read the tray after trading, one column per digit.");
@@ -379,8 +382,8 @@ function gateJob4(){
     <div class="lbl2">Stock shelf</div>${trayHTML(st,{brk:true,pick:true})}
     <div class="lbl2">Student section bag</div><div class="bagrow">${bag.map((n,i)=>`<div class="bagc"><small>${PN[i]}</small><div class="stack" style="min-height:40px">${Array.from({length:n},()=>`<i class="pk ${PC[i]}" data-back="${i}"></i>`).join("")}</div><b>${n}</b></div>`).join("")}</div>
     <div class="row"><button class="btn ghost" id="empty">Empty the bag</button><button class="btn go" id="send" ${bag.every(x=>!x)?"disabled":""}>Hand over the bag ➜</button></div><div class="coach" id="co"></div>`;
-    document.querySelectorAll(".brk").forEach(b=>b.onclick=()=>{ const i=+b.dataset.b; st[i]--; st[i+1]+=10; draw(); });
-    document.querySelectorAll(".tray .stack .pk[data-r]").forEach(p=>p.onclick=()=>{ const i=+p.dataset.r; st[i]--; bag[i]++; draw(); });
+    document.querySelectorAll(".brk").forEach(b=>b.onclick=()=>{ const i=+b.dataset.b; st[i]--; st[i+1]+=10; draw(); SX.shuffle(); });
+    document.querySelectorAll(".tray .stack .pk[data-r]").forEach(p=>p.onclick=()=>{ const i=+p.dataset.r; st[i]--; bag[i]++; draw(); SX.pack(); SX.last(`.bagrow .bagc:nth-child(${i+1}) .stack .pk`,"fxdrop"); });
     document.querySelectorAll("[data-back]").forEach(p=>p.onclick=()=>{ const i=+p.dataset.back; bag[i]--; st[i]++; draw(); });
     $("empty").onclick=()=>{ for(let i=0;i<5;i++){ st[i]+=bag[i]; bag[i]=0; } draw(); };
     $("send").onclick=()=>{ const v=valOf(bag); const W={work:"1 box + 2 bundles + 5 strips = 1,000 + 200 + 50 = 1,250",text:"There were no bundles or strips on the shelf, so you broke a box into 10 bundles and a bundle into 10 strips."};
@@ -400,8 +403,8 @@ function gateJob5(){
     [{k:"c",label:"Crates (10,000)"},{k:"s",label:"Strips (10)"},{k:"o",label:"Singles (1)"}],
     f=>{ const c=+f.c||0,s=+f.s||0,o=+f.o||0;
       const W={work:"1 crate + 40 strips + 1 single = 10,000 + 400 + 1 = 10,401",text:"With no boxes or bundles, the 400 has to be packed in strips of 10. 40 strips of 10 is 400."};
-      if(c===1&&s===40&&o===1){ gates.D=10401; banner("Gate D is on the board!",W.work,W.text,gateJob6); return true; }
-      tries++; if(tries>=2){ gates.D=10401; banner("Here's how to pack it",W.work,W.text,gateJob6); return true; }
+      if(c===1&&s===40&&o===1){ gates.D=10401; SX.flip(); banner("Gate D is on the board!",W.work,W.text,gateJob6); return true; }
+      tries++; if(tries>=2){ gates.D=10401; SX.flip(); banner("Here's how to pack it",W.work,W.text,gateJob6); return true; }
       if(c!==1) return "One crate holds 10,000. How many crates does 10,401 need?";
       if(s===4) return "4 strips is only 40 tickets. How many strips of 10 make 400?";
       if(o!==1) return "Check the Singles. How many ones are left over?";
@@ -441,7 +444,7 @@ function tamJob(job,ctx,num,hi,places,labels,vals,ans,opts,coachMap,next){
   slipJob(()=>gateTop(job),()=>`<div class="report">${ctx.split(":")[0]}: <span class="big">${num}</span></div>${big()}`,
     [{k:"a",label:`The ${num[hi[0]]} in the ${places[0]} place is worth`},{k:"b",label:`The ${num[hi[1]]} in the ${places[1]} place is worth`}],
     f=>{ const a=f.a, b=f.b; const A=vals[0].replace(/,/g,""), B=vals[1].replace(/,/g,"");
-      if(a===A&&b===B){ tries=0; say(`Right: ${vals[0]} and ${vals[1]}. Same digit, different values! Now finish the poster: <b>how many times as much</b>?`); s2(); return true; }
+      if(a===A&&b===B){ tries=0; SX.good(); say(`Right: ${vals[0]} and ${vals[1]}. Same digit, different values! Now finish the poster: <b>how many times as much</b>?`); s2(); return true; }
       tries++; if(tries>=2){ tries=0; banner("Here are the values",`${vals[0]} and ${vals[1]}`,"A digit's value is the digit times its place. The farther left it sits, the more it's worth.",()=>{ say("Now finish the poster: <b>how many times as much</b>?"); s2(); }); return true; }
       if(a===num[hi[0]]||b===num[hi[1]]) return `A digit's value is the digit times its place. What is ${num[hi[0]]} ${places[0]}? What is ${num[hi[1]]} ${places[1]}?`;
       return labels?"Check the place names under each digit, then write each value.":"Count the places from the right: ones, tens, hundreds, thousands, ten thousands, hundred thousands."; });
@@ -456,7 +459,7 @@ function gateJob9(){ tamJob(9,"📖 Programs printed this season: 247,417. Last 
 function gateJob10(){
   let tries=0;
   say("Last job! Fans keep asking how the packs work. <b>Finish the trade-in sign</b> for the ticket window: going up AND going down.");
-  const done=()=>{ S.done.gate=true; banner("All four gates are counted!","12,316 + 10,705 + 7,025 + 10,401 = 40,447","Tonight's crowd is on the scoreboard. Next: the Wall of Records.",()=>{  hub(); }); };
+  const done=()=>{ S.done.gate=true; SX.happy(); banner("All four gates are counted!","12,316 + 10,705 + 7,025 + 10,401 = 40,447","Tonight's crowd is on the scoreboard. Next: the Wall of Records.",()=>{  hub(); }); };
   slipJob(()=>gateTop(10),()=>`<div class="signbd"><div class="signt">🎟️ TRADE-IN WINDOW</div>
       <div class="signrow"><i class="pk c"></i> 1 crate = <b class="q">a</b> boxes = <b class="q">b</b> bundles</div>
       <div class="signrow"><i class="pk b"></i> 1 box = <b class="q">c</b> bundles = <b class="q">d</b> strips</div></div>`,
@@ -484,7 +487,7 @@ function orderJob(top,intro,items,correct,labels,why,coachFn,next,wrap){
     document.querySelectorAll(".pile .plaque").forEach(p=>p.onclick=()=>{ sel=+p.dataset.v; draw(); });
     document.querySelectorAll(".slot").forEach(s=>s.onclick=e=>{ const i=+s.dataset.i;
       if(e.target.dataset.s!==undefined && sel===null){ pile.push(slots[i]); slots[i]=null; draw(); return; }
-      if(sel===null) return; if(slots[i]) pile.push(slots[i]); slots[i]=sel; pile=pile.filter(x=>x!==sel); sel=null; draw(); });
+      if(sel===null) return; if(slots[i]) pile.push(slots[i]); slots[i]=sel; pile=pile.filter(x=>x!==sel); sel=null; draw(); SX.plaque(); SX.last(`.slot[data-i="${i}"] .plaque`,"fxswing"); });
     $("chk").onclick=()=>{ if(slots.every((v,i)=>v===correct[i])){ banner(why.h,why.work,why.text,next); return; }
       tries++; if(tries>=2){ banner("Here's the order",why.work,why.text,next); return; }
       coach($("co"),coachFn(slots)); };
@@ -506,7 +509,7 @@ function wallJob2(){
       <div class="pile"><h4>Tonight's plaque</h4><span class="plaque tonight">40,447</span></div></div>
       <div class="row"><button class="btn go" id="chk" ${pick===null?"disabled":""}>Slide it in</button></div><div class="coach" id="co"></div>`;
     document.querySelectorAll(".gap").forEach(g=>g.onclick=()=>{ pick=+g.dataset.g; d(); });
-    $("chk").onclick=()=>{ const go=()=>{ WALL=[40447,...WALL]; wallJob3(); };
+    $("chk").onclick=()=>{ const go=()=>{ WALL=[40447,...WALL]; SX.plaque(); wallJob3(); };
       if(pick===0){ banner("It goes at #1!","40,447 > 40,236","Both have 4 ten-thousands and 0 thousands. In the hundreds place, 4 is greater than 2.",go); return; }
       t++; if(t>=2){ banner("Here's where it goes","40,447 > 40,236","Compare the hundreds: 4 is greater than 2. Tonight's crowd goes at the top.",go); return; }
       coach($("co"),"Compare tonight with #1, 40,236. The ten-thousands and thousands match. What about the hundreds?"); pick=null; };
@@ -599,10 +602,10 @@ function wallJob7(){
         <rect x="35" y="20" width="${W+20}" height="50" fill="transparent" id="hit" style="cursor:pointer"/></svg></div>
         ${mark!==null?`<div class="fillin">${c.line.replace("___",`<select id="dd"><option value="">choose</option><option>${c.ans}</option><option>${c.alt}</option></select>`)}</div>`:""}
         <div class="row"><button class="btn go" id="chk" ${mark===null?"disabled":""}>Send it</button></div><div class="coach" id="co"></div>`;
-      $("hit").onclick=e=>{ const r=$("nl").getBoundingClientRect(); const fx=(e.clientX-r.left)/r.width*(W+90)-45; let v=c.lo+Math.round(fx/W*(c.hi-c.lo)/(c.tick/2))*(c.tick/2); v=Math.max(c.lo,Math.min(c.hi,v)); mark=v; d(); };
+      $("hit").onclick=e=>{ SX.pop(); const r=$("nl").getBoundingClientRect(); const fx=(e.clientX-r.left)/r.width*(W+90)-45; let v=c.lo+Math.round(fx/W*(c.hi-c.lo)/(c.tick/2))*(c.tick/2); v=Math.max(c.lo,Math.min(c.hi,v)); mark=v; d(); };
       $("chk").onclick=()=>{ const v=$("dd")&&$("dd").value; if(!v) return; const inSpot=mark>=c.ok[0]&&mark<=c.ok[1];
         const Wk={work:`40,447 → about ${c.ans}`,text:`40,447 is between ${fmt(c.lo)} and ${fmt(c.hi)}. It's less than the halfway mark, ${c.half}, so it's closer to ${c.ans}.`};
-        const next=()=>{ if(step===1){ step=2; run(); } else { S.done.wall=true; banner("The Wall of Records is finished!","#1 · 40,447 · NEW RECORD","Next: the Snack Stand.",hub); } };
+        const next=()=>{ if(step===1){ step=2; run(); } else { S.done.wall=true; SX.happy(); banner("The Wall of Records is finished!","#1 · 40,447 · NEW RECORD","Next: the Snack Stand.",hub); } };
         if(inSpot&&v===c.ans){ banner(step===1?"The announcer's ready!":"The ticker's ready!",Wk.work,Wk.text,next); return; }
         tries++; if(tries>=2){ banner("Here's how to round it",Wk.work,Wk.text,next); return; }
         if(!inSpot) coach($("co"),`Find 40,447 between the tick marks first. Which two ticks is it between?`);
@@ -628,7 +631,7 @@ function diagramJob(top,head,layout,slotIds,tiles,isRight,coachFn,why,next){
      <div class="tiles">${tiles.map((v,i)=>`<span class="tile ${sel===i?"sel":""} ${Object.values(seg).includes(i)?"used":""}" data-i="${i}">${v}</span>`).join("")}</div>
      <div class="row"><button class="btn go" id="chk" ${Object.values(seg).includes(null)?"disabled":""}>Check my diagram</button></div><div class="coach" id="co"></div>`;
     document.querySelectorAll(".tile").forEach(t=>t.onclick=()=>{ sel=+t.dataset.i; draw(); });
-    document.querySelectorAll(".sseg[data-k]").forEach(s=>s.onclick=()=>{ const k=s.dataset.k; if(sel!==null){ for(const kk in seg) if(seg[kk]===sel) seg[kk]=null; seg[k]=sel; sel=null; } else seg[k]=null; draw(); });
+    document.querySelectorAll(".sseg[data-k]").forEach(s=>s.onclick=()=>{ const k=s.dataset.k; if(sel!==null){ for(const kk in seg) if(seg[kk]===sel) seg[kk]=null; seg[k]=sel; sel=null; SX.snap(); } else seg[k]=null; draw(); });
     document.querySelectorAll(".dirsel").forEach(x=>x.onchange=()=>{ dirs[x.dataset.d]=x.value; x.className="dirsel "+(x.value==="back"?"bk":x.value==="fwd"?"fw":""); });
     $("chk").onclick=()=>{ const sels=[...document.querySelectorAll(".dirsel")]; if(sels.some(x=>!x.value)){ coach($("co"),"Choose which way each jump goes: back (−) or forward (+)."); return; }
       const v={}; for(const k in seg) v[k]=tiles[seg[k]]; for(const k in dirs) v["d_"+k]=dirs[k];
@@ -647,7 +650,7 @@ function nlRound(top,head,c,done){ let mark=null, tries=0;
       <rect x="35" y="20" width="${W+20}" height="50" fill="transparent" id="hit" style="cursor:pointer"/></svg></div>
       ${mark!==null?`<div class="fillin">${fmt(c.v)} rounded to the nearest hundred is <select id="dd"><option value="">choose</option><option>${fmt(c.lo)}</option><option>${fmt(c.hi)}</option></select></div>`:""}
       <div class="row"><button class="btn go" id="chk" ${mark===null?"disabled":""}>Round it</button></div><div class="coach" id="co"></div>`;
-    $("hit").onclick=e=>{ const r=$("nl").getBoundingClientRect(); const fx=(e.clientX-r.left)/r.width*(W+90)-45; let v=c.lo+Math.round(fx/W*(c.hi-c.lo)/(c.tick/2))*(c.tick/2); mark=Math.max(c.lo,Math.min(c.hi,v)); d(); };
+    $("hit").onclick=e=>{ SX.pop(); const r=$("nl").getBoundingClientRect(); const fx=(e.clientX-r.left)/r.width*(W+90)-45; let v=c.lo+Math.round(fx/W*(c.hi-c.lo)/(c.tick/2))*(c.tick/2); mark=Math.max(c.lo,Math.min(c.hi,v)); d(); };
     $("chk").onclick=()=>{ const v=$("dd")&&$("dd").value; if(!v) return; const inSpot=mark>=c.ok[0]&&mark<=c.ok[1];
       const W2={work:`${fmt(c.v)} → ${fmt(c.ans)}`,text:c.why};
       if(inSpot&&v===fmt(c.ans)){ banner("Rounded!",W2.work,W2.text,done); return; }
@@ -795,7 +798,7 @@ function snackJob7(){
   slipJob(()=>snackTop(7),()=>`<div class="clip"><span class="pin"></span>🍿 <b>Popcorn report</b><br>Stand 1: <b>512</b> bags · Stand 2: <b>135 fewer</b> than Stand 1</div>`,
     [{k:"a",label:"Stand 2 sold"},{k:"b",label:"Both stands sold in all"}],
     f=>{ const a=+f.a,b=+f.b; const W={work:"512 − 135 = 377 · 512 + 377 = 889",text:"“Fewer than” means Stand 2 sold less: 512 − 135 = 377. Then both stands together: 512 + 377 = 889."};
-      const done=()=>{ S.done.snack=true; banner("The Snack Stand is ready for halftime!","Cups, water, hot dogs, pretzels, napkins, popcorn ✔","Next stop on the stadium map.",hub); };
+      const done=()=>{ S.done.snack=true; SX.happy(); banner("The Snack Stand is ready for halftime!","Cups, water, hot dogs, pretzels, napkins, popcorn ✔","Next stop on the stadium map.",hub); };
       if(a===377&&b===889){ banner("Report filed!",W.work,W.text,done); return true; }
       tries++; if(tries>=2){ banner("Here's the report",W.work,W.text,done); return true; }
       if(a===647) return "“Fewer than” means Stand 2 sold LESS than 512. Subtract.";
@@ -925,7 +928,7 @@ function merchJob6(){
         const nx=()=>{ step=2; say("Teo's 1,042 is way over our estimate of 900. <b>Find the real total</b> for him."); let t2=0;
           typeJob(()=>merchTop(6),h,"🚩 Real pennant total",x=>{
             const W2={work:"486 + 356 = 842",text:"6 + 6 = 12, regroup 1 ten. 8 + 5 + 1 = 14, regroup 1 hundred. 4 + 3 + 1 = 8. 842 is close to our estimate of 900. Teo added an extra 200."};
-            const done=()=>{ S.done.merch=true; banner("The Merch Tent is ready!","Jerseys, foam fingers, caps, towels, pennants ✔","Next stop on the stadium map.",hub); };
+            const done=()=>{ S.done.merch=true; SX.happy(); banner("The Merch Tent is ready!","Jerseys, foam fingers, caps, towels, pennants ✔","Next stop on the stadium map.",hub); };
             if(x===842){ banner("Teo's sheet is fixed!",W2.work,W2.text,done); return; }
             t2++; if(t2>=2){ banner("Here's the real total",W2.work,W2.text,done); return; }
             if(x===732) return "Check your regrouping. 6 + 6 is more than 10, and so is 8 + 5.";
@@ -955,11 +958,11 @@ function moneyJob(job,intro,header,o){ const TOP=o.top||cashTop; let bag={}, t=0
     $("stage").innerHTML=TOP(job)+header+`<div class="till">${till.map(m=>`<button class="tbtn" data-k="${m[0]}">${mItem(m[0],o.big)}</button>`).join("")}</div>
     <div class="lbl2">${o.bagLabel}${o.count?`: ${n} piece${n===1?"":"s"}`:""}</div><div class="bagm">${till.filter(m=>bag[m[0]]).map(m=>Array.from({length:bag[m[0]]},()=>`<span class="rm" data-k="${m[0]}">${mItem(m[0],o.big)}</span>`).join("")).join("")||'<span style="color:var(--sub);font-weight:800">empty</span>'}</div>
     <div class="row"><button class="btn ghost" id="empty">Take it all back</button><button class="btn go" id="seal">${o.btn} ➜</button></div><div class="coach" id="co"></div>`;
-    document.querySelectorAll(".tbtn").forEach(b=>b.onclick=()=>{ bag[b.dataset.k]++; draw(); });
+    document.querySelectorAll(".tbtn").forEach(b=>b.onclick=()=>{ const k=b.dataset.k; bag[k]++; draw(); /^(quarter|dime|nickel|penny)$/.test(k)?SX.coin():SX.bill(); SX.last(`.bagm .rm[data-k="${k}"]`,"fxdrop"); });
     document.querySelectorAll(".rm").forEach(b=>b.onclick=()=>{ bag[b.dataset.k]--; draw(); });
     $("empty").onclick=()=>{ MONEY.forEach(m=>bag[m[0]]=0); draw(); };
     $("seal").onclick=()=>{ const v=till.reduce((s,m)=>s+bag[m[0]]*m[1],0); const r=o.check(v,n,bag);
-      if(r===true){ banner(o.why.h,o.why.work,o.why.text,o.next); return; }
+      if(r===true){ SX.ding(); banner(o.why.h,o.why.work,o.why.text,o.next); return; }
       t++; if(t>=2){ banner(o.why.h2||"Here's one way",o.why.work,o.why.text,o.next); return; }
       coach($("co"),r); };
   }; draw();
@@ -1041,7 +1044,7 @@ function cashJob9(){
     {allowed:["quarter","dime","nickel","penny"],big:true,bagLabel:"Fan's hand",btn:"Hand it over",count:true,
      check:(v,n)=>v===68&&n===7?true:v!==68?(v>68?"That's more than 68¢. Take a coin back.":"That's less than 68¢. Count on to see what's still missing."):`That's 68¢, but with ${n} coins. Can a bigger coin take the place of some smaller ones?`,
      why:{h:"Fewest coins!",h2:"Here's the fewest-coins way",work:"25¢ + 25¢ + 10¢ + 5¢ + 1¢ + 1¢ + 1¢ = 68¢",text:"Start with the biggest coin that fits: 2 quarters (50¢), a dime (60¢), a nickel (65¢), and 3 pennies (68¢). That's 7 coins."},
-     next:()=>{ S.done.cash=true; banner("The Cash Room is closed out!","Drawers counted, $20 broken, change given ✔","Next stop: Championship Night!",hub); }});
+     next:()=>{ S.done.cash=true; SX.happy(); banner("The Cash Room is closed out!","Drawers counted, $20 broken, change given ✔","Next stop: Championship Night!",hub); }});
 }
 
 /* ---------------- CHAMPIONSHIP NIGHT (finale: 6 checks + celebration + poster) ---------------- */
@@ -1056,7 +1059,7 @@ function finJob1(){
   const draw=()=>{ const over=t.some(x=>x>9);
     $("stage").innerHTML=finTop(1)+`<div class="report">📦 Tomorrow's shipment: <span class="big">3 crates · 12 boxes · 5 bundles</span></div>${trayHTML(t,{trade:true})}
       <div class="minisb"><div class="lcd ${over?"err":""}" id="lcd">${over?"CAN'T READ: a column has 10 or more":"—"}</div></div>${over?"":`<div class="row">${pad()}</div>`}<div class="coach" id="co"></div>`;
-    document.querySelectorAll(".trade").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; t[i]-=10; t[i-1]+=1; draw(); });
+    document.querySelectorAll(".trade").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; t[i]-=10; t[i-1]+=1; draw(); SX.shuffle(); SX.last(`.tray .col:nth-child(${i}) .stack .pk`,"fxdrop"); });
     if(!over){ const reset=wirePad("lcd",v=>{ const W={work:"4 crates + 2 boxes + 5 bundles = 42,500",text:"12 boxes is 1 crate and 2 boxes. So it's 4 ten-thousands, 2 thousands, 5 hundreds."};
       if(v==="42500"){ banner("✔ Gate check passed!",W.work,W.text,finJob2); return; }
       tries++; if(tries>=2){ banner("Here's the count",W.work,W.text,finJob2); return; }
@@ -1133,12 +1136,12 @@ function finJob6(){
 /* celebration */
 function celebrate(){
   S.done.final=true; boardBar("final"); $("ttl").innerHTML="🌟 Championship <span>Night</span>"; $("subt").textContent=`${S.name} · Lights on!`;
-  say(`Every check passed. <b>Lights on!</b> Here comes the crowd!`);
+  say(`Every check passed. <b>Lights on!</b> Here comes the crowd!`); SX.lights();
   $("stage").innerHTML=`<div class="stadium celeb" id="cel"><div class="sb"><div class="lbl">TONIGHT'S CROWD</div><div class="num" id="cnum">0</div></div>
     <div class="stands" id="stands"></div><div class="field"></div><div class="runner" id="run">${S.mascot}</div><div class="nrec" id="nrec">🏆 NEW STADIUM RECORD!</div></div>
     <div class="row"><button class="btn go" id="poster" style="visibility:hidden">See my poster ➜</button></div>`;
   const st=$("stands"); st.innerHTML=Array.from({length:180},(_,i)=>`<i style="animation-delay:${(i%60)*25}ms;background:${i%3?"var(--team1)":"var(--team2)"}"></i>`).join("");
-  let n=0; const tgt=40447, iv=setInterval(()=>{ if(!$("cnum")){ clearInterval(iv); return; } n=Math.min(tgt,n+1700); $("cnum").textContent=fmt(n); if(n>=tgt){ clearInterval(iv); $("nrec").classList.add("on"); $("run").classList.add("go"); setTimeout(()=>{ $("poster").style.visibility="visible"; },1400); } },60);
+  let n=0; const tgt=40447, iv=setInterval(()=>{ if(!$("cnum")){ clearInterval(iv); return; } n=Math.min(tgt,n+1700); $("cnum").textContent=fmt(n); if(n>=tgt){ clearInterval(iv); $("nrec").classList.add("on"); $("run").classList.add("go"); SX.cheer(); SX.burst(); setTimeout(()=>SX.happy(),1100); setTimeout(()=>{ $("poster").style.visibility="visible"; },1400); } },60);
   $("poster").onclick=poster;
 }
 function poster(){
