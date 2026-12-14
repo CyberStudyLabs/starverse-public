@@ -377,6 +377,7 @@ const pickN=(v,n,d)=>Number.isInteger(v)&&v>=0&&v<n?v:d;
 const S={ nm:pickN(D.nm,3,0), typed:(typeof D.name==="string"?D.name:"").slice(0,28), type:TYPES.some(t=>t[0]===D.ty)?D.ty:"helper", col:pickN(D.col,5,0), w:D.w===4?4:6, a:D.a===3?3:2, done:{}, booth:{col:pickN(D.bc,4,0),slo:pickN(D.bs,4,0),deco:pickN(D.bd,4,0)} };
 S.name=S.typed||NAMES[S.nm];
 const RW={ post(m){ try{ m.__robot=1; parent.postMessage(m,"*"); }catch(e){} }, miss:0, sentDone:false, design(){ return {ty:S.type,col:S.col,w:S.w,a:S.a,nm:S.nm,name:S.typed||"",bc:S.booth.col,bs:S.booth.slo,bd:S.booth.deco}; } };
+window.SV_SND0=D.snd===0?false:D.snd===1?true:null; window.SV_SNDCB=v=>RW.post({type:"sound",on:!!v});
 window.__job="";
 let lastSay="",dimT;
 function say(t){ if(!t) return; $("say").innerHTML=t; lastSay=t.replace(/<[^>]+>/g,""); const b=$("bub"); b.classList.remove("glow"); void b.offsetWidth; b.classList.add("glow"); }
@@ -393,7 +394,7 @@ function hub(){ if(S.done[ST]&&!RW.sentDone){ RW.sentDone=true; RW.post({type:"d
 
 let KB=null, ANIM=0, IDLE;
 /* ---------- sounds and small motions for parts. Every sound is made in code (no files). One switch turns all sound off. ---------- */
-const SFX=(()=>{ let ac=null,out=null,nb=null,on=true; try{ on=sessionStorage.getItem("svSound")!=="off"; }catch(e){} window.SV_MUTE=!on;
+const SFX=(()=>{ let ac=null,out=null,nb=null,on=true; try{ on=sessionStorage.getItem("svSound")!=="off"; }catch(e){} if(window.SV_SND0!=null) on=!!window.SV_SND0; window.SV_MUTE=!on;
   const ctx=()=>{ if(!ac){ ac=new (window.AudioContext||window.webkitAudioContext)(); out=ac.createGain(); out.gain.value=.55; out.connect(ac.destination);
       nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate); const d=nb.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
     if(ac.state==="suspended") ac.resume(); return ac; };
@@ -427,7 +428,7 @@ const SFX=(()=>{ let ac=null,out=null,nb=null,on=true; try{ on=sessionStorage.ge
   Object.keys(K).forEach(k=>api[k]=(...a)=>{ if(!on) return; try{ K[k](...a); }catch(e){} });
   const label=()=>on?"🔊 Sound on":"🔇 Sound off";
   document.body.insertAdjacentHTML("beforeend",`<button id="snd" class="sndbtn" aria-pressed="${on}">${label()}</button>`);
-  document.getElementById("snd").onclick=e=>{ on=!on; window.SV_MUTE=!on; try{ sessionStorage.setItem("svSound",on?"on":"off"); }catch(x){} e.currentTarget.textContent=label(); e.currentTarget.setAttribute("aria-pressed",on); if(on) api.pop(); };
+  document.getElementById("snd").onclick=e=>{ on=!on; window.SV_MUTE=!on; try{ sessionStorage.setItem("svSound",on?"on":"off"); }catch(x){} try{ window.SV_SNDCB&&window.SV_SNDCB(on); }catch(x){} e.currentTarget.textContent=label(); e.currentTarget.setAttribute("aria-pressed",on); if(on) api.pop(); };
   const st=document.createElement("style"); st.textContent=`.sndbtn{position:fixed;top:10px;right:12px;z-index:60;background:#1C2444;color:#fff;border:2px solid #2D3768;border-radius:999px;font:800 13px 'Nunito',system-ui,sans-serif;padding:6px 12px;cursor:pointer}
 .fxin{animation:fxin .35s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:center}@keyframes fxin{0%{transform:scale(1.9);opacity:.2}100%{transform:scale(1);opacity:1}}
 .hole.drop{animation:fxdrop .32s cubic-bezier(.3,1.5,.5,1) both}@keyframes fxdrop{0%{transform:translateY(-14px) scale(1.25);opacity:.3}70%{transform:translateY(1px) scale(.92);opacity:1}100%{transform:none;opacity:1}}
