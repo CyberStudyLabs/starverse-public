@@ -339,6 +339,7 @@ body{background:linear-gradient(180deg,#2B3556 0%,#1C2444 60%,#141A33 100%)}body
 .mocknav{display:none} #note{display:none}
 body{min-height:auto} main{padding-bottom:16px} button,select,input{font-family:inherit}
 </style>
+<script>window.FX_MANUAL=1</script><script src="../fx.js"></script>
 </head>
 <body>
 <main>
@@ -363,7 +364,7 @@ body{min-height:auto} main{padding-bottom:16px} button,select,input{font-family:
   <section class="panel" id="stage"></section>
   <div class="note" id="note"></div>
 </main>
-<div class="veil" id="veil"><div class="banner"><h3 id="bh">Nice work!</h3><div class="work" id="bw"></div><div class="why" id="by"></div><div class="row"><button class="btn go" id="bnext">Next ➜</button></div></div></div>
+<div class="veil" id="veil"><div class="banner"><div id="fxs"></div><h3 id="bh">Nice work!</h3><div class="work" id="bw"></div><div class="why" id="by"></div><div class="row"><button class="btn go" id="bnext">Next ➜</button></div></div></div>
 <script>
 
 const $=id=>document.getElementById(id);
@@ -382,6 +383,7 @@ function say(t){ if(!t) return; $("say").innerHTML=t; lastSay=t.replace(/<[^>]+>
 $("speak").onclick=()=>{ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(lastSay); u.rate=.9; speechSynthesis.speak(u);}catch(e){} };
 function banner(h,work,why,next){
   if(window.__job){ RW.post({type:"log",job:window.__job,ok:!/^Here/.test(h)&&RW.miss===0}); }
+  try{ if(window.FX){ if(/^Here/.test(h)){ FX.reset(); $("fxs").innerHTML=""; } else { if(RW.miss>0) FX.miss(); FX.win($("fxs")); } FX.snap(document.querySelector("#veil .banner")); } }catch(e){}
   RW.miss=0;
   $("bh").textContent=h; $("bw").innerHTML=work; $("bw").style.display=work?"block":"none"; $("by").innerHTML=why; $("veil").classList.add("show"); $("bnext").onclick=()=>{ $("veil").classList.remove("show"); window.scrollTo(0,0); next&&next(); }; }
 function navOn(){}
@@ -725,17 +727,17 @@ function pJob6(){ let c=0, asked=false; ++ANIM; KB=null; pTop(6);
   }; draw();
 }
 function pJob7(){ const N=5, my=++ANIM; let loaded=0, cur=-1, msg="", asked=false; const v=Array(N).fill(""); KB=null; pTop(7);
-  say("Rory thinks 75 batteries will need <b>6 shelves</b>, with 15 on each shelf. Let's check. <b>Tap Shelf 1</b> to load it. Then type the <b>total batteries so far</b>.");
-  const W=divBoth(75,15,5), Y="Rory counted one shelf too many. The batteries fill exactly 5 shelves, so shelf 6 is free for something else.";
+  say("Rory thinks 60 batteries will need <b>6 shelves</b>, with 12 on each shelf. Let's check. <b>Tap Shelf 1</b> to load it. Then type the <b>total batteries so far</b>.");
+  const W=divBoth(60,12,5), Y="Rory counted one shelf too many. The batteries fill exactly 5 shelves, so shelf 6 is free for something else.";
   const draw=()=>{ if(my!==ANIM) return;
-    $("stage").innerHTML=side(`<div class="leftbig">🔋 Batteries left to shelve: <b>${75-15*loaded}</b></div>
-     <div class="shelves"><div class="shhd">total batteries<br>so far</div>${Array.from({length:6},(_,i)=>`<div class="sh ${!asked&&cur<0&&i===loaded&&i<N?"now":""}" data-i="${i}"><span class="rnum">Shelf ${i+1}</span><div class="pts">${i<loaded?dots(15,"ba"):""}</div>${i<N?`<span class="lad tot ${v[i]?"ok":""} ${v[i]&&v[i+1]?"old":""}" data-i="${i}">${v[i]}</span>`:`<span class="lad tot none"></span>`}</div>`).join("")}</div>
-     ${asked?`<div class="eq2 big">Shelves needed: <span class="q" id="ab"></span></div>`:""}${pad()}<div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`,["75 batteries","15 on each shelf",`<span class="rory">Rory thinks they need 6 shelves</span>`],"RORY'S NOTE");
+    $("stage").innerHTML=side(`<div class="leftbig">🔋 Batteries left to shelve: <b>${60-12*loaded}</b></div>
+     <div class="shelves"><div class="shhd">total batteries<br>so far</div>${Array.from({length:6},(_,i)=>`<div class="sh ${!asked&&cur<0&&i===loaded&&i<N?"now":""}" data-i="${i}"><span class="rnum">Shelf ${i+1}</span><div class="pts">${i<loaded?dots(12,"ba"):""}</div>${i<N?`<span class="lad tot ${v[i]?"ok":""} ${v[i]&&v[i+1]?"old":""}" data-i="${i}">${v[i]}</span>`:`<span class="lad tot none"></span>`}</div>`).join("")}</div>
+     ${asked?`<div class="eq2 big">Shelves needed: <span class="q" id="ab"></span></div>`:""}${pad()}<div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`,["60 batteries","12 on each shelf",`<span class="rory">Rory thinks they need 6 shelves</span>`],"RORY'S NOTE");
     if(asked) return answer($("ab"),5,{right:()=>banner("Rory's note is fixed!",W,Y,pJob8),reveal:()=>banner("Here's the count",W,Y,pJob8),wrong:x=>x===6?"6 is Rory's guess. Count only the shelves with batteries on them.":"Count the shelves you loaded."});
-    document.querySelectorAll(".sh.now").forEach(s=>s.onclick=()=>{ const i=loaded, w=15*(i+1); loaded++; cur=i; msg=""; draw();
-      const nx=m=>{ v[i]=""+w; cur=-1; msg=m||""; if(loaded===N){ asked=true; say("All 75 are shelved. <b>How many shelves did it take?</b>"); } else say(`<b>Tap Shelf ${loaded+1}</b> to load it. Then type the <b>total batteries so far</b>.`); draw(); };
-      answer(document.querySelector(`#stage .lad.tot[data-i="${i}"]`),w,{right:()=>{ toast(`✓ ${w} total so far!`); nx(); },reveal:()=>nx(`It's ${w}: ${w-15} + 15.`),
-        wrong:x=>!i?"Shelf 1 holds 15. What is the total so far?":x===15?`15 is just this shelf. Add it on: ${15*i} + 15.`:`Add 15 for this shelf: ${15*i} + 15. Line them up on your paper.`}); });
+    document.querySelectorAll(".sh.now").forEach(s=>s.onclick=()=>{ const i=loaded, w=12*(i+1); loaded++; cur=i; msg=""; draw();
+      const nx=m=>{ v[i]=""+w; cur=-1; msg=m||""; if(loaded===N){ asked=true; say("All 60 are shelved. <b>How many shelves did it take?</b>"); } else say(`<b>Tap Shelf ${loaded+1}</b> to load it. Then type the <b>total batteries so far</b>.`); draw(); };
+      answer(document.querySelector(`#stage .lad.tot[data-i="${i}"]`),w,{right:()=>{ toast(`✓ ${w} total so far!`); nx(); },reveal:()=>nx(`It's ${w}: ${w-12} + 12.`),
+        wrong:x=>!i?"Shelf 1 holds 12. What is the total so far?":x===12?`12 is just this shelf. Add it on: ${12*i} + 12.`:`Add 12 for this shelf: ${12*i} + 12. Line them up on your paper.`}); });
   }; draw();
 }
 function pJob8(){ let stage=0, sign="", tries=0; ++ANIM; KB=null; pTop(8);
@@ -774,7 +776,7 @@ function pJob9(){ const w=S.w; let n=0, sign="", tries=0, rev=false; const res=[
 function partsDone(){ S.done.parts=true; ++ANIM; KB=null; boardBar("parts"); jobsBar(PJ+1,PJ); const w=S.w;
   say("The stockroom is in perfect order! Every part is kitted, shelved, and counted. Next stop: the <b>Order Desk</b>.");
   $("subt").textContent=`${S.name} · Station 2 · done`;
-  $("stage").innerHTML=`<div class="mlist">${[["📦 Wheel kits",`${7*w} ÷ ${w} = 7 kits`],["🔩 Bolts per bench","30 ÷ 5 = 6"],["💡 Light strips","40 ÷ 5 = 8"],["🏷️ Label fixed",`${48/w} × ${w} = 48`],["🧾 Sticky notes","3 facts undone"],["🔩 Rory's tray","24 ÷ 4 = 6"],["🔋 Battery shelves","75 ÷ 15 = 5"],["🚚 Crates","28 ÷ 4 = 7"],["🚚 Truck","9 × 4 = 36 bots"],["📝 Rory's notes",`60 ÷ ${w} · 6 × 4 · 35 ÷ 5`]].map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join("")}</div>
+  $("stage").innerHTML=`<div class="mlist">${[["📦 Wheel kits",`${7*w} ÷ ${w} = 7 kits`],["🔩 Bolts per bench","30 ÷ 5 = 6"],["💡 Light strips","40 ÷ 5 = 8"],["🏷️ Label fixed",`${48/w} × ${w} = 48`],["🧾 Sticky notes","3 facts undone"],["🔩 Rory's tray","24 ÷ 4 = 6"],["🔋 Battery shelves","60 ÷ 12 = 5"],["🚚 Crates","28 ÷ 4 = 7"],["🚚 Truck","9 × 4 = 36 bots"],["📝 Rory's notes",`60 ÷ ${w} · 6 × 4 · 35 ÷ 5`]].map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join("")}</div>
    <div class="row"><button class="btn go" id="back">🏠 Back to the workshop</button></div>`;
   $("back").onclick=hub;
 }
@@ -862,19 +864,19 @@ function oJob5(){ let st=0, tries=0, msg="", rev=false; const my=++ANIM; KB=null
 /* job 6: Rory skipped the first step */
 function oJob6(){ let found=false, fs=0, tries=0, msg="", rev=false; const my=++ANIM; KB=null; oTop(6);
   say(`Rory got this one wrong. Each yellow line is <b>one part of the job</b>. Look at his equation, then <b>tap the part he did not use</b>.`);
-  const parts=["60 screws","shared evenly among 3 benches","Rory sorts his bench's share into 4 equal cups"];
-  const F=[{eq:"60 screws ÷ 3 benches = ▢ screws at Rory's bench",want:20,why:"60 shared by 3: 60 ÷ 3 = 20.",wrong:x=>x===15?"15 is 60 ÷ 4. First share the 60 screws among the 3 benches.":x===57?"57 is 60 − 3. The screws are shared evenly among 3 benches.":"60 shared evenly by 3. Think of 6 tens shared by 3."},
-           {eq:"20 screws ÷ 4 cups = ▢ screws in each cup",want:5,why:"20 shared by 4: 20 ÷ 4 = 5.",wrong:x=>x===16?"16 is 20 − 4. The 20 screws are split into 4 equal cups.":x===80?"80 is 20 × 4. The 20 screws are split into 4 equal cups.":"20 shared evenly by 4. What number times 4 makes 20?"}];
+  const parts=["36 screws","shared evenly among 3 benches","Rory sorts his bench's share into 4 equal cups"];
+  const F=[{eq:"36 screws ÷ 3 benches = ▢ screws at Rory's bench",want:12,why:"36 shared by 3: 36 ÷ 3 = 12.",wrong:x=>x===9?"9 is 36 ÷ 4. First share the 36 screws among the 3 benches.":x===33?"33 is 36 − 3. The screws are shared evenly among 3 benches.":"36 shared evenly by 3. Share the 3 tens first, then the 6 ones."},
+           {eq:"12 screws ÷ 4 cups = ▢ screws in each cup",want:3,why:"12 shared by 4: 12 ÷ 4 = 3.",wrong:x=>x===8?"8 is 12 − 4. The 12 screws are split into 4 equal cups.":x===48?"48 is 12 × 4. The 12 screws are split into 4 equal cups.":"12 shared evenly by 4. What number times 4 makes 12?"}];
   const draw=()=>{ if(my!==ANIM) return;
     $("stage").innerHTML=`<div class="tix"><div class="tk"><small>THE JOB · every line is one part</small>${parts.map((p,i)=>`<div class="tp ${found&&i===1?"hit":""}" data-i="${i}">${p}</div>`).join("")}<div class="tq">How many screws go in each cup?</div></div>
-      <div class="tk rt"><small>RORY'S TICKET · his equation</small><div class="tw">60 ÷ 4 = 15</div><div class="tw">Screws in each cup: <b class="${found?"strike":""}">15</b></div>${found?`<div class="fixes">${F.map((x,i)=>i<fs?`<div class="eqline dn">${x.eq.replace("▢",`<b>${x.want}</b>`)}</div>`:i===fs?`<div class="eqline">${x.eq.replace("▢",`<span class="q" id="ab"></span>`)}</div>`:"").join("")}</div>`:""}</div></div>${found&&fs<2?pad():""}<div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`;
-    const W=eqs("60 ÷ 3 = 20","20 ÷ 4 = 5"), Y="Rory split the whole pile into 4 cups, but only his bench's share goes into the cups. He skipped the first step.";
+      <div class="tk rt"><small>RORY'S TICKET · his equation</small><div class="tw">36 ÷ 4 = 9</div><div class="tw">Screws in each cup: <b class="${found?"strike":""}">9</b></div>${found?`<div class="fixes">${F.map((x,i)=>i<fs?`<div class="eqline dn">${x.eq.replace("▢",`<b>${x.want}</b>`)}</div>`:i===fs?`<div class="eqline">${x.eq.replace("▢",`<span class="q" id="ab"></span>`)}</div>`:"").join("")}</div>`:""}</div></div>${found&&fs<2?pad():""}<div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`;
+    const W=eqs("36 ÷ 3 = 12","12 ÷ 4 = 3"), Y="Rory split the whole pile into 4 cups, but only his bench's share goes into the cups. He skipped the first step.";
     if(found){ if(fs>=2) return setTimeout(()=>{ if(my===ANIM) banner(rev?"Here's the fix":"Ticket fixed!",W,Y,oJob7); },msg?2400:900);
-      const x=F[fs], nx=m=>{ fs++; msg=m||""; if(fs===1) say(`Now Rory's bench has 20 screws. <b>How many go in each of the 4 cups?</b>`); draw(); };
+      const x=F[fs], nx=m=>{ fs++; msg=m||""; if(fs===1) say(`Now Rory's bench has 12 screws. <b>How many go in each of the 4 cups?</b>`); draw(); };
       return answer($("ab"),x.want,{right:()=>{ toast(`✓ ${x.want}!`); nx(); },reveal:()=>{ rev=true; nx(x.why); },wrong:x.wrong}); }
     document.querySelectorAll(".tp").forEach(e=>e.onclick=()=>{ const i=+e.dataset.i; const hit=m=>{ found=true; msg=m||""; say(`Yes, he forgot the screws were shared among 3 benches first. <b>Fix his ticket:</b> how many screws did Rory's bench get?`); draw(); };
       if(i===1){ toast("✓ He skipped the 3 benches!"); return hit(); } if((RW.miss++,++tries)>=2){ rev=true; return hit("He left out the sharing among 3 benches."); }
-      msg=i===0?"Rory used the 60 screws: 60 ÷ 4. Find the part that isn't in his work.":"Rory used the 4 cups: 60 ÷ 4. Find the part that isn't in his work."; draw(); });
+      msg=i===0?"Rory used the 36 screws: 36 ÷ 4. Find the part that isn't in his work.":"Rory used the 4 cups: 36 ÷ 4. Find the part that isn't in his work."; draw(); });
   }; draw();
 }
 /* job 7: on your own. One zoo order, three parts, one screen each. Every step multiplies or divides. */
@@ -899,7 +901,7 @@ function oJob7(){ const a=S.a, my=++ANIM, T=8*a; let n=0, rev=false, msg=""; KB=
 function orderDone(){ S.done.order=true; ++ANIM; KB=null; boardBar("order"); jobsBar(OJ+1,OJ); const w=S.w,a=S.a;
   say("Every order is written up and ready to build. Next stop: the <b>Price Board</b>.");
   $("subt").textContent=`${S.name} · Station 3 · done`;
-  $("stage").innerHTML=`<div class="mlist">${[["🏫 School",`3 × 2 = 6 bots, 6 × ${w} = ${6*w} wheels`],["🔩 Bolt trays","30 ÷ 5 = 6, 6 × 2 = 12 bolts"],["🔋 Batteries","24 ÷ 2 = 12, 12 ÷ 3 = 4 in a charger"],["🚒 Fire station","40 ÷ 8 = 5, 5 × 3 = 15 lights"],["🏛️ Museum","2 × 4 = 8 bots, 8 × 5 = 40 lights"],["🧾 Rory's ticket","60 ÷ 3 = 20, 20 ÷ 4 = 5 screws"],["🦒 Zoo",`${8*a} arms · 20 lights · 3 bolts a side`]].map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join("")}</div>
+  $("stage").innerHTML=`<div class="mlist">${[["🏫 School",`3 × 2 = 6 bots, 6 × ${w} = ${6*w} wheels`],["🔩 Bolt trays","30 ÷ 5 = 6, 6 × 2 = 12 bolts"],["🔋 Batteries","24 ÷ 2 = 12, 12 ÷ 3 = 4 in a charger"],["🚒 Fire station","40 ÷ 8 = 5, 5 × 3 = 15 lights"],["🏛️ Museum","2 × 4 = 8 bots, 8 × 5 = 40 lights"],["🧾 Rory's ticket","36 ÷ 3 = 12, 12 ÷ 4 = 3 screws"],["🦒 Zoo",`${8*a} arms · 20 lights · 3 bolts a side`]].map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join("")}</div>
    <div class="row"><button class="btn go" id="back">🏠 Back to the workshop</button></div>`;
   $("back").onclick=hub;
 }
@@ -1072,31 +1074,31 @@ const stack=o=>`<div class="stk"><div class="scar">${o.carry?`<b>${o.carry}</b>`
   <div class="sd sx">×</div><div class="sd">${o.b}</div>
   <div class="sline2"></div>
   <div class="sd sa ${o.hot==="t"?"hot":""}">${o.ans[0]}</div><div class="sd sa ${o.hot==="o"?"hot":""}">${o.ans[1]}</div><div class="slab"><span>tens</span><span>ones</span></div></div>`;
-/* job 5: the stacked way, 48 × 8 */
+/* job 5: the stacked way, 39 × 8 */
 function tJob5(){
-  twoStep({hdr:tTop,job:5,title:"DISTANCE TEST",note:["8 runs","48 feet each run","How many feet in all?"],
-    intro:`Distance test: <b>8 runs of 48 feet</b>. This time we stack the numbers. Always start with the <mark>ones</mark>: 8 × 8.`,
-    render:s=>({html:`<div class="center">${stack({a:[4,8],b:8,carry:s>=1?6:"",ans:[s>=3?"38":"",s>=1?"4":""],hot:s===0?"o":s<3?"t":""})}</div>`}),
-    steps:[{eq:"Ones: 8 × 8 = ▢",want:64,ok:"✓ 64!",say:"",why:"8 × 8 = 64.",wrong:x=>x===16?"16 is 8 + 8. You need 8 sets of 8.":"8 sets of 8. Use a fact you know, like 8 × 4, and double it."},
-           {eq:"Tens: 8 × 4 tens = ▢ tens",want:32,ok:"✓ 32 tens!",say:`64 is <b>6 tens and 4 ones</b>. The 4 stays in the ones place. The 6 tens wait above the tens. Now the <mark>tens</mark>: 8 × 4 tens.`,why:"8 × 4 = 32, so 32 tens.",wrong:x=>x===12?"12 is 8 + 4. You need 8 sets of 4 tens.":x===38?"38 already adds the 6 waiting tens. First just multiply: 8 × 4.":"8 sets of 4. Count up by 4s."},
-           {eq:"32 tens + 6 waiting tens = ▢ tens",want:38,ok:"✓ 38 tens!",say:`Don't forget the <b>6 tens waiting</b> above. <mark>Add</mark> them to your 32 tens.`,why:"32 + 6 = 38 tens.",wrong:x=>x===32?"32 is the tens before you add the 6 that are waiting above.":x===26?"26 takes the 6 away. The waiting tens get added.":"Add the 6 waiting tens to 32."}],
-    work:eqs("8 × 8 = 64 → write 4, 6 tens wait","8 × 4 tens = 32 tens, + 6 = 38 tens","48 × 8 = 384 feet"),why:"Multiply the ones, regroup the extra tens, multiply the tens, then add the tens that were waiting.",win:"Distance test passed!",done:tJob6}); }
+  twoStep({hdr:tTop,job:5,title:"DISTANCE TEST",note:["8 runs","39 feet each run","How many feet in all?"],
+    intro:`Distance test: <b>8 runs of 39 feet</b>. This time we stack the numbers. Always start with the <mark>ones</mark>: 8 × 9.`,
+    render:s=>({html:`<div class="center">${stack({a:[3,9],b:8,carry:s>=1?7:"",ans:[s>=3?"31":"",s>=1?"2":""],hot:s===0?"o":s<3?"t":""})}</div>`}),
+    steps:[{eq:"Ones: 8 × 9 = ▢",want:72,ok:"✓ 72!",say:"",why:"8 × 9 = 72.",wrong:x=>x===17?"17 is 8 + 9. You need 8 sets of 9.":"8 sets of 9. Use a fact you know, like 8 × 10, then take away one set of 8."},
+           {eq:"Tens: 8 × 3 tens = ▢ tens",want:24,ok:"✓ 24 tens!",say:`72 is <b>7 tens and 2 ones</b>. The 2 stays in the ones place. The 7 tens wait above the tens. Now the <mark>tens</mark>: 8 × 3 tens.`,why:"8 × 3 = 24, so 24 tens.",wrong:x=>x===11?"11 is 8 + 3. You need 8 sets of 3 tens.":x===31?"31 already adds the 7 waiting tens. First just multiply: 8 × 3.":"8 sets of 3. Count up by 3s."},
+           {eq:"24 tens + 7 waiting tens = ▢ tens",want:31,ok:"✓ 31 tens!",say:`Don't forget the <b>7 tens waiting</b> above. <mark>Add</mark> them to your 24 tens.`,why:"24 + 7 = 31 tens.",wrong:x=>x===24?"24 is the tens before you add the 7 that are waiting above.":x===17?"17 takes the 7 away. The waiting tens get added.":"Add the 7 waiting tens to 24."}],
+    work:eqs("8 × 9 = 72 → write 2, 7 tens wait","8 × 3 tens = 24 tens, + 7 = 31 tens","39 × 8 = 312 feet"),why:"Multiply the ones, regroup the extra tens, multiply the tens, then add the tens that were waiting.",win:"Distance test passed!",done:tJob6}); }
 /* job 6: Rory forgot the waiting ten */
 function tJob6(){ let found=false, fs=0, tries=0, msg="", rev=false; const my=++ANIM; KB=null; tTop(6);
-  say(`Rory worked out <b>32 × 8</b> and got 246. That is wrong. Each yellow line is <b>one step of his work</b>. <b>Tap the step where he went wrong.</b>`);
-  const L=["Ones: 8 × 2 = 16. He wrote 6 and put 1 ten above the tens.","Tens: 8 × 3 tens = 24 tens.","He wrote 24 in the tens. Answer: 246."];
-  const F=[{eq:"24 tens + 1 waiting ten = ▢ tens",want:25,why:"24 + 1 = 25 tens.",wrong:x=>x===24?"24 is the tens before adding the 1 ten that was waiting.":x===23?"The waiting ten gets added, not taken away.":"Add the 1 waiting ten to 24."},
-           {eq:"32 × 8 = ▢",want:256,why:"25 tens and 6 ones is 256.",wrong:x=>x===246?"246 is Rory's answer. Use your 25 tens with the 6 ones.":"25 tens and 6 ones. Write the 25, then the 6."}];
+  say(`Rory worked out <b>54 × 6</b> and got 304. That is wrong. Each yellow line is <b>one step of his work</b>. <b>Tap the step where he went wrong.</b>`);
+  const L=["Ones: 6 × 4 = 24. He wrote 4 and put 2 tens above the tens.","Tens: 6 × 5 tens = 30 tens.","He wrote 30 in the tens. Answer: 304."];
+  const F=[{eq:"30 tens + 2 waiting tens = ▢ tens",want:32,why:"30 + 2 = 32 tens.",wrong:x=>x===30?"30 is the tens before adding the 2 tens that were waiting.":x===28?"The waiting tens get added, not taken away.":"Add the 2 waiting tens to 30."},
+           {eq:"54 × 6 = ▢",want:324,why:"32 tens and 4 ones is 324.",wrong:x=>x===304?"304 is Rory's answer. Use your 32 tens with the 4 ones.":"32 tens and 4 ones. Write the 32, then the 4."}];
   const draw=()=>{ if(my!==ANIM) return;
-    $("stage").innerHTML=`<div class="tix"><div class="tk rt" style="flex:0 0 190px"><small>RORY'S PAPER</small><div class="center">${stack({a:[3,2],b:8,carry:1,ans:[found&&fs>=2?"25":`<s>24</s>`.replace("<s>",found?"<s>":"").replace("</s>",found?"</s>":""),"6"]})}</div></div>
+    $("stage").innerHTML=`<div class="tix"><div class="tk rt" style="flex:0 0 190px"><small>RORY'S PAPER</small><div class="center">${stack({a:[5,4],b:6,carry:2,ans:[found&&fs>=2?"32":`<s>30</s>`.replace("<s>",found?"<s>":"").replace("</s>",found?"</s>":""),"4"]})}</div></div>
       <div class="tk"><small>RORY'S STEPS · every line is one step</small>${L.map((p,i)=>`<div class="tp ${found&&i===2?"hit":""}" data-i="${i}">${p}</div>`).join("")}${found?`<div class="fixes">${F.map((x,i)=>i<fs?`<div class="eqline dn">${x.eq.replace("▢",`<b>${x.want}</b>`)}</div>`:i===fs?`<div class="eqline">${x.eq.replace("▢",`<span class="q" id="ab"></span>`)}</div>`:"").join("")}</div>`:""}</div></div>${found&&fs<2?pad():""}<div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`;
-    const W=eqs("8 × 2 = 16 → write 6, 1 ten waits","8 × 3 tens = 24 tens, + 1 = 25 tens","32 × 8 = 256"), Y="Rory multiplied the tens but forgot to add the ten that was waiting above. Always add the waiting tens.";
+    const W=eqs("6 × 4 = 24 → write 4, 2 tens wait","6 × 5 tens = 30 tens, + 2 = 32 tens","54 × 6 = 324"), Y="Rory multiplied the tens but forgot to add the tens that were waiting above. Always add the waiting tens.";
     if(found){ if(fs>=2) return setTimeout(()=>{ if(my===ANIM) banner(rev?"Here's the fix":"Paper fixed!",W,Y,tJob7); },msg?2400:900);
-      const x=F[fs], nx=m=>{ fs++; msg=m||""; if(fs===1) say(`Now write the fixed answer: 25 tens and 6 ones. <b>What is 32 × 8?</b>`); draw(); };
+      const x=F[fs], nx=m=>{ fs++; msg=m||""; if(fs===1) say(`Now write the fixed answer: 32 tens and 4 ones. <b>What is 54 × 6?</b>`); draw(); };
       return answer($("ab"),x.want,{right:()=>{ toast(`✓ ${x.want}!`); nx(); },reveal:()=>{ rev=true; nx(x.why); },wrong:x.wrong}); }
-    document.querySelectorAll(".tp").forEach(e=>e.onclick=()=>{ const i=+e.dataset.i; const hit=m=>{ found=true; msg=m||""; say(`Yes. He forgot the <b>1 ten waiting</b> above the tens. Fix it: <mark>add</mark> the waiting ten to his 24 tens.`); draw(); };
-      if(i===2){ toast("✓ He forgot the waiting ten!"); return hit(); } if((RW.miss++,++tries)>=2){ rev=true; return hit("The last step is wrong: he wrote 24 tens and never added the 1 ten that was waiting."); }
-      msg=i===0?"8 × 2 is 16, and he put the 1 ten above the tens. That step is right. Look further down.":"8 × 3 tens is 24 tens. That step is right. Look at what he did next."; draw(); });
+    document.querySelectorAll(".tp").forEach(e=>e.onclick=()=>{ const i=+e.dataset.i; const hit=m=>{ found=true; msg=m||""; say(`Yes. He forgot the <b>2 tens waiting</b> above the tens. Fix it: <mark>add</mark> the waiting tens to his 30 tens.`); draw(); };
+      if(i===2){ toast("✓ He forgot the waiting tens!"); return hit(); } if((RW.miss++,++tries)>=2){ rev=true; return hit("The last step is wrong: he wrote 30 tens and never added the 2 tens that were waiting."); }
+      msg=i===0?"6 × 4 is 24, and he put the 2 tens above the tens. That step is right. Look further down.":"6 × 5 tens is 30 tens. That step is right. Look at what he did next."; draw(); });
   }; draw();
 }
 /* job 7: on your own, two parts */
@@ -1118,7 +1120,7 @@ function tJob7(){ const my=++ANIM; let n=0, rev=false, msg=""; KB=null; tTop(7);
 function trackDone(){ S.done.track=true; ++ANIM; KB=null; boardBar("track"); jobsBar(TJ+1,TJ);
   say("Every bot passed its tests and the score sheets are signed. Last stop: the <b>Robot Fair</b>.");
   $("subt").textContent=`${S.name} · Station 5 · done`;
-  $("stage").innerHTML=`<div class="mlist">${[["🏁 3 times as far","5 × 3 = 15 feet"],["🏁 4 times as far","6 × 4 = 24 feet"],["📝 Score sheet","27 feet is 3 times as far as 9 feet"],["🔋 Battery test","23 × 4 = 92 feet"],["📏 Distance test","48 × 8 = 384 feet"],["🧾 Rory's paper","32 × 8 = 256"],["🏁 Last test","7 × 5 = 35 feet · 37 × 6 = 222 feet"]].map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join("")}</div>
+  $("stage").innerHTML=`<div class="mlist">${[["🏁 3 times as far","5 × 3 = 15 feet"],["🏁 4 times as far","6 × 4 = 24 feet"],["📝 Score sheet","27 feet is 3 times as far as 9 feet"],["🔋 Battery test","23 × 4 = 92 feet"],["📏 Distance test","39 × 8 = 312 feet"],["🧾 Rory's paper","54 × 6 = 324"],["🏁 Last test","7 × 5 = 35 feet · 37 × 6 = 222 feet"]].map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join("")}</div>
    <div class="row"><button class="btn go" id="back">🏠 Back to the workshop</button></div>`;
   $("back").onclick=hub;
 }

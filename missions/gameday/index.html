@@ -352,21 +352,21 @@ function gateJob2(){
 }
 /* Job 3: Gate C bundle up (trade 10 → 1) then type */
 function gateJob3(){
-  let t=[0,0,70,1,15], tries=0;
-  say("Uh-oh. <b>Gate C's scanner broke.</b> The backup count came in loose: <b>70 bundles</b>, <b>1 strip</b>, and <b>15 singles</b>. The scoreboard can only read a column with 9 or fewer. <b>Trade 10 for 1</b> until it can read the tray.");
+  let t=[0,0,69,11,15], tries=0;
+  say("Uh-oh. <b>Gate C's scanner broke.</b> The backup count came in loose: <b>69 bundles</b>, <b>11 strips</b>, and <b>15 singles</b>. The scoreboard can only read a column with 9 or fewer. <b>Trade 10 for 1</b> until it can read the tray.");
   const draw=()=>{ const over=t.some(x=>x>9);
-    $("stage").innerHTML=gateTop(3)+`<div class="report">📋 Gate C backup slip: <span class="big">70 bundles of 100 · 1 strip of 10 · 15 singles</span></div>
+    $("stage").innerHTML=gateTop(3)+`<div class="report">📋 Gate C backup slip: <span class="big">69 bundles of 100 · 11 strips of 10 · 15 singles</span></div>
     ${trayHTML(t,{trade:true})}
     <div class="minisb"><div class="lcd ${over?"err":""}" id="lcd">${over?"CAN'T READ: a column has 10 or more":"—"}</div></div>
     ${over?"":`<div class="row">${pad()}</div>`}<div class="coach" id="co"></div>`;
     document.querySelectorAll(".trade").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; t[i]-=10; t[i-1]+=1; draw(); });
     if(!over){ say("The scoreboard can read the tray now. <b>Read your tray</b> and type Gate C's count."); const reset=wirePad("lcd",v=>{
-      const W={work:"7 boxes + 0 bundles + 2 strips + 5 singles = 7,025",text:"70 hundreds is the same as 7 thousands, and 15 ones is 1 ten and 5 ones. After trading, each column tells one digit."};
+      const W={work:"7 boxes + 0 bundles + 2 strips + 5 singles = 7,025",text:"15 singles trade into 1 strip with 5 left. That makes 12 strips, which trade into 1 bundle with 2 left. That makes 70 bundles, which trade into 7 boxes."};
       if(v==="7025"){ gates.C=7025; banner("Gate C is on the board!",W.work,W.text,gateJob4); return; }
       tries++; if(tries>=2){ gates.C=7025; banner("Here's how it works",W.work,W.text,gateJob4); return; }
-      if(v==="70025") coach($("co"),"70 bundles is 70 hundreds. Look at your Boxes column: how many thousands is that?");
+      if(v==="70025") coach($("co"),"70 bundles traded into boxes. Look at your Boxes column: how many thousands is that?");
       else if(v==="7015") coach($("co"),"Check the Strips column. Did the 15 singles trade 10 for a strip?");
-      else if(v==="70115") coach($("co"),"Those digits came from the slip in the order you saw them. Read the tray after trading, one column per digit.");
+      else if(v==="691115") coach($("co"),"Those digits came from the slip in the order you saw them. Read the tray after trading, one column per digit.");
       else coach($("co"),"Read the tray left to right: one digit for each column.");
       reset(); }); }
   }; draw();
@@ -446,8 +446,8 @@ function tamJob(job,ctx,num,hi,places,labels,vals,ans,opts,coachMap,next){
       if(a===num[hi[0]]||b===num[hi[1]]) return `A digit's value is the digit times its place. What is ${num[hi[0]]} ${places[0]}? What is ${num[hi[1]]} ${places[1]}?`;
       return labels?"Check the place names under each digit, then write each value.":"Count the places from the right: ones, tens, hundreds, thousands, ten thousands, hundred thousands."; });
 }
-function gateJob7(){ tamJob(7,"🎫 Season tickets sold: 583,436.","583,436",[2,5],["thousands","tens"],true,["3,000","30"],"100",["10","100","300","1,000"],
-  {"10":"That's one step. Count every step from tens to thousands. Each step is 10 times.","300":"Compare the values: how many 30s make 3,000?","1,000":"Count the steps again: tens → hundreds → thousands. That's 2 steps.",why:"Tens to hundreds is 10 times. Hundreds to thousands is 10 times again. 10 × 10 = 100 times as much."},gateJob8); }
+function gateJob7(){ tamJob(7,"🎫 Season tickets sold: 815,452.","815,452",[2,5],["thousands","tens"],true,["5,000","50"],"100",["10","100","500","1,000"],
+  {"10":"That's one step. Count every step from tens to thousands. Each step is 10 times.","500":"Compare the values: how many 50s make 5,000?","1,000":"Count the steps again: tens → hundreds → thousands. That's 2 steps.",why:"Tens to hundreds is 10 times. Hundreds to thousands is 10 times again. 10 × 10 = 100 times as much."},gateJob8); }
 function gateJob8(){ tamJob(8,"🚗 Parking passes this season: 377,215. Teo has another poster.","377,215",[1,2],["ten thousands","thousands"],true,["70,000","7,000"],"10",["10","70","100","1,000"],
   {"70":"Compare the values: how many 7,000s make 70,000?","100":"The two 7s are right next to each other. That's only one step.","1,000":"Count the steps: thousands → ten thousands. Just one.",why:"The places are right next to each other. One step to the left is always 10 times as much."},gateJob9); }
 function gateJob9(){ tamJob(9,"📖 Programs printed this season: 247,417. Last poster!","247,417",[2,6],["thousands","ones"],false,["7,000","7"],"1,000",["10","100","700","1,000"],
@@ -706,24 +706,24 @@ function snackJob2(){
 }
 /* Job 3: hot dogs, "88 more than", total */
 function snackJob3(){
-  say("Hot dog sales sheet! The <b>first half</b> sold <b>295</b> hot dogs. The <b>second half</b> sold <b>88 more</b> than the first half. Build the diagram, then find <b>how many hot dogs sold in all</b>.");
-  const head=`<div class="clip"><span class="pin"></span>🌭 <b>Hot dog sales sheet</b><br>First half: <b>295</b> sold<br>Second half: <b>88 more</b> than the first half<br>Hot dogs sold in all: <b>?</b></div>`;
+  say("Hot dog sales sheet! The <b>first half</b> sold <b>286</b> hot dogs. The <b>second half</b> sold <b>95 more</b> than the first half. Build the diagram, then find <b>how many hot dogs sold in all</b>.");
+  const head=`<div class="clip"><span class="pin"></span>🌭 <b>Hot dog sales sheet</b><br>First half: <b>286</b> sold<br>Second half: <b>95 more</b> than the first half<br>Hot dogs sold in all: <b>?</b></div>`;
   diagramJob(()=>snackTop(3),head,S2=>`<div class="cmpbars"><div class="cbl">First half</div><div class="sbar">${S2("a")}</div>
       <div class="cbl">Second half</div><div class="sbar">${S2("b")}${S2("c")}</div>
-      <div class="cbl">In all</div><div class="sbar">${S2("tot")}</div></div>`,["a","b","c","tot"],["295","295","88","?"],
-    v=>v.a==="295"&&v.b==="295"&&v.c==="88"&&v.tot==="?",
-    v=>v.c!=="88"?"The second half sold the same as the first half, plus 88 more. Where does the 88 go?":v.tot!=="?"?"What are we trying to find? That goes on the In all bar.":"The first half sold 295. Put it on the First half bar.",
-    {work:"Second half: 295 + 88 · In all: 295 + 295 + 88",text:"The second-half bar is the first-half bar plus 88 more. The question asks for both halves together."},()=>{
+      <div class="cbl">In all</div><div class="sbar">${S2("tot")}</div></div>`,["a","b","c","tot"],["286","286","95","?"],
+    v=>v.a==="286"&&v.b==="286"&&v.c==="95"&&v.tot==="?",
+    v=>v.c!=="95"?"The second half sold the same as the first half, plus 95 more. Where does the 95 go?":v.tot!=="?"?"What are we trying to find? That goes on the In all bar.":"The first half sold 286. Put it on the First half bar.",
+    {work:"Second half: 286 + 95 · In all: 286 + 286 + 95",text:"The second-half bar is the first-half bar plus 95 more. The question asks for both halves together."},()=>{
       say("Use your diagram. Find the second half first, then the total. <b>Type hot dogs sold in all.</b>"); let t=0;
-      typeJob(()=>snackTop(3),`<div class="clip"><span class="pin"></span>First half: <b>295</b> · Second half: <b>295 + 88</b> · In all: <b>?</b></div>`,"🌭 Hot dogs sold in all",x=>{
-        const W={work:"295 + 88 = 383 · 295 + 383 = 678",text:"Step 1: the second half sold 295 + 88 = 383. Step 2: both halves together, 295 + 383 = 678."};
-        if(x===678){ banner("Sales sheet done!",W.work,W.text,snackJob4); return; }
+      typeJob(()=>snackTop(3),`<div class="clip"><span class="pin"></span>First half: <b>286</b> · Second half: <b>286 + 95</b> · In all: <b>?</b></div>`,"🌭 Hot dogs sold in all",x=>{
+        const W={work:"286 + 95 = 381 · 286 + 381 = 667",text:"Step 1: the second half sold 286 + 95 = 381. Step 2: both halves together, 286 + 381 = 667."};
+        if(x===667){ banner("Sales sheet done!",W.work,W.text,snackJob4); return; }
         t++; if(t>=2){ banner("Here's the total",W.work,W.text,snackJob4); return; }
-        if(x===383) return "That's just the second half. The sheet asks for both halves together.";
-        if(x===207) return "“More than” means the second half sold MORE than 295, not less.";
-        if(x===590) return "The second half wasn't 295. It was 88 more than that.";
-        if(x===383+295-10||x===668) return "Check your regrouping in the tens.";
-        return "Two steps: find the second half (295 + 88), then add both halves."; }); });
+        if(x===381) return "That's just the second half. The sheet asks for both halves together.";
+        if(x===191) return "“More than” means the second half sold MORE than 286, not less.";
+        if(x===572) return "The second half wasn't 286. It was 95 more than that.";
+        if(x===657) return "Check your regrouping in the tens.";
+        return "Two steps: find the second half (286 + 95), then add both halves."; }); });
 }
 /* Job 4: pretzels, start unknown, number line with jumps */
 function snackJob4(){
@@ -855,19 +855,20 @@ function merchJob2(){
 /* Job 3: caps, "fewer than", two answers */
 function merchJob3(){
   let t=0;
-  say("Cap report! The tent sold <b>438 home-team caps</b>. It sold <b>159 fewer</b> away-team caps than home-team caps. Fill in the report.");
-  slipJob(()=>merchTop(3),()=>mclip("🧢 <b>Cap report</b><br>Home-team caps: <b>438</b><br>Away-team caps: <b>159 fewer</b> than home-team caps"),
-    [{k:"a",label:"Away-team caps sold"},{k:"b",label:"Caps sold in all"}],
-    f=>{ const a=+f.a,b=+f.b; const W={work:"438 − 159 = 279 · 438 + 279 = 717",text:"“Fewer than” means subtract: 438 − 159 = 279 away caps. Then both kinds together: 438 + 279 = 717."};
-      if(a===279&&b===717){ banner("Cap report filed!",W.work,W.text,merchJob4); return true; }
+  say("Cap report! Tonight the tent sold <b>258 home-team caps</b> and <b>176 away-team caps</b>. Last game it sold <b>350 caps</b> in all. <b>How many more caps</b> did it sell tonight than last game?");
+  slipJob(()=>merchTop(3),()=>mclip("🧢 <b>Cap report</b><br>Tonight: <b>258</b> home-team caps and <b>176</b> away-team caps<br>Last game: <b>350</b> caps in all"),
+    [{k:"a",label:"Caps sold tonight"},{k:"b",label:"How many more than last game"}],
+    f=>{ const a=+f.a,b=+f.b; const W={work:"258 + 176 = 434 · 434 − 350 = 84",text:"First put tonight's caps together: 258 + 176 = 434. Then compare with last game: 434 − 350 = 84 more caps."};
+      if(a===434&&b===84){ banner("Cap report filed!",W.work,W.text,merchJob4); return true; }
       t++; if(t>=2){ banner("Here's the report",W.work,W.text,merchJob4); return true; }
-      if(a===597) return "“Fewer than” means the away team sold LESS than 438. Subtract.";
-      if(a===321) return "You took the smaller digit from the bigger one. Regroup the ones and the tens.";
-      if(a!==279) return "Away-team caps: start with 438 and take away 159.";
-      if(b===597) return "That's 438 + 159. In all means home caps plus the away caps you just found.";
-      return "In all: add the home caps and the away caps."; });
+      if(a===82) return "That's the difference between the two kinds of caps. Tonight's caps means both kinds together.";
+      if(a===324||a===424||a===334) return "Caps sold tonight: check your regrouping. 8 + 6 is more than 9, so a ten moves over.";
+      if(a!==434) return "Caps sold tonight: put the home-team caps and the away-team caps together.";
+      if(b===434||b===784) return "“How many more” compares two amounts. Find the difference between tonight and last game.";
+      if(b===92||b===174) return "Compare last game with ALL of tonight's caps, not just one kind.";
+      if(b===124) return "Check the tens: can you take 5 tens from 3 tens? Regroup a hundred.";
+      return "How many more: start with tonight's caps and take away last game's caps."; });
 }
-/* Job 4: family budget, number line jumps, change */
 function merchJob4(){
   say("A family has <b>$100</b> to spend. They buy a <b>jersey for $48</b> and a <b>cap for $19</b>. How much money do they have <b>left</b>? Build the number line first.");
   const h=mclip("💵 <b>Family's shopping trip</b><br>Started with: <b>$100</b> · Jersey: <b>$48</b> · Cap: <b>$19</b> · Money left: <b>?</b>");
@@ -1096,9 +1097,9 @@ function finJob3(){
 }
 /* F4: announcer rounding hot dogs */
 function finJob4(){
-  say("<b>Announcer</b> check! The stand sold <b>678 hot dogs</b>. The announcer wants to say “about ___ hot dogs.” <b>Round to the nearest hundred.</b>");
+  say("<b>Announcer</b> check! The stand sold <b>667 hot dogs</b>. The announcer wants to say “about ___ hot dogs.” <b>Round to the nearest hundred.</b>");
   nlRound(()=>finTop(4),`<div class="clip"><span class="pin"></span>🎙️ “We sold about ___ hot dogs tonight!”</div>`,
-    {lo:600,hi:700,tick:10,v:678,ok:[670,680],ans:700,why:"678 is between 600 and 700. It's past the halfway mark, 650, so it rounds up to 700.",coach:"Is 678 past the halfway mark, 650? Then which hundred is closer?"},finJob5);
+    {lo:600,hi:700,tick:10,v:667,ok:[660,670],ans:700,why:"667 is between 600 and 700. It's past the halfway mark, 650, so it rounds up to 700.",coach:"Is 667 past the halfway mark, 650? Then which hundred is closer?"},finJob5);
 }
 /* F4 (Merch): Teo's last-minute total — reasonable? */
 function finJob5(){
@@ -1153,13 +1154,13 @@ function poster(){
       <div class="pbox"><div class="pbt">TONIGHT'S CROWD</div><div class="pbig">40,447</div>
         <div class="gates">${[["A",12316],["B",10705],["C",7025],["D",10401]].map(([g,v])=>`<span>Gate ${g}<b>${fmt(v)}</b></span>`).join("")}</div></div>
       <div class="pbox"><div class="pbt">WALL OF RECORDS</div>${[[1,40447,"Tonight!"],[2,40236,""],[3,40109,""]].map(([r,v,n])=>`<div class="wr ${r===1?"me":""}"><b>#${r}</b> ${fmt(v)} <small>${n}</small></div>`).join("")}</div>
-      <div class="pbox"><div class="pbt">SOLD TONIGHT</div><div class="wr">🌭 <b>678</b> hot dogs</div><div class="wr">🍿 <b>889</b> popcorn bags</div><div class="wr">🎽 <b>692</b> jerseys stocked</div></div>
+      <div class="pbox"><div class="pbt">SOLD TONIGHT</div><div class="wr">🌭 <b>667</b> hot dogs</div><div class="wr">🍿 <b>889</b> popcorn bags</div><div class="wr">🎽 <b>692</b> jerseys stocked</div></div>
     </div>
     <div style="margin-top:12px;font-weight:700;opacity:.85">Ops crew: ______________</div>
   </div>
   <div class="row"><span class="saved">✓ Saved to your Gallery</span></div>
   <div class="row"><button class="btn go" onclick="hub()">🏟️ Back to the stadium</button></div>`;
-  if(!GD.gal){ GD.gal=true; GD.post({type:"gallery",item:{kind:"gameday",title:`Championship Night at ${S.name}`,line:`${SPORTS[S.sport].replace(/^\S+ /,"")} · 40,447 fans · #1 new stadium record · 678 hot dogs sold`,em:S.mascot}}); window.svLater && window.svLater(m => GD.post(m), 600); S.done.final=true; GD.sentDone=true; GD.post({type:"done"}); }
+  if(!GD.gal){ GD.gal=true; GD.post({type:"gallery",item:{kind:"gameday",title:`Championship Night at ${S.name}`,line:`${SPORTS[S.sport].replace(/^\S+ /,"")} · 40,447 fans · #1 new stadium record · 667 hot dogs sold`,em:S.mascot}}); window.svLater && window.svLater(m => GD.post(m), 600); S.done.final=true; GD.sentDone=true; GD.post({type:"done"}); }
   
 }
 
