@@ -3,4 +3,4 @@ Allow: /
 Disallow: /missions/
 Disallow: /app/report.html
 
-Sitemap: https://starverselearning.com/sitemap.xml
+Sitemap: https://www.starverselearning.com/sitemap.xml
