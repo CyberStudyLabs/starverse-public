@@ -392,12 +392,52 @@ function boardBar(){ const b=$("board"); if(b) b.style.display="none"; }
 function hub(){ if(S.done[ST]&&!RW.sentDone){ RW.sentDone=true; RW.post({type:"done"}); } RW.post({type:"back"}); }
 
 let KB=null, ANIM=0, IDLE;
+/* ---------- sounds and small motions for parts. Every sound is made in code (no files). One switch turns all sound off. ---------- */
+const SFX=(()=>{ let ac=null,out=null,nb=null,on=true; try{ on=sessionStorage.getItem("svSound")!=="off"; }catch(e){} window.SV_MUTE=!on;
+  const ctx=()=>{ if(!ac){ ac=new (window.AudioContext||window.webkitAudioContext)(); out=ac.createGain(); out.gain.value=.55; out.connect(ac.destination);
+      nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate); const d=nb.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+    if(ac.state==="suspended") ac.resume(); return ac; };
+  const tone=(type,f0,f1,dur,vol,at=0)=>{ const a=ctx(),t=a.currentTime+at,o=a.createOscillator(),g=a.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t); if(f1!==f0) o.frequency.exponentialRampToValueAtTime(Math.max(f1,1),t+dur);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.006); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g); g.connect(out); o.start(t); o.stop(t+dur+.02); };
+  const nz=(kind,f0,f1,q,dur,vol,at=0)=>{ const a=ctx(),t=a.currentTime+at,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(); s.buffer=nb; s.loop=true; f.type=kind; f.Q.value=q;
+    f.frequency.setValueAtTime(f0,t); if(f1!==f0) f.frequency.exponentialRampToValueAtTime(f1,t+dur); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.005); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    s.connect(f); f.connect(g); g.connect(out); s.start(t,Math.random()*.5); s.stop(t+dur+.02); };
+  const ping=(at=0,v=1)=>{ nz("highpass",5000,5000,1,.01,.35*v,at); [2300,3650,5200,7100].forEach((f,k)=>tone("sine",f,f*.998,.2-k*.035,(.13-k*.022)*v,at)); tone("sine",190,110,.05,.25*v,at); };
+  const K={
+    bolt(){ ping(0,1); ping(.1,.45); ping(.165,.2); },                                   /* one bolt, with two small bounces */
+    bolts(n=5){ for(let i=0;i<Math.min(n,8);i++) ping(i*.05+Math.random()*.015,.55+Math.random()*.25); },   /* a row lands */
+    snap(v=1){ nz("highpass",2600,2600,1,.022,.4*v); tone("square",1300,620,.04,.1*v); tone("sine",700,700,.07,.12*v,.055); },
+    light(v=1){ tone("sine",1320,1320,.09,.16*v); tone("sine",1980,1980,.06,.06*v); },
+    slide(){ nz("bandpass",420,1700,2.2,.22,.22); tone("sine",115,68,.09,.5,.21); nz("lowpass",700,400,1,.04,.2,.21); },
+    stamp(){ tone("sine",95,38,.28,.9); nz("lowpass",520,200,1,.09,.6); nz("highpass",2000,2000,1,.015,.2); },
+    bonk(){ tone("triangle",230,150,.16,.28); tone("sine",115,90,.16,.2); },
+    pop(){ tone("sine",420,900,.07,.2); nz("highpass",3000,3000,1,.012,.08,.06); },
+    key(){ nz("highpass",3500,3500,1,.012,.1); tone("sine",880,760,.025,.05); },                        /* a number key */
+    count(at=0){ tone("sine",660,660,.06,.16,at); tone("sine",880,880,.08,.16,at+.07); },                  /* a count box fills itself */
+    good(){ const n=Date.now(); if(n-(K._g||0)<200) return; K._g=n; tone("sine",420,900,.07,.18); tone("triangle",988,988,.1,.17,.05); tone("triangle",1319,1319,.16,.15,.12); },   /* a right step */
+    shown(){ tone("sine",523,523,.14,.1); tone("sine",392,392,.2,.09,.12); },                              /* the answer is shown after two tries */
+    happy(){ [523,659,784,1047].forEach((f,i)=>tone("triangle",f,f,.13,.2,i*.075)); tone("sine",1568,1568,.25,.12,.32); } };
+  const api={ part:(p,v)=>api[p==="l"?"light":"snap"](v) };
+  Object.keys(K).forEach(k=>api[k]=(...a)=>{ if(!on) return; try{ K[k](...a); }catch(e){} });
+  const label=()=>on?"🔊 Sound on":"🔇 Sound off";
+  document.body.insertAdjacentHTML("beforeend",`<button id="snd" class="sndbtn" aria-pressed="${on}">${label()}</button>`);
+  document.getElementById("snd").onclick=e=>{ on=!on; window.SV_MUTE=!on; try{ sessionStorage.setItem("svSound",on?"on":"off"); }catch(x){} e.currentTarget.textContent=label(); e.currentTarget.setAttribute("aria-pressed",on); if(on) api.pop(); };
+  const st=document.createElement("style"); st.textContent=`.sndbtn{position:fixed;top:10px;right:12px;z-index:60;background:#1C2444;color:#fff;border:2px solid #2D3768;border-radius:999px;font:800 13px 'Nunito',system-ui,sans-serif;padding:6px 12px;cursor:pointer}
+.fxin{animation:fxin .35s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:center}@keyframes fxin{0%{transform:scale(1.9);opacity:.2}100%{transform:scale(1);opacity:1}}
+.hole.drop{animation:fxdrop .32s cubic-bezier(.3,1.5,.5,1) both}@keyframes fxdrop{0%{transform:translateY(-14px) scale(1.25);opacity:.3}70%{transform:translateY(1px) scale(.92);opacity:1}100%{transform:none;opacity:1}}
+.bcol.hop svg,.lineup svg{animation:fxhop .5s ease-out both}@keyframes fxhop{0%,100%{transform:translateY(0)}35%{transform:translateY(-11px)}70%{transform:translateY(2px)}}
+${[1,2,3,4,5,6,7,8].map(i=>`.lineup svg:nth-child(${i}){animation-delay:${(i-1)*90}ms}`).join("")}
+.shake{animation:fxshake .3s}@keyframes fxshake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.turnin{animation:fxturn .55s cubic-bezier(.3,1.3,.5,1) both}@keyframes fxturn{0%{transform:rotate(-90deg) scale(.85)}100%{transform:none}}
+.plan.caught .stamp{animation:fxslam .28s cubic-bezier(.2,1.8,.4,1) both}@keyframes fxslam{0%{transform:rotate(8deg) scale(3.2);opacity:0}100%{transform:rotate(8deg) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.fxin,.hole.drop,.bcol.hop svg,.lineup svg,.shake,.turnin,.plan.caught .stamp{animation:none!important}}`; document.head.append(st);
+  return api; })();
 document.addEventListener("keydown",e=>{ if(!KB||$("veil").classList.contains("show")||e.target.tagName==="INPUT"||e.target.tagName==="SELECT") return; if(/^\d$/.test(e.key)) KB.type(e.key); else if(e.key==="Backspace"){ e.preventDefault(); KB.del(); } else if(e.key==="Enter") KB.enter(); });
 const pad=()=>`<div class="padwrap"><div class="numrow">${[1,2,3,4,5,6,7,8,9,0].map(k=>`<button class="key" data-k="${k}">${k}</button>`).join("")}<button class="key" data-k="del">⌫</button></div></div>`;
 function wirePad(){ document.querySelectorAll("#stage .key").forEach(b=>b.onclick=()=>{ if(!KB) return; b.dataset.k==="del"?KB.del():KB.type(b.dataset.k); }); }
 function jobsBar(job,N){ $("jobs").innerHTML=N?`<div class="sbar">🧾 JOBS<div class="cells">${Array.from({length:N},(_,i)=>`<i class="${i<job-1?"on":i===job-1?"cur":""}"></i>`).join("")}</div><span>${job>N?"Done":job+" of "+N}</span></div>`:""; }
 document.body.insertAdjacentHTML("beforeend",'<div id="toast" class="toast"></div>'); let toastT;
-function toast(m){ const t=$("toast"); t.innerHTML=m; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),1200); }
+function toast(m){ SFX.good(); const t=$("toast"); t.innerHTML=m; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),1200); }
 function showCoach(m){ const c=$("co"); if(!c) return; c.innerHTML="🧭 "+m; c.classList.add("show"); }
 function hideCoach(){ const c=$("co"); if(c) c.classList.remove("show"); }
 /* ONE answer box, already selected. Nothing to tap and no Enter:
@@ -407,11 +447,11 @@ function answer(box,want,h){ clearTimeout(IDLE); let v="",miss=0,stale=false; co
   const show=()=>{ box.textContent=v||"?"; };
   const fresh=()=>{ if(stale){ v=""; stale=false; box.classList.remove("retry"); } };
   const judge=()=>{ clearTimeout(IDLE); if(!v||stale||my!==ANIM||KB!==me) return; const x=+v;
-    if(x===want){ KB=null; box.classList.remove("typing"); box.classList.add("ok"); hideCoach(); return h.right(); }
-    RW.miss++; if(++miss>=2){ KB=null; box.classList.remove("typing","retry"); box.classList.add("ok"); box.textContent=want; return h.reveal(x); }
-    stale=true; box.classList.add("retry"); showCoach(h.wrong(x)); };
-  const me={type:d=>{ fresh(); if(v.length>=4) return; v+=d; show(); clearTimeout(IDLE); if(+v===want) judge(); else IDLE=setTimeout(judge,(""+want).startsWith(v)?4000:2000); },
-    del:()=>{ fresh(); v=v.slice(0,-1); show(); clearTimeout(IDLE); if(v) IDLE=setTimeout(judge,2500); },
+    if(x===want){ KB=null; box.classList.remove("typing"); box.classList.add("ok"); hideCoach(); SFX.good(); return h.right(); }
+    RW.miss++; if(++miss>=2){ KB=null; box.classList.remove("typing","retry"); box.classList.add("ok"); box.textContent=want; SFX.shown(); return h.reveal(x); }
+    stale=true; box.classList.add("retry"); SFX.bonk(); box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake"); showCoach(h.wrong(x)); };
+  const me={type:d=>{ fresh(); if(v.length>=4) return; v+=d; SFX.key(); show(); clearTimeout(IDLE); if(+v===want) judge(); else IDLE=setTimeout(judge,(""+want).startsWith(v)?4000:2000); },
+    del:()=>{ fresh(); v=v.slice(0,-1); SFX.key(); show(); clearTimeout(IDLE); if(v) IDLE=setTimeout(judge,2500); },
     enter:judge};
   KB=me; wirePad(); }
 /* boxes filled in order, one at a time. steps:[{id,want,wrong,why,ok}] */
@@ -432,11 +472,11 @@ function bot(o={}){ const c=COLS[S.col], w=S.w, a=S.a, z=o.size||110, on=p=>o.on
   const head= S.type==="explorer"?`<circle cx="50" cy="28" r="17" fill="${c}"/><rect x="36" y="22" width="28" height="11" rx="5" fill="#0B1026"/><circle cx="44" cy="27.5" r="3" fill="#7CFBB2"/><circle cx="56" cy="27.5" r="3" fill="#7CFBB2"/>`
    : `${S.type==="pet"?`<path d="M32 16 L36 2 L44 14Z M68 16 L64 2 L56 14Z" fill="${c}"/>`:(a===3?"":`<line x1="50" y1="12" x2="50" y2="3" stroke="#555" stroke-width="3"/><circle cx="50" cy="3" r="3.5" fill="#FFD93D"/>`)}<rect x="32" y="12" width="36" height="28" rx="7" fill="${c}"/><circle cx="43" cy="25" r="5" fill="#fff"/><circle cx="57" cy="25" r="5" fill="#fff"/><circle cx="43" cy="25" r="2.2" fill="#1E2340"/><circle cx="57" cy="25" r="2.2" fill="#1E2340"/>${S.type==="pet"?`<path d="M46 33 Q50 37 54 33" stroke="#1E2340" stroke-width="2" fill="none"/>`:`<rect x="43" y="33" width="14" height="3" rx="1.5" fill="#1E2340"/>`}`;
   const aon=j=>on("a")&&(o.an==null||j<o.an);
-  const arm=(x,y,h,j)=>`<rect x="${x}" y="${y}" width="9" height="${h}" rx="4.5" ${aon(j)?`fill="#8C92A6" stroke="#5A5F7A"`:`fill="none" stroke="#9AA6D0" stroke-dasharray="3 3"`} stroke-width="2"/>`;
+  const arm=(x,y,h,j)=>`<rect ${o.an===j+1?'class="fxin"':""} x="${x}" y="${y}" width="9" height="${h}" rx="4.5" ${aon(j)?`fill="#8C92A6" stroke="#5A5F7A"`:`fill="none" stroke="#9AA6D0" stroke-dasharray="3 3"`} stroke-width="2"/>`;
   const arms=arm(13,48,30,0)+arm(78,48,30,1)+(a===3?arm(45.5,-13,26,2)+`<circle cx="50" cy="-13" r="5" ${aon(2)?`fill="#FFD93D" stroke="#B88A00"`:`fill="none" stroke="#9AA6D0" stroke-dasharray="3 3"`} stroke-width="2"/>`:"");
-  const lights=Array.from({length:5},(_,i)=>`<circle cx="${34+i*8}" cy="58" r="3" ${on("l")&&(o.ln==null||i<o.ln)?`fill="#FFD93D" stroke="#B88A00"`:`fill="none" stroke="#fff" stroke-dasharray="2 2"`} stroke-width="1.2"/>`).join("");
+  const lights=Array.from({length:5},(_,i)=>`<circle ${o.ln===i+1?'class="fxin"':""} cx="${34+i*8}" cy="58" r="3" ${on("l")&&(o.ln==null||i<o.ln)?`fill="#FFD93D" stroke="#B88A00"`:`fill="none" stroke="#fff" stroke-dasharray="2 2"`} stroke-width="1.2"/>`).join("");
   const r=w===6?7:8.5, xs=Array.from({length:w},(_,i)=>w===6?10+16*i:17+22*i);
-  const wheels=xs.map((x,j)=>{ const won=on("w")&&(o.wn==null||j<o.wn); return `<circle cx="${x}" cy="100" r="${r}" ${won?`fill="#2A2E37" stroke="#111"`:`fill="#fff" fill-opacity=".5" stroke="#7E8498" stroke-dasharray="3 3"`} stroke-width="2"/>${won?`<circle cx="${x}" cy="100" r="2" fill="#aaa"/>`:""}`; }).join("");
+  const wheels=xs.map((x,j)=>{ const won=on("w")&&(o.wn==null||j<o.wn); return `<circle ${o.wn===j+1?'class="fxin"':""} cx="${x}" cy="100" r="${r}" ${won?`fill="#2A2E37" stroke="#111"`:`fill="#fff" fill-opacity=".5" stroke="#7E8498" stroke-dasharray="3 3"`} stroke-width="2"/>${won?`<circle cx="${x}" cy="100" r="2" fill="#aaa"/>`:""}`; }).join("");
   return `<svg width="${z}" height="${z*1.34}" viewBox="0 -19 100 134" aria-hidden="true">${arms}<rect x="25" y="43" width="50" height="46" rx="9" fill="${c}"/><rect x="30" y="51" width="40" height="14" rx="5" fill="#00000030"/>${lights}<rect x="36" y="71" width="28" height="12" rx="3" fill="#ffffff35"/>${head}${wheels}</svg>`; }
 
 
@@ -475,27 +515,27 @@ const sl=ms=>new Promise(r=>setTimeout(r,ms));
    o:{job,n,part,per,model,noTop,ticket,has,intro,after,win,done} */
 function fitJob(o){ const per=o.per, P=PART[o.part], n=o.n, M=o.model||0, my=++ANIM, top=!o.noTop;
   const fit=Array(n).fill(false), wn=Array(n).fill(null), cs=Array(n).fill(false), t=Array(n).fill(""), tok=Array(n).fill(false);
-  let watching=M>0, started=false, msg="", cap="", pulse="", busy=false, cur=-1;
+  let watching=M>0, started=false, msg="", cap="", pulse="", busy=false, cur=-1, hop=-1;
   KB=null; bTop(o.job); say(o.intro);
   const fin=()=>banner(o.win||"Order built!",both(per,n),`Adding ${per} again and again works. When every bot gets the same number, multiplying is the <b>faster way</b>.`,o.done);
   function draw(){ if(my!==ANIM) return; const nx=fit.indexOf(false);
-    $("stage").innerHTML=`<div class="bench"><div class="blabels">${top?`<span>${P[1]} on this bot</span>`:""}<span>total ${P[1]} so far</span></div>${Array.from({length:n},(_,i)=>`<div class="bcol ${!watching&&!busy&&cur<0&&i===nx?"now":""}" data-i="${i}"><div class="bname">Bot ${i+1}${i<M?" · Mr. Patel":""}</div>${bot({size:112,[o.part+"n"]:wn[i],on:[...(o.has||[]),...(fit[i]?[o.part]:[])]})}${top?`${i&&cs[i]?`<span class="plus">+</span>`:""}<span class="lad ${cs[i]?"ok":""} ${cur>=0&&i<=cur&&cs[i]?"hl":""} ${pulse==="c"+i?"pop":""}">${cs[i]?per:""}</span><div class="sumline"></div>`:""}<span class="lad tot ${tok[i]?"ok":""} ${tok[i]&&i<tok.lastIndexOf(true)?"old":""} ${pulse==="t"+i?"pop":""}" data-i="${i}">${t[i]}</span></div>`).join("")}${cap?`<div class="cap">${cap}</div>`:""}</div>${watching?(started?"":`<div class="row"><button class="btn go" id="watch">▶ Watch</button></div>`):pad()}<div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`;
+    $("stage").innerHTML=`<div class="bench"><div class="blabels">${top?`<span>${P[1]} on this bot</span>`:""}<span>total ${P[1]} so far</span></div>${Array.from({length:n},(_,i)=>`<div class="bcol ${!watching&&!busy&&cur<0&&i===nx?"now":""} ${hop===i?"hop":""}" data-i="${i}"><div class="bname">Bot ${i+1}${i<M?" · Mr. Patel":""}</div>${bot({size:112,[o.part+"n"]:wn[i],on:[...(o.has||[]),...(fit[i]?[o.part]:[])]})}${top?`${i&&cs[i]?`<span class="plus">+</span>`:""}<span class="lad ${cs[i]?"ok":""} ${cur>=0&&i<=cur&&cs[i]?"hl":""} ${pulse==="c"+i?"pop":""}">${cs[i]?per:""}</span><div class="sumline"></div>`:""}<span class="lad tot ${tok[i]?"ok":""} ${tok[i]&&i<tok.lastIndexOf(true)?"old":""} ${pulse==="t"+i?"pop":""}" data-i="${i}">${t[i]}</span></div>`).join("")}${cap?`<div class="cap">${cap}</div>`:""}</div>${watching?(started?"":`<div class="row"><button class="btn go" id="watch">▶ Watch</button></div>`):pad()}<div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`;
     if($("watch")) $("watch").onclick=watch;
     document.querySelectorAll(".bcol.now").forEach(b=>b.onclick=()=>tap(+b.dataset.i)); }
-  async function tap(i){ busy=true; msg=""; fit[i]=true;
-    for(let k=1;k<=per;k++){ wn[i]=k; draw(); await sl(o.part==="a"?450:300); if(my!==ANIM) return; } wn[i]=null;
-    cs[i]=true; pulse="c"+i; busy=false; cur=i; draw(); pulse="";
+  async function tap(i){ busy=true; msg=""; fit[i]=true; hop=-1;
+    for(let k=1;k<=per;k++){ wn[i]=k; draw(); SFX.part(o.part); await sl(o.part==="a"?450:300); if(my!==ANIM) return; } wn[i]=null;
+    cs[i]=true; pulse="c"+i; busy=false; cur=i; draw(); SFX.count(); pulse="";
     const w=per*(i+1), prev=per*i, nextUp=(shown)=>{ tok[i]=true; t[i]=""+w; cur=-1; if(i<n-1) say(`<b>Tap Bot ${i+2}</b> to put its ${P[1]} on. Then type the <b>total ${P[1]} so far</b>.`); if(i===n-1){ draw(); setTimeout(()=>{ if(my===ANIM) fin(); },shown?2600:1000); } else draw(); };
     answer(document.querySelector(`#stage .lad.tot[data-i="${i}"]`),w,{
-      right:()=>{ toast(`✓ ${w} total so far!`); nextUp(); },
+      right:()=>{ toast(`✓ ${w} total so far!`); hop=i; nextUp(); hop=-1; },
       reveal:()=>{ msg=i?`It's ${w}: ${prev} + ${per} = ${w}.`:`Bot 1 is the first one, so it's ${w} so far.`; nextUp(true); },
       wrong:x=> !i?`Bot 1 is the first one. How many ${P[1]} so far?`: x===prev+1?`You added 1. Bot ${i+1} has ${per} ${P[1]}, so add ${per}.`: x===per?`${per} is just this bot. Add it to the ${P[1]} so far: ${prev} + ${per}.`: x===prev?`${prev} is the count before this bot. Add this bot's ${per}.`:`Add them on: ${prev} + ${per}.`}); }
   async function watch(){ started=true; say("Watch the bench.");
     for(let i=0;i<M;i++){ pulse=""; cap=`🗨️ Mr. Patel: "Bot ${i+1} gets its ${P[1]}."`; fit[i]=true;
-      for(let k=1;k<=per;k++){ wn[i]=k; draw(); await sl(500); if(my!==ANIM) return; } wn[i]=null;
+      for(let k=1;k<=per;k++){ wn[i]=k; draw(); SFX.part(o.part); await sl(500); if(my!==ANIM) return; } wn[i]=null;
       await sl(900); if(my!==ANIM) return;
-      cap=`🗨️ Mr. Patel: "I count ${per} ${P[1]} on Bot ${i+1}."`; cs[i]=true; pulse="c"+i; draw(); await sl(3200); if(my!==ANIM) return;
-      cap=i?`🗨️ Mr. Patel: "I add them on. ${per*i} + ${per} = ${per*(i+1)} so far."`:`🗨️ Mr. Patel: "That makes ${per} so far."`; t[i]=""+per*(i+1); tok[i]=true; pulse="t"+i; draw(); await sl(3600); if(my!==ANIM) return; }
+      cap=`🗨️ Mr. Patel: "I count ${per} ${P[1]} on Bot ${i+1}."`; cs[i]=true; pulse="c"+i; draw(); SFX.count(); await sl(3200); if(my!==ANIM) return;
+      cap=i?`🗨️ Mr. Patel: "I add them on. ${per*i} + ${per} = ${per*(i+1)} so far."`:`🗨️ Mr. Patel: "That makes ${per} so far."`; t[i]=""+per*(i+1); tok[i]=true; pulse="t"+i; draw(); SFX.good(); await sl(3600); if(my!==ANIM) return; }
     pulse=""; cap=""; watching=false; say(o.after); draw(); }
   draw();
 }
@@ -505,7 +545,7 @@ function fastJob(o){ const per=o.per, P=PART[o.part], T=o.n*per, my=++ANIM; KB=n
   $("stage").innerHTML=`<div class="bench flat" id="fb">${benchHTML(0,0)}</div>
     <div class="sets"><div class="s1">${o.n} sets of ${per}: &nbsp;${Array(o.n).fill(per).join(" + ")}</div><div class="s2"><i>or</i> ${o.n} × ${per} = <span class="q" id="ab"></span></div></div>${pad()}<div class="row"><button class="btn ghost" id="lad">🪜 Count it up instead</button></div><div class="coach" id="co"></div>`;
   const W=both(per,o.n), Y=`${o.n} bots with ${per} ${P[1]} each is ${o.n} sets of ${per}. One step.`;
-  const fit=async h=>{ $("lad").disabled=true; for(let i=0;i<o.n;i++) for(let k=1;k<=per;k++){ $("fb").innerHTML=benchHTML(i,k); await sl(180); if(my!==ANIM) return; } await sl(500); if(my===ANIM) banner(h,W,Y,o.done); };
+  const fit=async h=>{ $("lad").disabled=true; for(let i=0;i<o.n;i++) for(let k=1;k<=per;k++){ $("fb").innerHTML=benchHTML(i,k); SFX.part(o.part,.6); await sl(180); if(my!==ANIM) return; } await sl(500); if(my===ANIM) banner(h,W,Y,o.done); };
   answer($("ab"),T,{right:()=>fit(o.win||"Fast and right!"),reveal:()=>fit("Here's the count"),
     wrong:x=>x===o.n+per?`${x} is ${o.n} + ${per}. That adds the bots and the ${P[1]}. You need ${o.n} sets of ${per}.`:`Think ${o.n} sets of ${per}. Not sure? Tap “Count it up.”`});
   $("lad").onclick=()=>fitJob({...o,model:0,intro:`No problem. <b>Tap Bot 1</b> to put its ${P[1]} on. Then type the <b>total ${P[1]} so far</b>.`});
@@ -534,34 +574,34 @@ function bJob4(){ let r=0,c=0; const my=++ANIM; KB=null; bTop(4);
     $("stage").innerHTML=`<div class="center"><div class="shelf">${gridHTML(6,8,(i,j)=>i<r&&j<c,{lab:true,rOn:i=>i<r,cOn:j=>j<c})}</div></div>
     <div class="readout">${!r?"":ok?`<span>${r} rows</span><span>${c} spots in each row</span>`:`<span>Make it at least 2 rows and 2 spots across.</span>`}</div>
     <div class="row"><button class="btn go" id="chk" ${ok?"":"disabled"}>Build this tray ➜</button></div>`;
-    document.querySelectorAll(".hole").forEach(h=>h.onclick=()=>{ r=+h.dataset.r+1; c=+h.dataset.c+1; draw(); });
-    $("chk").onclick=()=>{ TRAY=[r,c]; load(); }; };
+    document.querySelectorAll(".hole").forEach(h=>h.onclick=()=>{ r=+h.dataset.r+1; c=+h.dataset.c+1; SFX.pop(); draw(); });
+    $("chk").onclick=()=>{ TRAY=[r,c]; SFX.slide(); load(); }; };
   /* fill it: see how many in one row -> add the rows (jump count) -> write it as rows x in each row */
   async function load(){ const tot=[]; let k=0, n1=0, cur=-1, msg="", phase="count", pulse=-1;
     const W=ways3(c,r), Y="Rows of the same size are equal sets. Count the rows, count how many in one row, and multiply.";
     const show=()=>{ if(my!==ANIM) return; const inrow=i=>i<k||i===cur;
-      $("stage").innerHTML=`<div class="center"><div class="shelf"><div class="rowsl"><div class="rl hd"><span class="rnum"></span><span style="flex:1"></span><small class="c1">bolts in<br>this row</small><small>total bolts<br>so far</small></div>${Array.from({length:r},(_,i)=>`<div class="rl ${phase==="add"&&cur<0&&i===k?"now":""}" data-i="${i}"><span class="rnum">Row ${i+1}</span><div class="tray" style="grid-template-columns:repeat(${c},28px)">${Array.from({length:c},(_,j)=>`<div class="hole ${inrow(i)||(i===0&&j<n1)?"on":""} num" style="width:28px;height:28px">${i===0&&phase==="count"&&j<n1?j+1:""}</div>`).join("")}</div><span class="pv">${i&&inrow(i)?"+":""}</span><span class="lad ${inrow(i)?"ok":""} ${pulse===i?"pop":""}">${inrow(i)?c:""}</span><span class="lad tot ${i<k?"ok":""} ${i<k-1?"old":""}" data-i="${i}">${i<k?tot[i]:""}</span></div>`).join("")}</div></div></div>
+      $("stage").innerHTML=`<div class="center"><div class="shelf"><div class="rowsl"><div class="rl hd"><span class="rnum"></span><span style="flex:1"></span><small class="c1">bolts in<br>this row</small><small>total bolts<br>so far</small></div>${Array.from({length:r},(_,i)=>`<div class="rl ${phase==="add"&&cur<0&&i===k?"now":""}" data-i="${i}"><span class="rnum">Row ${i+1}</span><div class="tray" style="grid-template-columns:repeat(${c},28px)">${Array.from({length:c},(_,j)=>`<div class="hole ${inrow(i)||(i===0&&j<n1)?"on":""} ${(i===cur)||(i===0&&phase==="count"&&j===n1-1)?"drop":""} num" style="width:28px;height:28px;animation-delay:${i===cur?j*50:0}ms">${i===0&&phase==="count"&&j<n1?j+1:""}</div>`).join("")}</div><span class="pv">${i&&inrow(i)?"+":""}</span><span class="lad ${inrow(i)?"ok":""} ${pulse===i?"pop":""}">${inrow(i)?c:""}</span><span class="lad tot ${i<k?"ok":""} ${i<k-1?"old":""}" data-i="${i}">${i<k?tot[i]:""}</span></div>`).join("")}</div></div></div>
         ${k>1?`<div class="sets"><div class="s1"><small>ADD THE ROWS</small>${Array(k).fill(c).join(" + ")} = ${c*k}</div>${phase==="mult"?`<div class="s1"><small>JUMP COUNT</small>${Array.from({length:r},(_,i)=>c*(i+1)).join(", ")}</div><div class="s2"><small>⚡ MULTIPLY</small>${r} rows of ${c}: &nbsp;${r} × ${c} = <span class="q" id="ab"></span></div>`:""}</div>`:""}
         ${phase==="count"?"":pad()}<div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`;
       if(phase==="mult") return answer($("ab"),r*c,{right:()=>banner("Tray filled!",W,Y,bJob5),reveal:()=>banner("Here's the order",W,Y,bJob5),
         wrong:x=>x===r+c?`${x} is ${r} + ${c}. ${r} × ${c} means ${r} rows of ${c}. Look at the total you counted.`:`${r} × ${c} means ${r} rows of ${c}. You just filled ${r} rows of ${c}. Look at your last total.`});
-      document.querySelectorAll(".rl.now").forEach(e=>e.onclick=()=>{ const i=k, want=c*(i+1); cur=i; msg=""; pulse=i; show(); pulse=-1;
+      document.querySelectorAll(".rl.now").forEach(e=>e.onclick=()=>{ const i=k, want=c*(i+1); cur=i; msg=""; pulse=i; show(); SFX.bolts(c); SFX.count(.45); pulse=-1;
         const nx=m=>{ tot.push(want); k++; cur=-1; msg=m||"";
           if(k===r){ phase="mult"; say(`You added ${c} again and again. The faster way is to <b>multiply</b>: ${r} rows of ${c}. <b>What is ${r} × ${c}?</b>`); }
           else say(`<b>Tap Row ${k+1}</b> to load a strip of ${c}. Then type the <b>total bolts so far</b>.`); show(); };
         answer(document.querySelector(`#stage .lad.tot[data-i="${i}"]`),want,{right:()=>{ toast(`✓ ${want} total so far!`); nx(); },reveal:()=>nx(`It's ${want}: ${want-c} + ${c} = ${want}.`),
           wrong:x=>x===want-c+1?`You added 1. This strip has ${c} bolts, so add ${c}.`:x===c?`${c} is just this row. Add it to the total so far: ${want-c} + ${c}.`:x===want-c?`${want-c} is the total before this row. Add this row's ${c}.`:`Add them on: ${want-c} + ${c}.`}); }); };
     say(`We could count every spot, one bolt at a time. Watch me count <b>Row 1</b>.`); show(); await sl(1400);
-    for(n1=1;n1<=c;n1++){ show(); await sl(650); if(my!==ANIM) return; } n1=c; await sl(500); if(my!==ANIM) return;
-    phase="add"; tot.push(c); k=1; pulse=0;
+    for(n1=1;n1<=c;n1++){ show(); SFX.bolt(); await sl(650); if(my!==ANIM) return; } n1=c; await sl(500); if(my!==ANIM) return;
+    phase="add"; tot.push(c); k=1; pulse=0; SFX.count();
     say(`Counting by ones is slow! Every row holds <b>${c}</b>. <b>Tap Row 2</b> to load a strip of ${c}. Then type the <b>total bolts so far</b>.`); show(); pulse=-1; }
   draw();
 }
 function bJob5(){ const [r,c]=TRAY, N=r*c; ++ANIM; KB=null; bTop(5);
   say(`Rory, my apprentice, wants to <b>turn your tray sideways</b>. He thinks it will hold fewer bolts. Turn it and see.`);
   $("stage").innerHTML=`<div class="center"><div class="shelf">${gridHTML(r,c,()=>true,{lab:true})}</div><div class="tip">Your tray · ${r} rows of ${c} · ${N} bolts</div></div><div class="row"><button class="btn go" id="tn">↻ Turn the tray</button></div>`;
-  $("tn").onclick=()=>{ say(`Now it has <b>${c} rows of ${r}</b>. How many bolts does the turned tray hold?`);
-    $("stage").innerHTML=`<div class="center"><div class="shelf">${gridHTML(c,r,()=>true,{lab:true})}</div></div>
+  $("tn").onclick=()=>{ SFX.slide(); say(`Now it has <b>${c} rows of ${r}</b>. How many bolts does the turned tray hold?`);
+    $("stage").innerHTML=`<div class="center"><div class="shelf turnin">${gridHTML(c,r,()=>true,{lab:true})}</div></div>
       <div class="sets"><div class="s1">${c} rows of ${r}</div><div class="s2">${c} × ${r} = <span class="q" id="ab"></span></div></div>${pad()}<div class="coach" id="co"></div>`;
     const W=`${r} × ${c} = ${N}<br>${c} × ${r} = ${N}`, Y="Turning a tray doesn't change how many spots it has. You can multiply in either order. Tell Rory he can relax.";
     answer($("ab"),N,{right:()=>banner("Same bolts either way!",W,Y,bJob6),reveal:()=>banner("Here's the check",W,Y,bJob6),
@@ -571,7 +611,11 @@ function bJob6(){ screwTray(3,5,true,()=>screwTray(4,6,false,bJob7)); }
 function screwTray(R,C,guided,next){ let lad=false, k=0, msg="", step=0; const tot=[], my=++ANIM; KB=null; bTop(6);
   say(guided?`An oily rag covers most of this screw tray. Start with one row: <b>how many screws are in each row?</b>`:`One more tray, and this one is yours. Fill in the rows, how many in each row, and the total screws.`);
   const W=both(C,R), N=R*C, adds=Array(R).fill(C).join(" + ");
-  const fin=(h,viaLad)=>banner(h,W,viaLad?`Yes! You added ${C} again and again, ${R} times. That is <b>${R} sets of ${C}</b>, so <b>${R} × ${C} = ${N}</b>.`:`The rag hides the screws, but every one of the ${R} rows still has ${C}. ${R} sets of ${C} is ${R} × ${C} = ${N}.`,next);
+  const fin2=(h,viaLad)=>banner(h,W,viaLad?`Yes! You added ${C} again and again, ${R} times. That is <b>${R} sets of ${C}</b>, so <b>${R} × ${C} = ${N}</b>.`:`The rag hid the screws, but every one of the ${R} rows still has ${C}. ${R} sets of ${C} is ${R} × ${C} = ${N}.`,next);
+  /* lift the rag first, so the kid sees the screws that were under it */
+  const fin=(h,viaLad)=>{ const t=[...document.querySelectorAll("#stage .hole.tarp")]; if(!t.length) return fin2(h,viaLad);
+    t.forEach((e,j)=>{ e.classList.remove("tarp"); e.classList.add("on","drop"); e.style.animationDelay=Math.min(j*30,480)+"ms"; }); SFX.bolts(R+1);
+    setTimeout(()=>{ if(my===ANIM) fin2(h,viaLad); },1300); };
   const multSay=()=>say(`<b>${R} rows of ${C}.</b> We could add ${adds}. Or faster: ${R} sets of ${C} means we can <b>multiply</b>. What is ${R} × ${C}?`);
   const totWrong=x=>x===(R-1)*C?`${x} is ${R-1} rows of ${C}. The top row counts too: all ${R} rows.`:x===R+C?`${x} is ${R} + ${C}. You need ${R} sets of ${C}.`:x===R+C-1?`${x} is only the screws you can see. The rag is hiding more.`:`${R} sets of ${C}. Not sure? Tap “Add it up row by row.”`;
   const eachWrong=x=>x===R?`${R} is how many rows there are. Count the screws across the top row.`:"Count the screws across the top row. Every row has the same number.";
@@ -603,11 +647,11 @@ function bJob7(){ let pick=null,run=null,tries=0,caught=false; const w=S.w, my=+
     <div class="plans">${plans.map((b,i)=>`<div class="plan ${pick===i?"on":""} ${caught&&i===1?"caught":""}" data-i="${i}"><span class="stamp">WON'T WORK</span><small>PLAN ${i+1} · Rory</small><b>${b}</b></div>`).join("")}</div>
     <div class="row"><button class="btn go" id="chk" ${pick===null||caught?"disabled":""}>Get rid of this plan ➜</button></div><div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`;
     if(caught) return;
-    document.querySelectorAll(".plan").forEach(p=>p.onclick=()=>{ pick=+p.dataset.i; run=pick; draw(); });
+    document.querySelectorAll(".plan").forEach(p=>p.onclick=()=>{ pick=+p.dataset.i; run=pick; SFX.snap(); draw(); });
     $("chk").onclick=()=>{ const W=`5 + ${w} = ${5+w} ✗ &nbsp; 5 × ${w} = ${5*w}`, Y=`5 + ${w} adds the bots and the wheels together. 5 bots each need ${w} wheels: 5 sets of ${w}.`;
-      const out=h=>{ caught=true; pick=1; run=1; draw(); setTimeout(()=>{ if(my===ANIM) banner(h,W,Y,bJob8); },1500); };
+      const out=h=>{ caught=true; pick=1; run=1; draw(); SFX.stamp(); setTimeout(()=>{ if(my===ANIM) banner(h,W,Y,bJob8); },1500); };
       if(pick===1) return out("Good catch!"); if((RW.miss++,++tries)>=2) return out("Here's the plan that won't work");
-      draw({0:`5 × ${w} is 5 sets of ${w}. That works.`,2:`Adding ${w} five times is 5 sets of ${w}. It works, just slower.`,3:`${w} × 5 gives the same total as 5 × ${w}. Either order works.`}[pick]+" Find the plan that leaves bots without wheels."); };
+      SFX.bonk(); draw({0:`5 × ${w} is 5 sets of ${w}. That works.`,2:`Adding ${w} five times is 5 sets of ${w}. It works, just slower.`,3:`${w} × 5 gives the same total as 5 × ${w}. Either order works.`}[pick]+" Find the plan that leaves bots without wheels."); };
   }; draw();
 }
 function bJob8(){ const w=S.w,a=S.a; ++ANIM; KB=null; bTop(8);
@@ -624,7 +668,7 @@ function benchDone(){ S.done.bench=true; ++ANIM; KB=null; boardBar("bench"); job
   $("stage").innerHTML=`<div class="lineup">${Array.from({length:8},()=>bot({size:78,on:["w","a","l"]})).join("")}</div>
    <div class="mlist">${[["📚 Library · 5 bots",`${5*w} wheels`],["🚒 Fire station · 4 bots","20 lights"],["🏫 School · 5 bots",`${5*a} arms`],["🔩 Your bolt tray",`${TRAY[0]} × ${TRAY[1]} = ${TRAY[0]*TRAY[1]}`],["🪛 Screw trays","3 × 5 = 15 · 4 × 6 = 24"],["🏛️ Museum · 8 bots",`${8*w} wheels · ${8*a} arms · 40 lights`]].map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join("")}</div>
    <div class="row"><button class="btn go" id="back">🏠 Back to the workshop</button></div>`;
-  $("back").onclick=hub;
+  $("back").onclick=hub; SFX.happy();
 }
 /* ---------- PARTS ROOM (9 jobs) ---------- */
 const PJ=9;
