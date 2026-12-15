@@ -384,6 +384,9 @@ body{background:radial-gradient(1200px 520px at 50% -140px,#8A2F22 0%,#3A1412 55
 .plates{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:10px}.plate{background:#FFF7E6;border:3px solid #E8CF9A;border-radius:16px;padding:6px 10px;min-width:104px;text-align:center}.plate .kid{font-size:30px;line-height:1.1}.plate b{display:block;font:800 13px 'Nunito';color:#5A3A12}.plate .got{min-height:30px;font-size:22px;letter-spacing:1px}.plate .got span{display:inline-block}
 .plate .got .pc{display:inline-flex;flex-direction:column;align-items:center;margin:0 4px;vertical-align:top}.plate .got .fr{font-size:17px;margin:2px 0 0;color:#5A3A12}.plate .got .fr i{min-width:14px;height:2px}.plate .got .fr b{padding:0 2px}
 .wclock{display:block;filter:drop-shadow(0 3px 0 #0002)}.wclock line{transform-origin:60px 60px;transition:transform .9s ease-in-out}.chead{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap}.chead .ticket2{margin:0}
+.howbar{background:#E3EDFF;border:3px solid #2F6FED;border-radius:14px;padding:8px 16px;margin:0 auto 10px;max-width:720px;text-align:center;font:800 18px 'Nunito';color:#1E2340;line-height:1.4}.howbar small{display:block;font:800 11px 'Nunito';letter-spacing:.14em;color:#1D4FC4}.howbar .fr{font-size:18px}.howbar.pop{animation:howpop .3s ease-out}@keyframes howpop{from{transform:scale(.96);opacity:.5}to{transform:none;opacity:1}}
+.wd.howct path:nth-child(2){fill:#CFE0FF;stroke:#2F6FED;stroke-width:2}polygon.howct{fill:#CFE0FF;stroke:#2F6FED;stroke-width:3}.tray2 i.howct,.sub>i.howct{box-shadow:inset 0 0 0 4px #2F6FED}.mk.howhl{outline:none}.mk.howhl>i{background:#2F6FED;width:6px;height:24px}
+.howhl{outline:4px solid #2F6FED;outline-offset:3px;border-radius:14px}.howpc{outline:3px solid #2F6FED;border-radius:8px;animation:howpop .3s ease-out}.howhand{stroke:#2F6FED!important;stroke-width:7!important}#stage.busy{pointer-events:none}#stage.busy .btn,#stage.busy .key{opacity:.45}
 .tlwrap{max-width:940px;margin:6px auto 0}.tl{width:100%;height:auto;display:block}.arcin{stroke-dasharray:400;stroke-dashoffset:400;animation:arcd .35s ease-out forwards}@keyframes arcd{to{stroke-dashoffset:0}}
 .hops .hop{background:#E3EDFF;color:#1D4FC4;border:3px solid #9DBBF5;font:800 17px 'Baloo 2';padding:8px 16px;border-radius:14px;cursor:pointer}.hops .hop:hover{background:#D2E2FF}.hops #undo[disabled]{opacity:.4}
 .tcard .q{min-width:58px}.tcard .colon{font:800 34px 'Baloo 2';margin:0 6px}
@@ -535,7 +538,7 @@ function answer(box,want,h){ clearTimeout(IDLE); let v="",miss=0,stale=false; co
   const fresh=()=>{ if(stale){ v=""; stale=false; box.classList.remove("retry"); } };
   const judge=()=>{ clearTimeout(IDLE); if(!v||stale||my!==ANIM||KB!==me) return; const x=+v;
     if(x===want){ KB=null; box.classList.remove("typing"); box.classList.add("ok"); hideCoach(); SFX.good(); return h.right(); }
-    PZ.miss++; if(++miss>=2){ KB=null; box.classList.remove("typing","retry"); box.classList.add("ok"); box.textContent=want; SFX.shown(); return h.reveal(x); }
+    PZ.miss++; if(++miss>=2){ KB=null; box.classList.remove("typing","retry"); if(h.how){ box.textContent="?"; return h.how().then(g=>{ if(!g) return; box.classList.add("ok"); box.textContent=want; setTimeout(()=>h.reveal(x),900); }); } box.classList.add("ok"); box.textContent=want; SFX.shown(); return h.reveal(x); }
     stale=true; box.classList.add("retry"); SFX.bonk(); box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake"); showCoach(h.wrong(x)); };
   const me={type:d=>{ fresh(); if(v.length>=4) return; v+=d; SFX.key(); show(); clearTimeout(IDLE); if(+v===want) judge(); else IDLE=setTimeout(judge,(""+want).startsWith(v)?4000:2000); },
     del:()=>{ fresh(); v=v.slice(0,-1); SFX.key(); show(); clearTimeout(IDLE); if(v) IDLE=setTimeout(judge,2500); },
@@ -544,7 +547,7 @@ function answer(box,want,h){ clearTimeout(IDLE); let v="",miss=0,stale=false; co
 /* boxes filled in order, one at a time. steps:[{id,want,wrong,why,ok}] */
 function seq(steps,fin){ let i=0, rev=false; const my=ANIM;
   const go=()=>{ if(i===steps.length) return setTimeout(()=>{ if(my===ANIM) fin(rev); },800); const x=steps[i];
-    answer($(x.id),x.want,{right:()=>{ toast(x.ok||`✓ ${x.want}!`); i++; go(); },wrong:x.wrong,reveal:()=>{ rev=true; showCoach(x.why); i++; go(); }}); };
+    answer($(x.id),x.want,{right:()=>{ toast(x.ok||`✓ ${x.want}!`); i++; go(); },wrong:x.wrong,how:x.how,reveal:()=>{ rev=true; showCoach(x.why); i++; go(); }}); };
   go(); }
 /* a short list filled in top to bottom, one box at a time */
 function lines(fields,fin){ let i=0, rev=false; const my=ANIM;
@@ -625,7 +628,7 @@ function cJob1(){ const my=++ANIM; let k=0, pulled=null, cap="", started=false, 
       ${mine&&den===null?`<div class="eq2 big">This pizza has <span class="q" id="ab"></span> equal slices</div>${pad()}`:""}
       ${!started?`<div class="row"><button class="btn go" id="watch">▶ Watch</button></div>`:""}<div class="coach" id="co"></div>`; pop="";
     if($("watch")) $("watch").onclick=watch;
-    if(mine&&den===null) return answer($("ab"),4,{right:()=>next(),reveal:()=>next(true),wrong:x=>x===2?"2 is how many cuts were made. Count the slices.":"Count every slice around the pizza."});
+    if(mine&&den===null) return answer($("ab"),4,{right:()=>next(),how:()=>countHow(my,()=>slicesOf(0),"Count every slice around the pizza.","Slice",n=>`${n} equal slices make the whole pizza, so the denominator is <b>${n}</b>.`),reveal:()=>next(true),wrong:x=>x===2?"2 is how many cuts were made. Count the slices.":"Count every slice around the pizza."});
     if(mine&&pulled===null) document.querySelectorAll(".wd.tap").forEach(w=>w.onclick=()=>{ pulled=+w.dataset.i; num=1; pop="n"; SFX.pop(); SFX.count(.15); say(`You have <b>1 of the 4 slices</b>. The 1 goes on top. That is ${frac(1,4)}, <b>one fourth</b>.`); draw(); setTimeout(()=>{ if(my===ANIM) banner(shown?"Here's the fraction":"First slice named!",W,Y,cJob2); },2600); }); };
   const next=rev=>{ if(rev) shown=true; den=4; pop="d"; SFX.count(); say(`${rev?"There are 4. ":""}4 equal slices make the whole pizza, so the <b>denominator is 4</b>. Now <b>tap one slice</b> to take it.`); draw(); };
   async function watch(){ started=true; say("Watch the cutting board.");
@@ -648,7 +651,7 @@ function cJob2(){ const my=++ANIM, H=S.cut; let pulled=null, den=null, num=null,
         Y=`${H} equal slices make your whole pizza, so the denominator is ${H}. You have 1 of them, so the numerator is 1.`;
   const draw=()=>{ if(my!==ANIM) return;
     $("stage").innerHTML=lay(pizza({n:H,pulled,tap:den!==null&&pulled===null,size:230}),den===null?`<div class="eq2 big">My whole pizza has <span class="q" id="ab"></span> equal slices</div>${pad()}<div class="coach" id="co"></div>`:`<div class="coach" id="co"></div>`); pop="";
-    if(den===null) return answer($("ab"),H,{right:()=>next(),reveal:()=>next(true),wrong:x=>x===H/2?`${x} is how many cuts you made. Count the slices.`:"Count every slice around the pizza."});
+    if(den===null) return answer($("ab"),H,{right:()=>next(),how:()=>countHow(my,()=>slicesOf(0),"Count every slice around the pizza.","Slice",n=>`${n} equal slices make the whole pizza, so the denominator is <b>${n}</b>.`),reveal:()=>next(true),wrong:x=>x===H/2?`${x} is how many cuts you made. Count the slices.`:"Count every slice around the pizza."});
     if(pulled===null) document.querySelectorAll(".wd.tap").forEach(w=>w.onclick=()=>{ pulled=+w.dataset.i; num=1; pop="n"; SFX.pop(); SFX.count(.15); say(`You have <b>1 of the ${H} slices</b>. That is ${frac(1,H)}, <b>${ONE[H]}</b>.`); draw(); setTimeout(()=>{ if(my===ANIM) banner(shown?"Here's the fraction":"House cut ready!",W,Y,cJob3); },2600); }); };
   const next=rev=>{ if(rev) shown=true; den=H; pop="d"; SFX.count(); say(`${rev?`There are ${H}. `:""}${H} equal slices make the whole pizza, so your <b>denominator is ${H}</b>. Now <b>tap one slice</b> to serve it.`); draw(); };
   cutter(H,p=>lay(p),()=>{ say(`All cut! Count them: <b>how many equal slices</b> make your whole pizza?`); draw(); },my);
@@ -667,7 +670,7 @@ function cJob3(){ const my=++ANIM, R=[3,2,S.cut===8?6:8]; let r=0, pick=null, cu
     $("cut").onclick=()=>{ const n=pick, ok=n===R[r]; const next=m=>{ res.push(R[r]); r++; pick=null; cutN=0; tries=0; msg=""; if(r>=R.length) return banner(rev?"Here are the cuts":"Kids' pizzas are out!",W(),Y,cJob4); intro(); draw(); };
       cutN=n; msg=""; draw(); SFX.cutall();
       if(ok){ setTimeout(()=>{ if(my===ANIM) toast(`✓ ${WORD[n][0].toUpperCase()+WORD[n].slice(1)}!`); },550); return setTimeout(()=>{ if(my===ANIM) next(); },2000); }
-      if((PZ.miss++,++tries)>=2){ rev=true; return setTimeout(()=>{ if(my!==ANIM) return; cutN=R[r]; msg=`${WORD[R[r]][0].toUpperCase()+WORD[R[r]].slice(1)} means ${R[r]} equal slices. Here it is.`; SFX.shown(); draw(); setTimeout(()=>{ if(my===ANIM) next(); },2600); },1100); }
+      if((PZ.miss++,++tries)>=2){ rev=true; return two(my,`The ticket asks for <b>${WORD[R[r]]}</b>.`,`${WORD[R[r]][0].toUpperCase()+WORD[R[r]].slice(1)} means <b>${R[r]}</b> equal slices, so I pick the ${R[r]}-slice guide.`).then(g=>{ if(!g) return; cutN=R[r]; msg=""; draw(); setTimeout(()=>{ if(my===ANIM) next(); },2200); }); }
       setTimeout(()=>{ if(my!==ANIM) return; cutN=0; pick=null; msg=`You cut ${n} equal slices. Those are ${WORD[n]}. The ticket says ${WORD[R[r]]}. Listen for the number inside that word.`; draw(); },1100); }; };
   intro(); draw();
 }
@@ -678,10 +681,11 @@ function cJob4(){ const my=++ANIM; let st=0, shown=false; KB=null; cTop(4);
   const draw=()=>{ if(my!==ANIM) return;
     $("stage").innerHTML= st===0?`<div class="center boxed"><div class="pbox">${pizza({n:6,gone:shown?[]:[0,1,2,3,5],label:[4],size:210})}<span class="tagl">Label: ${frac(1,6)}</span></div></div><div class="eq2 big">The whole pizza had <span class="q" id="ab"></span> equal slices</div>${pad()}<div class="coach" id="co"></div>`
       :`<div class="center">${pizza({n:3,gone:[1],size:210})}</div><div class="eq2 big">${fracQ(1)} of the pizza is gone</div>${pad()}<div class="coach" id="co"></div>`;
+    if(st===0&&shown){ const bx=$("ab"); bx.textContent=6; bx.classList.add("ok"); return; }
     if(st===0) return answer($("ab"),6,{right:()=>{ shown=true; toast("✓ 6 slices!"); draw(); setTimeout(()=>{ if(my!==ANIM) return; st=1; say(`Next pan: <b>one slice is gone</b>. What fraction of this pizza is missing? Type the denominator.`); draw(); },1700); },
-        reveal:()=>{ shown=true; draw(); setTimeout(()=>{ if(my!==ANIM) return; st=1; say(`Next pan: <b>one slice is gone</b>. What fraction of this pizza is missing? Type the denominator.`); draw(); },2400); },
+        how:()=>two(my,`Read the label on the box: ${frac(1,6)}.`,`The denominator, 6, tells how many equal slices the whole pizza had: <b>6</b>.`),reveal:()=>{ shown=true; draw(); setTimeout(()=>{ if(my!==ANIM) return; st=1; say(`Next pan: <b>one slice is gone</b>. What fraction of this pizza is missing? Type the denominator.`); draw(); },2400); },
         wrong:x=>x===1?"1 is this one slice. The denominator on the label tells how many equal slices the whole pizza had.":"Read the label again. Which number is the denominator?"});
-    answer($("ab"),3,{right:()=>banner("You read it backwards!",W,Y,cJob5),reveal:()=>banner("Here's how to read it",W,Y,cJob5),wrong:x=>x===2?"2 is how many slices are left. Count the empty spot too: how many equal slices did the whole pizza have?":x===1?"1 is the slice that's gone. The denominator is how many equal slices the whole pizza had.":"Count the slices on the pan and the empty spot."}); };
+    answer($("ab"),3,{right:()=>banner("You read it backwards!",W,Y,cJob5),how:()=>showHow(my,[["Count the slices on the pan.",null,2400],...slicesOf(0).map((e,i)=>[`Slice: <b>${i+1}</b>`,()=>e.classList.add("hl"),1300]),["And the empty spot was a slice too: <b>3</b>.",null,3000],["The whole pizza had 3 equal slices, so the denominator is <b>3</b>.",null,4200]]),reveal:()=>banner("Here's how to read it",W,Y,cJob5),wrong:x=>x===2?"2 is how many slices are left. Count the empty spot too: how many equal slices did the whole pizza have?":x===1?"1 is the slice that's gone. The denominator is how many equal slices the whole pizza had.":"Count the slices on the pan and the empty spot."}); };
   draw();
 }
 /* job 5: Benny's uneven cuts */
@@ -692,12 +696,12 @@ function cJob5(){ const my=++ANIM, H=S.cut, ANG=[34,74,40,82,36,58,36]; let foun
     $("stage").innerHTML=side(`<div class="center">${recut?pizza({n:H,size:220,label:named?true:null}):pizza({n:7,angles:ANG,size:220,tap:!found,hl})}</div>
       ${recut&&!named?`<div class="eq2 big">Now each slice is ${fracQ(1)}</div>${pad()}`:""}<div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`,
       recut?[`House cut: <b>${H}</b> equal slices`]:[`<span class="rory">Benny says each piece is 1/7</span>`],recut?"YOUR SHOP":"BENNY'S NOTE");
-    if(recut&&!named) return answer($("ab"),H,{right:()=>{ named=true; draw(); setTimeout(()=>{ if(my===ANIM) banner("Benny's pizza is fixed!",W,Y,cJob6); },900); },reveal:()=>{ named=true; draw(); setTimeout(()=>{ if(my===ANIM) banner("Here's the fix",W,Y,cJob6); },1200); },wrong:x=>x===7?"7 was Benny's pizza. Count the equal slices on the one you just cut.":"Count the equal slices on your fresh pizza."});
+    if(recut&&!named) return answer($("ab"),H,{right:()=>{ named=true; draw(); setTimeout(()=>{ if(my===ANIM) banner("Benny's pizza is fixed!",W,Y,cJob6); },900); },how:()=>countHow(my,()=>slicesOf(0),"Count the equal slices on the fresh pizza.","Slice",n=>`${n} equal slices, so each one is ${frac(1,n)}.`),reveal:()=>{ named=true; draw(); setTimeout(()=>{ if(my===ANIM) banner("Here's the fix",W,Y,cJob6); },1200); },wrong:x=>x===7?"7 was Benny's pizza. Count the equal slices on the one you just cut.":"Count the equal slices on your fresh pizza."});
     if(found||recut) return;
     document.querySelectorAll(".wd.tap").forEach(w=>w.onclick=()=>{ const i=+w.dataset.i, big=ANG[i]>=58;
       const hit=m=>{ found=true; hl=[1,3]; msg=m||""; say(`Right. The pieces are <b>not equal</b>, so none of them is 1/7. Toss it and <b>cut a fresh pizza the house way</b>.`); draw();
         setTimeout(()=>{ if(my!==ANIM) return; msg=""; cutter(H,p=>side(`<div class="center">${p}</div>`,[`House cut: <b>${H}</b> equal slices`],"YOUR SHOP"),()=>{ recut=true; say(`Equal slices! <b>What fraction</b> is each slice now? Type the denominator.`); draw(); },my); },m?2600:1700); };
-      if(big){ toast("✓ That one's too big!"); return hit(); } if((PZ.miss++,++tries)>=2) return hit("These two pieces are much bigger than the rest.");
+      if(big){ toast("✓ That one's too big!"); return hit(); } if((PZ.miss++,++tries)>=2) return two(my,"To be sevenths, all 7 pieces must be the <b>same size</b>.","Two of these pieces are much bigger than the rest, so they are not sevenths.").then(g=>g&&hit());
       msg="That piece is one of the small ones. Look for a piece that is clearly bigger."; draw(); }); };
   draw();
 }
@@ -711,9 +715,9 @@ function cJob6(){ const my=++ANIM; let st=0, tries=0, msg=""; KB=null; cTop(6);
       ${st<2?pad():`<div class="stamps"><button class="stampb" data-a="sq">A square piece</button><button class="stampb" data-a="tri">A triangle piece</button><button class="stampb" data-a="same">They are the same amount</button></div>`}
       <div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`;
     const cnt=x=>x===1?"1 is the piece you are naming. The denominator is how many equal pieces the whole pizza has.":"Count the equal pieces in that whole pizza.";
-    if(st===0) return answer($("ab"),4,{right:()=>{ toast("✓ 1/4!"); st=1; say(`Now Benny's. What fraction is <b>one triangle piece</b>?`); draw(); },reveal:()=>{ st=1; say(`Now Benny's. What fraction is <b>one triangle piece</b>?`); draw(); },wrong:cnt});
-    if(st===1) return answer($("ab"),4,{right:()=>{ toast("✓ 1/4 too!"); st=2; say(`A customer asks: <b>which piece has more pizza?</b> Tap your answer.`); draw(); },reveal:()=>{ st=2; say(`A customer asks: <b>which piece has more pizza?</b> Tap your answer.`); draw(); },wrong:cnt});
-    document.querySelectorAll(".stampb").forEach(b=>b.onclick=()=>{ if(b.dataset.a==="same") return banner("Same amount!",W,Y,cJob7); if((PZ.miss++,++tries)>=2) return banner("Here's the answer",W,Y,cJob7);
+    if(st===0) return answer($("ab"),4,{right:()=>{ toast("✓ 1/4!"); st=1; say(`Now Benny's. What fraction is <b>one triangle piece</b>?`); draw(); },how:()=>countHow(my,()=>slicesOf(0),"Count the equal pieces in the whole pizza.","Piece",n=>`${n} equal pieces, so one square piece is ${frac(1,n)}.`),reveal:()=>{ st=1; say(`Now Benny's. What fraction is <b>one triangle piece</b>?`); draw(); },wrong:cnt});
+    if(st===1) return answer($("ab"),4,{right:()=>{ toast("✓ 1/4 too!"); st=2; say(`A customer asks: <b>which piece has more pizza?</b> Tap your answer.`); draw(); },how:()=>countHow(my,()=>slicesOf(1),"Count the equal pieces in the whole triangle-cut pizza.","Piece",n=>`${n} equal pieces, so one triangle piece is ${frac(1,n)}.`),reveal:()=>{ st=2; say(`A customer asks: <b>which piece has more pizza?</b> Tap your answer.`); draw(); },wrong:cnt});
+    document.querySelectorAll(".stampb").forEach(b=>b.onclick=()=>{ if(b.dataset.a==="same") return banner("Same amount!",W,Y,cJob7); if((PZ.miss++,++tries)>=2) return showHow(my,[[`One square piece is ${frac(1,4)} of the pizza.`,null,3200],[`One triangle piece is ${frac(1,4)} of a pizza the same size.`,null,3600],["Both are one fourth of the same size pizza, so they are <b>the same amount</b>.",null,4400]]).then(g=>g&&banner("Here's the answer",W,Y,cJob7));
       msg="Look at the two fractions you wrote. Both pizzas are the same size. What does that tell you about the two pieces?"; draw(); }); };
   draw();
 }
@@ -728,15 +732,15 @@ function cJob7(){ const my=++ANIM; let st=0, pick=null, cutN=0, tries=0, msg="";
       return $("cut").onclick=()=>{ const n=pick, go=m=>{ st=1; tries=0; msg=""; say(`Ticket 2: Benny cut this sheet pizza into 3 pieces. Is each piece <b>1/3</b>? Tap your answer.`); draw(); };
         cutN=n; msg=""; draw(); SFX.cutall();
         if(n===4){ setTimeout(()=>{ if(my===ANIM) toast("✓ Fourths!"); },550); return setTimeout(()=>{ if(my===ANIM) go(); },1900); }
-        if((PZ.miss++,++tries)>=2) return setTimeout(()=>{ if(my!==ANIM) return; cutN=4; msg="Fourths means 4 equal slices. Here it is."; SFX.shown(); draw(); setTimeout(()=>{ if(my===ANIM) go(); },2500); },1100);
+        if((PZ.miss++,++tries)>=2) return two(my,"The ticket asks for <b>fourths</b>.","Fourths means <b>4</b> equal slices, so I pick the 4-slice guide.").then(g=>{ if(!g) return; cutN=4; msg=""; draw(); setTimeout(()=>{ if(my===ANIM) go(); },2200); });
         setTimeout(()=>{ if(my!==ANIM) return; cutN=0; pick=null; msg=`You cut ${n} equal slices. Those are ${WORD[n]}. The ticket says fourths.`; draw(); },1100); }; }
     if(st===1){ $("stage").innerHTML=`<div class="ticket2">🧾 TICKET 2 &nbsp;·&nbsp; Benny's cut</div><div class="center"><svg class="pz" width="250" height="150" viewBox="-8 -8 216 116"><rect x="-6" y="-6" width="212" height="112" rx="8" fill="#B98A52"/><rect width="200" height="100" rx="4" fill="#F6D06B"/><line x1="100" y1="0" x2="100" y2="100" stroke="#6B3A12" stroke-width="2"/><line x1="150" y1="0" x2="150" y2="100" stroke="#6B3A12" stroke-width="2"/>${[[30,30],[70,65],[40,75],[125,30],[125,72],[175,30],[175,72]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="${(TOPS.find(t=>t[0]===S.top)||TOPS[0])[2]}" stroke="${(TOPS.find(t=>t[0]===S.top)||TOPS[0])[3]}"/>`).join("")}</svg></div>
         <div class="stamps"><button class="stampb" data-a="y">Yes, each piece is 1/3</button><button class="stampb" data-a="n">No, the pieces are not equal</button></div><div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`;
       return document.querySelectorAll(".stampb").forEach(b=>b.onclick=()=>{ const go=m=>{ st=2; msg=m||""; say(`Last ticket: a big pizza cut into eighths. <b>How many 1/8 slices</b> make the whole pizza?`); draw(); };
-        if(b.dataset.a==="n"){ toast("✓ Not equal!"); return go(); } if((PZ.miss++,++tries)>=2) return go("One piece is twice as big as the others, so the pieces are not thirds.");
+        if(b.dataset.a==="n"){ toast("✓ Not equal!"); return go(); } if((PZ.miss++,++tries)>=2) return two(my,"Thirds must be 3 pieces that are all the <b>same size</b>.","One piece here is twice as big as the others, so these are <b>not</b> thirds.").then(g=>g&&go());
         msg="There are 3 pieces, but compare their sizes. Are they all the same?"; draw(); }); }
     $("stage").innerHTML=`<div class="ticket2">🧾 TICKET 3 &nbsp;·&nbsp; cut into <b>eighths</b></div><div class="center">${pizza({n:8,size:205,label:[0]})}</div><div class="eq2 big"><span class="q" id="ab"></span> slices of ${frac(1,8)} make the whole pizza</div>${pad()}<div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`;
-    answer($("ab"),8,{right:()=>banner("Dinner rush handled!",W,Y,cutDone),reveal:()=>banner("Here's the count",W,Y,cutDone),wrong:x=>x===1?"1 slice is only one part. How many equal slices fill the whole pan?":"Look at the denominator. It tells how many slices make the whole."}); };
+    answer($("ab"),8,{right:()=>banner("Dinner rush handled!",W,Y,cutDone),how:()=>two(my,`Look at the denominator of ${frac(1,8)}: it is 8.`,"The denominator tells how many equal slices make the whole pizza: <b>8</b>."),reveal:()=>banner("Here's the count",W,Y,cutDone),wrong:x=>x===1?"1 slice is only one part. How many equal slices fill the whole pan?":"Look at the denominator. It tells how many slices make the whole."}); };
   draw();
 }
 function cutDone(){ S.done.cut=true; ++ANIM; KB=null; jobsBar(CJ+1,CJ); const H=S.cut;
@@ -766,7 +770,7 @@ function topper(o){ const tops=Array(o.n).fill(null); let tries=0, msg="", fresh
     if(locked) return;
     document.querySelectorAll(".wd.tap").forEach(w=>w.onclick=()=>{ const i=+w.dataset.i; if(tops[i]){ tops[i]=null; SFX.tap(); } else { tops[i]=o.top; fresh=i; SFX.sprinkle(); } msg=""; draw(); });
     $("bell").onclick=()=>{ SFX.bell(); if(c===o.want){ locked=true; draw(); return setTimeout(()=>{ if(o.my===ANIM) o.done(false); },700); }
-      if((PZ.miss++,++tries)>=2){ tops.fill(null); for(let i=0;i<o.want;i++) tops[i]=o.top; locked=true; msg=`The ticket needs ${o.want} slices topped. Here they are.`; SFX.shown(); draw(); return setTimeout(()=>{ if(o.my===ANIM) o.done(true); },2600); }
+      if((PZ.miss++,++tries)>=2){ locked=true; return two(o.my,`Look at the numerator. The ticket needs <b>${o.want}</b> slices topped.`,`So I top ${o.want} slices and leave the rest plain.`).then(g=>{ if(!g) return; tops.fill(null); for(let i=0;i<o.want;i++) tops[i]=o.top; msg=""; draw(); setTimeout(()=>{ if(o.my===ANIM) o.done(true); },2400); }); }
       msg=c===o.n-o.want?`You topped ${c} slices. Check the numerator on the ticket: it tells how many slices get the topping.`:c===o.n?`You topped every slice. The numerator tells how many slices get the topping.`:`You topped ${c} ${c===1?"slice":"slices"}. Check the numerator on the ticket.`; draw(); }; };
   draw(); }
 function orderUp(){ oJob1(); }
@@ -795,7 +799,7 @@ function oJob2(){ const my=++ANIM, H=S.cut, k=H===8?6:5; KB=null; oTop(2);
   topper({n:H,want:k,top:S.top,my,head,total:false,done:()=>{ say(`Now give that order its short name. ${k} slices of 1/${H}: <b>what is the numerator?</b>`);
     $("stage").innerHTML=`${head}<div class="center">${pizza({n:H,tops:Array.from({length:H},(_,i)=>i<k?S.top:null),size:205})}</div><div class="eq2 big">${Array(k).fill(frac(1,H)).join(" + ")} = <span class="fr"><span class="q" id="ab"></span><i></i><b>${H}</b></span></div>${pad()}<div class="coach" id="co"></div>`;
     const W=`${Array(k).fill(frac(1,H)).join(" + ")} = ${frac(k,H)}`, Y=`${k} slices of 1/${H} is ${k}/${H}. The numerator counts the slices; the denominator stays ${H}.`;
-    answer($("ab"),k,{right:()=>banner("Ticket named!",W,Y,oJob3),reveal:()=>banner("Here's the name",W,Y,oJob3),wrong:x=>x===H?`${H} is the denominator, the size of each slice. Count how many slices are topped.`:x===1?"1 is the numerator of each single slice. Count how many of those slices there are.":"Count the topped slices. That count is the numerator."}); }});
+    answer($("ab"),k,{right:()=>banner("Ticket named!",W,Y,oJob3),how:()=>countHow(my,()=>toppedOf(0),"Count the slices with topping.","Slice",n=>`${n} slices of ${frac(1,H)} make ${frac(n,H)}.`),reveal:()=>banner("Here's the name",W,Y,oJob3),wrong:x=>x===H?`${H} is the denominator, the size of each slice. Count how many slices are topped.`:x===1?"1 is the numerator of each single slice. Count how many of those slices there are.":"Count the topped slices. That count is the numerator."}); }});
 }
 /* job 3: two toppings, then name the plain part */
 function oJob3(){ const my=++ANIM, H=S.cut, A=S.top, B=TOP2(), a=H===8?3:2, b=H===8?2:3, p=H-a-b; let tops=Array(H).fill(null), cur=A, tries=0, msg="", fresh=-1, st=0; KB=null; oTop(3);
@@ -807,12 +811,12 @@ function oJob3(){ const my=++ANIM, H=S.cut, A=S.top, B=TOP2(), a=H===8?3:2, b=H=
       ${st===0?`<div class="guides"><small>SHAKERS</small>${[A,B].map(k=>{ const t=TOPS.find(x=>x[0]===k); return `<button class="chip ${cur===k?"on":""}" data-k="${k}"><span class="sw" style="background:${t[2]}"></span>${t[1]}</button>`; }).join("")}</div><div class="row"><button class="btn go" id="bell" ${tops.some(Boolean)?"":"disabled"}>🔔 Order up</button></div>`
         :`<div class="eq2 big">Plain cheese: <span class="fr"><span class="q" id="ab"></span><i></i><b>${H}</b></span> of the pizza</div>${pad()}`}
       <div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`; fresh=-1;
-    if(st===1) return answer($("ab"),p,{right:()=>banner("Table 7 is served!",W,Y,oJob4),reveal:()=>banner("Here's the plain part",W,Y,oJob4),wrong:x=>x===a+b?`${a+b} is how many slices have toppings. Count the plain ones.`:x===H?`${H} is the whole pizza. Count only the slices with no topping.`:"Count the slices that have no topping on them."});
+    if(st===1) return answer($("ab"),p,{right:()=>banner("Table 7 is served!",W,Y,oJob4),how:()=>countHow(my,()=>plainOf(0),"Count the slices with no topping.","Plain slice",n=>`${n} plain ${n===1?"slice":"slices"}: ${frac(n,H)} of the pizza is plain.`),reveal:()=>banner("Here's the plain part",W,Y,oJob4),wrong:x=>x===a+b?`${a+b} is how many slices have toppings. Count the plain ones.`:x===H?`${H} is the whole pizza. Count only the slices with no topping.`:"Count the slices that have no topping on them."});
     document.querySelectorAll(".guides .chip").forEach(c=>c.onclick=()=>{ cur=c.dataset.k; draw(); });
     document.querySelectorAll(".wd.tap").forEach(w=>w.onclick=()=>{ const i=+w.dataset.i; if(tops[i]===cur){ tops[i]=null; SFX.tap(); } else { tops[i]=cur; fresh=i; SFX.sprinkle(); } msg=""; draw(); });
     $("bell").onclick=()=>{ SFX.bell(); const ca=tops.filter(x=>x===A).length, cb=tops.filter(x=>x===B).length;
       const go=m=>{ st=1; msg=m||""; say(`Both toppings are on. Now the leftover: <b>what fraction is plain cheese?</b> Type the numerator.`); draw(); };
-      if(ca===a&&cb===b) return go(); if((PZ.miss++,++tries)>=2){ tops.fill(null); for(let i=0;i<a;i++) tops[i]=A; for(let i=a;i<a+b;i++) tops[i]=B; SFX.shown(); return go(`The ticket needs ${a} ${tn(A)} slices and ${b} ${tn(B)} slices. Here they are.`); }
+      if(ca===a&&cb===b) return go(); if((PZ.miss++,++tries)>=2){ return two(my,`The ticket needs <b>${a}</b> ${tn(A)} slices and <b>${b}</b> ${tn(B)} slices.`,`So I top ${a} with ${tn(A)}, then ${b} with ${tn(B)}. The rest stay plain.`).then(g=>{ if(!g) return; tops.fill(null); for(let i=0;i<a;i++) tops[i]=A; for(let i=a;i<a+b;i++) tops[i]=B; go(); }); }
       msg=ca!==a?`You topped ${ca} ${ca===1?"slice":"slices"} with ${tn(A)}. Check that numerator on the ticket.`:`You topped ${cb} ${cb===1?"slice":"slices"} with ${tn(B)}. Check that numerator on the ticket.`; draw(); }; };
   draw();
 }
@@ -821,9 +825,9 @@ function oJob4(){ const my=++ANIM, n1=S.cut===8?6:8, k1=5; let st=0, rev=false; 
   say(`A pizza came back with no ticket. <b>Write its ticket.</b> Denominator first: how many equal slices make the whole pizza?`);
   const draw=()=>{ if(my!==ANIM) return; const n=st===0?n1:3, k=st===0?k1:3;
     $("stage").innerHTML=`<div class="pzrow"><div>${pizza({n,tops:Array.from({length:n},(_,i)=>i<k?S.top:null),size:215})}</div><div class="tickw">🧾 TICKET<br>${fracW()} ${tn(S.top)}</div></div>${pad()}<div class="coach" id="co"></div>`;
-    answer($("fd"),n,{right:()=>{ toast(`✓ ${n} equal slices!`); say(`Now the numerator: <b>how many slices have ${tn(S.top)}?</b>`); num(); },reveal:()=>{ rev=true; say(`It has ${n} equal slices. Now the numerator: <b>how many slices have ${tn(S.top)}?</b>`); num(); },
+    answer($("fd"),n,{right:()=>{ toast(`✓ ${n} equal slices!`); say(`Now the numerator: <b>how many slices have ${tn(S.top)}?</b>`); num(); },how:()=>countHow(my,()=>slicesOf(0),"The denominator: count every equal slice.","Slice",n=>`${n} equal slices, so the denominator is <b>${n}</b>.`),reveal:()=>{ rev=true; say(`It has ${n} equal slices. Now the numerator: <b>how many slices have ${tn(S.top)}?</b>`); num(); },
       wrong:x=>x===k?`${k} is how many slices have topping. The denominator counts every equal slice in the whole pizza.`:"Count every slice, topped or plain."});
-    const num=()=>answer($("fn"),k,{right:()=>next(),reveal:()=>{ rev=true; next(); },wrong:x=>x===n?`${n} is every slice. The numerator counts only the slices with topping.`:x===n-k?`${x} is how many are plain. Count the slices with topping.`:"Count the slices that have topping."});
+    const num=()=>answer($("fn"),k,{right:()=>next(),how:()=>countHow(my,()=>toppedOf(0),"The numerator: count the slices with topping.","Slice",n=>`${n} ${n===1?"slice has":"slices have"} topping, so the numerator is <b>${n}</b>.`),reveal:()=>{ rev=true; next(); },wrong:x=>x===n?`${n} is every slice. The numerator counts only the slices with topping.`:x===n-k?`${x} is how many are plain. Count the slices with topping.`:"Count the slices that have topping."});
     const next=()=>{ if(st===0){ toast(`✓ ${k1}/${n1}!`); return setTimeout(()=>{ if(my!==ANIM) return; st=1; say(`One more with no ticket. <b>Denominator first</b>, then the numerator.`); draw(); },1300); }
       banner(rev?"Here's the ticket":"Tickets written!",`${frac(3,3)} = every slice = 1 whole pizza`,"When the numerator and the denominator match, every slice is topped. That is the whole pizza.",oJob5); }; };
   draw();
@@ -838,7 +842,7 @@ function oJob5(){ const my=++ANIM, H=S.cut, n2=H===8?6:8, k=3; let found=false, 
       ${found&&!cutN?`<div class="guides"><small>SLICE GUIDES</small>${[2,3,4,6,8].map(n=>`<button class="chip ${pick===n?"on":""}" data-n="${n}">${n} equal slices</button>`).join("")}</div><div class="row"><button class="btn go" id="cut" ${pick?"":"disabled"}>🔪 Cut it</button></div>`:""}
       <div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`;
     if(!found) return document.querySelectorAll(".tpart.tap").forEach(e=>e.onclick=()=>{ const hit=m=>{ found=true; msg=m||""; say(`Yes. The ticket says ${H} equal slices, and Benny cut ${n2}. <b>Cut a fresh pizza</b> the way the ticket says.`); draw(); };
-      if(e.dataset.p==="d"){ toast("✓ Wrong size slices!"); SFX.stamp(.45); return hit(); } if((PZ.miss++,++tries)>=2){ SFX.stamp(.45); return hit(`His pizza has ${n2} slices, but the ticket's denominator is ${H}.`); }
+      if(e.dataset.p==="d"){ toast("✓ Wrong size slices!"); SFX.stamp(.45); return hit(); } if((PZ.miss++,++tries)>=2){ return two(my,`The denominator on the ticket is ${H}: the pizza should be cut in <b>${WORD[H]}</b>.`,`This pizza has <b>${n2}</b> slices, so the slices are the wrong size.`).then(g=>{ if(!g) return; SFX.stamp(.45); hit(); }); }
       msg=`He topped ${k} slices, and the numerator is ${k}. That part matches. Count all the slices on his pizza.`; draw(); });
     if(cutN) return;
     document.querySelectorAll(".guides .chip").forEach(b=>b.onclick=()=>{ pick=+b.dataset.n; msg=""; draw(); });
@@ -860,7 +864,7 @@ function oJob6(){ const my=++ANIM; let st=0, pick=null, tries=0, msg="", n=0, on
       if(shown) return $("mk").onclick=()=>{ st=1; tries=0; msg=""; say(`Now make one yourself. The ticket says <b>2/3</b>. <b>Cut the tray</b> into equal pieces first.`); draw(); };
       document.querySelectorAll(".tpick").forEach(e=>e.onclick=()=>{ pick=+e.dataset.i; msg=""; draw(); });
       return $("chk").onclick=()=>{ SFX.bell(); const go=m=>{ shown=true; pick=1; msg=m||""; SFX.count(); say(`Here is what each tray really shows. Tray 1 is <b>4/8</b> and Tray 3 is <b>1/6</b>. Only Tray 2 is <b>4/6</b>.`); draw(); };
-        if(pick===1){ toast("✓ 4 of 6 equal pieces!"); return go(); } if((PZ.miss++,++tries)>=2){ pick=1; SFX.shown(); return go("Tray 2 matches: 6 equal pieces, 4 with butter."); } msg=T[pick][2]; draw(); }; }
+        if(pick===1){ toast("✓ 4 of 6 equal pieces!"); return go(); } if((PZ.miss++,++tries)>=2){ return two(my,`${frac(4,6)} means 6 equal pieces, with 4 buttered.`,"Tray 2 has 6 equal pieces, and 4 of them are buttered. <b>Tray 2 matches.</b>").then(g=>{ if(!g) return; pick=1; go(); }); } msg=T[pick][2]; draw(); }; }
     $("stage").innerHTML=`${tick(`TABLE 10 &nbsp;·&nbsp; cheesy bread &nbsp;·&nbsp; ${frac(2,3)} with garlic butter`)}<div class="trays one">${n?tray(n,on,{tap:true}):`<div class="tray2 uncut"></div>`}</div>
       ${n?`<div class="row"><button class="btn ghost" id="redo">Start a fresh tray</button><button class="btn go" id="chk" ${on.length?"":"disabled"}>🔔 Order up</button></div>`
          :`<div class="guides"><small>CUT THE TRAY INTO</small>${[2,3,4,6,8].map(k=>`<button class="chip ${gp===k?"on":""}" data-n="${k}">${k} equal pieces</button>`).join("")}</div><div class="row"><button class="btn go" id="cut" ${gp?"":"disabled"}>🔪 Cut it</button></div>`}
@@ -870,7 +874,7 @@ function oJob6(){ const my=++ANIM; let st=0, pick=null, tries=0, msg="", n=0, on
     document.querySelectorAll(".tray2 i.tap").forEach(e=>e.onclick=()=>{ const i=+e.dataset.i; on=on.includes(i)?on.filter(x=>x!==i):[...on,i]; SFX.sprinkle(); msg=""; draw(); });
     $("redo").onclick=()=>{ n=0; on=[]; gp=null; msg=""; say(`A fresh tray. <b>Cut it</b> into equal pieces first.`); draw(); };
     $("chk").onclick=()=>{ SFX.bell(); if(n===3&&on.length===2) return banner("Cheesy bread is out!",W,Y,oJob7);
-      if((PZ.miss++,++tries)>=2){ n=3; on=[0,1]; SFX.shown(); msg="2/3 needs 3 equal pieces, with 2 buttered. Here it is."; draw(); return setTimeout(()=>{ if(my===ANIM) banner("Here's the tray",W,Y,oJob7); },2600); }
+      if((PZ.miss++,++tries)>=2){ return two(my,`${frac(2,3)}: the denominator, 3, says cut the tray into <b>3</b> equal pieces.`,"The numerator, 2, says butter <b>2</b> of them.").then(g=>{ if(!g) return; n=3; on=[0,1]; msg=""; draw(); setTimeout(()=>{ if(my===ANIM) banner("Here's the tray",W,Y,oJob7); },2400); }); }
       msg=n!==3?`Your tray has ${n} equal pieces, so each piece is 1/${n}. Look at the ticket's denominator and start a fresh tray.`:`The pieces are the right size. Check the numerator: how many get butter?`; draw(); }; };
   draw();
 }
@@ -879,12 +883,12 @@ function oJob7(){ const my=++ANIM, H=S.cut, k=H===8?7:5; let rev=false; KB=null;
   say(`The lunch tickets are yours. Ticket 1: <b>2/3 ${tn(S.top)}</b> on a kids' pizza. Top it and ring the bell.`);
   const t2=()=>{ say(`Ticket 2: this tray went out with no ticket. <b>Write its fraction.</b>`);
     $("stage").innerHTML=`${tick("TICKET 2 &nbsp;·&nbsp; cheesy bread")}<div class="trays one">${tray(8,[0,1,2,3,4])}</div><div class="eq2 big">Buttered: ${fracW()} of the tray</div>${pad()}<div class="coach" id="co"></div>`;
-    answer($("fd"),8,{right:()=>{ toast("✓ 8 equal pieces!"); num(); },reveal:()=>{ rev=true; num(); },wrong:x=>x===5?"5 is how many are buttered. The denominator counts every equal piece on the tray.":"Count every piece on the tray, buttered or plain."});
-    const num=()=>answer($("fn"),5,{right:()=>{ toast("✓ 5/8!"); setTimeout(()=>{ if(my===ANIM) t3(); },900); },reveal:()=>{ rev=true; setTimeout(()=>{ if(my===ANIM) t3(); },1800); },wrong:x=>x===8?"8 is every piece. The numerator counts only the buttered ones.":x===3?"3 is how many are plain. Count the buttered pieces.":"Count the buttered pieces."}); };
+    answer($("fd"),8,{right:()=>{ toast("✓ 8 equal pieces!"); num(); },how:()=>countHow(my,()=>stEls(".tray2 i"),"The denominator: count every piece on the tray.","Piece",n=>`${n} equal pieces, so the denominator is <b>${n}</b>.`),reveal:()=>{ rev=true; num(); },wrong:x=>x===5?"5 is how many are buttered. The denominator counts every equal piece on the tray.":"Count every piece on the tray, buttered or plain."});
+    const num=()=>answer($("fn"),5,{right:()=>{ toast("✓ 5/8!"); setTimeout(()=>{ if(my===ANIM) t3(); },900); },how:()=>countHow(my,()=>stEls(".tray2 i.on"),"The numerator: count the buttered pieces.","Buttered piece",n=>`${n} buttered pieces, so the numerator is <b>${n}</b>.`),reveal:()=>{ rev=true; setTimeout(()=>{ if(my===ANIM) t3(); },1800); },wrong:x=>x===8?"8 is every piece. The numerator counts only the buttered ones.":x===3?"3 is how many are plain. Count the buttered pieces.":"Count the buttered pieces."}); };
   const t3=()=>{ say(`Last ticket: a customer wants <b>${k}/${H}</b> ${tn(S.top)}. <b>How many 1/${H} slices</b> is that?`);
     $("stage").innerHTML=`${tick(`TICKET 3 &nbsp;·&nbsp; ${frac(k,H)} ${tn(S.top)}`)}<div class="center">${pizza({n:H,plain:true,tops:Array(H).fill(null),size:200})}</div><div class="eq2 big">${frac(k,H)} = <span class="q" id="ab"></span> slices of ${frac(1,H)}</div>${pad()}<div class="coach" id="co"></div>`;
     const W=`${frac(k,H)} = ${k} slices of ${frac(1,H)}`, Y=`The numerator, ${k}, counts the slices. Each slice is 1/${H} of the pizza.`;
-    answer($("ab"),k,{right:()=>banner(rev?"Here's the count":"Lunch rush handled!",W,Y,orderDone),reveal:()=>banner("Here's the count",W,Y,orderDone),wrong:x=>x===H?`${H} is the denominator, the size of the slice. Which number counts the slices?`:"Look at the numerator. It counts how many slices."}); };
+    answer($("ab"),k,{right:()=>banner(rev?"Here's the count":"Lunch rush handled!",W,Y,orderDone),how:()=>two(my,`Look at the numerator of ${frac(k,H)}.`,`The numerator counts the slices: <b>${k}</b> slices of ${frac(1,H)}.`),reveal:()=>banner("Here's the count",W,Y,orderDone),wrong:x=>x===H?`${H} is the denominator, the size of the slice. Which number counts the slices?`:"Look at the numerator. It counts how many slices."}); };
   topper({n:3,want:2,top:S.top,my,head:tick(`TICKET 1 &nbsp;·&nbsp; kids' pizza &nbsp;·&nbsp; ${frac(2,3)} ${tn(S.top)}`),done:r=>{ if(r) rev=true; t2(); }});
 }
 function orderDone(){ S.done.order=true; ++ANIM; KB=null; jobsBar(OJ+1,OJ); const H=S.cut, A=S.top, B=TOP2();
@@ -912,15 +916,15 @@ function tapMark(o){ let tries=0, msg="", ok=null;
     if(ok!==null) return;
     document.querySelectorAll(".mk.tap").forEach(m=>m.onclick=()=>{ const i=+m.dataset.i;
       if(i===o.want){ ok=i; msg=""; SFX.slice(); d(); setTimeout(()=>{ if(o.my===ANIM) toast(`✓ ${o.want}/${o.n}!`); },350); return setTimeout(()=>{ if(o.my===ANIM) o.done(false); },1700); }
-      if((PZ.miss++,++tries)>=2){ ok=o.want; msg=`${o.want}/${o.n} is ${o.want} ${o.want===1?"piece":"pieces"} from 0. Here it is.`; SFX.shown(); d(); return setTimeout(()=>{ if(o.my===ANIM) o.done(true); },2700); }
+      if((PZ.miss++,++tries)>=2){ return showHow(o.my,[[`${frac(o.want,o.n)}: the numerator says to count <b>${o.want}</b> ${o.want===1?"piece":"pieces"} from 0.`,null,3600],...Array.from({length:o.want},(_,i)=>[`From 0: <b>${i+1}</b>`,()=>ringOn(`#stage .mk[data-i="${i+1}"]`,1),1400]),[`That mark is ${frac(o.want,o.n)}.`,null,3200]]).then(g=>{ if(!g) return; ok=o.want; msg=""; d(); setTimeout(()=>{ if(o.my===ANIM) o.done(true); },2000); }); }
       msg=`That mark is ${i} ${i===1?"piece":"pieces"} from 0. Look at the numerator: how many pieces from 0 do you need?`; d(); }); };
   d(); }
 /* name the mark where the knife sits: denominator first, then numerator. o:{n,k,my,head,unit,icon,cls,what,done(rev)} */
 function nameMark(o){ let rev=false; const what=o.what||"sub";
   $("stage").innerHTML=`${o.head||""}<div class="center">${sub({n:o.n,knife:o.k,icon:o.icon,cls:o.cls})}</div><div class="eq2 big">The ${o.icon?"scooter":"knife"} is at ${fracW()}${o.unit?" "+o.unit:""}</div>${pad()}<div class="coach" id="co"></div>`;
-  answer($("fd"),o.n,{right:()=>{ toast(`✓ ${o.n} equal pieces!`); num(); },reveal:()=>{ rev=true; num(); },
+  answer($("fd"),o.n,{right:()=>{ toast(`✓ ${o.n} equal pieces!`); num(); },how:()=>countHow(o.my,()=>stEls(".sub>i"),"The denominator: count the equal pieces from 0 to 1.","Piece",n=>`${n} equal pieces, so the denominator is <b>${n}</b>.`),reveal:()=>{ rev=true; num(); },
     wrong:x=>x===o.n+1?`${x} is how many marks there are, counting 0 and 1. Count the pieces between the marks.`:x===o.k?`${x} is how many pieces are before the ${o.icon?"scooter":"knife"}. The denominator counts every piece from 0 to 1.`:`Count the equal pieces from 0 all the way to 1.`});
-  const num=()=>{ say(`Now the numerator: <b>how many pieces from 0</b> to the ${o.icon?"scooter":"knife"}?`); answer($("fn"),o.k,{right:()=>o.done(rev),reveal:()=>o.done(true),
+  const num=()=>{ say(`Now the numerator: <b>how many pieces from 0</b> to the ${o.icon?"scooter":"knife"}?`); answer($("fn"),o.k,{right:()=>o.done(rev),how:()=>showHow(o.my,[["The numerator: count the pieces from 0 to the mark.",null,2800],...Array.from({length:o.k},(_,i)=>[`From 0: <b>${i+1}</b>`,()=>ringOn(`#stage .mk[data-i="${i+1}"]`,1),1400]),[`${o.k} ${o.k===1?"piece":"pieces"} from 0, so the numerator is <b>${o.k}</b>.`,null,3600]]),reveal:()=>o.done(true),
     wrong:x=>x===o.k+1?`You counted the mark at 0. Count the pieces, starting from 0.`:x===o.n?`${o.n} is every piece. Count only the pieces from 0 to the ${o.icon?"scooter":"knife"}.`:x===o.n-o.k?`${x} is how many pieces are after it. Count from 0.`:`Count the pieces from 0 up to the ${o.icon?"scooter":"knife"}.`}); }; }
 function subStation(){ sJob1(); }
 
@@ -945,7 +949,7 @@ function sJob1(){ const my=++ANIM; let n=1, knife=null, labels={}, cap="", start
         say(`4/4 is every piece, the <b>whole sub</b>. That is why the end of the ruler says 1.`); SFX.count(); d();
         setTimeout(()=>{ if(my!==ANIM) return; say(`Now a fresh sub with no labels. <b>Tap the mark for ${frac(3,4)}</b>.`);
           tapMark({n:4,want:3,my,done:r=>banner(r||rev?"Here are the marks":"Marks numbered and found!",`3 pieces from 0, out of 4 equal pieces = ${frac(3,4)}`,Y,sJob2)}); },3200); };
-      answer($("ab"),cur,{right:nxt,reveal:()=>{ rev=true; nxt(); },wrong:x=>x===cur+1?"You counted the mark at 0. Count the pieces of sub from 0 to this mark.":x===4&&cur<4?"4 is the denominator, all the pieces in the sub. Count only the pieces from 0 to this mark.":"Count the pieces of sub from 0 to the mark where the knife is."}); };
+      answer($("ab"),cur,{right:nxt,how:()=>showHow(my,[["Count the pieces of sub from 0 to the knife.",null,2800],...Array.from({length:cur},(_,i)=>[`From 0: <b>${i+1}</b>`,()=>ringOn(`#stage .mk[data-i="${i+1}"]`,1),1400]),[`${cur} ${cur===1?"piece":"pieces"} from 0, so this mark is ${frac(cur,4)}.`,null,3600]]),reveal:()=>{ rev=true; nxt(); },wrong:x=>x===cur+1?"You counted the mark at 0. Count the pieces of sub from 0 to this mark.":x===4&&cur<4?"4 is the denominator, all the pieces in the sub. Count only the pieces from 0 to this mark.":"Count the pieces of sub from 0 to the mark where the knife is."}); };
     d(); }
   draw();
 }
@@ -958,7 +962,7 @@ function sJob2(){ const my=++ANIM; let fill=[], asked=false, fresh=-1, answered=
       <div class="sumline2">${k?fill.map(f=>`${frac(1,4)} <small>${FILL.find(x=>x[0]===f)[1].toLowerCase()}</small>`).join(" + "):`<span class="dimt">Nothing loaded yet</span>`}</div>
       ${asked&&!answered?`<div class="eq2 big">Filled so far: <span class="fr"><span class="q" id="ab"></span><i></i><b>4</b></span> of the sub</div>${pad()}`:`<div class="guides"><small>FILLINGS</small>${FILL.map(([key,nm,c])=>`<button class="chip" data-k="${key}" ${fill.includes(key)?"disabled":""}><span class="sw" style="background:${c}"></span>${nm}</button>`).join("")}</div>`}
       <div class="coach" id="co"></div>`; fresh=-1;
-    if(asked&&!answered) return answer($("ab"),3,{right:()=>{ answered=true; toast("✓ 3/4!"); say(`3/4 is filled. <b>Load the last piece.</b>`); draw(); },reveal:()=>{ answered=true; rev=true; say(`3 pieces are filled: 3/4. <b>Load the last piece.</b>`); draw(); },wrong:x=>x===4?"4 is the denominator, all the pieces in the sub. Count the pieces that have filling.":x===1?"1 is how many are still empty. Count the pieces that have filling.":"Count the pieces that have filling, starting from 0."});
+    if(asked&&!answered) return answer($("ab"),3,{right:()=>{ answered=true; toast("✓ 3/4!"); say(`3/4 is filled. <b>Load the last piece.</b>`); draw(); },how:()=>countHow(my,()=>stEls(".sub>i",e=>e.querySelector("u")),"Count the pieces that have filling.","Filled piece",n=>`${n} of the 4 pieces are filled: ${frac(n,4)}.`),reveal:()=>{ answered=true; rev=true; say(`3 pieces are filled: 3/4. <b>Load the last piece.</b>`); draw(); },wrong:x=>x===4?"4 is the denominator, all the pieces in the sub. Count the pieces that have filling.":x===1?"1 is how many are still empty. Count the pieces that have filling.":"Count the pieces that have filling, starting from 0."});
     document.querySelectorAll(".guides .chip:not([disabled])").forEach(b=>b.onclick=()=>{ fill.push(b.dataset.k); fresh=fill.length-1; SFX.sprinkle(); SFX.count(.12);
       if(fill.length===3&&!asked){ asked=true; say(`Three pieces loaded. <b>How much of the sub is filled so far?</b> Type the numerator.`); }
       draw(); if(fill.length===4) setTimeout(()=>{ if(my===ANIM) banner(rev?"Here's the party sub":"Party sub is loaded!",W,Y,sJob3); },1600); }); };
@@ -974,7 +978,7 @@ function sJob3(){ const my=++ANIM, H=S.cut, k=H===8?5:4; let pick=null, tries=0,
     $("cut").onclick=()=>{ SFX.cutall(); const go=r0=>{ say(`Cut in ${WORD[H]}. Now <b>tap the mark for ${frac(k,H)}</b> so I know where to wrap.`);
         tapMark({n:H,want:k,my,head,done:r=>banner(r||r0?"Here's the mark":"Wrapped and ready!",`${k} pieces from 0, out of ${H} equal pieces = ${frac(k,H)}`,`The denominator, ${H}, told you how to cut. The numerator, ${k}, told you how many pieces to count from 0.`,sJob4)}); };
       if(pick===H){ setTimeout(()=>{ if(my===ANIM) toast(`✓ ${H} equal pieces!`); },550); return setTimeout(()=>{ if(my===ANIM) go(false); },1700); }
-      if((PZ.miss++,++tries)>=2){ pick=H; msg=`${WORD[H][0].toUpperCase()+WORD[H].slice(1)} means ${H} equal pieces. Here it is.`; SFX.shown(); draw(); return setTimeout(()=>{ if(my===ANIM) go(true); },2500); }
+      if((PZ.miss++,++tries)>=2){ return two(my,`The ticket is written in <b>${WORD[H]}</b>.`,`${WORD[H][0].toUpperCase()+WORD[H].slice(1)} means <b>${H}</b> equal pieces, so I cut the sub in ${H}.`).then(g=>{ if(!g) return; pick=H; msg=""; draw(); setTimeout(()=>{ if(my===ANIM) go(true); },2200); }); }
       const n=pick; pick=null; msg=`That cut makes ${n} equal pieces. Those are ${WORD[n]}. The ticket says ${WORD[H]}.`; draw(); }; };
   draw();
 }
@@ -992,10 +996,10 @@ function sJob5(){ const my=++ANIM; let found=false, tries=0, msg="", fixed=false
     $("stage").innerHTML=`<div class="center">${sub({n:4,knife:3,labels:found&&!fixed?{}:L}).replace(/<s>|<\/s>/g,"")}</div>
       <div class="pzrow"><div class="tickw big"><small>BENNY'S FRACTION · tap a part</small><div class="tparts"><div class="tpart ${found?"":"tap"}" data-p="n"><b>3</b><span>pieces from 0 to the knife</span></div><i></i><div class="tpart ${found?"hit":"tap"}" data-p="d"><b>${fixed?4:found?`<span class="q" id="ab"></span>`:5}</b><span>equal pieces in the whole sub</span></div></div></div></div>
       ${found&&!fixed?pad():""}<div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`;
-    if(found&&!fixed) return answer($("ab"),4,{right:()=>{ fixed=true; draw(); setTimeout(()=>{ if(my===ANIM) banner("Benny's labels are fixed!",W,Y,sJob6); },1100); },reveal:()=>{ fixed=true; draw(); setTimeout(()=>{ if(my===ANIM) banner("Here's the fix",W,Y,sJob6); },1400); },wrong:x=>x===5?"5 is how many marks there are, counting 0 and 1. Count the pieces of sub.":x===3?"3 is how many pieces are before the knife. Count every piece of the sub.":"Count every piece of the sub from 0 to 1."});
+    if(found&&!fixed) return answer($("ab"),4,{right:()=>{ fixed=true; draw(); setTimeout(()=>{ if(my===ANIM) banner("Benny's labels are fixed!",W,Y,sJob6); },1100); },how:()=>countHow(my,()=>stEls(".sub>i"),"The denominator counts the pieces of sub, not the marks.","Piece",n=>`${n} equal pieces, so the denominator is <b>${n}</b>.`),reveal:()=>{ fixed=true; draw(); setTimeout(()=>{ if(my===ANIM) banner("Here's the fix",W,Y,sJob6); },1400); },wrong:x=>x===5?"5 is how many marks there are, counting 0 and 1. Count the pieces of sub.":x===3?"3 is how many pieces are before the knife. Count every piece of the sub.":"Count every piece of the sub from 0 to 1."});
     if(found) return;
     document.querySelectorAll(".tpart.tap").forEach(e=>e.onclick=()=>{ const hit=m=>{ found=true; msg=m||""; say(`Yes. Benny counted the <b>marks</b>, and there are 5 of those. <b>Count the pieces</b> and fix his denominator.`); draw(); };
-      if(e.dataset.p==="d"){ toast("✓ Wrong denominator!"); SFX.stamp(.45); return hit(); } if((PZ.miss++,++tries)>=2){ SFX.stamp(.45); return hit("The denominator is wrong. Count the pieces of sub."); }
+      if(e.dataset.p==="d"){ toast("✓ Wrong denominator!"); SFX.stamp(.45); return hit(); } if((PZ.miss++,++tries)>=2){ return two(my,"Benny counted the marks: 0 and 4 more. That is 5 marks.","The denominator counts the <b>pieces</b> of sub, not the marks. The denominator is the part that is wrong.").then(g=>{ if(!g) return; SFX.stamp(.45); hit(); }); }
       msg="The knife is 3 pieces from 0, and his numerator is 3. That part matches. Count the pieces in the whole sub."; draw(); }); };
   draw();
 }
@@ -1014,7 +1018,7 @@ function sJob7(){ const my=++ANIM, H=S.cut; let rev=false; KB=null; sTop(7);
     nameMark({n:H,k:H-1,my,head:tick("TICKET 2 &nbsp;·&nbsp; name the cut"),done:r2=>{ rev=rev||r2; toast(`✓ ${H-1}/${H}!`); setTimeout(()=>{ if(my!==ANIM) return; say(`Last ticket: this sub is cut in sixths. <b>How much of it is filled?</b> Type the numerator.`);
       $("stage").innerHTML=`${tick("TICKET 3 &nbsp;·&nbsp; how much is filled?")}<div class="center">${sub({n:6,fill:["past","past","meat","meat"]})}</div><div class="eq2 big">Filled: <span class="fr"><span class="q" id="ab"></span><i></i><b>6</b></span> of the sub</div>${pad()}<div class="coach" id="co"></div>`;
       const W=`4 pieces from 0, out of 6 equal pieces = ${frac(4,6)}`, Y="Count the filled pieces from 0. That count is the numerator.";
-      answer($("ab"),4,{right:()=>banner(rev?"Here's the count":"Sub Station handled!",W,Y,subDone),reveal:()=>banner("Here's the count",W,Y,subDone),wrong:x=>x===2?"2 is how many pieces are empty. Count the filled ones.":x===6?"6 is every piece. Count only the filled ones.":"Count the pieces that have filling, starting from 0."}); },1300); }}); }});
+      answer($("ab"),4,{right:()=>banner(rev?"Here's the count":"Sub Station handled!",W,Y,subDone),how:()=>countHow(my,()=>stEls(".sub>i",e=>e.querySelector("u")),"Count the pieces that have filling, starting from 0.","Filled piece",n=>`${n} pieces are filled, so the numerator is <b>${n}</b>.`),reveal:()=>banner("Here's the count",W,Y,subDone),wrong:x=>x===2?"2 is how many pieces are empty. Count the filled ones.":x===6?"6 is every piece. Count only the filled ones.":"Count the pieces that have filling, starting from 0."}); },1300); }}); }});
 }
 function subDone(){ S.done.sub=true; ++ANIM; KB=null; jobsBar(SJ+1,SJ); const H=S.cut;
   say(`Every sub cut right on its mark. Next stop: <b>Same Amount?</b>`);
@@ -1042,7 +1046,7 @@ function matchJob(o){ const [ak,an]=o.a, n=o.n, want=ak*n/an; const tops=Array(n
       const moved=!tops.slice(0,c).every(Boolean); if(moved){ tops.fill(null); for(let i=0;i<c;i++) tops[i]=S.top; }
       const slid=moved?"I slid your topped slices together so we can compare. ":"";
       if(c===want){ locked=true; msg=""; if(moved) say(`That is the right amount. Slices can sit anywhere on the pizza. Slid together, <b>the edges line up</b>.`); d(); setTimeout(()=>{ if(o.my===ANIM) toast("✓ The edges line up!"); },450); return setTimeout(()=>{ if(o.my===ANIM) o.done(false,c); },moved?3200:1900); }
-      if((PZ.miss++,++tries)>=2){ tops.fill(null); for(let i=0;i<want;i++) tops[i]=S.top; locked=true; msg=`${want} of the ${n} slices cover the same amount. Here it is.`; SFX.shown(); d(); return setTimeout(()=>{ if(o.my===ANIM) o.done(true,want); },2800); }
+      if((PZ.miss++,++tries)>=2){ locked=true; return two(o.my,"Look at how much of my pizza the topping covers.",`On your pizza the slices are smaller, so it takes <b>${want}</b> of the ${n} slices to cover the same amount.`).then(g=>{ if(!g) return; tops.fill(null); for(let i=0;i<want;i++) tops[i]=S.top; msg=""; d(); setTimeout(()=>{ if(o.my===ANIM) o.done(true,want); },2400); }); }
       msg=slid+(c<want?`The blue outline is my pizza's topping. Yours stops short of it. What do you need to do?`:`The blue outline is my pizza's topping. Yours goes past it. What do you need to do?`); d(); }; };
   d(); }
 function sameAmount(){ eJob1(); }
@@ -1069,7 +1073,7 @@ function eJob2(){ const my=++ANIM, H=S.cut; KB=null; eTop(2);
   matchJob({a:[1,2],n:H,my,head,done:r0=>{ say(`They match. Now write it: <b>how many ${WORD[H]}</b> is the same as one half?`);
     $("stage").innerHTML=`${head}<div class="pzrow">${pcard("CHEF VEGA'S",pizza({n:2,tops:topsN(2,1),size:170}),frac(1,2))}<div class="eqs ok">=</div>${pcard("YOURS",pizza({n:H,tops:topsN(H,H/2),size:170}),"")}</div><div class="eq2 big">${frac(1,2)} = <span class="fr"><span class="q" id="ab"></span><i></i><b>${H}</b></span></div>${pad()}<div class="coach" id="co"></div>`;
     const W=`${frac(1,2)} = ${frac(H/2,H)}`, Y=`${H/2} of your ${H} slices cover the same amount as 1 of my 2. The slices are smaller, so it takes more of them.`;
-    answer($("ab"),H/2,{right:()=>banner(r0?"Here's the match":"Table 8 is served!",W,Y,eJob3),reveal:()=>banner("Here's the match",W,Y,eJob3),wrong:x=>x===1?"1 is my numerator. Count the topped slices on your pizza.":x===H?`${H} is every slice. Count only the topped ones.`:"Count the topped slices on your pizza."}); }});
+    answer($("ab"),H/2,{right:()=>banner(r0?"Here's the match":"Table 8 is served!",W,Y,eJob3),how:()=>countHow(my,()=>toppedOf(-1),"Count the topped slices on your pizza.","Slice",n=>`${n} of the ${H} slices cover the same amount as ${frac(1,2)}.`),reveal:()=>banner("Here's the match",W,Y,eJob3),wrong:x=>x===1?"1 is my numerator. Count the topped slices on your pizza.":x===H?`${H} is every slice. Count only the topped ones.`:"Count the topped slices on your pizza."}); }});
 }
 /* job 3: two subs, one spot — two names for one mark */
 function eJob3(){ const my=++ANIM; let st=0, tries=0, msg="", ok=null; KB=null; eTop(3);
@@ -1079,10 +1083,10 @@ function eJob3(){ const my=++ANIM; let st=0, tries=0, msg="", ok=null; KB=null; 
     if(st===0){ $("stage").innerHTML=`<div class="subs2"><small>CHEF VEGA'S SUB · fourths</small>${sub({n:4,knife:1,labels:{1:frac(1,4)}})}<small>YOUR SUB · eighths</small>${sub({n:8,tap:ok===null,ok,knife:ok,labels:ok!==null?{[ok]:frac(ok,8)}:null})}</div>${ok!==null?`<div class="eq2 big">${frac(1,4)} = ${frac(2,8)}</div>`:""}<div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`;
       if(ok!==null) return;
       return document.querySelectorAll(".mk.tap").forEach(m=>m.onclick=()=>{ const i=+m.dataset.i, go=r=>{ ok=2; msg=r||""; SFX.slice(); draw(); setTimeout(()=>{ if(my!==ANIM) return; st=1; say(`Now my knife is at <b>${frac(3,4)}</b>. No tapping this time: <b>how many eighths</b> is the same spot?`); draw(); },r?3000:2200); };
-        if(i===2){ setTimeout(()=>{ if(my===ANIM) toast("✓ Same spot!"); },350); return go(); } if((PZ.miss++,++tries)>=2){ SFX.shown(); return go("The mark right below my knife is 2 pieces from 0 on your sub: 2/8."); }
+        if(i===2){ setTimeout(()=>{ if(my===ANIM) toast("✓ Same spot!"); },350); return go(); } if((PZ.miss++,++tries)>=2){ return two(my,"Find my knife on the top sub.",`Go straight down to your sub. That mark is 2 pieces from 0: ${frac(2,8)}.`).then(g=>g&&go()); }
         msg=i<2?"That mark is closer to 0 than my knife. Find the mark straight below it.":"That mark is farther from 0 than my knife. Find the mark straight below it."; draw(); }); }
     $("stage").innerHTML=`<div class="subs2"><small>CHEF VEGA'S SUB · fourths</small>${sub({n:4,knife:3,labels:{3:frac(3,4)}})}<small>YOUR SUB · eighths</small>${sub({n:8})}</div><div class="eq2 big">${frac(3,4)} = <span class="fr"><span class="q" id="ab"></span><i></i><b>8</b></span></div>${pad()}<div class="coach" id="co"></div>`;
-    answer($("ab"),6,{right:()=>banner("Same spot, two names!",W,Y,eJob4),reveal:()=>banner("Here's the spot",W,Y,eJob4),wrong:x=>x===3?"3 is my numerator, counting fourths. Count the eighths from 0 to the mark below my knife.":x===7?"You counted the mark at 0. Count the pieces from 0.":"Find the mark on your sub straight below my knife. Count the pieces from 0 to it."}); };
+    answer($("ab"),6,{right:()=>banner("Same spot, two names!",W,Y,eJob4),how:()=>two(my,`My knife is at ${frac(3,4)} on the top sub.`,"Straight below it on your sub, count the eighths from 0: 1, 2, 3, 4, 5, <b>6</b>."),reveal:()=>banner("Here's the spot",W,Y,eJob4),wrong:x=>x===3?"3 is my numerator, counting fourths. Count the eighths from 0 to the mark below my knife.":x===7?"You counted the mark at 0. Count the pieces from 0.":"Find the mark on your sub straight below my knife. Count the pieces from 0 to it."}); };
   draw();
 }
 /* job 4: backwards — find the simpler name: fewer, bigger slices */
@@ -1102,7 +1106,7 @@ function eJob4(){ const my=++ANIM, H=S.cut, ak=H===8?6:4, wn=H===8?4:3, wk=H===8
     $("stk").onclick=()=>{ stacked=true; SFX.slide(); const moved=!tops.slice(0,c).every(Boolean); if(moved){ tops.fill(null); for(let i=0;i<c;i++) tops[i]=S.top; }
       const slid=moved?"I slid your topped slices together so we can compare. ":"";
       if(n===wn&&c===wk){ locked=true; msg=""; if(moved) say(`That is the right amount. Slices can sit anywhere on the pizza. Slid together, <b>the edges line up</b>.`); draw(); setTimeout(()=>{ if(my===ANIM) toast("✓ The edges line up!"); },450); return setTimeout(()=>{ if(my===ANIM) banner("Bigger slices, same amount!",W,Y,eJob5); },moved?3300:2000); }
-      if((PZ.miss++,++tries)>=2){ n=wn; tops=topsN(wn,wk); locked=true; msg=`Cut in ${WORD[wn]}, ${wk} slices cover the same amount. Here it is.`; SFX.shown(); draw(); return setTimeout(()=>{ if(my===ANIM) banner("Here's the match",W,Y,eJob5); },2900); }
+      if((PZ.miss++,++tries)>=2){ locked=true; return two(my,"We need the same amount of pizza, with <b>bigger</b> slices.",`Cut in ${WORD[wn]}, <b>${wk}</b> slices cover the same amount.`).then(g=>{ if(!g) return; n=wn; tops=topsN(wn,wk); msg=""; draw(); setTimeout(()=>{ if(my===ANIM) banner("Here's the match",W,Y,eJob5); },2400); }); }
       msg=n!==wn?`With ${n} equal slices, no edge lands on the blue outline. Start a fresh pizza and try a different cut.`:slid+(c<wk?"The blue outline is my pizza's topping. Yours stops short of it.":"The blue outline is my pizza's topping. Yours goes past it."); draw(); }; };
   draw();
 }
@@ -1115,9 +1119,9 @@ function eJob5(){ const my=++ANIM; let st=0, tries=0, msg=""; KB=null; eTop(5);
       ${st===1?`<div class="eq2">Is ${frac(1,2)} of the small the same amount as ${frac(1,2)} of the large?</div><div class="stamps"><button class="stampb" data-a="y">Yes, one half is one half</button><button class="stampb" data-a="n">No, the pizzas are different sizes</button></div>`:""}
       <div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`;
     if(st===0) return document.querySelectorAll(".pk.tap").forEach(e=>e.onclick=()=>{ const go=m=>{ st=1; tries=0; msg=m||""; say(`Right, the large half is more pizza. So is Benny right? <b>Tap your answer.</b>`); draw(); };
-      if(e.dataset.p==="l"){ toast("✓ The large half is more!"); return go(); } if((PZ.miss++,++tries)>=2) return go("The large pizza's half is the bigger piece.");
+      if(e.dataset.p==="l"){ toast("✓ The large half is more!"); return go(); } if((PZ.miss++,++tries)>=2) return two(my,"Both pieces are one half of their pizza.","But the large pizza is a bigger whole, so its half is the <b>bigger piece</b>.").then(g=>g&&go());
       msg="Both are cut in half, but look at how big each half is."; draw(); });
-    document.querySelectorAll(".stampb").forEach(b=>b.onclick=()=>{ if(b.dataset.a==="n") return banner("Benny's mix-up is fixed!",W,Y,eJob6); if((PZ.miss++,++tries)>=2) return banner("Here's the answer",W,Y,eJob6);
+    document.querySelectorAll(".stampb").forEach(b=>b.onclick=()=>{ if(b.dataset.a==="n") return banner("Benny's mix-up is fixed!",W,Y,eJob6); if((PZ.miss++,++tries)>=2) return two(my,"Two fractions name the same amount only when the wholes are the <b>same size</b>.","These two pizzas are different sizes, so the halves are <b>not</b> the same amount.").then(g=>g&&banner("Here's the answer",W,Y,eJob6));
       msg="You just tapped the pizza with more. If one has more, are they the same amount?"; draw(); }); };
   draw();
 }
@@ -1133,7 +1137,7 @@ function eJob6(){ const my=++ANIM, T=[[6,2],[4,2],[8,3],[8,4],[6,3]]; let sel=[]
     document.querySelectorAll(".tpick:not(.lock)").forEach(e=>e.onclick=()=>{ const i=+e.dataset.i; sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel,i]; SFX.tap(); msg=""; draw(); });
     $("chk").onclick=()=>{ SFX.bell(); const good=[1,3,4], bad=sel.filter(i=>!good.includes(i)), got=sel.filter(i=>good.includes(i)).length;
       const fin=r=>{ shown=true; line=true; sel=good; msg=""; SFX.count(); say(`Here is each tray's fraction. The three with a check stop at the same place as mine.`); draw(); setTimeout(()=>{ if(my===ANIM) banner(r?"Here are the matches":"All the matches found!",W,Y,eJob7); },3600); };
-      if(!bad.length&&got===3) return fin(false); if((PZ.miss++,++tries)>=2){ SFX.shown(); return fin(true); }
+      if(!bad.length&&got===3) return fin(false); if((PZ.miss++,++tries)>=2){ return two(my,"One half means the buttered part is the same size as the plain part.",`${frac(2,4)}, ${frac(4,8)}, and ${frac(3,6)} each cover half of the tray.`).then(g=>g&&fin(true)); }
       line=true; msg=bad.length?"One tray you picked has butter that stops before the dashed line. Compare each one with mine.":`You found ${got} of the 3 that match. Look for every tray where the butter stops at the dashed line.`; draw(); }; };
   draw();
 }
@@ -1143,11 +1147,11 @@ function eJob7(){ const my=++ANIM; let rev=false, tries=0, msg=""; KB=null; eTop
   const t3=()=>{ say(`Last ticket. <b>Is ${frac(1,4)} of a small pizza the same amount as ${frac(1,4)} of a large pizza?</b>`);
     const W=`${frac(1,4)} of a small &nbsp;≠&nbsp; ${frac(1,4)} of a large`, Y="The fractions match, but the wholes are different sizes, so the amounts are different.";
     const d=()=>{ $("stage").innerHTML=`${tick("TICKET 3")}<div class="pzrow bot">${pcard("SMALL",pizza({n:4,tops:topsN(4,1),size:120}),frac(1,4))}${pcard("LARGE",pizza({n:4,tops:topsN(4,1),size:200}),frac(1,4))}</div><div class="stamps"><button class="stampb" data-a="y">Yes, the same amount</button><button class="stampb" data-a="n">No, not the same amount</button></div><div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`;
-      document.querySelectorAll(".stampb").forEach(b=>b.onclick=()=>{ if(b.dataset.a==="n") return banner(rev?"Here's the answer":"Tickets handled!",W,Y,sameDone); if((PZ.miss++,++tries)>=2) return banner("Here's the answer",W,Y,sameDone); msg="Look at the size of each whole pizza before you compare the slices."; d(); }); };
+      document.querySelectorAll(".stampb").forEach(b=>b.onclick=()=>{ if(b.dataset.a==="n") return banner(rev?"Here's the answer":"Tickets handled!",W,Y,sameDone); if((PZ.miss++,++tries)>=2) return two(my,"Two fractions name the same amount only when the wholes are the <b>same size</b>.","These two pizzas are different sizes, so the pieces are <b>not</b> the same amount.").then(g=>g&&banner("Here's the answer",W,Y,sameDone)); msg="Look at the size of each whole pizza before you compare the slices."; d(); }); };
     d(); };
   const t2=()=>{ say(`Ticket 2: my knife is at <b>${frac(1,2)}</b>. Your sub is cut in eighths. <b>How many eighths</b> is the same spot?`);
     $("stage").innerHTML=`${tick("TICKET 2")}<div class="subs2"><small>CHEF VEGA'S SUB · halves</small>${sub({n:2,knife:1,labels:{1:frac(1,2)}})}<small>YOUR SUB · eighths</small>${sub({n:8})}</div><div class="eq2 big">${frac(1,2)} = <span class="fr"><span class="q" id="ab"></span><i></i><b>8</b></span></div>${pad()}<div class="coach" id="co"></div>`;
-    answer($("ab"),4,{right:()=>{ toast("✓ 4/8!"); setTimeout(()=>{ if(my===ANIM) t3(); },1100); },reveal:()=>{ rev=true; setTimeout(()=>{ if(my===ANIM) t3(); },1900); },wrong:x=>x===1?"1 is my numerator, counting halves. Count the eighths from 0 to the mark below my knife.":"Find the mark on your sub straight below my knife. Count the pieces from 0 to it."}); };
+    answer($("ab"),4,{right:()=>{ toast("✓ 4/8!"); setTimeout(()=>{ if(my===ANIM) t3(); },1100); },how:()=>two(my,`My knife is at ${frac(1,2)} on the top sub.`,"Straight below it on your sub, count the eighths from 0: 1, 2, 3, <b>4</b>."),reveal:()=>{ rev=true; setTimeout(()=>{ if(my===ANIM) t3(); },1900); },wrong:x=>x===1?"1 is my numerator, counting halves. Count the eighths from 0 to the mark below my knife.":"Find the mark on your sub straight below my knife. Count the pieces from 0 to it."}); };
   matchJob({a:[2,3],n:6,my,head:tick(`TICKET 1 &nbsp;·&nbsp; match ${frac(2,3)} on a pizza cut in sixths`),done:r=>{ if(r) rev=true; t2(); }});
 }
 function sameDone(){ S.done.same=true; ++ANIM; KB=null; jobsBar(EJ+1,EJ); const H=S.cut;
@@ -1159,6 +1163,18 @@ function sameDone(){ S.done.same=true; ++ANIM; KB=null; jobsBar(EJ+1,EJ); const 
   $("back").onclick=hub; SFX.happy();
 }
 
+/* ---------- after two wrong tries: a short "watch how" demo, then the answer ---------- */
+async function showHow(my,steps){ KB=null; try{ hideCoach(); }catch(e){} const st=$("stage"); st.classList.add("busy"); SFX.shown();
+  let bar=$("howbar"); if(!bar){ bar=document.createElement("div"); bar.id="howbar"; bar.className="howbar"; st.prepend(bar); }
+  say("Let me show you how. <b>Watch.</b>"); bar.scrollIntoView&&bar.scrollIntoView({block:"nearest"});
+  for(const [cap,fn,ms] of steps){ if(my!==ANIM){ st.classList.remove("busy"); return false; }
+    bar.innerHTML=`<small>👀 WATCH HOW</small>${cap}`; bar.classList.remove("pop"); void bar.offsetWidth; bar.classList.add("pop"); try{ fn&&fn(); }catch(e){} try{ SFX.count(.05); }catch(e){} await sl((ms||3200)*(window.HOWX||1)); }
+  st.classList.remove("busy"); return my===ANIM; }
+const slicesOf=k=>{ const p=[...document.querySelectorAll("#stage .pz")].at(k||0); return p?[...p.querySelectorAll(".wd,polygon")]:[]; }, toppedOf=k=>slicesOf(k).filter(e=>e.querySelector("circle")), plainOf=k=>slicesOf(k).filter(e=>!e.querySelector("circle"));
+const stEls=(sel,f)=>[...document.querySelectorAll("#stage "+sel)].filter(f||(()=>true));
+function countHow(my,get,lead,unit,end){ const L=get(); return showHow(my,[[lead,null,2600],...L.map((e,i)=>[`${unit}: <b>${i+1}</b>`,()=>e.classList.add("hl","howct"),1300]),[end(L.length),null,4400]]); }
+const two=(my,a,b)=>showHow(my,[[a,null,3600],[b,null,4400]]);
+const ringOn=(sel,only)=>{ if(only) document.querySelectorAll(".howhl").forEach(e=>e.classList.remove("howhl")); document.querySelectorAll(sel).forEach(e=>e.classList.add("howhl")); };
 /* ---------- PARTY TABLE (7 jobs): fair shares, and who got more ---------- */
 const PJ=7, KIDS=[["Nia","👧🏾"],["Omar","👦🏽"],["June","👧🏻"],["Felix","👦🏼"],["Ana","👧🏽"],["Kai","👦🏻"]];
 function pTop(job){ window.__job=job?"j"+job:""; navOn(6); $("ttl").innerHTML="🎉 Party <span>Table</span>"; $("subt").textContent=`${S.name} · Station 5`; jobsBar(job,PJ); }
@@ -1173,7 +1189,9 @@ function dealJob(o){ const W=o.wholes||1, total=o.n*W, K=o.kids, ic=o.kind==="pi
   const d=()=>{ if(o.my!==ANIM) return; const left=total-each*K;
     $("stage").innerHTML=`${o.head||""}<div class="center">${src()}</div>${plates(K,each,ic,fresh,o.label?o.n:0)}
       ${asked?`<div class="eq2 big">Each kid got <span class="fr"><span class="q" id="ab"></span><i></i><b>${o.n}</b></span> of ${o.what}</div>${pad()}`:`<div class="row"><button class="btn go" id="deal">🍽️ Deal 1 to every kid</button></div>`}<div class="coach" id="co"></div>`; fresh=false;
-    if(asked) return answer($("ab"),share,{right:()=>o.done(false),reveal:()=>o.done(true),
+    if(asked) return answer($("ab"),share,{right:()=>o.done(false),reveal:async()=>{ const box=$("ab"); box.textContent="?"; box.classList.remove("ok"); const pl=document.querySelector(".plate"), pcs=[...pl.querySelectorAll(".pc")];
+        const ok=await showHow(o.my,[[`Look at one plate: ${KIDS[0][0]}'s.`,()=>pl.classList.add("howhl"),2600],...pcs.map((p,i)=>[`Count the pieces on it: <b>${i+1}</b>`,()=>p.classList.add("howpc"),1400]),
+          [`${share} ${share===1?"piece":"pieces"}, and each piece is ${frac(1,o.n)} of ${o.what}. Each kid got ${frac(share,o.n)}.`,()=>{ box.textContent=share; box.classList.add("ok"); },4600]]); if(ok) o.done(true); },
       wrong:x=>x===o.n?`${o.n} is every piece in ${o.what}. Count the pieces on <b>one</b> plate.`:x===K?`${K} is how many kids there are. Count the pieces on one plate.`:x===1&&share>1?"Each kid got more than 1 piece. Count the pieces on one plate.":"Count the pieces on one kid's plate."});
     $("deal").onclick=()=>{ each++; fresh=true; o.kind==="pizza"?SFX.sprinkle():SFX.pop(); SFX.count(.1);
       if(total-each*K<=0){ asked=true; say(`All shared, and every kid has the same amount. <b>What fraction of ${o.what} did each kid get?</b> ${o.label?`Each piece is ${frac(1,o.n)}. `:""}Type the numerator.`); }
@@ -1192,15 +1210,21 @@ function compareJob(o){ const [ak,an]=o.a,[bk,bn]=o.b, va=ak/an, vb=bk/bn, more=
       ${st===1?`<div class="row"><button class="btn ghost" id="same">🤝 They ate the same amount</button></div>`:""}${st===2?`<div class="eq2 big cmp">${frac(ak,an)} <span class="symslot">?</span> ${frac(bk,bn)}</div>${symChips()}`:""}<div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`;
     if(st===3) return;
     if(st===0) return document.querySelectorAll(".pk.tap").forEach(e=>e.onclick=()=>{ const big=an<bn?0:1, go=m=>{ st=1; tries=0; msg=m||""; say(`Right: ${WORD[Math.min(an,bn)]} are bigger slices than ${WORD[Math.max(an,bn)]}. Each kid ate <b>${ak} slices</b>. <b>Tap the kid who ate more pizza</b>, or tap <b>They ate the same amount</b>.`); d(); };
-      if(+e.dataset.p===big){ toast("✓ Bigger slices!"); return go(); } if((PZ.miss++,++tries)>=2){ rev=true; return go(`The pizza cut into fewer slices has the bigger slices.`); }
+      if(+e.dataset.p===big){ toast("✓ Bigger slices!"); return go(); } if((PZ.miss++,++tries)>=2){ rev=true; return showHow(o.my,[[`This pizza is cut into <b>${an}</b> slices.`,()=>ringOn(".pk[data-p='0']",1),3000],[`This one is cut into <b>${bn}</b> slices.`,()=>ringOn(".pk[data-p='1']",1),3000],[`Fewer slices means each slice is bigger. <b>${WORD[Math.min(an,bn)]}</b> are the bigger slices.`,()=>ringOn(`.pk[data-p='${big}']`,1),4400]]).then(ok=>ok&&go()); }
       msg="That pizza is cut into more slices. When one pizza is cut into more slices, what happens to the size of each slice?"; d(); });
     if(st===1){ const go=m=>{ st=2; tries=0; msg=m||""; say(`Now write it. <b>Tap the symbol</b> that goes between the two fractions.`); d(); };
       const pick=p=>{ if(p===more){ toast(more===2?"✓ Same amount!":`✓ ${[A,B][more][0]} ate more!`); return go(); }
-        if((PZ.miss++,++tries)>=2){ rev=true; SFX.shown(); return go(more===2?"They ate the same amount. The toppings cover the same part of each pizza.":`${[A,B][more][0]} ate more pizza.`); }
+        if((PZ.miss++,++tries)>=2){ rev=true; const W=more<2?[A,B][more][0]:"", bigI=an<bn?0:1;
+          const steps=more===2?[[`${A[0]}'s topping covers this much of the pizza.`,()=>ringOn(".pk[data-p='0']",1),3400],[`${B[0]}'s topping covers the same part, in smaller slices.`,()=>ringOn(".pk[data-p='1']",1),3800],[`The same part of each pizza is covered. <b>They ate the same amount.</b>`,()=>ringOn(".pk"),4200]]
+            :an===bn?[[`${A[0]} ate <b>${ak}</b> ${ak===1?"slice":"slices"}.`,()=>ringOn(".pk[data-p='0']",1),3000],[`${B[0]} ate <b>${bk}</b> ${bk===1?"slice":"slices"}.`,()=>ringOn(".pk[data-p='1']",1),3000],[`The slices are the same size, so more slices is more pizza. <b>${W} ate more.</b>`,()=>ringOn(`.pk[data-p='${more}']`,1),4400]]
+            :[[`Both kids ate <b>${ak}</b> ${ak===1?"slice":"slices"}.`,()=>ringOn(".pk"),3200],[`${WORD[Math.min(an,bn)][0].toUpperCase()+WORD[Math.min(an,bn)].slice(1)} are bigger slices than ${WORD[Math.max(an,bn)]}.`,()=>ringOn(`.pk[data-p='${bigI}']`,1),3800],[`Same number of slices, but bigger ones. <b>${W} ate more.</b>`,null,4400]];
+          return showHow(o.my,steps).then(ok=>ok&&go()); }
         SFX.bonk(); msg=more===2?"The slices are different sizes, so counting slices is not enough. Look at how much of each pizza is covered.":p===2?(an===bn?"Count the slices each kid ate. Are the two counts the same?":"They ate the same number of slices, but are the slices the same size?"):an===bn?"Both pizzas have the same size slices. Count who ate more of them.":"Both kids ate the same number of slices. Look at whose slices are bigger."; d(); };
       document.querySelectorAll(".pk.tap").forEach(e=>e.onclick=()=>pick(+e.dataset.p)); $("same").onclick=()=>pick(2); return; }
     document.querySelectorAll(".symb").forEach(b=>b.onclick=()=>{ const fin=()=>{ st=3; msg=""; SFX.good(); d(); setTimeout(()=>{ if(o.my===ANIM) o.done(rev); },1300); };
-      if(b.dataset.s===sym) return fin(); if((PZ.miss++,++tries)>=2){ rev=true; SFX.shown(); return fin(); }
+      if(b.dataset.s===sym) return fin(); if((PZ.miss++,++tries)>=2){ rev=true; const slot=document.querySelector(".symslot");
+        return showHow(o.my,sym==="="?[[`The two amounts are the same.`,()=>ringOn(".pk"),3000],[`For same amounts we use the equals sign: <b>=</b>`,()=>{ slot.textContent="="; slot.classList.add("howpc"); },4200]]
+          :[[`${[A,B][more][0]} ate more, so ${more===0?frac(ak,an):frac(bk,bn)} is the bigger amount.`,()=>ringOn(`.pk[data-p='${more}']`,1),3800],[`The open side of the symbol faces the bigger amount: <b>${sym==="<"?"&lt;":"&gt;"}</b>`,()=>{ slot.textContent=sym; slot.classList.add("howpc"); },4400]]).then(ok=>ok&&fin()); }
       msg=sym==="="?"You found that they ate the same amount. Which symbol says two amounts are the same?":b.dataset.s==="="?"You tapped one kid as eating more, so the two amounts are not equal.":"The symbol opens toward the bigger amount. Which fraction did you say is more?"; d(); }); };
   d(); }
 function partyTable(){ ptJob1(); }
@@ -1248,11 +1272,12 @@ function ptJob6(){ const my=++ANIM; let st=0, tries=0, msg="", rev=false; KB=nul
        <div class="pcard pk ${st===0?"tap":"sel"}" data-p="1"><small>${B[1]} ${B[0].toUpperCase()} ATE</small>${pizza({n:3,tops:topsN(3,2),size:170})}<div class="pfr">${frac(2,3)}</div></div></div>
       ${st===0?`<div class="row"><button class="btn ghost" id="same">🤝 They ate the same amount</button></div>`:""}${st===1?`<div class="eq2 big cmp">${frac(2,6)} <span class="symslot">?</span> ${frac(2,3)}</div>${symChips()}`:""}<div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`;
     if(st===0){ const go=m=>{ st=1; tries=0; msg=m||""; say(`${B[0]} ate more. So Benny's symbol is backwards. <b>Tap the symbol</b> that belongs there.`); draw(); };
-      const pick=p=>{ if(p===1){ toast(`✓ ${B[0]} ate more!`); SFX.stamp(.45); return go(); } if((PZ.miss++,++tries)>=2){ rev=true; SFX.stamp(.45); return go(`${B[0]}'s two slices are much bigger.`); }
+      const pick=p=>{ if(p===1){ toast(`✓ ${B[0]} ate more!`); SFX.stamp(.45); return go(); } if((PZ.miss++,++tries)>=2){ rev=true; return showHow(my,[[`Both kids ate <b>2</b> slices.`,()=>ringOn(".pk"),3000],[`${A[0]}'s pizza is cut in sixths. ${B[0]}'s is cut in thirds. Thirds are bigger slices.`,()=>ringOn(".pk[data-p='1']",1),4400],[`Two bigger slices is more pizza. <b>${B[0]} ate more.</b>`,null,4000]]).then(ok=>ok&&go()); }
         SFX.bonk(); msg=p===2?"They ate the same number of slices, but are the slices the same size?":"Both kids ate 2 slices. Look at whose slices are bigger."; draw(); };
       document.querySelectorAll(".pk.tap").forEach(e=>e.onclick=()=>pick(+e.dataset.p)); $("same").onclick=()=>pick(2); return; }
     if(st===1) document.querySelectorAll(".symb").forEach(b=>b.onclick=()=>{ const fin=()=>{ st=2; msg=""; SFX.good(); draw(); setTimeout(()=>{ if(my===ANIM) banner(rev?"Here's the fix":"Benny's board is fixed!",W,Y,ptJob7); },1300); };
-      if(b.dataset.s==="<") return fin(); if((PZ.miss++,++tries)>=2){ rev=true; SFX.shown(); return fin(); }
+      if(b.dataset.s==="<") return fin(); if((PZ.miss++,++tries)>=2){ rev=true; const slot=document.querySelector(".symslot");
+        return showHow(my,[[`Kai ate more, so ${frac(2,3)} is the bigger amount.`,()=>ringOn(".pk[data-p='1']",1),3800],[`The open side of the symbol faces the bigger amount: <b>&lt;</b>`,()=>{ slot.textContent="<"; slot.classList.add("howpc"); },4400]]).then(ok=>ok&&fin()); }
       msg=b.dataset.s===">"?"That is Benny's symbol. It says the first amount is more. Which kid ate more?":"One kid ate more, so the amounts are not equal."; draw(); }); };
   draw();
 }
@@ -1299,18 +1324,28 @@ const chead=(t,tk,z)=>`<div class="chead">${clock(t,z||132)}<div>${tk}</div></di
 function readClock(o){ const H=Math.floor(o.t/60), M=o.t%60;
   $("stage").innerHTML=`${chead(o.t,o.tk,200)}${tcard("The clock says")}${pad()}<div class="coach" id="co"></div>`;
   timeSeq(o.t,{wh:x=>x===H+1?`The short hand is the hour hand. It has not reached the ${H+1} yet, so which hour is it still in?`:"The short hand shows the hour. Which number did it pass last?",
-               wm:x=>x===M/5?`The long hand points at the ${M/5}, but each number is 5 minutes. Count by fives.`:"The long hand shows the minutes. Start at the 12 and count by fives around to the long hand."},r=>{ if(o.my===ANIM) o.done(r); }); }
+               wm:x=>x===M/5?`The long hand points at the ${M/5}, but each number is 5 minutes. Count by fives.`:"The long hand shows the minutes. Start at the 12 and count by fives around to the long hand.",
+               demo:()=>showHow(o.my,[[`The short hand is the hour hand. It is past the ${H} and has not reached the ${H+1}. The hour is <b>${H}</b>.`,()=>$("hh").classList.add("howhand"),5200],[`The long hand is the minute hand. It points at the ${M/5}.`,()=>{ $("hh").classList.remove("howhand"); $("mh").classList.add("howhand"); },3800],[`Each number is 5 minutes. Count by fives to the ${M/5}: ${Array.from({length:M/5},(_,i)=>(i+1)*5).join(", ")}. <b>${M} minutes</b>.`,null,5600]])},r=>{ if(o.my===ANIM) o.done(r); }); }
 /* type a clock time: the hour box, then the minutes box */
 const tcard=lab=>`<div class="eq2 big tcard">${lab} <span class="q" id="th">&nbsp;</span><b class="colon">:</b><span class="q" id="tm">&nbsp;</span></div>`;
-function timeSeq(t,o,fin){ const H=Math.floor(t/60), M=t%60;
-  seq([{id:"th",want:H,ok:`✓ ${H} is the hour!`,wrong:o.wh||(()=>"Find your marker on the line. Which hour label did it pass last?"),why:`The hour is ${H}.`},
-       {id:"tm",want:M,ok:`✓ ${fmt(t)}!`,wrong:o.wm||(()=>"Find the last labeled time before your marker. Then count the small marks after it."),why:`The time is ${fmt(t)}.`}],fin); }
+function timeSeq(t,o,fin){ const H=Math.floor(t/60), M=t%60, my=ANIM; let rev=false;
+  const shown=async()=>{ rev=true; if(o.demo){ ["th","tm"].forEach(k=>{ $(k).textContent="?"; $(k).classList.remove("ok"); }); const ok=await o.demo(); if(!ok) return; }
+    $("th").textContent=H; $("tm").textContent=String(M).padStart(2,"0"); ["th","tm"].forEach(k=>{ $(k).classList.remove("typing","retry"); $(k).classList.add("ok"); }); KB=null; setTimeout(()=>{ if(my===ANIM) fin(true); },1100); };
+  answer($("th"),H,{wrong:o.wh||(()=>"Find your marker on the line. Which hour label did it pass last?"),reveal:shown,right:()=>{ toast(`✓ ${H} is the hour!`);
+    answer($("tm"),M,{wrong:o.wm||(()=>"Find the last labeled time before your marker. Then count the small marks after it."),reveal:shown,right:()=>{ toast(`✓ ${fmt(t)}!`); setTimeout(()=>{ if(my===ANIM) fin(rev); },800); }}); }}); }
+/* play hops on a time line one at a time, with a caption for each. el() returns the element to draw into */
+function lineSteps(el,L,caps){ return caps.map((c,i)=>[c,()=>{ const e=el(); if(e) e.innerHTML=tline({...L,hops:L.hops.slice(0,i)}); if(i) SFX.pop(); },i===caps.length-1?4400:2600]); }
 /* hop along the line, then answer. o:{w0,w1,start,dir,need|end,hour,icon,sl,el,head,my,over,askSay,askHtml,ask(fin),done(rev)} */
 function hopJob(o){ let hops=[], msg="", phase=0; const dir=o.dir||1, need=o.end!=null?Math.abs(o.end-o.start):o.need, tot=()=>hops.reduce((a,b)=>a+Math.abs(b),0), sizes=(o.hour?[60]:[]).concat([10,5,1]);
   const d=()=>{ if(o.my!==ANIM) return;
     $("stage").innerHTML=`${o.head||""}${tline({w0:o.w0,w1:o.w1,start:o.start,hops,end:o.end,icon:o.icon,sl:o.sl,el:o.el})}
       ${phase===0?`<div class="row hops">${sizes.map(z=>`<button class="btn hop" data-z="${z}">${dir>0?"+":"−"} ${z===60?"1 hour":z+" min"}</button>`).join("")}<button class="btn ghost" id="undo" ${hops.length?"":"disabled"}>↩ Undo</button></div>`:o.askHtml+pad()}<div class="coach ${msg?"show":""}" id="co">${msg?"🧭 "+msg:""}</div>`;
-    if(phase===1) return o.ask(r=>{ if(o.endT==null) return o.done(r); setClock(o.endT); setTimeout(()=>{ if(o.my===ANIM) o.done(r); },1300); });
+    if(phase===1){ const L={w0:o.w0,w1:o.w1,start:o.start,hops,end:o.end,icon:o.icon,sl:o.sl,el:o.el}, box=()=>document.querySelector("#stage .tlwrap"), word=h=>Math.abs(h)===60?"1 hour":Math.abs(h)===1?"1 minute":Math.abs(h)+" minutes";
+      let cur=o.start, sum=0; const caps=[`Start at <b>${fmt(o.start)}</b>.`], sums=[`Start at ${fmt(o.start)}. Add up each hop.`];
+      hops.forEach(h=>{ cur+=h; sum+=Math.abs(h); caps.push(`${h>0?"Hop":"Hop back"} ${word(h)}: <b>${fmt(cur)}</b>`); sums.push(`${word(h)} more: <b>${sum} minutes</b> so far`); });
+      caps.push(`The marker lands on <b>${fmt(cur)}</b>.`); sums.push(`All the hops together: <b>${sum} minutes</b>.`);
+      const mk=cs=>()=>showHow(o.my,lineSteps(box,{...L,hops:hops.concat([0])},cs));
+      return o.ask(r=>{ if(o.endT==null) return o.done(r); setClock(o.endT); setTimeout(()=>{ if(o.my===ANIM) o.done(r); },1300); },mk(caps),mk(sums)); }
     document.querySelectorAll(".hop").forEach(b=>b.onclick=()=>{ const z=+b.dataset.z;
       if(tot()+z>need){ SFX.bonk(); msg=(o.over||"That hop goes too far.")+(hops.length?` Your hops so far: ${hops.map(h=>Math.abs(h)===60?"1 hour":Math.abs(h)).join(" + ")}.`:"")+" Try a smaller hop."; return d(); }
       hops.push(z*dir); msg=""; SFX.pop(); if(tot()===need){ phase=1; sx("bell"); say(o.askSay); } d(); });
@@ -1332,7 +1367,7 @@ function rJob1(){ const my=++ANIM; let hops=[], cap="", started=false, clk=310, 
     readClock({t:325,my,tk:tick("🔥 In the oven <b>now</b> &nbsp;·&nbsp; bakes <b>14 minutes</b>"),done:r0=>{ rc=r0;
     say(`5:25. The pizza bakes <b>14 minutes</b>. <b>Hop 14 minutes</b> along the line.`);
     hopJob({w0:300,w1:360,start:325,need:14,endT:339,my,sl:"in the oven",head:chead(325,tick(`🔥 In the oven at <b>5:25</b> &nbsp;·&nbsp; bakes <b>14 minutes</b>`)),over:"That would be more than 14 minutes.",
-      askSay:`That is 14 minutes. <b>What time does the pizza come out?</b> Read the line. Type the hour, then the minutes.`,askHtml:tcard("Out of the oven at"),ask:fin=>timeSeq(339,{},fin),
+      askSay:`That is 14 minutes. <b>What time does the pizza come out?</b> Read the line. Type the hour, then the minutes.`,askHtml:tcard("Out of the oven at"),ask:(fin,walk)=>timeSeq(339,{demo:walk,},fin),
       done:r=>banner(r||rc?"Here's the time":"Out of the oven on time!",`5:25 and 14 minutes more → <b>5:39</b>`,"10 minutes after 5:25 is 5:35. Then 4 more minutes is 5:39.",rJob2)}); }}); }
   draw();
 }
@@ -1344,9 +1379,9 @@ function rJob2(){ const my=++ANIM; let rc=false; KB=null; rTop(2); const tk0=tic
    readClock({t:340,my,tk:tk0,done:r0=>{ rc=r0; say(`5:40. <b>Hop 35 minutes</b> to find when the pizza gets to the door.`);
     hopJob({w0:330,w1:390,start:340,need:35,endT:375,my,sl:"in the oven",icon:"🛵",head:chead(340,tick("🔥 bakes <b>15 minutes</b> &nbsp;+&nbsp; 🛵 drive <b>20 minutes</b> &nbsp;·&nbsp; in the oven at <b>5:40</b>")),over:"That would be more than 35 minutes.",
       askSay:`That is 35 minutes. Your marker went past <b>6:00</b>, so look closely at the hour. <b>What time does the pizza arrive?</b>`,askHtml:tcard("At the door at"),
-      ask:fin=>timeSeq(375,{wh:x=>x===5?"The pizza went in during the 5 o'clock hour, but your marker hopped past 6:00. What hour is it in now?":"Find your marker on the line. Which hour label did it pass last?"},fin),
+      ask:(fin,walk)=>timeSeq(375,{demo:walk,wh:x=>x===5?"The pizza went in during the 5 o'clock hour, but your marker hopped past 6:00. What hour is it in now?":"Find your marker on the line. Which hour label did it pass last?"},fin),
       done:r=>banner(r||rc?"Here's the time":"Delivered on time!",`15 + 20 = 35 minutes &nbsp;·&nbsp; 5:40 and 35 minutes more → <b>6:15</b>`,"20 minutes after 5:40 is 6:00. That leaves 15 more minutes: 6:15. When the minutes pass 60, the hour changes.",rJob3)}); }}); };
-  answer($("ab"),35,{right:()=>{ toast("✓ 35 minutes!"); setTimeout(next,900); },reveal:()=>setTimeout(next,1800),
+  answer($("ab"),35,{right:()=>{ toast("✓ 35 minutes!"); setTimeout(next,900); },reveal:async()=>{ const box=$("ab"); box.textContent="?"; box.classList.remove("ok"); const ok=await showHow(my,[[`The pizza bakes <b>15 minutes</b>.`,null,2800],[`Then the drive takes <b>20 minutes</b>.`,null,2800],[`One happens after the other, so put them together: 15 + 20 = <b>35 minutes</b>.`,()=>{ box.textContent=35; box.classList.add("ok"); },4600]]); if(ok) next(); },
     wrong:x=>x===5?"That is how much longer the drive is. The pizza bakes AND rides. Put the two times together.":"Put the two times together: the baking minutes and the driving minutes."});
 }
 /* job 3: work back from when it is wanted */
@@ -1354,7 +1389,7 @@ function rJob3(){ const my=++ANIM; KB=null; rTop(3);
   say(`Table 6 wants a pizza on the table at <b>6:50</b>. Making it takes <b>25 minutes</b>. To find when to start, we go <b>back</b> in time. <b>Hop back 25 minutes.</b>`);
   hopJob({w0:360,w1:420,start:410,dir:-1,need:25,my,sl:"on the table",head:tick("🍽️ On the table at <b>6:50</b> &nbsp;·&nbsp; takes <b>25 minutes</b> to make"),over:"That would be more than 25 minutes back.",
     askSay:`That is 25 minutes back. <b>What time do we start the pizza?</b>`,askHtml:tcard("Start at"),
-    ask:fin=>timeSeq(385,{wh:x=>x===7?"7 o'clock is after they want it. Starting is earlier, so read the line to the left.":"Find your marker on the line. Which hour label is just before it?"},fin),
+    ask:(fin,walk)=>timeSeq(385,{demo:walk,wh:x=>x===7?"7 o'clock is after they want it. Starting is earlier, so read the line to the left.":"Find your marker on the line. Which hour label is just before it?"},fin),
     done:r=>banner(r?"Here's the time":"Started right on time!",`6:50, back 25 minutes → <b>6:25</b>`,"The start comes before the finish, so we count back. 20 minutes before 6:50 is 6:30, and 5 more back is 6:25.",rJob4)});
 }
 /* job 4: work back an hour and some minutes, across the hour */
@@ -1362,7 +1397,7 @@ function rJob4(){ const my=++ANIM; KB=null; rTop(4);
   say(`A big party order, picked up at <b>7:10</b>. It takes <b>1 hour 30 minutes</b> to make. <b>Hop back the hour first, then the 30 minutes.</b>`);
   hopJob({w0:330,w1:450,start:430,dir:-1,need:90,hour:true,my,icon:"📦",sl:"pickup",head:tick("📦 Pickup at <b>7:10</b> &nbsp;·&nbsp; takes <b>1 hour 30 minutes</b> to make"),over:"That would be more than 1 hour 30 minutes back.",
     askSay:`That is 1 hour 30 minutes back. <b>What time do we start the party order?</b>`,askHtml:tcard("Start at"),
-    ask:fin=>timeSeq(340,{wh:x=>x===6?"Back 1 hour from 7:10 is 6:10. Then you hopped 30 more minutes back, past 6:00. What hour is the marker in now?":x>=7?"That is not earlier than the pickup time. Read where your marker is.":"Find your marker on the line. Which hour label is just before it?"},fin),
+    ask:(fin,walk)=>timeSeq(340,{demo:walk,wh:x=>x===6?"Back 1 hour from 7:10 is 6:10. Then you hopped 30 more minutes back, past 6:00. What hour is the marker in now?":x>=7?"That is not earlier than the pickup time. Read where your marker is.":"Find your marker on the line. Which hour label is just before it?"},fin),
     done:r=>banner(r?"Here's the time":"Party order started on time!",`7:10, back 1 hour → 6:10, back 30 minutes → <b>5:40</b>`,"Going back 1 hour only changes the hour: 6:10. Going back 30 more minutes passes 6:00, so the hour changes again: 5:40.",rJob5)});
 }
 /* job 5: how long did it take? */
@@ -1372,7 +1407,7 @@ function rJob5(){ const my=++ANIM; let rc=false; KB=null; rTop(5);
   say(`It left at 7:35 and got back at <b>8:20</b>. How long was the trip? <b>Hop from when it left to when it got back.</b>`);
   hopJob({w0:450,w1:510,start:455,end:500,endT:500,my,icon:"🛵",sl:"left",el:"got back",head:chead(455,tick("🛵 Left at <b>7:35</b> &nbsp;·&nbsp; back at <b>8:20</b>")),over:"That hop would go past 8:20.",
     askSay:`You made it to 8:20. <b>How many minutes was the trip?</b> Add up your hops.`,askHtml:`<div class="eq2 big">The trip took <span class="q" id="ab">&nbsp;</span> minutes</div>`,
-    ask:fin=>answer($("ab"),45,{right:()=>fin(false),reveal:()=>fin(true),wrong:x=>x===15?"That is 35 take away 20, but 7:35 and 8:20 are in different hours. Add up the hops on your line.":x===55?"Close. Check each hop on your line and add them again.":"Each blue hop shows its minutes. Add up the hops."}),
+    ask:(fin,walk,walkSum)=>answer($("ab"),45,{right:()=>fin(false),reveal:async()=>{ const box=$("ab"); box.textContent="?"; box.classList.remove("ok"); const ok=await walkSum(); if(!ok) return; box.textContent=45; box.classList.add("ok"); setTimeout(()=>fin(true),1000); },wrong:x=>x===15?"That is 35 take away 20, but 7:35 and 8:20 are in different hours. Add up the hops on your line.":x===55?"Close. Check each hop on your line and add them again.":"Each blue hop shows its minutes. Add up the hops."}),
     done:r=>banner(r||rc?"Here's the time":"Trip timed!",`7:35 → 8:20 is <b>45 minutes</b>`,"From 7:35 to 8:00 is 25 minutes. From 8:00 to 8:20 is 20 more. 25 + 20 = 45 minutes.",rJob6)}); }});
 }
 /* job 6: Benny went back the minutes but did not change the hour */
@@ -1386,29 +1421,30 @@ function rJob6(){ const my=++ANIM; let st=0, tries=0, msg="", rev=false; KB=null
     document.querySelectorAll(".bstep").forEach(b=>b.onclick=()=>{ if(st) return; const fix=m=>{ st=1; msg=m||""; SFX.stamp&&SFX.stamp(.45); draw(); setTimeout(()=>{ if(my!==ANIM) return;
           say(`Step 2 is the mistake. 7:45 is <b>later</b> than 7:05, and going back should be earlier. <b>Hop back 20 minutes from 7:05</b> and fix it.`);
           hopJob({w0:390,w1:490,start:425,dir:-1,need:20,my,sl:"7:05",head,over:"That would be more than 20 minutes back.",askSay:`That is 20 minutes back. <b>What is the right start time?</b>`,askHtml:tcard("Start at"),
-            ask:fin=>timeSeq(405,{wh:x=>x===7?"That is Benny's mistake. Your marker hopped back past 7:00. What hour is it in now?":"Find your marker on the line. Which hour label is just before it?"},fin),
+            ask:(fin,walk)=>timeSeq(405,{demo:walk,wh:x=>x===7?"That is Benny's mistake. Your marker hopped back past 7:00. What hour is it in now?":"Find your marker on the line. Which hour label is just before it?"},fin),
             done:r=>banner(r||rev?"Here's the fix":"Benny's order is fixed!",`8:05, back 1 hour → 7:05, back 20 minutes → <b>6:45</b>`,"Benny took 20 from the minutes but kept the hour at 7. Going back 20 minutes from 7:05 passes 7:00, so the hour changes to 6.",rJob7)}); },1700); };
-        if(b.dataset.i==="1"){ toast("✓ That's the wrong step!"); return fix(); } if((PZ.miss++,++tries)>=2){ rev=true; return fix("The second step is the mistake."); }
+        if(b.dataset.i==="1"){ toast("✓ That's the wrong step!"); return fix(); } if((PZ.miss++,++tries)>=2){ rev=true; return showHow(my,[[`Step 1: 8:05, back 1 hour. Only the hour changes: 7:05. That step is right.`,()=>ringOn(".bstep[data-i='0']",1),4600],[`Step 2: going back 20 minutes should give a time <b>earlier</b> than 7:05.`,()=>ringOn(".bstep[data-i='1']",1),4400],[`But 7:45 is later than 7:05. <b>Step 2 is the mistake.</b>`,null,4200]]).then(ok=>ok&&fix()); }
         SFX.bonk(); msg="Going back 1 hour only changes the hour, so 7:05 is right. Check the other step: should going back make the time earlier or later?"; draw(); }); };
   draw();
 }
 /* job 7: on your own, no time line */
 function rJob7(){ const my=++ANIM; let rev=false; KB=null; rTop(7);
-  const one=(head,lab,t,o,next)=>{ $("stage").innerHTML=`${head}<div class="plan note side">✏️ Use your scratch paper.</div>${tcard(lab)}${pad()}<div class="coach" id="co"></div>`; timeSeq(t,o,r=>{ rev=rev||r; next(); }); };
+  const one=(head,lab,t,o,next,L,caps)=>{ $("stage").innerHTML=`${head}<div class="plan note side">✏️ Use your scratch paper.</div><div id="howline"></div>${tcard(lab)}${pad()}<div class="coach" id="co"></div>`;
+    timeSeq(t,{...o,demo:()=>showHow(my,lineSteps(()=>$("howline"),L,caps))},r=>{ rev=rev||r; next(); }); };
   say(`The line is put away. These two are yours. Ticket 1: in the oven at <b>6:47</b>, bakes <b>25 minutes</b>. <b>What time does it come out?</b>`);
   one(tick("🔥 In the oven at <b>6:47</b> &nbsp;·&nbsp; bakes <b>25 minutes</b>"),"Out of the oven at",432,
     {wh:x=>x===6?"25 minutes is more than the minutes left in the 6 o'clock hour. What happens to the hour when the minutes pass 60?":"Start at 6:47 and count on 25 minutes. Which hour do you land in?",wm:x=>x===72?"72 minutes is more than an hour. 60 of those minutes make the next hour. How many are left?":x===22?"That is 47 take away 25. The pizza is baking, so time moves forward.":"13 minutes gets you from 6:47 to 7:00. How many of the 25 minutes are left?"},()=>{ if(my!==ANIM) return;
     say(`Ticket 2: a party wants its order at <b>8:15</b>. It takes <b>1 hour 40 minutes</b>. <b>What time do we start?</b>`);
     one(tick("🎉 Wanted at <b>8:15</b> &nbsp;·&nbsp; takes <b>1 hour 40 minutes</b>"),"Start at",395,
       {wh:x=>x===7?"You went back the 1 hour. You still have 40 minutes to go back, and 7:15 is only 15 minutes past the hour.":x>=8?"That is not earlier than 8:15. We start before they want it, so go back.":"Go back the 1 hour first. Then go back the 40 minutes.",wm:x=>x===15?"You went back the hour. Now go back the 40 minutes too.":x===55?"That is 15 and 40 put together. We are going back, not forward.":"Back 1 hour is 7:15. Back 15 minutes more is 7:00. How many of the 40 minutes are left to go back?"},
-      ()=>banner(rev?"Here are the times":"Both tickets on time!",`6:47 and 25 minutes more → <b>7:12</b> &nbsp;·&nbsp; 8:15, back 1 hour 40 minutes → <b>6:35</b>`,"Count on to find when something ends. Count back to find when to start. When the minutes pass :00, the hour changes.",rJob8)); });
+      ()=>banner(rev?"Here are the times":"Both tickets on time!",`6:47 and 25 minutes more → <b>7:12</b> &nbsp;·&nbsp; 8:15, back 1 hour 40 minutes → <b>6:35</b>`,"Count on to find when something ends. Count back to find when to start. When the minutes pass :00, the hour changes.",rJob8),{w0:380,w1:500,start:495,hops:[-60,-15,-25],sl:"wanted"},[`Start at <b>8:15</b>, when they want it.`,`Back 1 hour: <b>7:15</b>`,`Back 15 minutes: <b>7:00</b>`,`Back 25 more makes 40 minutes: <b>6:35</b>`]); },{w0:400,w1:460,start:407,hops:[13,12],sl:"in the oven"},[`Start at <b>6:47</b>.`,`13 minutes gets to <b>7:00</b>`,`12 more minutes makes 25 in all: <b>7:12</b>`]);
 }
 /* job 8: the last check, one quick ticket from the other stations */
 function rJob8(){ const my=++ANIM, H=S.cut; let rev=false; KB=null; rTop(8);
   say(`Last check before we close! Four quick tickets. Ticket 1: <b>what fraction of this pizza has ${topName().toLowerCase()}?</b> Type the denominator first.`);
   $("stage").innerHTML=`${tick("LAST CHECK &nbsp;·&nbsp; 1 of 4")}<div class="center">${pizza({n:H,tops:topsN(H,H-1),size:190})}</div><div class="eq2 big">${fracW()} of the pizza</div>${pad()}<div class="coach" id="co"></div>`;
-  seq([{id:"fd",want:H,wrong:x=>x===H-1?"That is how many slices have topping. The denominator is how many equal slices make the whole pizza.":"Count every equal slice in the whole pizza.",why:`The pizza has ${H} equal slices.`},
-       {id:"fn",want:H-1,wrong:x=>x===1?"That is how many slices are plain. Count the slices with topping.":"Count only the slices with topping.",why:`${H-1} slices have topping.`}],r1=>{ rev=rev||r1; if(my!==ANIM) return;
+  seq([{id:"fd",want:H,how:()=>countHow(my,()=>slicesOf(0),"The denominator: count every equal slice.","Slice",n=>`${n} equal slices, so the denominator is <b>${n}</b>.`),wrong:x=>x===H-1?"That is how many slices have topping. The denominator is how many equal slices make the whole pizza.":"Count every equal slice in the whole pizza.",why:`The pizza has ${H} equal slices.`},
+       {id:"fn",want:H-1,how:()=>countHow(my,()=>toppedOf(0),"The numerator: count the slices with topping.","Slice",n=>`${n} slices have topping, so the numerator is <b>${n}</b>.`),wrong:x=>x===1?"That is how many slices are plain. Count the slices with topping.":"Count only the slices with topping.",why:`${H-1} slices have topping.`}],r1=>{ rev=rev||r1; if(my!==ANIM) return;
     say(`Ticket 2: this sub is marked in eighths. <b>Tap the mark for ${frac(3,8)}.</b>`);
     tapMark({n:8,want:3,my,head:tick("LAST CHECK &nbsp;·&nbsp; 2 of 4"),done:r2=>{ rev=rev||r2; if(my!==ANIM) return;
       say(`Ticket 3: these two pizzas show <b>the same amount</b>. <b>Finish the second fraction.</b>`);
@@ -1416,7 +1452,7 @@ function rJob8(){ const my=++ANIM, H=S.cut; let rev=false; KB=null; rTop(8);
       const t4=r3=>{ rev=rev||r3; setTimeout(()=>{ if(my!==ANIM) return;
         say(`Ticket 4: each kid ate <b>2 slices</b>. <b>Tap the pizza with the bigger slices</b> first.`);
         compareJob({a:[2,4],b:[2,8],names:[2,3],my,slices:true,head:tick("LAST CHECK &nbsp;·&nbsp; 4 of 4"),done:r4=>banner(rev||r4?"Here's the last check":"Last check passed!",`${frac(H-1,H)} &nbsp;·&nbsp; ${frac(3,8)} &nbsp;·&nbsp; ${frac(1,3)} = ${frac(2,6)} &nbsp;·&nbsp; ${frac(2,4)} &gt; ${frac(2,8)}`,"Same number of slices, but fourths are bigger slices than eighths, so 2 fourths is more.",rushDone)}); },900); };
-      answer($("ab"),2,{right:()=>{ toast("✓ 1/3 = 2/6!"); t4(false); },reveal:()=>t4(true),wrong:x=>x===1?"The second pizza has smaller slices, so it takes more of them to cover the same amount. Count its slices with topping.":"Count the slices with topping on the second pizza."}); }}); });
+      answer($("ab"),2,{right:()=>{ toast("✓ 1/3 = 2/6!"); t4(false); },how:()=>countHow(my,()=>toppedOf(1),"Count the slices with topping on the second pizza.","Slice",n=>`${n} of the 6 slices cover the same amount: ${frac(1,3)} = ${frac(n,6)}.`),reveal:()=>t4(true),wrong:x=>x===1?"The second pizza has smaller slices, so it takes more of them to cover the same amount. Count its slices with topping.":"Count the slices with topping on the second pizza."}); }}); });
 }
 /* the showcase: every shop gets the same full house */
 function rushDone(){ S.done.rush=true; ++ANIM; KB=null; jobsBar(RJ+1,RJ); navOn(7); const H=S.cut;
