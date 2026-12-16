@@ -34,7 +34,9 @@
       { q: "quest|g3math|U2", t: "The Robot Workshop", sub: "Math", em: "🤖", d: ["bench", "parts", "order", "price", "track", "fair"],
         e: [["ty", ["helper", "pet", "explorer"]], ["col", [0, 1, 2, 3, 4]], ["w", [4, 6]], ["a", [2, 3]], ["nm", [0, 1, 2]], ["bc", [0, 1, 2, 3]], ["bs", [0, 1, 2, 3]], ["bd", [0, 1, 2, 3]]] },
       { q: "quest|g3math|U3", t: "Slice Shop", sub: "Math", em: "🍕", d: ["cut", "order", "sub", "same", "party", "rush"],
-        e: [["top", ["pep", "saus", "chk", "veg", "mush", "pine"]], ["cut", [6, 8]], ["nm", [0, 1, 2]]] }
+        e: [["top", ["pep", "saus", "chk", "veg", "mush", "pine"]], ["cut", [6, 8]], ["nm", [0, 1, 2]]] },
+      { q: "quest|g3math|U4", t: "LeapLab Obstacle Course", sub: "Math", em: "🏁", d: ["mats", "rope", "zone", "shed", "trials", "race"],
+        e: [["shape", [0, 1, 2, 3]], ["col", ["pink", "yellow", "red", "blue", "green", "purple"]], ["masc", ["fox", "tiger", "gecko", "eagle", "monkey", "frog"]], ["lane", [4, 6]], ["nm", [0, 1, 2]], ["panel", ["rhombus", "trap", "para"]]] }
     ]
   };
   const GRADES = [2, 3, 4, 5], VER = 1;
@@ -61,7 +63,7 @@
   }
 
   /* Codes written before a grade gained a Mission are shorter; if the full list does not fit, try the older list. */
-  function decode(code) { return decodeN(code, 0) || decodeN(code, 2) || decodeN(code, 1); }
+  function decode(code) { return decodeN(code, 0) || decodeN(code, 3) || decodeN(code, 2) || decodeN(code, 1); }
   function decodeN(code, cut) {
     const clean = String(code || "").toUpperCase().replace(/[\s-]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1").replace(/U/g, "V");
     if (!clean || /[^0-9A-Z]/.test(clean)) return null;
