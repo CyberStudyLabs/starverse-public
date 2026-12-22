@@ -44,7 +44,11 @@
       { q: "quest|g4math|U1", t: "Blockhaven", sub: "Math", em: "🏘️", d: ["plan", "dim", "supply", "finish"],
         e: [["nm", [0, 1, 2]], ["order", ["small", "medium", "large"]], ["b0", BLD4], ["b1", BLD4], ["b2", BLD4], ["b3", BLD4], ["sq", [0, 1]], ["tq", [0, 1]],
             ["hn", [4, 5, 6, 7, 8]], ["ht", ["cottage", "family", "big"]], ["yd", ["sell", "keep", "none"]], ["sw", RNG(12, 45)], ["sh", RNG(4, 9)],
-            ["xt", RNG(0, 6)], ["xl", RNG(0, 6)], ["xf", RNG(0, 5)], ["xb", RNG(0, 6)], ["xo", [0, 1]], ["xc", [0, 1]], ["xp", [0, 1]]] }
+            ["xt", RNG(0, 6)], ["xl", RNG(0, 6)], ["xf", RNG(0, 5)], ["xb", RNG(0, 6)], ["xo", [0, 1]], ["xc", [0, 1]], ["xp", [0, 1]]] },
+      { q: "quest|g4math|U2", t: "Arena Night", sub: "Math", em: "🏟️", d: ["floor", "load", "practice", "show"],
+        e: [["v", ["truck", "bike", "skate"]], ["nm", [0, 1, 2]], ["st", [0, 1, 2]], ["col", RNG(0, 6)], ["sty", [0, 1, 2]],
+            ["f0", RNG(0, 4)], ["f1", RNG(0, 4)], ["f2", RNG(0, 4)], ["bg", RNG(0, 6)], ["ex", RNG(0, 15)],
+            ["t0", RNG(0, 5)], ["t1", RNG(0, 5)], ["t2", RNG(0, 5)], ["acts", [4, 5]], ["pr", [0, 1, 2]]] }
     ]
   };
   const GRADES = [2, 3, 4, 5], VER = 1;
@@ -79,7 +83,7 @@
     let p = 0; const take = n => { let v = 0; for (let i = 0; i < n; i++) v = v * 2 + (bits[p++] || 0); return v; };
     if (take(2) !== VER) return null;
     const grade = GRADES[take(2)], all = MISSIONS[grade]; if (!all) return null;
-    if (cut && (grade !== 3 || cut >= all.length)) return null;
+    if (cut && ((grade !== 3 && grade !== 4) || cut >= all.length)) return null;
     const ms = cut ? all.slice(0, cut) : all;
     const quest = {};
     ms.forEach(m => {
