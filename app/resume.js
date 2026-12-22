@@ -3,6 +3,8 @@
    Nothing is sent anywhere: the code IS the save. Writing stays on the printed report card. */
 (function () {
   const S5 = ["s1", "s2", "s3", "s4", "s5", "s6"];
+  const RNG = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const BLD4 = ["school", "clinic", "fire", "grocery", "bakery", "tech", "library", "pavilion"];
   const MISSIONS = {
     5: [
       { q: "quest|g5reading|U1", t: "The Case of the Missing Mascot", sub: "Reading", em: "🐢", d: ["timeline", "characters", "scene", "cluelab", "motive", "close"] },
@@ -37,6 +39,12 @@
         e: [["top", ["pep", "saus", "chk", "veg", "mush", "pine"]], ["cut", [6, 8]], ["nm", [0, 1, 2]]] },
       { q: "quest|g3math|U4", t: "LeapLab Obstacle Course", sub: "Math", em: "🏁", d: ["mats", "rope", "zone", "shed", "trials", "race"],
         e: [["shape", [0, 1, 2, 3]], ["col", ["pink", "yellow", "red", "blue", "green", "purple"]], ["masc", ["fox", "tiger", "gecko", "eagle", "monkey", "frog"]], ["lane", [4, 6]], ["nm", [0, 1, 2]], ["panel", ["rhombus", "trap", "para"]]] }
+    ],
+    4: [
+      { q: "quest|g4math|U1", t: "Blockhaven", sub: "Math", em: "🏘️", d: ["plan", "dim", "supply", "finish"],
+        e: [["nm", [0, 1, 2]], ["order", ["small", "medium", "large"]], ["b0", BLD4], ["b1", BLD4], ["b2", BLD4], ["b3", BLD4], ["sq", [0, 1]], ["tq", [0, 1]],
+            ["hn", [4, 5, 6, 7, 8]], ["ht", ["cottage", "family", "big"]], ["yd", ["sell", "keep", "none"]], ["sw", RNG(12, 45)], ["sh", RNG(4, 9)],
+            ["xt", RNG(0, 6)], ["xl", RNG(0, 6)], ["xf", RNG(0, 5)], ["xb", RNG(0, 6)], ["xo", [0, 1]], ["xc", [0, 1]], ["xp", [0, 1]]] }
     ]
   };
   const GRADES = [2, 3, 4, 5], VER = 1;
@@ -100,7 +108,7 @@
   function kidFor(data, grade) { return (data.kids || []).find(k => k.id === "g" + grade); }
   function restore(r) {
     const data = load(), kids = data.kids || [], id = "g" + r.grade;
-    const base = { id, name: "Grade " + r.grade + " Explorer", grade: r.grade, avatar: r.grade === 5 ? "🐉" : r.grade === 3 ? "🦉" : "🦊", pathways: r.grade === 3 ? ["g3math"] : ["g" + r.grade + "reading", "g" + r.grade + "math"], streak: 0, badges: [], progress: {}, studio: [] };
+    const base = { id, name: "Grade " + r.grade + " Explorer", grade: r.grade, avatar: r.grade === 5 ? "🐉" : r.grade === 4 ? "🐺" : r.grade === 3 ? "🦉" : "🦊", pathways: r.grade === 3 || r.grade === 4 ? ["g" + r.grade + "math"] : ["g" + r.grade + "reading", "g" + r.grade + "math"], streak: 0, badges: [], progress: {}, studio: [] };
     const k = Object.assign(base, kids.find(x => x.id === id) || {}, { quest: r.quest, coins: r.coins, used: true });
     const out = { kids: kids.filter(x => x.id !== id).concat([k]), queue: data.queue || [], at: Date.now() };
     try { store().setItem("starverse_v1", JSON.stringify(out)); return true; } catch (e) { return false; }
