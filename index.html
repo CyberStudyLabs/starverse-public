@@ -81,6 +81,9 @@ h2.sec{ font-family:"Baloo 2",sans-serif; font-size:30px; margin:0 0 10px; text-
 .mlist li{ display:flex; gap:10px; align-items:flex-start; background:var(--slate); border:2px solid var(--mist); border-radius:16px; padding:10px 12px; }
 .mlist .e{ font-size:26px; line-height:1; }
 .mlist b{ display:block; } .mlist span{ color:var(--soft); font-weight:700; font-size:15px; }
+.act .cc{ font-size:13px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; color:#FFD93D; margin-bottom:-2px; }
+.tipline{ font-size:15px; color:#C9CEF5; max-width:560px; }
+.tipline a{ color:#FFD93D; font-weight:700; }
 .foot{ text-align:center; margin-top:28px; display:grid; gap:10px; justify-items:center; }
 .pill{ background:none; border:2px solid var(--mist); border-radius:999px; padding:8px 18px; font-weight:800; color:var(--soft); }
 .pill.save{ border-color:var(--mint); color:var(--mint); }
@@ -203,11 +206,12 @@ function render(){
   const season = new URLSearchParams(location.search).get("season");
   const dec = season ? season === "workshop" : new Date().getMonth() === 11;
   const jan = season ? season === "lodge" : [0, 1].includes(new Date().getMonth());
-  if (dec) { const x = h(`<button class="act santa"><span class="ribbon">Open all December</span><div class="ic">🎅</div><div class="nm">Santa’s Workshop</div><div class="what">Help the elves with holiday math, reading, and science. Hang an ornament for every station.</div></button>`); x.onclick = pickWorkshop; aw.append(x); }
-  if (jan) { const x = h(`<button class="act lodge"><span class="ribbon">Open January–February</span><div class="ic">❄️</div><div class="nm">Winter Lodge</div><div class="what">Help the yetis with winter math, reading, and science. Collect a snowflake for every station.</div></button>`); x.onclick = pickLodge; aw.append(x); }
+  if (dec) { const x = h(`<button class="act santa"><span class="ribbon">Open all December</span><div class="ic">🎅</div><div class="cc">✨ Constellation Challenge</div><div class="nm">Santa’s Workshop</div><div class="what">Help the elves with holiday math, reading, and science. Hang an ornament for every game.</div></button>`); x.onclick = pickWorkshop; aw.append(x); }
+  if (jan) { const x = h(`<button class="act lodge"><span class="ribbon">Open January–February</span><div class="ic">❄️</div><div class="cc">✨ Constellation Challenge</div><div class="nm">Winter Lodge</div><div class="what">Help the yetis with winter math, reading, and science. Collect a snowflake for every game.</div></button>`); x.onclick = pickLodge; aw.append(x); }
   const v = h(`<button class="act vault"><div class="ic">🔐</div><div class="nm">Star Vault</div><div class="what">A few quick games every day. Win them all to open the vault.</div></button>`); v.onclick = pickVault; aw.append(v);
   const m = h(`<button class="act miss"><div class="ic">🚀</div><div class="nm">Missions</div><div class="what">Big projects where you build something real: a case file, a drone, a newspaper, a museum wing.</div></button>`); m.onclick = pickMissions; aw.append(m);
   const f = $("#foot"); f.innerHTML = "";
+  f.append(h('<div class="tipline">Suggested: Star Vault every day, plus a Mission station or a couple of challenge games a few times a week. <a href="parents.html#how">How to use Starverse</a></div>'));
   if (home) {
     const b = h('<button class="pill">🔐 Grown-ups</button>'); b.onclick = askPin; f.append(b);
   } else {
