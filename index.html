@@ -56,6 +56,7 @@ h2.sec{ font-family:"Baloo 2",sans-serif; font-size:30px; margin:0 0 10px; text-
 .act .what{ font-weight:700; opacity:.92; margin-top:6px; min-height:44px; }
 .act.vault{ background:linear-gradient(150deg,var(--nebula),#3C1FA0); border-color:#8F6BFF; }
 .act.santa{ background:linear-gradient(150deg,#C8283C,#7a1420); border-color:var(--star); }
+.act.lodge{ background:linear-gradient(150deg,#2B6CB0,#1A3F6F); border-color:#9FE6FB; }
 .act.miss{ background:linear-gradient(150deg,#0E5A6B,#0B3A4C); border-color:var(--orbit); }
 .act .ribbon{ position:absolute; top:-12px; left:50%; transform:translateX(-50%); background:var(--star); color:#2A2000; font-weight:900; font-size:13px; border-radius:999px; padding:3px 12px; white-space:nowrap; }
 .act .ribbon.soon{ background:var(--solar); color:#2A1300; }
@@ -109,7 +110,7 @@ h2.sec{ font-family:"Baloo 2",sans-serif; font-size:30px; margin:0 0 10px; text-
 .act,.gpick button,.btn{transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .2s,filter .2s}
 @media(hover:hover){
  .act:hover{transform:translateY(-8px) scale(1.03);box-shadow:0 14px 30px #0008,0 0 28px var(--glow,#22D3EE88)}
- .act.santa{--glow:#FFD93Daa}.act.vault{--glow:#8F6BFFaa}.act.miss{--glow:#22D3EEaa}
+ .act.santa{--glow:#FFD93Daa}.act.lodge{--glow:#9FE6FBaa}.act.vault{--glow:#8F6BFFaa}.act.miss{--glow:#22D3EEaa}
  .act:hover .ic{animation:icbob .8s ease-in-out infinite}
  .gpick button:not(.soon):hover{transform:translateX(6px) scale(1.02);box-shadow:0 0 0 2px var(--orbit),0 0 20px #22D3EE66}
  .btn:hover{transform:translateY(-2px) scale(1.04);filter:brightness(1.1)}
@@ -199,8 +200,11 @@ function render(){
     ? '<span class="home">🏠 Saving is on for this device</span>'
     : '<span>🏫 Classroom mode: nothing is saved</span>';
   const aw = $("#acts"); aw.innerHTML = "";
-  const dec = new Date().getMonth() === 11;
+  const season = new URLSearchParams(location.search).get("season");
+  const dec = season ? season === "workshop" : new Date().getMonth() === 11;
+  const jan = season ? season === "lodge" : new Date().getMonth() === 0;
   if (dec) { const x = h(`<button class="act santa"><span class="ribbon">Open all December</span><div class="ic">🎅</div><div class="nm">Santa’s Workshop</div><div class="what">Help the elves with holiday math, reading, and science. Hang an ornament for every station.</div></button>`); x.onclick = pickWorkshop; aw.append(x); }
+  if (jan) { const x = h(`<button class="act lodge"><span class="ribbon">Open all January</span><div class="ic">❄️</div><div class="nm">Winter Lodge</div><div class="what">Help the yetis with winter math, reading, and science. Collect a snowflake for every station.</div></button>`); x.onclick = pickLodge; aw.append(x); }
   const v = h(`<button class="act vault"><div class="ic">🔐</div><div class="nm">Star Vault</div><div class="what">A few quick games every day. Win them all to open the vault.</div></button>`); v.onclick = pickVault; aw.append(v);
   const m = h(`<button class="act miss"><div class="ic">🚀</div><div class="nm">Missions</div><div class="what">Big projects where you build something real: a case file, a drone, a newspaper, a museum wing.</div></button>`); m.onclick = pickMissions; aw.append(m);
   const f = $("#foot"); f.innerHTML = "";
@@ -208,7 +212,7 @@ function render(){
     const b = h('<button class="pill">🔐 Grown-ups</button>'); b.onclick = askPin; f.append(b);
   } else {
     const b = h('<button class="pill save">🏠 Playing at home? Turn on saving</button>'); b.onclick = setupStart; f.append(b);
-    if (ss.get("starvault_v1") || ss.get("starworkshop_v1") || missionsPlayed()) { const n = h('<button class="pill">✅ Done, next player</button>'); n.onclick = doNext; f.append(n); }
+    if (ss.get("starvault_v1") || ss.get("starworkshop_v1") || ss.get("starlodge_v1") || missionsPlayed()) { const n = h('<button class="pill">✅ Done, next player</button>'); n.onclick = doNext; f.append(n); }
   }
   f.append(h('<div class="fine">No sign-in and no accounts. We never collect anything from children. Everything is free during early access. <a href="parents.html#early">Grown-ups: get 30% off Starverse Plus</a> · <a href="parents.html">For Parents &amp; Teachers</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms of Use</a></div>'));
   f.append(h('<div class="fine">TEKS-aligned. Not affiliated with or endorsed by the Texas Education Agency.</div>'));
@@ -218,10 +222,12 @@ function render(){
 function missionsPlayed(){ try { const d = JSON.parse(ss.get("starverse_v1")) || {}; return (d.kids || []).some(k => k.used && Object.keys(k.quest || {}).length); } catch (e) { return false; } }
 /* Next player (Classroom mode): if Missions were played, show the report card + resume code first; it clears everything after. */
 function workshopPlayed(){ try { const d = JSON.parse(ss.get("starworkshop_v1")) || {}; return Object.values(d.g || {}).some(x => Object.values(x.days || {}).some(v => v.length)); } catch (e) { return false; } }
+function lodgePlayed(){ try { const d = JSON.parse(ss.get("starlodge_v1")) || {}; return Object.values(d.g || {}).some(x => Object.values(x.days || {}).some(v => v.length)); } catch (e) { return false; } }
 function doNext(){
   if (missionsPlayed()) { location.href = "app/report.html?next=1"; return; }
   if (workshopPlayed()) { location.href = "workshop/index.html?report=1&next=1"; return; }
-  ["starvault_v1", "starworkshop_v1", "sv_class_t", "starverse_unlock"].forEach(ss.del); render();
+  if (lodgePlayed()) { location.href = "lodge/index.html?report=1&next=1"; return; }
+  ["starvault_v1", "starworkshop_v1", "starlodge_v1", "sv_class_t", "starverse_unlock"].forEach(ss.del); render();
 }
 function codeEntry(){
   const ov = modal(`<h3>🔑 Resume code</h3><p>Type the code from your report card.</p><input id="rc" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" style="width:100%;font:800 22px 'Baloo 2',sans-serif;letter-spacing:.08em;text-align:center;padding:10px;border-radius:14px;border:2px solid #4252A0;background:#0B1026;color:#F5F8FF"><p id="rcm" style="min-height:22px;color:#FFD93D;font-weight:800"></p><div class="row"><button class="btn ghost no">Back</button><button class="btn go">Pick up where I left off</button></div>`);
@@ -243,6 +249,7 @@ function pickVault(){
   gradeModal("🔐 Star Vault", GRADES.map(g => { const st = status(g), streak = home && (st.last === today || st.last === yest) ? st.streak : 0; return { n: g.grade, sub: st.text + (home ? " · ⭐ " + streak + "-day streak" : "") }; }),
     n => { location.href = "vault/index.html?kid=g" + n; });
 }
+function pickLodge(){ gradeModal("❄️ Winter Lodge", [2, 3, 4, 5].map(n => ({ n })), n => { location.href = "lodge/index.html?grade=" + n; }); }
 function pickWorkshop(){ gradeModal("🎅 Santa’s Workshop", [2, 3, 4, 5].map(n => ({ n })), n => { location.href = "workshop/index.html?grade=" + n; }); }
 function pickMissions(){ const ov = gradeModal("🚀 Missions", [2, 3, 4, 5].map(n => ({ n, sub: n === 3 || n === 4 ? "Math Missions" : "Reading and Math Missions" })), n => { location.href = "app/index.html?kid=g" + n; });
   const b = h('<button class="btn ghost" style="width:100%;margin-top:10px">🔑 I have a resume code</button>'); b.onclick = () => { ov.remove(); codeEntry(); }; $(".gpick", ov).after(b); }
@@ -348,7 +355,7 @@ function changePin(){
     });
   });
 }
-function wipe(){ ["starvault_v1", "starworkshop_v1", "starverse_v1", "starverse_pin", "sv_mode"].forEach(ls.del); ["starvault_v1", "starworkshop_v1", "starverse_v1", "sv_class_t", "starverse_unlock"].forEach(ss.del); }
+function wipe(){ ["starvault_v1", "starworkshop_v1", "starlodge_v1", "starverse_v1", "starverse_pin", "sv_mode"].forEach(ls.del); ["starvault_v1", "starworkshop_v1", "starlodge_v1", "starverse_v1", "sv_class_t", "starverse_unlock"].forEach(ss.del); }
 function turnOff(){
   const ov = modal(`<h3>Turn saving off?</h3><p>This erases the streaks, prizes, Gallery, and Grown-ups records saved on this device, and switches back to Classroom mode.</p>
     <div class="row"><button class="btn warn yes">Erase and turn off</button><button class="btn ghost no">Keep saving</button></div>`);

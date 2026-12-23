@@ -981,8 +981,8 @@ function renderVault(fresh){
     allGames(P).forEach(t=>{const fb=h(`<button class="btn">${GAME[t].icon} ${GAME[t].name}</button>`);fb.onclick=()=>freePlay(t);fun.querySelector('.row').append(fb);});
     cta.append(fun);
   }
-  const q=h(`<div class="row quick">${workshopOn()?'<button class="btn ghost wks">🎅 Santa’s Workshop</button>':''}${P.grade===5&&winterOn()?'<button class="btn ghost wtr">❄️ Winter Lodge</button>':''}${FULL(P.grade)?'':'<!--'}<button class="btn ghost wr">🚀 Warp Speed Reading${FULL(P.grade)?(()=>{const ws=warpState(P);return ws.reads.length<3&&!ws.reads.some(r=>r.date===today())?'<span class="new">READY</span>':'';})():''}</button><button class="btn ghost mp">🗺️ Maps</button><button class="btn ghost sci">🔬 Science</button>${FULL(P.grade)?'':'-->'}<button class="btn ghost lab">✏️ Letter Lab</button><button class="btn ghost st">📊 My Stats</button><button class="btn ghost rcd">🖨️ My Report Card</button>${FULL(P.grade)?`<button class="btn ghost ds">🔭 Daily Discoveries${P.disc&&P.disc.date===today()&&P.disc.i>=5?'':'<span class="new">NEW</span>'}</button>`:''}</div>`);
-  {const wb=q.querySelector('.wtr');if(wb)wb.onclick=renderWinter;const ws=q.querySelector('.wks');if(ws)ws.onclick=()=>{location.href='../workshop/index.html?from=vault&kid='+encodeURIComponent(P.id||('g'+P.grade));};}const on=(c,f)=>{const b=q.querySelector(c);if(b)b.onclick=f;};on('.st',renderStats);on('.rcd',renderReport);on('.lab',renderLab);on('.sci',renderScience);on('.mp',renderMaps);on('.wr',renderWarp);on('.ds',renderDisc);w.append(q);
+  const q=h(`<div class="row quick">${workshopOn()?'<button class="btn ghost wks">🎅 Santa’s Workshop</button>':''}${lodgeOn()?'<button class="btn ghost wtr">❄️ Winter Lodge</button>':''}${FULL(P.grade)?'':'<!--'}<button class="btn ghost wr">🚀 Warp Speed Reading${FULL(P.grade)?(()=>{const ws=warpState(P);return ws.reads.length<3&&!ws.reads.some(r=>r.date===today())?'<span class="new">READY</span>':'';})():''}</button><button class="btn ghost mp">🗺️ Maps</button><button class="btn ghost sci">🔬 Science</button>${FULL(P.grade)?'':'-->'}<button class="btn ghost lab">✏️ Letter Lab</button><button class="btn ghost st">📊 My Stats</button><button class="btn ghost rcd">🖨️ My Report Card</button>${FULL(P.grade)?`<button class="btn ghost ds">🔭 Daily Discoveries${P.disc&&P.disc.date===today()&&P.disc.i>=5?'':'<span class="new">NEW</span>'}</button>`:''}</div>`);
+  {const wb=q.querySelector('.wtr');if(wb)wb.onclick=()=>{location.href='../lodge/index.html?from=vault&kid='+encodeURIComponent(P.id||('g'+P.grade));};const ws=q.querySelector('.wks');if(ws)ws.onclick=()=>{location.href='../workshop/index.html?from=vault&kid='+encodeURIComponent(P.id||('g'+P.grade));};}const on=(c,f)=>{const b=q.querySelector(c);if(b)b.onclick=f;};on('.st',renderStats);on('.rcd',renderReport);on('.lab',renderLab);on('.sci',renderScience);on('.mp',renderMaps);on('.wr',renderWarp);on('.ds',renderDisc);w.append(q);
   app.append(w);
   if(0)say('You uncovered another piece!');
 }
@@ -3849,6 +3849,7 @@ GAMES.edit=function(stage,level,api){
 /* Winter Lodge: hidden in December while Santa’s Workshop is open; Jan–Feb plan decided later. */
 function winterOn(){if(S.tester)return true;const m=+today().split('-')[1];return m<=2;}
 function workshopOn(){if(S.tester)return true;return +today().split('-')[1]===12;}
+function lodgeOn(){if(S.tester)return true;return +today().split('-')[1]===1;}
 function seasonKey(){const [y,m]=today().split('-').map(Number);return m===12?y+'-'+(y+1):(m<=2?(y-1)+'-'+y:y+'-'+(y+1));}
 let WPLAY=false;
 const WGAMES=['logic','sled','fort','aval'];
