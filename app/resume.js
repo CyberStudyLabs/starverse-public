@@ -48,7 +48,10 @@
       { q: "quest|g4math|U2", t: "Arena Night", sub: "Math", em: "🏟️", d: ["floor", "load", "practice", "show"],
         e: [["v", ["truck", "bike", "skate"]], ["nm", [0, 1, 2]], ["st", [0, 1, 2]], ["col", RNG(0, 6)], ["sty", [0, 1, 2]],
             ["f0", RNG(0, 4)], ["f1", RNG(0, 4)], ["f2", RNG(0, 4)], ["bg", RNG(0, 6)], ["ex", RNG(0, 15)],
-            ["t0", RNG(0, 5)], ["t1", RNG(0, 5)], ["t2", RNG(0, 5)], ["acts", [4, 5]], ["pr", [0, 1, 2]]] }
+            ["t0", RNG(0, 5)], ["t1", RNG(0, 5)], ["t2", RNG(0, 5)], ["acts", [4, 5]], ["pr", [0, 1, 2]]] },
+      { q: "quest|g4math|U3", t: "Pop-Up Shop", sub: "Math", em: "🛍️", d: ["bench", "order", "tile", "money"],
+        e: [["nm", [0, 1, 2]], ["m", RNG(0, 6)], ["c", RNG(0, 6)], ["km", RNG(6, 9)], ["kg", RNG(0, 3)], ["tp", RNG(0, 3)], ["ts", [0, 1]],
+            ["pk", RNG(0, 3)], ["pm", RNG(1, 25)], ["ps", RNG(0, 24)], ["pr", [4, 5, 6]], ["sp", [2, 4, 6]], ["sh", [1, 2, 3]]] }
     ]
   };
   const GRADES = [2, 3, 4, 5], VER = 1;
