@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Winter Lodge: Winter Learning Stations, Grades 2–5 | Starverse Learning</title>
-<meta name="description" content="Free January learning stations for Grades 2–5: math, reading, writing, and science at a snowy lodge. Finish stations to collect snowflakes. TEKS-aligned.">
+<meta name="description" content="Free January and February learning stations for Grades 2–5: math, reading, writing, and science at a snowy lodge. Finish stations to collect snowflakes. TEKS-aligned.">
 <link rel="canonical" href="https://www.starverselearning.com/lodge/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Starverse Learning">
 <meta property="og:title" content="Winter Lodge: Winter Learning Stations, Grades 2–5 | Starverse Learning">
-<meta property="og:description" content="Free January learning stations for Grades 2–5 at a snowy lodge. Finish stations to collect snowflakes. TEKS-aligned.">
+<meta property="og:description" content="Free January and February learning stations for Grades 2–5 at a snowy lodge. Finish stations to collect snowflakes. TEKS-aligned.">
 <meta property="og:url" content="https://www.starverselearning.com/lodge/">
 <meta property="og:image" content="https://www.starverselearning.com/og-image.jpg">
 <meta property="og:image:width" content="1200">
@@ -551,7 +551,7 @@ function renderHub(){app.innerHTML='';hubWide(1);window.__wsT='';_sleighDone=fal
     const ge=w.querySelector('.hero .guide'),gel=w.querySelector('.hero .guide .elfn');if(ge&&gel){const gig=()=>{if(sfxT('giggle',1500)!==false){ge.classList.remove('giggling');void ge.offsetWidth;ge.classList.add('giggling');setTimeout(()=>ge.classList.remove('giggling'),900);}};gel.addEventListener('mouseenter',gig);gel.addEventListener('click',gig);}})();
   w.querySelectorAll('.door').forEach(d=>d.onclick=()=>{if(d.classList.contains('opening'))return;d.classList.add('opening');try{jPopEl(d.querySelector('.arch'),'#FFD93D');if(!sfx('door')){tone(880,.1,.04,'triangle');setTimeout(()=>tone(1320,.12,.035,'triangle'),70);}else setTimeout(()=>sfx('jingle'),250);}catch(e){}setTimeout(()=>renderStation(d.dataset.t),reduceMo()?0:420);});app.append(w);if(next)say(`Next up: the ${ST[next].n}.`);}
 function myFireplace(){return FIREPLACE;}
-function daysLeft(){return 'Open all January';}
+function daysLeft(){return 'Open January–February';}
 function earnOrnament(){const g=gs();g.orn=(g.orn||0)+1;g.gold=g.gold||[];const gold=!!window.__goldNext;window.__goldNext=false;if(gold&&g.orn<=12)g.gold.push(g.orn-1);save();const n=Math.min(g.orn,12);
   const ov=h(`<div class="overlay"><div class="modal"><div>${treeSVG(n,gs().gold)}</div><h2>${n>=12?'The lodge lights up!':'New snowflake!'}</h2><p>${n>=12?'You collected all 12 snowflakes!':`Snowflake ${n} of 12 is in your window.`}</p><div class="row"><button class="btn">Back to the lodge</button></div></div></div>`);
   ov.querySelector('button').onclick=()=>{ov.remove();renderHub();};document.body.append(ov);if(!sfx('success'))jingle();say(n>=12?'The lodge lights up!':'New snowflake!');}
